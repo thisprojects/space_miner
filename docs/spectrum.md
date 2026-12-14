@@ -98,7 +98,7 @@ tears.
 
 There is one loop for each of the eight directions. Each steps the screen address and pixel
 bit directly, including the wrap between rows 159 and 0. `line_draw` writes the two error
-terms into the loop before jumping to it, so the code must be in RAM and is not re-entrant.
+terms into the loop before jumping to it, and `line_shape` writes the centre into itself,, so the code must be in RAM and is not re-entrant.
 
 ### Measured cost
 
@@ -107,16 +107,15 @@ one line drawn 512 times and includes setting the line up.
 
 | Line | Length in pixels | T-states per pixel |
 |---|---|---|
-| Horizontal | 100 | 90 |
-| Vertical | 100 | 102 |
-| Shallow, either way | 100 | 104 |
-| Steep | 100 | 109-112 |
-| Diagonal | 100 | 126 |
-| Short shallow | 16 | 138 |
-| Short steep | 16 | 147 |
+| Horizontal | 100 | 86 |
+| Vertical | 100 | 98 |
+| Shallow, either way | 100 | 101 |
+| Steep | 100 | 107-108 |
+| Diagonal | 100 | 123 |
+| Short shallow | 16 | 121 |
+| Short steep | 16 | 121 |
 
-The game's shapes use lines of about 6 pixels, which cost much more per pixel than these:
-see Whole scenes below.
+Setting up a line costs more per pixel the shorter it is: see Whole scenes below.
 
 ## Erasing
 
@@ -153,15 +152,25 @@ the Z80 routines in Fuse on the 128K. An update is 141,800 T-states.
 
 | Scene, each with the ship | Line pixels | T-states | Of which erasing | Of an update |
 |---|---|---|---|---|
-| 3 whole asteroids | 362 | 103,000 | 18,000 | 73% |
-| 4 whole asteroids | 468 | 133,000 | 24,000 | 94% |
-| 4 whole asteroids, 8 ore | 468 | 145,000 | 34,000 | 102% |
-| 5 three-quarter asteroids | 594 | 158,000 | 28,000 | 111% |
-| 8 single quarters, 8 ore | 501 | 157,000 | 55,000 | 110% |
+| 2 whole asteroids, 8 ore | 227 | 59,000 | 25,000 | 42% |
+| 3 whole asteroids | 317 | 68,000 | 18,000 | 48% |
+| 3 whole asteroids, 8 ore | 317 | 78,000 | 30,000 | 55% |
+| 3 three-quarter asteroids, 8 ore | 341 | 81,000 | 30,000 | 57% |
+| 6 single quarters, 8 ore | 365 | 100,000 | 44,000 | 71% |
+| 4 whole asteroids, 8 ore | 410 | 97,000 | 34,000 | 69% |
 
-Lines in these scenes cost 200-240 T-states per pixel, because setting up each short line
-costs more than drawing it. None of these figures includes game logic, sound or the text
-panel. Ore is counted only for erasing, as it has no shape yet.
+Lines in these scenes cost 150-160 T-states per pixel. None of these figures includes game
+logic, sound or the text panel. Ore is counted only for erasing, as it has no shape yet.
 
-So 600 line pixels do not fit. With the present routines, leaving about 30,000 T-states for
-the rest of the game (an estimate), the room is roughly 350-400 pixels.
+### The limit
+
+`LINE_PIXEL_LIMIT` is 500: about 77,000 T-states of lines, 35,000 of erasing and 30,000 for
+everything else. The last figure is an estimate to check once the game logic is ported.
+
+A wave is at most 3 asteroids, which can split into 6 pieces.
+
+### What made the difference
+
+The first measurement, with five points to a quarter, was 200-240 T-states per pixel, and 4
+whole asteroids took 94% of an update. Quarters now have three points, and the line setup
+finds the screen address itself and writes its values straight into the loops.

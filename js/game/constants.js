@@ -6,8 +6,8 @@ export const UPDATE_HZ = 25;
 export const PLAYFIELD_HEIGHT = 160; // the status panel is below
 export const ANGLE_STEPS = 32;
 
-// Most line pixels drawn in one update. An estimate until timed on the Z80.
-export const LINE_PIXEL_LIMIT = 600;
+// Most line pixels drawn in one update, from timing on the Spectrum (docs/spectrum.md).
+export const LINE_PIXEL_LIMIT = 500;
 
 // Ship handling. Speeds are 8.8 fixed point pixels per update.
 export const SHIP_MAX_SPEED = 512; // on each axis

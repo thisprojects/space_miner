@@ -15,7 +15,7 @@ A blast or collision chips off quarters. Each quarter shot off releases one piec
 Mask operations and a small table indexed by the 4-bit mask. Nothing runs per update.
 
 Separation needs one free record. One full asteroid can never use more than two, so waves
-of up to four cannot fill the pool of 8. If the pool is full, the pair stays joined.
+of up to three cannot fill the pool of 8. If the pool is full, the pair stays joined.
 
 A single section left by separation still rotates about the old centre, which may look like
 a wobble. Proposal: try it, and move the centre to the section only if it looks wrong.

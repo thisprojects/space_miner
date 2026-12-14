@@ -85,76 +85,100 @@ straight:
         ret
         ENDM
 
+; Start a line in one direction. C = width, B = height, D = pixel bit.
+LINE_ENTRY      MACRO shallow, deep
+        LOCAL steep
+        ld a, c
+        cp b
+        jr c, steep
+        ld (shallow + LINE_ADD), a      ; the longer side
+        ld a, b
+        ld (shallow + LINE_SUB), a
+        ld e, c
+        srl e                           ; error starts at half the longer side
+        ld b, c
+        inc b                           ; pixels to draw
+        ld c, d
+        jp shallow
+steep:
+        ld (deep + LINE_SUB), a
+        ld a, b
+        ld (deep + LINE_ADD), a
+        ld e, b
+        srl e
+        inc b
+        ld c, d
+        jp deep
+        ENDM
+
 ; Draw from x = E, y = D (0-159) by dx = C, dy = B (each -127 to 127, signed). Both ends are
 ; drawn and the line wraps at the playfield edges. Changes AF, BC, DE and HL.
+; Setting up is most of the cost of a short line, so it is written out in full here.
 line_draw:
         PROC
-        LOCAL x_done, y_done, steep, choose, patch, shallow_left, steep_left
+        LOCAL left, left_up, right_up
+        ld l, d                         ; HL = screen_rows + y * 2
+        ld h, 0
+        add hl, hl
+        ld a, screen_rows & 0xFF
+        add a, l
+        ld l, a
+        ld a, screen_rows / 256
+        adc a, h
+        ld h, a
+        ld a, (hl)                      ; the row's offset from the screen base
+        inc hl
+        ld h, (hl)
+        ld l, a
+        ld a, e                         ; add the byte column
+        rrca
+        rrca
+        rrca
+        and 31
+        or l
+        ld l, a
+        ld a, (screen_base)
+        or h
+        ld h, a                         ; HL = the screen byte
+        ld a, e
+        and 7
+        ld de, line_masks               ; 8 bytes that do not cross a page
+        add a, e
+        ld e, a
+        ld a, (de)
+        ld d, a                         ; D = the pixel bit
         ld a, c
         or a
-        ld c, 0                         ; C bit 0: going left
-        jp p, x_done
-        neg
-        ld c, 1
-x_done:
-        ld (line_width), a
+        jp m, left
         ld a, b
         or a
-        jp p, y_done
+        jp m, right_up
+        LINE_ENTRY line_shallow_right_down, line_steep_right_down
+right_up:
         neg
-        set 1, c                        ; C bit 1: going up
-y_done:
-        ld (line_height), a
-        ld a, c
-        ld (line_way), a
-        call screen_locate              ; HL = byte, C = bit
-        ld a, (line_width)
-        ld d, a
-        ld a, (line_height)
-        ld e, a
-        cp d
-        jr z, choose
-        jr nc, steep
-choose:                                 ; shallow: D = width, E = height
-        ld ix, shallow_loops
-        jr patch
-steep:                                  ; D = height, E = width
-        ld a, d
-        ld d, e
-        ld e, a
-        ld ix, steep_loops
-patch:
-        ld a, (line_way)
-        add a, a
-        push bc
+        ld b, a
+        LINE_ENTRY line_shallow_right_up, line_steep_right_up
+left:
+        neg
         ld c, a
-        ld b, 0
-        add ix, bc
-        pop bc
-        push hl
-        ld l, (ix+0)
-        ld h, (ix+1)                    ; HL = the loop for this direction
-        push hl
-        pop ix
-        pop hl
-        ld (ix+LINE_SUB), e
-        ld (ix+LINE_ADD), d
-        ld b, d
-        inc b                           ; pixels to draw
-        ld e, d
-        srl e                           ; error starts at half the longer side
-        jp (ix)
+        ld a, b
+        or a
+        jp m, left_up
+        LINE_ENTRY line_shallow_left_down, line_steep_left_down
+left_up:
+        neg
+        ld b, a
+        LINE_ENTRY line_shallow_left_up, line_steep_left_up
         ENDP
+
+        IF ($ & 0xFF) > 0xF8            ; keep the masks within one page
+        DEFS 0x100 - ($ & 0xFF)
+        ENDIF
+line_masks:
+        DEFB 0x80, 0x40, 0x20, 0x10, 0x08, 0x04, 0x02, 0x01
 
 LINE_SUB        EQU 5                   ; offsets of the immediates within a loop
 LINE_ADD        EQU 9
-
-shallow_loops:                          ; indexed by direction: left in bit 0, up in bit 1
-        DEFW line_shallow_right_down, line_shallow_left_down
-        DEFW line_shallow_right_up, line_shallow_left_up
-steep_loops:
-        DEFW line_steep_right_down, line_steep_left_down
-        DEFW line_steep_right_up, line_steep_left_up
 
 line_shallow_right_down:
         LINE_LOOP STEP_RIGHT, STEP_DOWN
@@ -181,61 +205,62 @@ line_steep_left_up:
         LINE_LOOP STEP_UP, STEP_LEFT
 
 ; Join B vertices of the table at HL around the centre x = E, y = D (0-159). The table holds
-; signed x, y pairs. To close a shape, repeat its first vertex. Changes AF, BC, DE, HL, IX.
+; signed x, y pairs. To close a shape, repeat its first vertex. Changes AF, BC, DE and HL.
+; The centre is written into the instructions that add it.
 line_shape:
         PROC
-        LOCAL next, up, wrapped, store
+        LOCAL next, up, wrapped, store, centre_x, down_y, up_y, left
         ld a, b
         dec a
         ret z
-        ld (shape_left), a
-        ld (shape_centre), de
-next:
-        ld c, (hl)                      ; this vertex
-        inc hl
-        ld b, (hl)
-        inc hl
-        push hl                         ; the next vertex
-        ld a, (hl)
-        sub c
-        ld (shape_delta), a             ; dx
-        inc hl
-        ld a, (hl)
-        sub b
-        ld (shape_delta + 1), a         ; dy
-        ld de, (shape_centre)
+        ld (left + 1), a
         ld a, e
-        add a, c
-        ld e, a                         ; x wraps as a byte
+        ld (centre_x + 1), a
         ld a, d
-        bit 7, b
-        jr nz, up
-        add a, b
+        ld (down_y + 1), a
+        ld (up_y + 1), a
+next:
+        ld e, (hl)                      ; this vertex
+        inc hl
+        ld d, (hl)
+        inc hl
+        ld a, (hl)
+        sub e
+        ld c, a                         ; dx
+        inc hl
+        ld a, (hl)
+        sub d
+        ld b, a                         ; dy
+        dec hl
+        push hl                         ; the next vertex
+        ld a, e
+centre_x:
+        add a, 0                        ; x wraps as a byte
+        ld e, a
+        ld a, d
+        or a
+        jp m, up
+down_y:
+        add a, 0
         jr c, wrapped
         cp PLAYFIELD_HEIGHT
         jr c, store
 wrapped:
         sub PLAYFIELD_HEIGHT
-        jr store
+        jp store
 up:
-        add a, b
+up_y:
+        add a, 0
         jr c, store
         add a, PLAYFIELD_HEIGHT
 store:
         ld d, a
-        ld bc, (shape_delta)
         call line_draw
         pop hl
-        ld a, (shape_left)
+left:
+        ld a, 0                         ; lines left to draw
         dec a
-        ld (shape_left), a
-        jr nz, next
+        ld (left + 1), a
+        jp nz, next
         ret
         ENDP
-
-line_width:     DEFB 0
-line_height:    DEFB 0
-line_way:       DEFB 0
-shape_left:     DEFB 0
-shape_centre:   DEFW 0
-shape_delta:    DEFW 0

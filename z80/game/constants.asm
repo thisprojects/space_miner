@@ -7,8 +7,8 @@ UPDATE_HZ           EQU 25
 PLAYFIELD_HEIGHT    EQU 160     ; the status panel is below
 ANGLE_STEPS         EQU 32
 
-; Most line pixels drawn in one update. An estimate until timed.
-LINE_PIXEL_LIMIT    EQU 600
+; Most line pixels drawn in one update, from timing (docs/spectrum.md).
+LINE_PIXEL_LIMIT    EQU 500
 
 ; Ship handling. Speeds are 8.8 fixed point pixels per update.
 SHIP_MAX_SPEED      EQU 512     ; on each axis

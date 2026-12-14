@@ -37,9 +37,8 @@ order.
 | `spectrum/` | Z80 port and timing measurements |
 | `c64/` | 6502 port, after the Spectrum version |
 
-The 600 line pixel limit is an estimate. Timing a Z80 line routine is worth doing early,
-in `spectrum/`, before much of the game depends on that number. It follows the JavaScript
-framebuffer, line and erasing features, which give it results to compare against.
+The limit of 500 line pixels per update comes from timing the Z80 routines
+(`docs/spectrum.md`).
 
 ## Build order to first playable
 

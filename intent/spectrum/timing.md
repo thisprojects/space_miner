@@ -1,6 +1,6 @@
 # Timing and pixel budget
 
-Status: in progress
+Status: done
 Depends on: lines, erasing
 Estimated size: 150 lines
 
@@ -17,7 +17,7 @@ Every screen write is contended. Measure in Fuse, for example with border colour
 ## Acceptance criteria
 - [x] Time for 600 line pixels plus erasing is measured on 128K timing.
 - [x] Room left for game logic and sound is stated.
-- [ ] `CLAUDE.md` and the display intents carry the measured limit.
+- [x] `CLAUDE.md` and the display intents carry the measured limit.
 
 ## Tests
 The demo scene is repeatable from a seed.

@@ -43,9 +43,9 @@ test('a full clear counts the whole playfield', () => {
 
 test('over budget starts above the limit', () => {
   const screen = new Screen();
-  assert.equal(LINE_PIXEL_LIMIT, 600);
-  for (let i = 0; i < 6; i++) drawLine(screen, 0, i, 99, i);
-  assert.equal(screen.linePixels, 600);
+  assert.equal(LINE_PIXEL_LIMIT, 500);
+  for (let i = 0; i < 5; i++) drawLine(screen, 0, i, 99, i);
+  assert.equal(screen.linePixels, 500);
   assert.equal(screen.overBudget(), false);
   drawLine(screen, 0, 10, 0, 10);
   assert.equal(screen.overBudget(), true);

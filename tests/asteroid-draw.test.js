@@ -28,12 +28,12 @@ function expected({ mask, x, y, angle, outlines }) {
   for (let position = 0; position < 4; position++) {
     if (!(mask & (1 << position))) continue;
     const outline = (outlines >> (position * 2)) & 3;
-    const start = (outline * 32 + ((angle + position * 8) & 31)) * 5;
+    const start = (outline * 32 + ((angle + position * 8) & 31)) * 3;
     const point = (i) => [x + ASTEROID_SHAPE[(start + i) * 2], y + ASTEROID_SHAPE[(start + i) * 2 + 1]];
-    for (let i = 0; i < 4; i++) drawLine(screen, ...point(i), ...point(i + 1));
+    for (let i = 0; i < 2; i++) drawLine(screen, ...point(i), ...point(i + 1));
     const present = (other) => mask & (1 << (other & 3));
     if (!present(position + 3)) drawLine(screen, x, y, ...point(0));
-    if (!present(position + 1)) drawLine(screen, x, y, ...point(4));
+    if (!present(position + 1)) drawLine(screen, x, y, ...point(2));
   }
   return screen;
 }
@@ -62,9 +62,9 @@ test('a whole asteroid has no lines inside it', () => {
 
 test('pixels are counted, and cost what the plan says', () => {
   const pixels = (mask) => draw(asteroid(mask)).linePixels;
-  assert.ok(pixels(0x0f) > 95 && pixels(0x0f) < 115);
-  assert.ok(pixels(0x07) > pixels(0x0f) - 5 && pixels(0x07) < 125);
-  assert.ok(pixels(0x01) < 65);
+  assert.ok(pixels(0x0f) > 70 && pixels(0x0f) < 100);
+  assert.ok(pixels(0x07) > pixels(0x0f) - 5 && pixels(0x07) < 110);
+  assert.ok(pixels(0x01) < 60);
 });
 
 test('asteroids wrap across edges and are erased completely', () => {

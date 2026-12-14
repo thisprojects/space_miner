@@ -25,10 +25,10 @@ function rotate([x, y], angle) {
 // running clockwise from straight up to straight right. All start and end 16 pixels out, so
 // any quarter fits any other. The straight cut edges to the centre are not stored.
 const QUARTER_OUTLINES = [
-  [[0, -16], [5, -12], [11, -11], [11, -5], [16, 0]],
-  [[0, -16], [6, -15], [9, -9], [14, -6], [16, 0]],
-  [[0, -16], [4, -11], [10, -10], [15, -6], [16, 0]],
-  [[0, -16], [6, -14], [8, -8], [13, -5], [16, 0]],
+  [[0, -16], [11, -11], [16, 0]],
+  [[0, -16], [8, -8], [16, 0]],
+  [[0, -16], [12, -6], [16, 0]],
+  [[0, -16], [6, -13], [16, 0]],
 ];
 
 // Every table holds signed bytes. Add new tables to this list. `scalars` are single values

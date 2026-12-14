@@ -14,10 +14,10 @@ const quarter = (outline, angle) => {
     (_, i) => [ASTEROID_SHAPE[first + i * 2], ASTEROID_SHAPE[first + i * 2 + 1]]);
 };
 
-test('the table has four outlines of five vertices at 32 angles', () => {
+test('the table has four outlines of three vertices at 32 angles', () => {
   assert.equal(ASTEROID_OUTLINES, 4);
-  assert.equal(ASTEROID_VERTICES, 5);
-  assert.equal(ASTEROID_SHAPE.length, 1280);
+  assert.equal(ASTEROID_VERTICES, 3);
+  assert.equal(ASTEROID_SHAPE.length, 768);
 });
 
 test('every outline starts and ends 16 pixels out, on the two axes', () => {

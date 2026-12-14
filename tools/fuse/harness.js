@@ -75,13 +75,14 @@ async function runBatch(cases, includes, windowFinder, folder, timeout) {
     cwd: folder,
     stdio: 'pipe',
   });
-  // Fuse 1.5.6 sometimes crashes while opening its window, so a crash is tried again.
+  // Fuse 1.5.6 sometimes crashes while opening its window, so a crash is tried again. Four
+  // tries were not always enough.
   for (let tries = 1; ; tries++) {
     const { results, reason } = await attempt(
       join(folder, 'test'), cases, windowFinder, folder, timeout,
     );
     if (results) return results;
-    if (reason !== 'crashed' || tries === 4) throw new Error(`Fuse run ${reason}`);
+    if (reason !== 'crashed' || tries === 8) throw new Error(`Fuse run ${reason}`);
   }
 }
 

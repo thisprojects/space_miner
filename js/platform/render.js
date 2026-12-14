@@ -17,10 +17,10 @@ export function drawAsteroid(screen, asteroid) {
   let angle = asteroid.angle;
   for (let position = 0; position < 4; position++) {
     if (mask & (1 << position)) {
-      // (outline * 32 + angle) * 5, as shifts and adds
+      // (outline * 32 + angle) * 3, as shifts and adds
       const outline = asteroid.outline(position);
       const entry = (outline << 5) + angle;
-      const first = (entry << 2) + entry;
+      const first = (entry << 1) + entry;
       drawShape(screen, x, y, ASTEROID_SHAPE, first, ASTEROID_VERTICES);
       if (!(mask & (1 << ((position + 3) & 3)))) drawCut(screen, x, y, first);
       if (!(mask & (1 << ((position + 1) & 3)))) {

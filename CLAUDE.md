@@ -72,13 +72,15 @@ routines, with the same algorithms the assembly will use.
 
 ## Performance budget
 
-These figures are **estimates, not measurements**. Replace them once the Z80 line routine
-has been timed.
+Drawing and erasing figures are measured; the time left for game logic and sound is an
+estimate.
 
 - Spectrum 128: about 141,800 T-states per update (2 x 70,908), less memory contention.
 - C64 PAL: under 39,300 cycles per update. It is the tighter machine for drawing, so the
   port may need sprites for small objects or a lower update rate.
-- Starting limit: **600 line pixels drawn per update**.
+- Limit: **500 line pixels drawn per update**, from timing the Z80 routines in Fuse
+  (`docs/spectrum.md`).
+- A wave is at most 3 asteroids.
 - Starting pool sizes: 1 ship, 8 asteroids, 4 rockets, 8 ore fragments.
 - These pool maximums at full size would exceed the pixel limit. Ore and rockets should be
   dots or tiny shapes, and waves must be designed to stay inside the limit.

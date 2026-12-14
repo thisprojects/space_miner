@@ -59,11 +59,11 @@ The line below the screen shows, for the last update:
 
 | Count | Meaning |
 |---|---|
-| line pixels | Pixels drawn by `drawLine`, against `LINE_PIXEL_LIMIT` (600). Points and text are not counted |
+| line pixels | Pixels drawn by `drawLine`, against `LINE_PIXEL_LIMIT` (500). Points and text are not counted |
 | bytes cleared | Screen bytes cleared by `erase()` |
 | objects | Objects in play: the ship and asteroids |
 
-More than 600 line pixels shows `OVER BUDGET` and slows the loop to one update in 60 ms.
-The limit is an estimate until the Z80 routines are timed. Bytes cleared has no limit yet.
+More than 500 line pixels shows `OVER BUDGET` and slows the loop to one update in 60 ms.
+The limit comes from timing the Z80 routines (`docs/spectrum.md`). Bytes cleared has no limit yet.
 
 Until waves are built, O adds four more asteroids to go over the limit, or removes them.

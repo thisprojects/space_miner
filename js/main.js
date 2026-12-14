@@ -46,11 +46,11 @@ for (let buffer = 0; buffer < 2; buffer++) {
 const ship = new Ship();
 ship.reset();
 
-// Temporary until waves are built: four asteroids at the start, away from the ship. O adds
-// four more, which goes over budget, and O again removes them.
+// Temporary until waves are built: three asteroids (the largest wave) at the start, away from
+// the ship. O adds five more, which goes over budget, and O again removes them.
 const asteroids = createAsteroids();
-const START_POSITIONS = [[40, 30], [216, 30], [40, 130], [216, 130]];
-const EXTRA_POSITIONS = [[128, 20], [128, 140], [20, 80], [236, 80]];
+const START_POSITIONS = [[40, 30], [216, 30], [40, 130]];
+const EXTRA_POSITIONS = [[216, 130], [128, 20], [128, 140], [20, 80], [236, 80]];
 const spawnAt = ([x, y]) => spawnAsteroid(asteroids, random, x, y);
 START_POSITIONS.forEach(spawnAt);
 let extras = [];

@@ -42,11 +42,11 @@ function build({ count, mask, ore }) {
       for (let position = 0; position < 4; position++) {
         if (!(mask & (1 << position))) continue;
         const entry = asteroid.outline(position) * 32 + ((asteroid.angle + position * 8) & 31);
-        shapes.push({ at: `ASTEROID_SHAPE + ${entry * 10}`, count: 5 });
+        shapes.push({ at: `ASTEROID_SHAPE + ${entry * 6}`, count: 3 });
         // Cut edges, as two vertex shapes from the centre.
-        for (const [neighbour, vertex] of [[position + 3, 0], [position + 1, 4]]) {
+        for (const [neighbour, vertex] of [[position + 3, 0], [position + 1, 2]]) {
           if (mask & (1 << (neighbour & 3))) continue;
-          const at = (entry * 5 + vertex) * 2;
+          const at = (entry * 3 + vertex) * 2;
           shapes.push({ cut: [ASTEROID_SHAPE[at], ASTEROID_SHAPE[at + 1]], count: 2 });
         }
       }
@@ -196,11 +196,12 @@ over:`,
 
 test('T-states to draw and erase whole scenes', { skip }, async (t) => {
   const scenarios = [
+    ['2 whole asteroids, 8 ore', { count: 2, mask: 0x0f, ore: 8 }],
     ['3 whole asteroids', { count: 3, mask: 0x0f, ore: 0 }],
-    ['4 whole asteroids', { count: 4, mask: 0x0f, ore: 0 }],
+    ['3 whole asteroids, 8 ore', { count: 3, mask: 0x0f, ore: 8 }],
+    ['3 three-quarter asteroids, 8 ore', { count: 3, mask: 0x07, ore: 8 }],
+    ['6 single quarters, 8 ore', { count: 6, mask: 0x01, ore: 8 }],
     ['4 whole asteroids, 8 ore', { count: 4, mask: 0x0f, ore: 8 }],
-    ['5 three-quarter asteroids', { count: 5, mask: 0x07, ore: 0 }],
-    ['8 single quarters, 8 ore', { count: 8, mask: 0x01, ore: 8 }],
   ];
   for (const [name, options] of scenarios) {
     const scenes = build(options);

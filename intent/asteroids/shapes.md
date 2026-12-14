@@ -15,8 +15,8 @@ interchangeable parts.
 
 ## Target hardware
 A quarter turn is 8 angle steps, so one quarter's table serves all four positions: look up
-`angle + 8 * position`, wrapped to 0-31. With 5 outline points of 2 bytes each, the tables
-are about 4 x 32 x 10 = 1,280 bytes. No run-time trigonometry.
+`angle + 8 * position`, wrapped to 0-31. With 3 outline points of 2 bytes each, the tables
+are 4 x 32 x 6 = 768 bytes. Three points, not five, halve the line setup cost. No run-time trigonometry.
 
 ## Acceptance criteria
 - [x] Every outline starts and ends 16 pixels from the centre, on the two axes.
