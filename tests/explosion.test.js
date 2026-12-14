@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createExplosions, updateExplosions, startExplosions } from '../js/game/explosion.js';
 import { createRockets, updateRockets } from '../js/game/rocket.js';
+import { createOre } from '../js/game/ore.js';
 import { createAsteroids } from '../js/game/asteroid.js';
 import { BLAST_RADIUS, EXPLOSION_UPDATES } from '../js/game/constants.js';
 import { EXPLOSION_RINGS } from '../js/game/tables.js';
@@ -12,7 +13,7 @@ import { drawExplosion } from '../js/platform/render.js';
 function explode(x, y, explosions = createExplosions()) {
   const rockets = createRockets();
   rockets.allocate().aim(x, y, x, y);
-  updateRockets(rockets, createAsteroids());
+  updateRockets(rockets, createAsteroids(), createOre());
   startExplosions(explosions, rockets);
   return explosions;
 }

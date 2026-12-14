@@ -59,7 +59,7 @@ function build({ count, mask, ore }) {
       radius: 10,
       shapes: [{ at: `SHIP_SHAPE + ${ship.angle * 10}`, count: 5 }],
     });
-    // Ore is not designed yet: here it costs only its erase box.
+    // Ore dots are not written in Z80 yet: here a piece costs only its erase box.
     for (let i = 0; i < ore; i++) {
       objects.push({ x: 20 + i * 29, y: 56, radius: 2, shapes: [] });
     }

@@ -11,13 +11,14 @@ import { Keyboard, KEY_ACTIONS } from './platform/input.js';
 import { Input, ACTION_FIRE } from './game/input.js';
 import { Ship } from './game/ship.js';
 import {
-  drawShip, drawAsteroid, drawTarget, drawRocket, drawExplosion,
+  drawShip, drawAsteroid, drawTarget, drawRocket, drawExplosion, drawOre,
 } from './platform/render.js';
 import {
   createRockets, launchRocket, updateRockets, blastRockets,
 } from './game/rocket.js';
 import { createExplosions, updateExplosions, startExplosions } from './game/explosion.js';
 import { Laser } from './game/laser.js';
+import { createOre, updateOre } from './game/ore.js';
 import { createAsteroids, spawnAsteroid, updateAsteroids } from './game/asteroid.js';
 
 const canvas = document.getElementById('screen');
@@ -55,6 +56,7 @@ ship.reset();
 const laser = new Laser();
 const rockets = createRockets();
 const explosions = createExplosions();
+const ore = createOre();
 
 // Temporary until waves are built: three asteroids (the largest wave) at the start, away from
 // the ship. O adds five more, which goes over budget, and O again removes them.
@@ -81,6 +83,9 @@ function draw() {
   for (let i = 0; i < asteroids.count; i++) {
     if (asteroids.records[i].active) drawAsteroid(screen, asteroids.records[i]);
   }
+  for (let i = 0; i < ore.count; i++) {
+    if (ore.records[i].active) drawOre(screen, ore.records[i]);
+  }
   drawShip(screen, ship);
   for (let i = 0; i < rockets.count; i++) {
     if (rockets.records[i].active) drawRocket(screen, rockets.records[i]);
@@ -104,8 +109,9 @@ function update() {
   updateAsteroids(asteroids);
   if (input.wasPressed(ACTION_FIRE)) launchRocket(rockets, ship, laser);
   updateExplosions(explosions);
-  updateRockets(rockets, asteroids);
-  blastRockets(rockets, asteroids);
+  updateOre(ore);
+  updateRockets(rockets, asteroids, ore);
+  blastRockets(rockets, asteroids, ore, random);
   startExplosions(explosions, rockets);
   screen.resetCounts();
   draw();
@@ -145,7 +151,7 @@ function frame(now) {
   const aiming = laser.on ? ' LASER' : '';
   const overrun = clock.overrun ? ' OVER BUDGET' : '';
   status.textContent = `update ${updates}, line pixels ${screen.linePixels}/${LINE_PIXEL_LIMIT}, `
-    + `bytes cleared ${screen.bytesCleared}, objects ${asteroids.activeCount() + rockets.activeCount() + 1}, keys ${heldKeys() || '-'}${aiming}${paused}${overrun}`;
+    + `bytes cleared ${screen.bytesCleared}, objects ${asteroids.activeCount() + rockets.activeCount() + ore.activeCount() + 1}, keys ${heldKeys() || '-'}${aiming}${paused}${overrun}`;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

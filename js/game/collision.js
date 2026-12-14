@@ -34,17 +34,31 @@ export function quarterAt(asteroid, x, y) {
   return asteroid.mask & (1 << position) ? position : -1;
 }
 
+// True if x2, y2 is within `radius` of x, y both across and down.
+export function near(x, y, x2, y2, radius) {
+  const dx = across(x, x2);
+  const dy = down(y, y2);
+  return (dx < 0 ? -dx : dx) <= radius && (dy < 0 ? -dy : dy) <= radius;
+}
+
+// True if the point x2, y2 is within a blast at x, y.
+export function inBlast(x, y, x2, y2) {
+  const dy = down(y, y2);
+  const high = dy < 0 ? -dy : dy;
+  if (high > BLAST_RADIUS) return false;
+  const dx = across(x, x2);
+  return (dx < 0 ? -dx : dx) <= BLAST_WIDTH[high];
+}
+
 // A mask of the asteroid's quarters whose middle is within a blast at x, y.
 export function quartersWithin(asteroid, x, y) {
   let hit = 0;
   for (let position = 0; position < 4; position++) {
     if (!(asteroid.mask & (1 << position))) continue;
     const heading = (asteroid.angle + (position << 3) + 4) & (ANGLE_STEPS - 1);
-    const dx = across(x, asteroid.x + QUARTER_CENTRE[heading << 1]);
-    const dy = down(y, asteroid.y + QUARTER_CENTRE[(heading << 1) + 1]);
-    const high = dy < 0 ? -dy : dy;
-    if (high > BLAST_RADIUS) continue;
-    if ((dx < 0 ? -dx : dx) <= BLAST_WIDTH[high]) hit |= 1 << position;
+    const centreX = asteroid.x + QUARTER_CENTRE[heading << 1];
+    const centreY = asteroid.y + QUARTER_CENTRE[(heading << 1) + 1];
+    if (inBlast(x, y, centreX, centreY)) hit |= 1 << position;
   }
   return hit;
 }

@@ -36,6 +36,14 @@ const QUARTER_OUTLINES = [
 
 const BLAST_DOTS = 16;
 
+// The four ore types: a diamond, a small square, a cross and a triangle, 8 dots each.
+const ORE_SHAPES = [
+  [[0, -2], [-1, -1], [1, -1], [-2, 0], [2, 0], [-1, 1], [1, 1], [0, 2]],
+  [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]],
+  [[-2, -2], [2, -2], [-1, -1], [1, -1], [-1, 1], [1, 1], [-2, 2], [2, 2]],
+  [[0, -2], [-1, 0], [1, 0], [-2, 2], [-1, 2], [0, 2], [1, 2], [2, 2]],
+];
+
 // Every table holds signed bytes. Add new tables to this list. `scalars` are single values
 // that go with a table.
 export const TABLES = [
@@ -99,6 +107,12 @@ export const TABLES = [
       return Array.from({ length: BLAST_DOTS }, (__, i) =>
         rotate([0, -radius], (i * ANGLE_STEPS) / BLAST_DOTS)).flat();
     }).flat(),
+  },
+  {
+    name: 'ORE_SHAPE',
+    comment: 'the dots of each ore type, as x, y pairs',
+    scalars: { ORE_TYPES: ORE_SHAPES.length, ORE_DOTS: ORE_SHAPES[0].length },
+    values: ORE_SHAPES.flat(2),
   },
   {
     name: 'HIT_TABLE',

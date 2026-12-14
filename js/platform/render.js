@@ -1,8 +1,10 @@
 // Draws game objects. Game code holds the state; only this side knows about the screen.
-import { SHIP_RADIUS, ASTEROID_RADIUS, ANGLE_STEPS } from '../game/constants.js';
+import {
+  SHIP_RADIUS, ASTEROID_RADIUS, ANGLE_STEPS, ORE_RADIUS, PLAYFIELD_HEIGHT,
+} from '../game/constants.js';
 import {
   SHIP_SHAPE, SHIP_SHAPE_VERTICES, ASTEROID_SHAPE, ASTEROID_VERTICES,
-  BLAST_RING, BLAST_RING_DOTS, EXPLOSION_RINGS,
+  BLAST_RING, BLAST_RING_DOTS, EXPLOSION_RINGS, ORE_SHAPE, ORE_DOTS,
 } from '../game/tables.js';
 import { drawLine, drawShape } from './line.js';
 
@@ -73,4 +75,17 @@ export function drawRocket(screen, rocket) {
   screen.plotDot(x + 1, y);
   screen.plotDot(x, y + 1);
   screen.plotDot(x + 1, y + 1);
+}
+
+// The dots of the piece's type, erased with one small box.
+export function drawOre(screen, ore) {
+  const { x, y } = ore;
+  const first = ore.type << 4; // type * ORE_DOTS * 2, which is 16
+  for (let i = first; i < first + (ORE_DOTS << 1); i += 2) {
+    let row = y + ORE_SHAPE[i + 1];
+    if (row < 0) row += PLAYFIELD_HEIGHT;
+    if (row >= PLAYFIELD_HEIGHT) row -= PLAYFIELD_HEIGHT;
+    screen.plot(x + ORE_SHAPE[i], row);
+  }
+  screen.addBox(x, y, ORE_RADIUS);
 }

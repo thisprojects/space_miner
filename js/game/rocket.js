@@ -5,11 +5,12 @@ import {
   FLAG_EXPLODED,
 } from './structs.js';
 import {
-  PLAYFIELD_HEIGHT, MAX_ROCKETS, ROCKET_SPEED, ROCKET_RANGE,
+  PLAYFIELD_HEIGHT, MAX_ROCKETS, ROCKET_SPEED, ROCKET_RANGE, ORE_RADIUS,
 } from './constants.js';
 import { Pool } from './pool.js';
-import { quarterAt, quartersWithin } from './collision.js';
+import { quarterAt, quartersWithin, near } from './collision.js';
 import { damageAsteroid } from './asteroid.js';
+import { releaseOre, blastOre } from './ore.js';
 
 const HALF_HEIGHT = PLAYFIELD_HEIGHT >> 1;
 
@@ -76,9 +77,9 @@ export class Rocket extends Struct {
   }
 
   // Every pixel is checked, so nothing is jumped over.
-  update(asteroids) {
+  update(asteroids, ore) {
     for (let i = 0; i < ROCKET_SPEED; i++) {
-      if (this.u8(ROCKET_LEFT) === 0 || !this.step() || this.strikes(asteroids)) {
+      if (this.u8(ROCKET_LEFT) === 0 || !this.step() || this.strikes(asteroids, ore)) {
         this.explode();
         return;
       }
@@ -86,7 +87,11 @@ export class Rocket extends Struct {
     if (this.u8(ROCKET_LEFT) === 0) this.explode();
   }
 
-  strikes(asteroids) {
+  strikes(asteroids, ore) {
+    for (let i = 0; i < ore.count; i++) {
+      const piece = ore.records[i];
+      if (piece.active && near(this.x, this.y, piece.x, piece.y, ORE_RADIUS)) return true;
+    }
     for (let i = 0; i < asteroids.count; i++) {
       const asteroid = asteroids.records[i];
       if (asteroid.active && quarterAt(asteroid, this.x, this.y) >= 0) return true;
@@ -105,25 +110,32 @@ export function launchRocket(rockets, ship, laser) {
   return rocket;
 }
 
-export function updateRockets(rockets, asteroids) {
+export function updateRockets(rockets, asteroids, ore) {
   for (let i = 0; i < rockets.count; i++) {
     const rocket = rockets.records[i];
     if (!rocket.active) continue;
     if (rocket.exploded) rockets.free(rocket);
-    else rocket.update(asteroids);
+    else rocket.update(asteroids, ore);
   }
 }
 
-// Breaks every quarter within reach of each rocket that has just gone off. Call it once after
-// updateRockets: an exploded rocket lasts one update, so each blast happens once.
-export function blastRockets(rockets, asteroids) {
+// For each rocket that has just gone off: destroys the loose ore within reach, then breaks
+// every quarter within reach, releasing its ore. Call it once after updateRockets: an
+// exploded rocket lasts one update, so each blast happens once.
+export function blastRockets(rockets, asteroids, ore, random) {
+  // All the loose ore first, so no blast destroys what another has just released.
+  for (let i = 0; i < rockets.count; i++) {
+    const rocket = rockets.records[i];
+    if (rocket.active && rocket.exploded) blastOre(ore, rocket.x, rocket.y);
+  }
   for (let i = 0; i < rockets.count; i++) {
     const rocket = rockets.records[i];
     if (!rocket.active || !rocket.exploded) continue;
     for (let j = 0; j < asteroids.count; j++) {
       const asteroid = asteroids.records[j];
       if (!asteroid.active) continue;
-      damageAsteroid(asteroids, asteroid, quartersWithin(asteroid, rocket.x, rocket.y));
+      const hit = quartersWithin(asteroid, rocket.x, rocket.y);
+      releaseOre(ore, random, asteroid, damageAsteroid(asteroids, asteroid, hit));
     }
   }
 }

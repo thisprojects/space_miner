@@ -1,6 +1,6 @@
 # Ore pieces
 
-Status: draft
+Status: in progress
 Depends on: foundation (pools, random numbers), display
 Estimated size: 250 lines
 
@@ -13,15 +13,15 @@ Ore drops from asteroids, drifts, and shows its type by its shape.
 
 ## Target hardware
 Type is 2 random bits. The lifetime is a countdown set from the constant `ORE_LIFETIME`
-(proposal: about 10 seconds). Each shape is a few pixels, copied or plotted, not rotated.
+(250 updates, 10 seconds). Each shape is a few pixels, copied or plotted, not rotated.
 
 ## Acceptance criteria
 - [ ] All four types can be told apart at actual size.
-- [ ] A rocket that strikes a piece destroys it and explodes there.
-- [ ] Each quarter shot off an asteroid releases one piece.
-- [ ] A blast destroys loose ore within its radius, but not the ore it has just released.
-- [ ] Release into a full pool does nothing.
-- [ ] A piece disappears after `ORE_LIFETIME` updates.
+- [x] A rocket that strikes a piece destroys it and explodes there.
+- [x] Each quarter shot off an asteroid releases one piece.
+- [x] A blast destroys loose ore within its radius, but not the ore it has just released.
+- [x] Release into a full pool does nothing.
+- [x] A piece disappears after `ORE_LIFETIME` updates.
 
 ## Tests
 Type spread for fixed seeds, wrapping, full pool.

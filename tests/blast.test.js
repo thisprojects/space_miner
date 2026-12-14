@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRockets, updateRockets, blastRockets } from '../js/game/rocket.js';
+import { createOre } from '../js/game/ore.js';
 import { quartersWithin, quarterAt } from '../js/game/collision.js';
 import { createAsteroids, spawnAsteroid } from '../js/game/asteroid.js';
 import { Random } from '../js/game/random.js';
@@ -67,13 +68,13 @@ test('a rocket breaks every asteroid in reach, once', () => {
   const rockets = createRockets();
   const rocket = rockets.allocate();
   rocket.aim(114, 80, 114, 80); // goes off where it is
-  updateRockets(rockets, asteroids);
-  blastRockets(rockets, asteroids);
+  updateRockets(rockets, asteroids, createOre());
+  blastRockets(rockets, asteroids, createOre(), new Random());
   assert.ok(near.every((asteroid) => asteroid.mask !== 0x0f));
   assert.equal(far.mask, 0x0f);
   const after = [...asteroids.bytes];
-  updateRockets(rockets, asteroids); // frees it
-  blastRockets(rockets, asteroids);
+  updateRockets(rockets, asteroids, createOre()); // frees it
+  blastRockets(rockets, asteroids, createOre(), new Random());
   assert.deepEqual([...asteroids.bytes], after);
   assert.equal(rockets.activeCount(), 0);
 });

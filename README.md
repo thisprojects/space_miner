@@ -15,6 +15,7 @@ Then open <http://localhost:8000>. For now the page shows a test pattern (a ship
 counter. P pauses, and full stop
 steps one update. W thrusts, and A and D turn the ship.
 L switches on the targeting laser, and W A S D then move its mark. Space fires a rocket at it.
+Broken asteroids drop ore, which cannot be collected yet.
 
 ## Test
 

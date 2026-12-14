@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRockets, launchRocket, updateRockets } from '../js/game/rocket.js';
+import { createOre } from '../js/game/ore.js';
 import { quarterAt } from '../js/game/collision.js';
 import { createAsteroids, spawnAsteroid } from '../js/game/asteroid.js';
 import { Random } from '../js/game/random.js';
@@ -33,7 +34,7 @@ function fly({ ship, laser, rockets, asteroids }) {
   const rocket = launchRocket(rockets, ship, laser);
   const path = [];
   for (let i = 0; i < 100 && !rocket.exploded; i++) {
-    updateRockets(rockets, asteroids);
+    updateRockets(rockets, asteroids, createOre());
     path.push([rocket.x, rocket.y]);
   }
   assert.ok(rocket.exploded);
@@ -117,12 +118,12 @@ test('no mark, no rocket, and only as many as the pool holds', () => {
 test('moving the ship or the mark does not change the path, and the rocket is freed', () => {
   const scene = setUp(200, 80);
   const rocket = launchRocket(scene.rockets, scene.ship, scene.laser);
-  updateRockets(scene.rockets, scene.asteroids);
+  updateRockets(scene.rockets, scene.asteroids, createOre());
   scene.ship.set16(s.SHIP_Y, 0);
   scene.laser.set8(s.LASER_Y, 10);
-  for (let i = 0; i < 100 && !rocket.exploded; i++) updateRockets(scene.rockets, scene.asteroids);
+  for (let i = 0; i < 100 && !rocket.exploded; i++) updateRockets(scene.rockets, scene.asteroids, createOre());
   assert.deepEqual([rocket.x, rocket.y], [200, 80]);
-  updateRockets(scene.rockets, scene.asteroids);
+  updateRockets(scene.rockets, scene.asteroids, createOre());
   assert.equal(scene.rockets.activeCount(), 0);
 });
 

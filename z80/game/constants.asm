@@ -37,6 +37,11 @@ QUARTER_CENTRE_DISTANCE EQU 9   ; what a blast reaches
 
 EXPLOSION_UPDATES   EQU 4       ; how long the ring takes to reach the blast radius
 
+; Loose ore
+ORE_LIFETIME        EQU 250     ; updates before a piece disappears, at most 255
+ORE_RADIUS          EQU 2
+ORE_DRIFT_SHIFT     EQU 2
+
 ; Pool sizes
 MAX_ASTEROIDS       EQU 8
 MAX_ROCKETS         EQU 4

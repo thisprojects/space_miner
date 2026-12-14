@@ -208,6 +208,20 @@ export const EXPLOSION_RINGS = new Int8Array([
   -12, 0, -11, -5, -8, -8, -5, -11,
 ]);
 
+// the dots of each ore type, as x, y pairs
+export const ORE_TYPES = 4;
+export const ORE_DOTS = 8;
+export const ORE_SHAPE = new Int8Array([
+  0, -2, -1, -1, 1, -1, -2, 0,
+  2, 0, -1, 1, 1, 1, 0, 2,
+  -1, -1, 0, -1, 1, -1, -1, 0,
+  1, 0, -1, 1, 0, 1, 1, 1,
+  -2, -2, 2, -2, -1, -1, 1, -1,
+  -1, 1, 1, 1, -2, 2, 2, 2,
+  0, -2, -1, 0, 1, 0, -2, 2,
+  -1, 2, 0, 2, 1, 2, 2, 2,
+]);
+
 // by |dy| * 16 + |dx| from an asteroid: -1 if outside it, else the angle 0-8 from vertical
 export const HIT_TABLE = new Int8Array([
   0, 8, 8, 8, 8, 8, 8, 8,

@@ -64,6 +64,16 @@ export const EXPLOSION_Y = 2;
 export const EXPLOSION_AGE = 3; // updates shown so far: which ring to draw
 export const EXPLOSION_SIZE = 8;
 
+// A loose piece of ore
+export const ORE_FLAGS = REC_FLAGS;
+export const ORE_X = MOVE_X;
+export const ORE_Y = MOVE_Y;
+export const ORE_DX = MOVE_DX;
+export const ORE_DY = MOVE_DY;
+export const ORE_TYPE = 9; // 0-3
+export const ORE_TIMER = 10; // updates left
+export const ORE_SIZE = 16;
+
 export class Struct {
   constructor(bytes, base) {
     this.bytes = bytes;

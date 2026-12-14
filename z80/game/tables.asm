@@ -200,6 +200,19 @@ EXPLOSION_RINGS:
         DEFB 0, 12, -5, 11, -8, 8, -11, 5
         DEFB -12, 0, -11, -5, -8, -8, -5, -11
 
+; the dots of each ore type, as x, y pairs
+ORE_TYPES EQU 4
+ORE_DOTS EQU 8
+ORE_SHAPE:
+        DEFB 0, -2, -1, -1, 1, -1, -2, 0
+        DEFB 2, 0, -1, 1, 1, 1, 0, 2
+        DEFB -1, -1, 0, -1, 1, -1, -1, 0
+        DEFB 1, 0, -1, 1, 0, 1, 1, 1
+        DEFB -2, -2, 2, -2, -1, -1, 1, -1
+        DEFB -1, 1, 1, 1, -2, 2, 2, 2
+        DEFB 0, -2, -1, 0, 1, 0, -2, 2
+        DEFB -1, 2, 0, 2, 1, 2, 2, 2
+
 ; by |dy| * 16 + |dx| from an asteroid: -1 if outside it, else the angle 0-8 from vertical
 HIT_TABLE:
         DEFB 0, 8, 8, 8, 8, 8, 8, 8
