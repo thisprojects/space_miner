@@ -127,16 +127,20 @@ test('ship_reset gives the same record as JavaScript', { skip }, async () => {
 // The loop of main.asm: it must take two frames an update, which is 25 a second.
 test('flying runs at 25 updates a second', { skip }, async (t) => {
   const [[frames]] = await runZ80([{
-    code: `        LOCAL again, over, craft, keys
+    code: `        LOCAL again, over, craft, keys, shown, held
         jp over
 craft:  DEFS ${s.SHIP_SIZE}
 keys:   DEFS 2
+shown:  DEFS ${s.STATS_SIZE}
+held:   DEFS ${s.CARGO_SIZE}
 over:
         call screen_init
         call input_init
         ld ix, craft
         call ship_reset
-        call screen_swap
+        ld hl, shown
+        call stats_reset
+        call panel_reset
         ld a, (screen_ticks)
         ld (H_SCRATCH), a
         ld b, 100
@@ -149,9 +153,15 @@ again:  push bc
         ld hl, keys
         xor a
         call ship_update
+        ld ix, craft
+        ld hl, shown
+        call game_show_ship
         call screen_erase
         ld ix, craft
         call render_ship
+        ld hl, shown
+        ld de, held
+        call panel_update
         call screen_swap
         pop bc
         djnz again
@@ -162,7 +172,8 @@ again:  push bc
     result: ['H_SCRATCH', 1],
   }], {
     includes: [...includes, 'platform/screen.asm', 'platform/line.asm', 'platform/render.asm',
-      'platform/input.asm'],
+      'platform/input.asm', 'platform/text.asm', 'platform/font.asm', 'platform/panel.asm',
+      'game/bcd.asm', 'game/level.asm', 'game/stats.asm', 'game/game.asm'],
   });
   t.diagnostic(`100 updates took ${frames} frames`);
   assert.equal(frames, 200);

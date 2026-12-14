@@ -1,5 +1,4 @@
 ; The player's ship: turning, thrust, drag, speed limit and wrapping, as js/game/ship.js.
-; Damage and relaunch are not ported yet.
 ; Needs constants.asm, structs.asm, input.asm, motion.asm and tables.asm.
 
 ; IX = a ship record: at rest in the middle of the playfield, pointing up, with a full tank
@@ -19,6 +18,53 @@ ship_reset:
         ld (ix + SHIP_FUEL), FUEL_MAX & 0xFF
         ld (ix + SHIP_FUEL + 1), FUEL_MAX / 256
         ld (ix + SHIP_HULL), HULL_MAX
+        ret
+
+; IX = a ship record. Back out from the mothership: at rest in the middle, with the same
+; fuel and hull. Changes AF, BC, DE and HL.
+ship_relaunch:
+        ld l, (ix + SHIP_FUEL)
+        ld h, (ix + SHIP_FUEL + 1)
+        push hl
+        ld a, (ix + SHIP_HULL)
+        push af
+        call ship_reset
+        pop af
+        ld (ix + SHIP_HULL), a
+        pop hl
+        ld (ix + SHIP_FUEL), l
+        ld (ix + SHIP_FUEL + 1), h
+        ret
+
+; IX = a ship record. Takes A away from the hull. With none left the ship is destroyed: no
+; longer active. Changes AF and B.
+ship_damage:
+        PROC
+        LOCAL gone
+        ld b, a
+        ld a, (ix + SHIP_HULL)
+        sub b
+        jr c, gone
+        jr z, gone
+        ld (ix + SHIP_HULL), a
+        ret
+gone:
+        ld (ix + SHIP_HULL), 0
+        ld (ix + SHIP_FLAGS), 0
+        ret
+        ENDP
+
+; IX = a ship record. Returns A = the tank as a panel bar, rounded up so that it is empty
+; only when the fuel is. Changes F, B, DE and HL.
+ship_fuel_bar:
+        ld l, (ix + SHIP_FUEL)
+        ld h, (ix + SHIP_FUEL + 1)
+        ld de, 0 + (1 << FUEL_BAR_SHIFT) - 1     ; written so for pasmo
+        add hl, de
+        ex de, hl
+        ld b, FUEL_BAR_SHIFT
+        call motion_shift_down
+        ld a, e
         ret
 
 ; One update. IX = a ship record, HL = an input record, A = not 0 while the laser is on: the

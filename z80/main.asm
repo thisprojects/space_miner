@@ -1,7 +1,7 @@
 ; Space Miner for the ZX Spectrum 128. Build with: node tools/build-spectrum.js
 ;
-; So far: fly the ship (W, A and D) among the stars. A letter shows for each game key held,
-; to check the keyboard: W S A D, + for Space, L R M.
+; So far: fly the ship (W, A and D) among the stars, with the status panel below. Thrust
+; uses fuel. There is nothing yet to mine or to crash into.
 
         INCLUDE "game/constants.asm"
         INCLUDE "game/structs.asm"
@@ -19,48 +19,31 @@ start:
         call input_init
         ld ix, ship
         call ship_reset
+        ld hl, stats
+        call stats_reset
+        call panel_reset                ; colours and labels, into both screens
 
 ; One update: read, update, erase, draw, swap.
 frame:
         ld hl, input
         call input_read
-        ld hl, FUEL_MAX                 ; never runs out until the panel can show it
-        ld (ship + SHIP_FUEL), hl
         ld ix, ship
         ld hl, input
         xor a                           ; no laser yet
         call ship_update
+        ld ix, ship
+        ld hl, stats
+        call game_show_ship
         call screen_erase
         call draw_stars                 ; again, as erasing may clear them
-        call show_keys                  ; before the ship, as text replaces what was there
         ld ix, ship
-        call render_ship
+        bit 0, (ix + SHIP_FLAGS)
+        call nz, render_ship
+        ld hl, stats
+        ld de, cargo
+        call panel_update
         call screen_swap                ; waits for the end of the update
         jr frame
-
-show_keys:
-        ld hl, input
-        call input_read
-        ld a, (input + INPUT_HELD)
-        ld d, a                         ; the actions, lowest bit first
-        ld hl, key_letters
-        ld bc, 2 * 256 + 12             ; row 2, column 12
-next_key:
-        ld a, ' '
-        rr d
-        jr nc, key_up
-        ld a, (hl)
-key_up:
-        call text_char
-        inc hl
-        inc c
-        ld a, c
-        cp 12 + 8
-        jr nz, next_key
-        ret
-
-input:          DEFS INPUT_SIZE
-key_letters:    DEFB "WSAD+LRM"         ; in the order of the action bits
 
 draw_stars:
         ld hl, stars
@@ -79,6 +62,9 @@ next_star:
         ret
 
 ship:           DEFS SHIP_SIZE
+input:          DEFS INPUT_SIZE
+stats:          DEFS STATS_SIZE
+cargo:          DEFS CARGO_SIZE
 stars:                                  ; x, y
         DEFB 12, 6, 200, 14, 90, 30, 150, 50, 30, 100, 230, 120, 110, 140, 60, 155
 STAR_COUNT      EQU 8
@@ -95,6 +81,8 @@ STAR_COUNT      EQU 8
         INCLUDE "game/random.asm"
         INCLUDE "game/motion.asm"
         INCLUDE "game/ship.asm"
+        INCLUDE "game/stats.asm"
+        INCLUDE "game/game.asm"
         INCLUDE "game/bcd.asm"
         INCLUDE "game/tables.asm"
 

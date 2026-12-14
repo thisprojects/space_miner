@@ -14,8 +14,8 @@ open -a Fuse build/space_miner.tap
 
 The build writes `build/space_miner.tap`, with a `.bin` and a symbol file beside it. In Fuse,
 choose the Spectrum 128K or +2 and load the tape (from the 128 menu, Tape Loader). You
-should see the ship among a few stars. **A** and **D** turn it and **W** thrusts. Holding a
-game key shows its letter near the top: `W S A D`, `+` for Space, `L R M`.
+should see the ship among a few stars, with the status panel below. **A** and **D** turn it
+and **W** thrusts, which uses fuel. There is no refuelling yet: reload the tape.
 
 **If A does nothing**, Fuse is using it for its keyboard joystick, whose "down" key is A and
 "fire" is Space by default. Set the keyboard joystick's output to None in Fuse's joystick
@@ -74,7 +74,8 @@ and records are held in bank 7, above its screen, so do not page it out in a tes
 The loader collects results, writes them to the screen as pixels with a checksum, and the
 harness decodes a screenshot of the Fuse window. A run that reports "did not finish" may
 have finished and been misread: if the window is not a whole multiple of 320x240, Fuse
-smooths the picture, and the harness relies on a darkness threshold to see through it.
+smooths the picture, and the harness tries several ways of reading it until the checksum
+agrees.
 
 ### Comparing with JavaScript
 
@@ -277,16 +278,20 @@ browser catches those.
 
 ## Ship
 
-`z80/game/ship.asm` behaves as `js/game/ship.js`. Damage and relaunch are not ported yet.
+`z80/game/ship.asm` behaves as `js/game/ship.js`.
 
 | Routine | Takes | Does |
 |---|---|---|
 | `ship_reset` | `IX` a ship record | at rest in the middle, full tank and hull |
 | `ship_update` | `IX` ship, `HL` input, `A` not 0 with the laser on | one update |
+| `ship_damage` | `IX` ship, `A` amount | takes hull; at none the ship is destroyed |
+| `ship_relaunch` | `IX` ship | back to the middle, same fuel and hull |
+| `ship_fuel_bar` | `IX` ship | `A` the tank as a panel bar, 0-80 |
+| `stats_reset` | `HL` stats | the values of a new game |
+| `game_show_ship` | `IX` ship, `HL` stats | copies fuel and hull for the panel |
 
 The loop in `z80/main.asm` reads the keys, updates, erases, draws and swaps. A test runs it
-for 100 updates and finds they take 200 frames: 25 updates a second. The tank is kept full
-until the panel is wired in.
+for 100 updates, panel included, and finds they take 200 frames: 25 updates a second.
 
 ## Erasing
 

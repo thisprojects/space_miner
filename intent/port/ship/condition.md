@@ -1,6 +1,6 @@
 # Fuel and hull
 
-Status: draft
+Status: done
 Depends on: movement, display (panel)
 Estimated size: 200 lines
 
@@ -16,8 +16,8 @@ Thrust uses fuel and the ship can be damaged and relaunched.
 A 16-bit count and a byte.
 
 ## Acceptance criteria
-- [ ] The routine leaves the same record bytes as JavaScript.
-- [ ] The panel bars follow fuel and hull.
+- [x] The routine leaves the same record bytes as JavaScript.
+- [x] The panel bars follow fuel and hull.
 
 ## Tests
 Empty tank, last point of hull, relaunch.
