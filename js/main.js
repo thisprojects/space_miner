@@ -8,6 +8,8 @@ import { Clock } from './platform/clock.js';
 import { Screen, attribute, BLACK, RED, GREEN, CYAN, YELLOW } from './platform/screen.js';
 import { toRGBA } from './platform/pixels.js';
 import { drawShape } from './platform/line.js';
+import { Keyboard, KEY_ACTIONS } from './platform/input.js';
+import { Input } from './game/input.js';
 
 const canvas = document.getElementById('screen');
 canvas.width = SCREEN_WIDTH;
@@ -61,11 +63,14 @@ function drawTestPattern() {
   }
 }
 
+const keyboard = new Keyboard();
+const input = new Input();
 let updates = 0;
 
 // One game update. Returns true if it went over budget.
 function update() {
   updates++;
+  keyboard.read(input);
   screen.resetCounts();
   drawTestPattern();
   screen.swap();
@@ -76,20 +81,34 @@ function update() {
 const clock = new Clock(update);
 const status = document.getElementById('status');
 
-// Development keys, kept clear of the game's W A S D, Space, L, R and M.
+// Game keys go to the keyboard. P, full stop and O are development keys.
 addEventListener('keydown', (event) => {
+  if (event.ctrlKey || event.metaKey || event.altKey) return; // leave browser shortcuts alone
+  if (keyboard.keyDown(event.code)) {
+    event.preventDefault(); // Space would scroll the page
+    return;
+  }
   if (event.repeat) return;
   if (event.code === 'KeyP') clock.togglePause();
   if (event.code === 'Period') clock.step();
   if (event.code === 'KeyO') shownHexagons = shownHexagons === 2 ? hexagons.length : 2;
 });
 
+addEventListener('keyup', (event) => keyboard.keyUp(event.code));
+addEventListener('blur', () => keyboard.releaseAll());
+
+// The keys behind the actions held in the last update, to show that input is arriving.
+const heldKeys = () => Object.entries(KEY_ACTIONS)
+  .filter(([, action]) => input.isHeld(action))
+  .map(([code]) => code.replace('Key', ''))
+  .join(' ');
+
 function frame(now) {
   clock.tick(now);
   const paused = clock.paused ? ' PAUSED' : '';
   const overrun = clock.overrun ? ' OVER BUDGET' : '';
   status.textContent = `update ${updates}, line pixels ${screen.linePixels}/${LINE_PIXEL_LIMIT}, `
-    + `bytes cleared ${screen.bytesCleared}, objects ${shownHexagons}${paused}${overrun}`;
+    + `bytes cleared ${screen.bytesCleared}, objects ${shownHexagons}, keys ${heldKeys() || '-'}${paused}${overrun}`;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

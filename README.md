@@ -13,7 +13,7 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000>. For now the page shows a test pattern (stars, two drifting hexagons and a coloured panel) and an update
 counter. P pauses, and full stop
-steps one update.
+steps one update. The game keys show there too.
 
 ## Test
 

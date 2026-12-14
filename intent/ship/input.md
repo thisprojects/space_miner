@@ -1,6 +1,6 @@
 # Keyboard input
 
-Status: draft
+Status: done
 Depends on: foundation (game loop)
 Estimated size: 150 lines
 
@@ -29,9 +29,9 @@ The input byte is read once per update. On the Spectrum it comes from the keyboa
 The prototype's pause and step keys must not clash with these.
 
 ## Acceptance criteria
-- [ ] A held key stays set; a new press is reported once.
-- [ ] A tap shorter than one update is not lost.
-- [ ] Game logic sees only the input byte.
+- [x] A held key stays set; a new press is reported once.
+- [x] A tap shorter than one update is not lost.
+- [x] Game logic sees only the input byte.
 
 ## Tests
 Held, pressed and tapped keys, several at once.
