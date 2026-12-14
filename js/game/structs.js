@@ -87,6 +87,7 @@ export const STATS_CREDITS = 0; // 4 digits
 export const STATS_LEVEL = 2; // 2 digits
 export const STATS_FUEL = 3; // 0 to BAR_STEPS
 export const STATS_HULL = 4; // 0 to BAR_STEPS
+export const STATS_DIFFICULTY = 5; // levels completed, up to DIFFICULTY_MAX
 export const STATS_DELIVERED = 6; // 4 digits for each ore type
 export const STATS_REQUIRED = 14; // the same
 export const STATS_SIZE = 24;

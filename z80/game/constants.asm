@@ -58,6 +58,14 @@ SAFE_UPDATES        EQU 25      ; after a collision
 
 GAME_OVER_DELAY     EQU 50      ; updates before the game over screen
 
+; Levels
+ORE_REQUIRED_MIN    EQU 2       ; of each type at level 1
+ORE_REQUIRED_SPREAD EQU 3       ; a mask
+DIFFICULTY_MAX      EQU 15
+WAVE_SIZE_MIN       EQU 2
+WAVE_SIZE_MAX       EQU 3       ; set by the Spectrum timing
+SPEED_STEPS_MAX     EQU 3       ; each adds a quarter to asteroid speed
+
 ; Pool sizes
 MAX_ASTEROIDS       EQU 8
 MAX_ROCKETS         EQU 4

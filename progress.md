@@ -1,13 +1,13 @@
 # Progress
 
-As of 2026-12-14, after game states and game over. `CLAUDE.md` holds the rules and decisions,
+As of 2026-12-14, after level requirements. `CLAUDE.md` holds the rules and decisions,
 and `intent/intent.md` the build order. Each intent file has its own `Status:` line.
 
 ## Picking up
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 166 tests passed
+node --test                   # 173 tests passed
 npm run test:spectrum         # 16 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
@@ -35,21 +35,22 @@ timed; no game logic is ported.
 | `asteroids/` | shapes, movement, drawing, damage |
 | `weapons/` | targeting, rockets, blast, explosions |
 | `ore/` | pieces (shapes still to be checked by eye), collection |
-| `game-flow/` | states, game over |
+| `game-flow/` | states, game over, level requirements |
 
 `spectrum/screen.md` is in progress: it needs an eye check for tearing or flicker
 (`open -a Fuse build/space_miner.tap`).
 
 ## Next
 
-1. `game-flow/`: level requirements, waves, mothership return. The game is then playable,
+1. `game-flow/`: waves, mothership return. The game is then playable,
    apart from refuelling and repair in the mothership menu.
 2. Rocket types, modules, the mothership shop, sound, the rest of the Spectrum port, C64.
 
 ## Things to know first
 
-- **Panel values.** Credits, level, delivered and required are in `Stats`
-  (`js/game/stats.js`), waiting for the features that change them.
+- **Panel values.** Credits, level and delivered are in `Stats`
+  (`js/game/stats.js`), waiting for the mothership return. `js/game/level.js` has `deliver`,
+  `levelComplete`, `nextLevel`, and `waveSize` and `speedSteps` for waves.
 - **Not on the Z80 yet.** `plotDot` (dots erased without boxes) and everything in
   `js/game/`.
 - **Budget.** At most 500 line pixels per update and 3 asteroids to a wave. The timing

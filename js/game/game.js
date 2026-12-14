@@ -11,6 +11,7 @@ import { createRockets, launchRocket, updateRockets, blastRockets } from './rock
 import { createExplosions, updateExplosions, startExplosions, explodeAt } from './explosion.js';
 import { createOre, updateOre, collectOre, Cargo } from './ore.js';
 import { collideShip, blastShip } from './damage.js';
+import { startLevel } from './level.js';
 
 // Temporary until waves are built: where the first three asteroids start, x, y pairs.
 const START_POSITIONS = new Uint8Array([40, 30, 216, 30, 40, 130]);
@@ -55,6 +56,7 @@ export class Game {
     } else if (input.wasPressed(ACTION_FIRE)) {
       if (current === STATE_TITLE) {
         this.start();
+        startLevel(this.stats, this.random);
         this.state.change(STATE_PLAYING);
       } else if (current === STATE_OVER) {
         this.state.change(STATE_TITLE);

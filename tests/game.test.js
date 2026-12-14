@@ -38,6 +38,14 @@ test('the game is over a short while after the ship is destroyed', () => {
   assert.equal(game.state.current, STATE_OVER);
 });
 
+test('starting a game asks for ore of each type', () => {
+  const game = newGame();
+  game.update(SPACE);
+  for (let type = 0; type < 4; type++) {
+    assert.ok(game.stats.u16(s.STATS_REQUIRED + type * 2) >= 2);
+  }
+});
+
 test('a new game starts with everything reset', () => {
   const game = newGame();
   game.update(SPACE);

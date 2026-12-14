@@ -10,6 +10,7 @@ import { SIN_TABLE, QUARTER_CENTRE, ORE_TYPES } from './tables.js';
 import { Pool } from './pool.js';
 import { move, shiftDown } from './motion.js';
 import { inBlast, near } from './collision.js';
+import { nextDigits } from './bcd.js';
 
 const ANGLE_MASK = ANGLE_STEPS - 1;
 const QUARTER_TURN = ANGLE_STEPS >> 2;
@@ -93,15 +94,10 @@ export class Cargo extends Struct {
     return this.u16(CARGO_COUNTS + (type << 1));
   }
 
-  // One more of a type, stopping at 9999. The Z80 does this with ADD and DAA.
+  // One more of a type, stopping at 9999.
   add(type) {
-    let count = this.digits(type);
-    if (count === MOST_CARRIED) return;
-    count += 1;
-    if ((count & 0x000f) > 9) count += 0x0006;
-    if ((count & 0x00f0) > 0x0090) count += 0x0060;
-    if ((count & 0x0f00) > 0x0900) count += 0x0600;
-    this.set16(CARGO_COUNTS + (type << 1), count);
+    const count = this.digits(type);
+    if (count !== MOST_CARRIED) this.set16(CARGO_COUNTS + (type << 1), nextDigits(count));
   }
 
   // Everything carried is lost, as when the ship is destroyed.

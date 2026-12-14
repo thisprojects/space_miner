@@ -1,0 +1,61 @@
+// What each level asks for, what has been delivered towards it, and how hard it is.
+import {
+  STATS_LEVEL, STATS_DIFFICULTY, STATS_DELIVERED, STATS_REQUIRED,
+} from './structs.js';
+import {
+  ORE_REQUIRED_MIN, ORE_REQUIRED_SPREAD, DIFFICULTY_MAX, WAVE_SIZE_MIN, WAVE_SIZE_MAX,
+  SPEED_STEPS_MAX,
+} from './constants.js';
+import { ORE_TYPES } from './tables.js';
+import { nextDigits } from './bcd.js';
+
+const LAST_LEVEL = 0x99; // the panel has two digits
+const MOST_DELIVERED = 0x9999;
+
+// Chooses a random amount of each ore type, with nothing yet delivered.
+export function startLevel(stats, random) {
+  const least = ORE_REQUIRED_MIN + stats.u8(STATS_DIFFICULTY);
+  for (let type = 0; type < ORE_TYPES; type++) {
+    const amount = least + (random.next16() & ORE_REQUIRED_SPREAD);
+    let digits = 0;
+    for (let i = 0; i < amount; i++) digits = nextDigits(digits);
+    stats.set16(STATS_REQUIRED + (type << 1), digits);
+    stats.set16(STATS_DELIVERED + (type << 1), 0);
+  }
+}
+
+// One piece delivered, whether or not the level still needs it.
+export function deliver(stats, type) {
+  const at = STATS_DELIVERED + (type << 1);
+  const count = stats.u16(at);
+  if (count !== MOST_DELIVERED) stats.set16(at, nextDigits(count));
+}
+
+// Decimal digits compare in the same order as the numbers they stand for.
+export function levelComplete(stats) {
+  for (let type = 0; type < ORE_TYPES; type++) {
+    const offset = type << 1;
+    if (stats.u16(STATS_DELIVERED + offset) < stats.u16(STATS_REQUIRED + offset)) return false;
+  }
+  return true;
+}
+
+export function nextLevel(stats, random) {
+  const level = stats.u8(STATS_LEVEL);
+  if (level !== LAST_LEVEL) stats.set8(STATS_LEVEL, nextDigits(level));
+  const step = stats.u8(STATS_DIFFICULTY);
+  if (step !== DIFFICULTY_MAX) stats.set8(STATS_DIFFICULTY, step + 1);
+  startLevel(stats, random);
+}
+
+// Asteroids in each wave: one more every second level.
+export function waveSize(stats) {
+  const size = WAVE_SIZE_MIN + (stats.u8(STATS_DIFFICULTY) >> 1);
+  return size < WAVE_SIZE_MAX ? size : WAVE_SIZE_MAX;
+}
+
+// Quarters to add to the speed of new asteroids: one more every fourth level.
+export function speedSteps(stats) {
+  const steps = stats.u8(STATS_DIFFICULTY) >> 2;
+  return steps < SPEED_STEPS_MAX ? steps : SPEED_STEPS_MAX;
+}

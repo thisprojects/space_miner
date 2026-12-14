@@ -57,6 +57,14 @@ export const SAFE_UPDATES = 25; // after a collision, no other for this long
 
 export const GAME_OVER_DELAY = 50; // updates the wreck is shown before the game over screen
 
+// Levels. Difficulty rises by one step each level, up to DIFFICULTY_MAX.
+export const ORE_REQUIRED_MIN = 2; // of each type at level 1, and one more each step
+export const ORE_REQUIRED_SPREAD = 3; // a mask: up to this many more, at random
+export const DIFFICULTY_MAX = 15;
+export const WAVE_SIZE_MIN = 2; // asteroids in a wave at level 1
+export const WAVE_SIZE_MAX = 3; // set by the Spectrum timing
+export const SPEED_STEPS_MAX = 3; // each adds a quarter to the speed of new asteroids
+
 // Pool sizes
 export const MAX_ASTEROIDS = 8;
 export const MAX_ROCKETS = 4;

@@ -1,6 +1,6 @@
 # Level requirements
 
-Status: draft
+Status: done
 Depends on: foundation (random numbers)
 Estimated size: 250 lines
 
@@ -18,8 +18,8 @@ tunable constants. Ore types are random, so waves keep arriving until the level 
 complete, or it could become impossible.
 
 ## Acceptance criteria
-- [ ] The same seed gives the same requirements.
-- [ ] Every level can be completed.
+- [x] The same seed gives the same requirements.
+- [x] Every level can be completed.
 
 ## Tests
 Range limits, determinism, difficulty at each level.
@@ -27,5 +27,6 @@ Range limits, determinism, difficulty at each level.
 ## Documentation
 Constants and how to tune them, in `docs/game-flow.md`.
 
-## Open questions
-How fast each value grows, and where it stops.
+## Decisions
+Difficulty rises one step per level and stops at level 16. The rules and constants are in
+`docs/game-flow.md`.
