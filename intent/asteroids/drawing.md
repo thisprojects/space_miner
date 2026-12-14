@@ -13,17 +13,18 @@ Draw each asteroid so that its joined sections look like one rock.
 - Out: filling, dotted seams.
 
 ## Target hardware
-Estimated line pixels per asteroid (to be measured):
+Line pixels per asteroid, from the generated shapes (a quarter edge is about 27, a cut edge
+12 to 17 depending on angle):
 
 | Sections | Pixels |
 |---|---|
-| 4 | 90 |
-| 3 | 105 |
-| 2 adjacent | 80 |
-| 1 | 55 |
+| 4 | 106 |
+| 3 | 110 |
+| 2 adjacent | 83 |
+| 1 | 56 |
 
-A damaged asteroid with three sections costs more than a whole one. Five of them come to
-about 525 pixels, close to the 600 limit once the ship is added.
+A damaged asteroid with three sections costs a little more than a whole one. Four of them
+come to about 440 pixels, or about 485 with the ship.
 
 ## Acceptance criteria
 - [ ] A full asteroid has no internal lines.

@@ -21,6 +21,16 @@ function rotate([x, y], angle) {
   return [round(x * cos - y * sin), round(x * sin + y * cos)];
 }
 
+// Asteroids are four quarters around a centre. These are the jagged edges of the quarter
+// running clockwise from straight up to straight right. All start and end 16 pixels out, so
+// any quarter fits any other. The straight cut edges to the centre are not stored.
+const QUARTER_OUTLINES = [
+  [[0, -16], [5, -12], [11, -11], [11, -5], [16, 0]],
+  [[0, -16], [6, -15], [9, -9], [14, -6], [16, 0]],
+  [[0, -16], [4, -11], [10, -10], [15, -6], [16, 0]],
+  [[0, -16], [6, -14], [8, -8], [13, -5], [16, 0]],
+];
+
 // Every table holds signed bytes. Add new tables to this list. `scalars` are single values
 // that go with a table.
 export const TABLES = [
@@ -36,6 +46,17 @@ export const TABLES = [
     scalars: { SHIP_SHAPE_VERTICES: SHIP_OUTLINE.length },
     values: Array.from({ length: ANGLE_STEPS }, (_, angle) =>
       SHIP_OUTLINE.flatMap((point) => rotate(point, angle))).flat(),
+  },
+  {
+    name: 'ASTEROID_SHAPE',
+    comment: 'asteroid quarter edges: each outline at each angle step, as x, y pairs',
+    scalars: {
+      ASTEROID_OUTLINES: QUARTER_OUTLINES.length,
+      ASTEROID_VERTICES: QUARTER_OUTLINES[0].length,
+    },
+    values: QUARTER_OUTLINES.flatMap((outline) =>
+      Array.from({ length: ANGLE_STEPS }, (_, angle) =>
+        outline.flatMap((point) => rotate(point, angle))).flat()),
   },
 ];
 

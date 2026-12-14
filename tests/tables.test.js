@@ -17,7 +17,8 @@ test('JavaScript and Z80 hold the same values', () => {
     .split('\n')
     .filter((line) => line.trim().startsWith('DEFB'))
     .flatMap((line) => line.trim().slice(4).split(',').map(Number));
-  assert.deepEqual(z80, [...SIN_TABLE, ...SHIP_SHAPE]);
+  assert.deepEqual(z80, TABLES.flatMap((table) => table.values));
+  assert.deepEqual([...SIN_TABLE], TABLES[0].values);
 });
 
 test('sine table has the expected symmetry', () => {
