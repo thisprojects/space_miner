@@ -41,3 +41,21 @@ const ore = new Pool(Ore, MAX_ORE, ORE_SIZE);
 ```
 
 The Z80 tree will use the same names as `EQU` offsets when it is started.
+
+## Random numbers
+
+`Random` (`js/game/random.js`) is a 16-bit xorshift with 2 bytes of state. Each step is:
+
+```
+x ^= x << 7
+x ^= x >> 9
+x ^= x << 8
+```
+
+`next16()` returns 1 to 65535 and repeats after 65535 calls. It never returns 0, so a
+masked result is very slightly less likely to be zero. A seed of 0 is replaced by 1.
+
+### Choosing the seed
+
+Add `?seed=1234` (0 to 65535) to the page address. Without it a seed is taken from the
+clock. The page shows the seed in use, so a game can be repeated.

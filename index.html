@@ -6,12 +6,16 @@
   <link rel="icon" href="data:,">
   <style>
     body { margin: 0; background: #222; display: flex; justify-content: center; }
+    p { color: #aaa; font-family: monospace; }
     canvas { width: 768px; height: 576px; margin-top: 16px; background: #000;
              image-rendering: pixelated; }
   </style>
 </head>
 <body>
-  <canvas id="screen"></canvas>
+  <main>
+    <canvas id="screen"></canvas>
+    <p id="seed"></p>
+  </main>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

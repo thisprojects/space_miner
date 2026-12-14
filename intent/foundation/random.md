@@ -1,6 +1,6 @@
 # Random numbers and seed control
 
-Status: draft
+Status: done
 Depends on: project-setup
 Estimated size: 150 lines
 
@@ -15,8 +15,8 @@ A repeatable 16-bit generator, with a seed the developer can choose.
 Shifts and XOR only (a 16-bit xorshift is the proposal). State is 2 bytes.
 
 ## Acceptance criteria
-- [ ] The same seed gives the same sequence.
-- [ ] A zero seed is replaced, so the generator cannot stick.
+- [x] The same seed gives the same sequence.
+- [x] A zero seed is replaced, so the generator cannot stick.
 
 ## Tests
 Fixed expected values, to compare with Z80 later; full period.
