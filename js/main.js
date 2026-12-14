@@ -5,6 +5,7 @@ import { seedFromQuery } from './platform/seed.js';
 import { Clock } from './platform/clock.js';
 import { Screen, attribute, BLACK, RED, GREEN, CYAN, YELLOW } from './platform/screen.js';
 import { toRGBA } from './platform/pixels.js';
+import { drawShape } from './platform/line.js';
 
 const canvas = document.getElementById('screen');
 canvas.width = SCREEN_WIDTH;
@@ -25,11 +26,14 @@ function show() {
   context.putImageData(image, 0, 0);
 }
 
-// Temporary test pattern until there is something to draw: random stars in the playfield
-// and four colours in the panel. It is drawn into both buffers.
+// Temporary test pattern until there are game objects: random stars, two hexagons that
+// cross the screen edges, and four colours in the panel. It is drawn into both buffers.
+const hexagon = new Int8Array([16, 0, 8, 14, -8, 14, -16, 0, -8, -14, 8, -14, 16, 0]);
 const stars = Array.from({ length: 40 }, () => [random.next16() & 0xff, random.next16() & 0x7f]);
 for (let buffer = 0; buffer < 2; buffer++) {
   for (const [x, y] of stars) screen.plot(x, y);
+  drawShape(screen, 0, 60, hexagon, 0, 7);
+  drawShape(screen, 160, 156, hexagon, 0, 7);
   [RED, GREEN, CYAN, YELLOW].forEach((colour, row) => {
     for (let column = 0; column < 32; column++) {
       screen.setPanelColour(column, row, attribute(BLACK, colour));

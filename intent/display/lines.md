@@ -1,6 +1,6 @@
 # Line drawing
 
-Status: draft
+Status: done
 Depends on: framebuffer
 Estimated size: 300 lines
 
@@ -18,9 +18,9 @@ This is the most time-critical routine in the game and sets the real pixel budge
 timing it in Z80 early is worthwhile (`spectrum/`).
 
 ## Acceptance criteria
-- [ ] Lines in all directions include both end points.
-- [ ] A shape crossing an edge continues on the opposite side.
-- [ ] Nothing is ever drawn in the panel.
+- [x] Lines in all directions include both end points.
+- [x] A shape crossing an edge continues on the opposite side.
+- [x] Nothing is ever drawn in the panel.
 
 ## Tests
 Exact pixels for each octant, single points, wrapping on all four edges.
