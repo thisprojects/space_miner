@@ -88,6 +88,8 @@ STAR_COUNT      EQU 8
         INCLUDE "platform/render.asm"
         INCLUDE "platform/text.asm"
         INCLUDE "platform/font.asm"
+        INCLUDE "platform/panel.asm"
+        INCLUDE "game/level.asm"
         INCLUDE "game/pool.asm"
         INCLUDE "game/random.asm"
         INCLUDE "game/motion.asm"

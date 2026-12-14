@@ -236,6 +236,20 @@ ship cannot thrust, but asteroids are still moving and drawn. It has not been op
 
 Its speed has not been measured: text is drawn only when something changes.
 
+## Status panel
+
+`z80/platform/panel.asm` shows the same panel as `js/platform/panel.js`. It uses
+`level_still_needed` from `z80/game/level.asm` for the ore row.
+
+| Routine | Takes | Does |
+|---|---|---|
+| `panel_reset` | | colours and labels into both screens; call once |
+| `panel_update` | `HL` stats, `DE` cargo | redraws changed fields; `A` how many |
+| `level_still_needed` | `HL` stats, `DE` cargo, `A` ore type | `HL` digits still to collect |
+
+An update in which nothing changes is about 7,500 T-states, 5% of an update, measured in
+Fuse. Most of it is likely the four ore counts, which are worked out again each time.
+
 ## Erasing
 
 In `z80/platform/screen.asm`, as `js/platform/screen.js`: each screen has a list of 48

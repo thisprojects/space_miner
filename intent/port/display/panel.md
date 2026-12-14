@@ -1,6 +1,6 @@
 # The status panel
 
-Status: draft
+Status: done
 Depends on: text, foundation (maths)
 Estimated size: 300 lines
 
@@ -17,9 +17,9 @@ collected.
 Each screen remembers what it shows. Comparing 9 fields must be cheap when nothing changes.
 
 ## Acceptance criteria
-- [ ] The panel matches JavaScript, colours included.
-- [ ] An ore count is required less aboard less delivered, and never below 00.
-- [ ] The cost of an unchanged panel is measured.
+- [x] The panel matches JavaScript, colours included.
+- [x] An ore count is required less aboard less delivered, and never below 00.
+- [x] The cost of an unchanged panel is measured.
 
 ## Tests
 First draw, one change reaching both screens, bar ends, an ore count reaching zero.
