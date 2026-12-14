@@ -117,3 +117,31 @@ one line drawn 512 times and includes setting the line up.
 
 At 138-147 T-states, 600 pixels of short lines take about 83,000-88,000 of the 141,800
 T-states in an update. Shapes use short lines, so this is the figure to plan with.
+
+## Erasing
+
+In `z80/platform/screen.asm`, as `js/platform/screen.js`: each screen has a list of 48
+boxes.
+
+| Routine | Does |
+|---|---|
+| `screen_add_box` | Notes an object within `A` (0-79) pixels of `E`, `D` (x, y with y 0-159) |
+| `screen_erase` | Clears the boxes noted for the drawing screen; all the playfield if there were over 48 |
+
+Rows are cleared by jumping into a run of 32 unrolled byte clears, so the address of the
+jump is written at run time. A box that crosses the right edge is cleared in two parts.
+
+### Measured cost
+
+Measured in Fuse on the 128K, contention included: noting one box and clearing it.
+
+| Box | Pixels across | T-states |
+|---|---|---|
+| Radius 0 (a dot) | 1 | 1,100 |
+| Radius 2 (ore) | 5 | 1,400 |
+| Radius 8 (ship) | 17 | 2,600 |
+| Radius 16 (asteroid) | 33 | 5,100 |
+| Radius 40 | 81 | 17,200 |
+| Whole playfield | 256 x 160 | 74,200 |
+
+Small boxes are mostly setup, so many dots are expensive: 16 of them cost about 18,000.

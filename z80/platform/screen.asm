@@ -8,10 +8,47 @@ BOTH_BASES      EQU 0x80                ; flips a screen base between the two
 PANEL_OFFSET    EQU 0x1800 + PLAYFIELD_HEIGHT * 4   ; first panel attribute
 FRAMES_PER_UPDATE EQU 2
 
+; Erase lists: one for each screen. A list is a count, an overflow flag and then the boxes,
+; each a byte column, a top row, a width in bytes and a height in rows.
+MAX_BOXES       EQU 48
+BOX_LIST_SIZE   EQU 2 + MAX_BOXES * 4
+
 ; Interrupt mode 2: whatever the bus holds, the vector read from the table is 0xBBBB.
 IM2_TABLE       EQU 0xBD00              ; 257 bytes
 IM2_BYTE        EQU 0xBB
 IM2_JUMP        EQU 0xBBBB
+
+; Move one row down, wrapping from row 159 to row 0. A screen address is
+; base + %ttlll rrrccccc: third, pixel line within the character, character row, column.
+STEP_DOWN       MACRO
+        LOCAL done
+        inc h
+        ld a, h
+        and 7
+        jr nz, done                     ; still in the same character row
+        ld a, l
+        add a, 32
+        ld l, a
+        jr c, done                      ; into the next third
+        ld a, h
+        sub 8
+        ld h, a
+        ld a, l                         ; row 160 is character row 4 of the last third
+        and 0xE0
+        cp 0x80
+        jr nz, done
+        ld a, h
+        and 0x18
+        cp 0x10
+        jr nz, done
+        ld a, h
+        and 0xE0
+        ld h, a
+        ld a, l
+        and 31
+        ld l, a
+done:
+        ENDM
 
 ; Show screen 5, draw into screen 7, clear both and start the frame interrupt.
 screen_init:
@@ -84,6 +121,9 @@ row:
         xor a
         ld (screen_ticks), a
         ld (screen_swapped), a
+        ld hl, 0
+        ld (box_list_40), hl            ; count and overflow flag
+        ld (box_list_C0), hl
         ei
         ret
         ENDP
@@ -190,6 +230,171 @@ screen_panel_colour:
         ld (hl), e
         ret
 
+; HL = the erase list of the drawing screen. Changes AF.
+box_list:
+        ld hl, box_list_40
+        ld a, (screen_base)
+        rla
+        ret nc
+        ld hl, box_list_C0
+        ret
+
+; Note an object drawn into the drawing screen: every pixel within A (0-79) of the centre
+; x = E, y = D (0-159). Changes AF, BC, DE and HL.
+screen_add_box:
+        PROC
+        LOCAL room, top_done
+        ld c, a                         ; radius
+        call box_list
+        ld a, (hl)
+        cp MAX_BOXES
+        jr c, room
+        inc hl
+        ld (hl), 1                      ; overflowed: the next erase clears everything
+        ret
+room:
+        inc (hl)
+        inc hl
+        inc hl
+        add a, a                        ; 4 bytes for each box before this one
+        add a, a
+        add a, l
+        ld l, a
+        adc a, h
+        sub l
+        ld h, a
+        ld a, e
+        sub c
+        ld e, a                         ; left, wrapped as a byte
+        rrca
+        rrca
+        rrca
+        and 31
+        ld (hl), a                      ; byte column
+        inc hl
+        ld a, d
+        sub c
+        jr nc, top_done
+        add a, PLAYFIELD_HEIGHT
+top_done:
+        ld (hl), a                      ; top row
+        inc hl
+        ld a, c
+        add a, a
+        ld c, a                         ; size - 1
+        ld a, e
+        and 7
+        add a, c
+        rrca
+        rrca
+        rrca
+        and 31
+        inc a
+        ld (hl), a                      ; width in bytes
+        inc hl
+        inc c
+        ld (hl), c                      ; height in rows
+        ret
+        ENDP
+
+; Clear what was last drawn into the drawing screen. Call before drawing anything.
+; Changes AF, BC, DE and HL.
+screen_erase:
+        PROC
+        LOCAL next, done, everything
+        call box_list
+        ld a, (hl)                      ; count
+        ld (hl), 0
+        inc hl
+        ld b, a
+        ld a, (hl)                      ; overflow flag
+        ld (hl), 0
+        inc hl
+        or a
+        jr nz, everything
+        ld a, b
+        or a
+        ret z
+next:
+        push af                         ; boxes left
+        ld e, (hl)                      ; column
+        inc hl
+        ld d, (hl)                      ; top
+        inc hl
+        ld c, (hl)                      ; width
+        inc hl
+        ld b, (hl)                      ; height
+        inc hl
+        push hl
+        call clear_box
+        pop hl
+        pop af
+        dec a
+        jr nz, next
+done:
+        ret
+everything:
+        ld de, 0
+        ld bc, PLAYFIELD_HEIGHT * 256 + 32
+        jp clear_box
+        ENDP
+
+; Clear C bytes by B rows from byte column E, row D. Columns and rows wrap.
+clear_box:
+        PROC
+        LOCAL whole
+        ld a, e
+        add a, c
+        cp 33
+        jr c, whole
+        sub 32                          ; A = bytes past the right edge
+        push de
+        push bc
+        ld c, a
+        ld e, 0
+        call whole                      ; the part that wrapped to the left edge
+        pop bc
+        pop de
+        ld a, 32
+        sub e
+        ld c, a
+whole:
+        ld a, c                         ; enter the run 2 bytes of code per byte cleared
+        add a, a
+        neg
+        ld c, a
+        ld a, clear_run_end & 0xFF
+        add a, c
+        ld (clear_jump + 1), a
+        ld a, clear_run_end / 256
+        adc a, 0xFF
+        ld (clear_jump + 2), a
+        push bc                         ; B = rows
+        ld a, e
+        add a, a
+        add a, a
+        add a, a
+        ld e, a                         ; x of the column
+        call screen_locate
+        pop bc
+        ld c, l                         ; where each row starts
+        ld e, 0
+        jp clear_jump
+        ENDP
+
+clear_jump:
+        jp 0                            ; written by clear_box
+        REPT 32
+        ld (hl), e
+        inc l
+        ENDM
+clear_run_end:
+        ld l, c
+        STEP_DOWN
+        ld c, l                         ; the new row may have a new low byte
+        djnz clear_jump
+        ret
+
 screen_masks:
         DEFB 0x80, 0x40, 0x20, 0x10, 0x08, 0x04, 0x02, 0x01
 
@@ -198,3 +403,5 @@ screen_base:    DEFB 0                  ; high byte of the drawing screen: 0x40 
 screen_ticks:   DEFB 0                  ; frames since start, wraps
 screen_swapped: DEFB 0                  ; screen_ticks at the last swap
 screen_rows:    DEFS PLAYFIELD_HEIGHT * 2
+box_list_40:    DEFS BOX_LIST_SIZE      ; for the screen at 0x4000
+box_list_C0:    DEFS BOX_LIST_SIZE      ; for the screen at 0xC000

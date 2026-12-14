@@ -33,38 +33,6 @@ STEP_LEFT       MACRO
 done:
         ENDM
 
-; Move one row down, wrapping from row 159 to row 0. A screen address is
-; base + %ttlll rrrccccc: third, pixel line within the character, character row, column.
-STEP_DOWN       MACRO
-        LOCAL done
-        inc h
-        ld a, h
-        and 7
-        jr nz, done                     ; still in the same character row
-        ld a, l
-        add a, 32
-        ld l, a
-        jr c, done                      ; into the next third
-        ld a, h
-        sub 8
-        ld h, a
-        ld a, l                         ; row 160 is character row 4 of the last third
-        and 0xE0
-        cp 0x80
-        jr nz, done
-        ld a, h
-        and 0x18
-        cp 0x10
-        jr nz, done
-        ld a, h
-        and 0xE0
-        ld h, a
-        ld a, l
-        and 31
-        ld l, a
-done:
-        ENDM
-
 ; Move one row up, wrapping from row 0 to row 159.
 STEP_UP         MACRO
         LOCAL done, above
