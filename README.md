@@ -14,7 +14,7 @@ python3 -m http.server 8000
 Then open <http://localhost:8000>. For now the page shows a test pattern (a ship, asteroids, stars and a coloured panel) and an update
 counter. P pauses, and full stop
 steps one update. W thrusts, and A and D turn the ship.
-L switches on the targeting laser, and W A S D then move its mark.
+L switches on the targeting laser, and W A S D then move its mark. Space fires a rocket at it.
 
 ## Test
 

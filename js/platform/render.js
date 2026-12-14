@@ -55,3 +55,12 @@ export function drawTarget(screen, laser) {
     screen.plotDot(x + BLAST_RING[i], y + BLAST_RING[i + 1]);
   }
 }
+
+// A 2x2 block of dots.
+export function drawRocket(screen, rocket) {
+  const { x, y } = rocket;
+  screen.plotDot(x, y);
+  screen.plotDot(x + 1, y);
+  screen.plotDot(x, y + 1);
+  screen.plotDot(x + 1, y + 1);
+}

@@ -8,9 +8,12 @@ import { Clock } from './platform/clock.js';
 import { Screen, attribute, BLACK, RED, GREEN, CYAN, YELLOW } from './platform/screen.js';
 import { toRGBA } from './platform/pixels.js';
 import { Keyboard, KEY_ACTIONS } from './platform/input.js';
-import { Input } from './game/input.js';
+import { Input, ACTION_FIRE } from './game/input.js';
 import { Ship } from './game/ship.js';
-import { drawShip, drawAsteroid, drawTarget } from './platform/render.js';
+import {
+  drawShip, drawAsteroid, drawTarget, drawRocket,
+} from './platform/render.js';
+import { createRockets, launchRocket, updateRockets } from './game/rocket.js';
 import { Laser } from './game/laser.js';
 import { createAsteroids, spawnAsteroid, updateAsteroids } from './game/asteroid.js';
 
@@ -47,6 +50,7 @@ for (let buffer = 0; buffer < 2; buffer++) {
 const ship = new Ship();
 ship.reset();
 const laser = new Laser();
+const rockets = createRockets();
 
 // Temporary until waves are built: three asteroids (the largest wave) at the start, away from
 // the ship. O adds five more, which goes over budget, and O again removes them.
@@ -74,6 +78,9 @@ function draw() {
     if (asteroids.records[i].active) drawAsteroid(screen, asteroids.records[i]);
   }
   drawShip(screen, ship);
+  for (let i = 0; i < rockets.count; i++) {
+    if (rockets.records[i].active) drawRocket(screen, rockets.records[i]);
+  }
   drawTarget(screen, laser);
 }
 
@@ -88,6 +95,8 @@ function update() {
   laser.update(input, ship);
   ship.update(input, laser.on);
   updateAsteroids(asteroids);
+  if (input.wasPressed(ACTION_FIRE)) launchRocket(rockets, ship, laser);
+  updateRockets(rockets, asteroids);
   screen.resetCounts();
   draw();
   screen.swap();
@@ -126,7 +135,7 @@ function frame(now) {
   const aiming = laser.on ? ' LASER' : '';
   const overrun = clock.overrun ? ' OVER BUDGET' : '';
   status.textContent = `update ${updates}, line pixels ${screen.linePixels}/${LINE_PIXEL_LIMIT}, `
-    + `bytes cleared ${screen.bytesCleared}, objects ${asteroids.activeCount() + 1}, keys ${heldKeys() || '-'}${aiming}${paused}${overrun}`;
+    + `bytes cleared ${screen.bytesCleared}, objects ${asteroids.activeCount() + rockets.activeCount() + 1}, keys ${heldKeys() || '-'}${aiming}${paused}${overrun}`;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

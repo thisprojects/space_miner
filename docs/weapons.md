@@ -15,4 +15,24 @@
   (`BLAST_RADIUS`, 12 pixels, from the generated `BLAST_RING` table).
 
 `js/game/laser.js` holds the state and `drawTarget` in `js/platform/render.js` draws it.
-Rockets do not exist yet, so Space does nothing.
+
+## Rockets
+
+Space fires at the mark, with the laser on or off. Without a mark nothing happens. Up to 4
+can be in flight.
+
+- The rocket flies from the ship in a straight line, the shorter way, across an edge if
+  that is shorter. Moving the ship or the mark afterwards does not change it.
+- It moves `ROCKET_SPEED` (4) pixels per update, checking every pixel.
+- It goes off at the first asteroid quarter in its path, at the mark, or at the end of
+  `ROCKET_RANGE` (120 pixels), whichever comes first.
+- A diagonal step costs half as much range again, so the range is about the same every way.
+- A missing quarter does not stop it.
+
+Going off does not break anything yet: that is `intent/weapons/blast.md`. An exploded
+rocket stays for one update with `FLAG_EXPLODED`, at the point where it went off, for the
+blast to use.
+
+A hit is within `ASTEROID_HIT_RADIUS` (14) of an asteroid's centre. `HIT_TABLE`, indexed by
+`|dy| * 16 + |dx|`, gives both the answer and the angle that picks the quarter
+(`quarterAt` in `js/game/collision.js`).

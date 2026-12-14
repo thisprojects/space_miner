@@ -42,6 +42,21 @@ export const LASER_SIZE = 4;
 export const FLAG_LASER_ON = 0x01;
 export const FLAG_LASER_MARKED = 0x02; // a mark has been placed
 
+// A rocket. It follows a Bresenham line from where it was launched to the mark.
+export const ROCKET_FLAGS = REC_FLAGS;
+export const ROCKET_X = 1; // whole pixels
+export const ROCKET_Y = 2;
+export const ROCKET_STEP_X = 3; // signed: -1 or 1
+export const ROCKET_STEP_Y = 4;
+export const ROCKET_MAJOR = 5; // the longer side of the line, also its length in steps
+export const ROCKET_MINOR = 6;
+export const ROCKET_ERROR = 7;
+export const ROCKET_LEFT = 8; // steps left to the mark
+export const ROCKET_FUEL = 9; // range left, in half pixels
+export const ROCKET_SIZE = 16;
+export const FLAG_STEEP = 0x02; // y is the longer side
+export const FLAG_EXPLODED = 0x04; // stays for one update, at the point it went off
+
 export class Struct {
   constructor(bytes, base) {
     this.bytes = bytes;

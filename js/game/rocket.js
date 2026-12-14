@@ -1,0 +1,114 @@
+// Rockets fly in a straight line to the mark and go off at the first thing in the way.
+import {
+  Struct, ROCKET_FLAGS, ROCKET_X, ROCKET_Y, ROCKET_STEP_X, ROCKET_STEP_Y, ROCKET_MAJOR,
+  ROCKET_MINOR, ROCKET_ERROR, ROCKET_LEFT, ROCKET_FUEL, ROCKET_SIZE, FLAG_STEEP,
+  FLAG_EXPLODED,
+} from './structs.js';
+import {
+  PLAYFIELD_HEIGHT, MAX_ROCKETS, ROCKET_SPEED, ROCKET_RANGE,
+} from './constants.js';
+import { Pool } from './pool.js';
+import { quarterAt } from './collision.js';
+
+const HALF_HEIGHT = PLAYFIELD_HEIGHT >> 1;
+
+export class Rocket extends Struct {
+  get x() {
+    return this.u8(ROCKET_X);
+  }
+
+  get y() {
+    return this.u8(ROCKET_Y);
+  }
+
+  get exploded() {
+    return (this.u8(ROCKET_FLAGS) & FLAG_EXPLODED) !== 0;
+  }
+
+  // Sets the path from x, y to the mark, the shorter way, across an edge if need be.
+  aim(x, y, markX, markY) {
+    this.set8(ROCKET_X, x);
+    this.set8(ROCKET_Y, y);
+    let dx = (markX - x) & 0xff;
+    if (dx > 127) dx -= 256;
+    let dy = markY - y;
+    if (dy >= HALF_HEIGHT) dy -= PLAYFIELD_HEIGHT;
+    if (dy < -HALF_HEIGHT) dy += PLAYFIELD_HEIGHT;
+    this.set8(ROCKET_STEP_X, dx < 0 ? -1 : 1);
+    this.set8(ROCKET_STEP_Y, dy < 0 ? -1 : 1);
+    const across = dx < 0 ? -dx : dx;
+    const down = dy < 0 ? -dy : dy;
+    const steep = down > across;
+    const major = steep ? down : across;
+    if (steep) this.set8(ROCKET_FLAGS, this.u8(ROCKET_FLAGS) | FLAG_STEEP);
+    this.set8(ROCKET_MAJOR, major);
+    this.set8(ROCKET_MINOR, steep ? across : down);
+    this.set8(ROCKET_ERROR, major >> 1);
+    this.set8(ROCKET_LEFT, major);
+    this.set8(ROCKET_FUEL, ROCKET_RANGE << 1);
+  }
+
+  // One pixel along the path. Returns false if there is not enough range left for it. A
+  // diagonal step costs half as much again, so the range is about the same every way.
+  step() {
+    let error = this.u8(ROCKET_ERROR) - this.u8(ROCKET_MINOR);
+    const both = error < 0;
+    const fuel = this.u8(ROCKET_FUEL) - (both ? 3 : 2);
+    if (fuel < 0) return false;
+    if (both) error += this.u8(ROCKET_MAJOR);
+    this.set8(ROCKET_FUEL, fuel);
+    this.set8(ROCKET_ERROR, error);
+    const steep = (this.u8(ROCKET_FLAGS) & FLAG_STEEP) !== 0;
+    if (both || !steep) this.set8(ROCKET_X, this.x + this.s8(ROCKET_STEP_X));
+    if (both || steep) {
+      let y = this.y + this.s8(ROCKET_STEP_Y);
+      if (y < 0) y += PLAYFIELD_HEIGHT;
+      if (y >= PLAYFIELD_HEIGHT) y -= PLAYFIELD_HEIGHT;
+      this.set8(ROCKET_Y, y);
+    }
+    this.set8(ROCKET_LEFT, this.u8(ROCKET_LEFT) - 1);
+    return true;
+  }
+
+  explode() {
+    this.set8(ROCKET_FLAGS, this.u8(ROCKET_FLAGS) | FLAG_EXPLODED);
+  }
+
+  // Every pixel is checked, so nothing is jumped over.
+  update(asteroids) {
+    for (let i = 0; i < ROCKET_SPEED; i++) {
+      if (this.u8(ROCKET_LEFT) === 0 || !this.step() || this.strikes(asteroids)) {
+        this.explode();
+        return;
+      }
+    }
+    if (this.u8(ROCKET_LEFT) === 0) this.explode();
+  }
+
+  strikes(asteroids) {
+    for (let i = 0; i < asteroids.count; i++) {
+      const asteroid = asteroids.records[i];
+      if (asteroid.active && quarterAt(asteroid, this.x, this.y) >= 0) return true;
+    }
+    return false;
+  }
+}
+
+export const createRockets = () => new Pool(Rocket, MAX_ROCKETS, ROCKET_SIZE);
+
+// Fires from the ship at the laser's mark. Returns null without a mark or a free rocket.
+export function launchRocket(rockets, ship, laser) {
+  if (!laser.marked) return null;
+  const rocket = rockets.allocate();
+  if (rocket !== null) rocket.aim(ship.x, ship.y, laser.x, laser.y);
+  return rocket;
+}
+
+export function updateRockets(rockets, asteroids) {
+  for (let i = 0; i < rockets.count; i++) {
+    const rocket = rockets.records[i];
+    if (!rocket.active) continue;
+    if (rocket.exploded) rockets.free(rocket);
+    else rocket.update(asteroids);
+  }
+}

@@ -25,6 +25,11 @@ export const BLAST_RADIUS = 12; // of the basic rocket, marked around the target
 export const LASER_SPEED = 3; // pixels the cursor moves in each update
 export const LASER_START_SHIFT = 1; // a new cursor starts sine value >> this ahead of the ship
 
+// The basic rocket
+export const ROCKET_SPEED = 4; // pixels along its path in each update
+export const ROCKET_RANGE = 120; // pixels, at most 127
+export const ASTEROID_HIT_RADIUS = 14; // at most 15
+
 // Pool sizes
 export const MAX_ASTEROIDS = 8;
 export const MAX_ROCKETS = 4;
