@@ -1,0 +1,152 @@
+# CLAUDE.md
+
+## Project
+
+Space Miner is a 2D top-down vector-graphics game for 8-bit computers. The player flies a
+ship around a single wrapping screen, shoots asteroids and collects the ore they release.
+
+- **Lead target:** ZX Spectrum 128 (Z80, assembled with pasmo).
+- **Second target:** Commodore 64 (6502), ported after the Spectrum version.
+- **Current phase:** JavaScript prototype (vanilla JS, HTML, canvas). No frameworks,
+  libraries or build step.
+
+The prototype exists to design the 8-bit game. **A feature that would run badly on the
+target hardware is a wrong feature, even if it runs well in the browser.** Say so before
+implementing it, and propose a cheaper alternative.
+
+## Settled decisions
+
+| Topic | Decision |
+|---|---|
+| View | 2D top-down, rotate and thrust |
+| Core loop | Shoot asteroids, collect ore |
+| Playfield | One screen, wraps at the edges, no scrolling |
+| Colour | Mono playfield; colour only in the status panel |
+| Update rate | Fixed 25 Hz (every second PAL frame) |
+| Screen | 256x192, 1 bit per pixel |
+| Maths | Integer and 8.8 fixed-point only |
+
+## Hard rules for game code (JavaScript and assembly)
+
+- No floating point. No `Math.sin`, `Math.sqrt`, `Math.random` or similar at run time.
+- No multiply or divide in per-frame code. Use shifts, adds and lookup tables.
+- Every stored value is 8 or 16 bits and wraps as it would on the hardware.
+- Angles are 0-31 (32 steps). Rotated shape vertices are precalculated tables.
+- All objects live in fixed-size pools. No allocation during play (`new`, array literals,
+  `push`, closures, spread).
+- No recursion. No strings in game logic.
+- Collision uses box or table-based distance checks, never a square root.
+- Randomness comes from our own 16-bit generator, so a seed plus the same inputs gives the
+  same game in JavaScript and on the target.
+- Every loop has a known maximum iteration count.
+
+The canvas is only a display for our framebuffer. Game code never calls `lineTo`, `arc`,
+`fillText` or other canvas drawing functions: lines, pixels and text are drawn by our own
+routines, with the same algorithms the assembly will use.
+
+## Performance budget
+
+These figures are **estimates, not measurements**. Replace them once the Z80 line routine
+has been timed.
+
+- Spectrum 128: about 141,800 T-states per update (2 x 70,908), less memory contention.
+- C64 PAL: under 39,300 cycles per update. It is the tighter machine for drawing, so the
+  port may need sprites for small objects or a lower update rate.
+- Starting limit: **600 line pixels drawn per update**.
+- Starting pool sizes: 1 ship, 8 asteroids, 4 bullets, 8 ore fragments.
+- These pool maximums at full size would exceed the pixel limit. Ore and bullets should be
+  dots or tiny shapes, and waves must be designed to stay inside the limit.
+
+The prototype must show live counts of pixels drawn and active objects, and flag any update
+that goes over the limit.
+
+## Architecture
+
+The JavaScript and Z80 trees have the same modules with the same names and routine names.
+Change the structure in one and you change it in the other.
+
+Planned layout (nothing is built yet):
+
+```
+index.html
+js/
+  main.js            25 Hz loop
+  game/              portable logic: no DOM, no canvas
+    constants.js  structs.js  tables.js  random.js
+    ship.js  asteroid.js  bullet.js  ore.js  collision.js  game.js
+  platform/          machine-specific: the only code that touches the browser
+    screen.js  line.js  input.js  sound.js
+z80/
+  main.asm
+  game/              same module names as js/game
+  platform/          same module names as js/platform
+```
+
+`game/` must not import browser APIs or know how the screen is laid out.
+
+### Classes and EQU structs
+
+Each JavaScript class corresponds to one block of EQU offsets. Instances are views onto a
+byte array, so field sizes, offsets and wrap-around match the target exactly.
+
+```js
+// js/game/structs.js
+export const AST_FLAGS = 0;   // bit 0: active
+export const AST_X     = 1;   // 8.8 fixed, low byte first
+export const AST_Y     = 3;   // 8.8 fixed
+export const AST_DX    = 5;   // signed 8.8
+export const AST_DY    = 7;   // signed 8.8
+export const AST_ANGLE = 9;   // 0-31
+export const AST_SIZE  = 16;  // bytes per record
+```
+
+```z80
+; z80/game/structs.asm
+AST_FLAGS   EQU 0
+AST_X       EQU 1
+AST_Y       EQU 3
+AST_DX      EQU 5
+AST_DY      EQU 7
+AST_ANGLE   EQU 9
+AST_SIZE    EQU 16
+```
+
+- A class holds only its byte array and base offset. All state is in the bytes.
+- One class method maps to one assembly routine that takes a record pointer.
+- Order fields so hot loops can walk them in sequence with `HL`; `IX+d` is convenient but
+  slow.
+- Keep the field names and meanings on the C64. The 6502 port may store them as parallel
+  arrays (one per field) if that is faster.
+
+## Naming
+
+- JavaScript: `PascalCase` classes, `camelCase` methods, `UPPER_SNAKE` constants.
+- Z80: routines are `module_routine` (`asteroid_update` is `Asteroid.update`); constants use
+  the same `UPPER_SNAKE` names as JavaScript.
+- File names match across both trees.
+
+## Spectrum 128 notes
+
+- pasmo has no `STRUCT` directive, so structs are `EQU` offsets. Use `INCLUDE` for modules
+  and `PROC` / `LOCAL` for local labels.
+- Double buffer with the two screens (banks 5 and 7), switched through port `0x7FFD`.
+- Banks 1, 3, 5 and 7 are contended. Keep hot code and tables in uncontended memory
+  (bank 2, `0x8000-0xBFFF`), and keep code out of the paged area at `0xC000`.
+- Sound is the AY chip. Its cost counts against the update budget.
+
+## Running the prototype
+
+ES modules do not load from `file://`, so serve the folder:
+
+```sh
+python3 -m http.server 8000
+```
+
+## Open questions
+
+- Status panel size and position (working assumption: playfield 256x160, panel below).
+- How shapes are erased: clear bounding boxes, redraw old lines, or clear the playfield.
+- What ore is for: score only, or cargo, fuel and upgrades.
+- Hazards beyond asteroid collision.
+- Input: keyboard layout and Kempston joystick.
+- Spectrum build output and loading (`.tap`, 128K bank loading).
