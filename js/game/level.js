@@ -7,7 +7,7 @@ import {
   SPEED_STEPS_MAX,
 } from './constants.js';
 import { ORE_TYPES } from './tables.js';
-import { nextDigits } from './bcd.js';
+import { nextDigits, addDigits, subtractDigits } from './bcd.js';
 
 const LAST_LEVEL = 0x99; // the panel has two digits
 const MOST_DELIVERED = 0x9999;
@@ -30,6 +30,14 @@ export function deliver(stats, type) {
   const at = STATS_DELIVERED + (type << 1);
   const count = stats.u16(at);
   if (count !== MOST_DELIVERED) stats.set16(at, nextDigits(count));
+}
+
+// How many of a type are still to be collected, counting what is aboard as well as what has
+// been delivered. Decimal digits, and never below zero.
+export function stillNeeded(stats, cargo, type) {
+  const required = stats.u16(STATS_REQUIRED + (type << 1));
+  const have = addDigits(stats.u16(STATS_DELIVERED + (type << 1)), cargo.digits(type));
+  return have < required ? subtractDigits(required, have) : 0;
 }
 
 // Decimal digits compare in the same order as the numbers they stand for.

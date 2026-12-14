@@ -28,8 +28,8 @@ The text screens do not move: each buffer is cleared and drawn once when the sta
 
 ## Levels
 
-Each level asks for an amount of each of the 4 ore types. The panel shows it as
-delivered/required. `js/game/level.js` chooses the amounts, counts deliveries and says when
+Each level asks for an amount of each of the 4 ore types. The panel shows how many of
+each are still to be collected. `js/game/level.js` chooses the amounts, counts deliveries and says when
 the level is complete.
 
 Difficulty goes up one step with each level, and stops at `DIFFICULTY_MAX` (15), level 16.

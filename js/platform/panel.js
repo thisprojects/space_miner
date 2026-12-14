@@ -3,9 +3,9 @@
 import { PANEL_ROW, attribute, BLACK, WHITE, CYAN, GREEN, YELLOW, BRIGHT } from './screen.js';
 import { drawText, drawNumber } from './text.js';
 import {
-  CARGO_COUNTS, STATS_CREDITS, STATS_LEVEL, STATS_FUEL, STATS_HULL, STATS_DELIVERED,
-  STATS_REQUIRED, STATS_COUNTDOWN,
+  STATS_CREDITS, STATS_LEVEL, STATS_FUEL, STATS_HULL, STATS_COUNTDOWN,
 } from '../game/structs.js';
+import { stillNeeded } from '../game/level.js';
 import { ORE_SHAPE, ORE_DOTS, ORE_TYPES } from '../game/tables.js';
 
 export const BAR_CELLS = 10;
@@ -13,14 +13,14 @@ const ORE_CELLS = 8; // columns given to each ore type
 const NEVER_DRAWN = -1; // no field can hold this
 
 // How a field's value is read and drawn
-const NUMBER = 0; // 4 or 2 digits, from a 16 or 8 bit value
+const NUMBER = 0; // 2 digits, from a byte
 const BAR = 1;
-const SHORT = 2; // 3 digits, stopping at 999
+const NEEDED = 2; // 2 digits: how many of an ore type are still to be collected
 const CREDITS = 3; // 6 digits, from 3 bytes
 const DOCKING = 4; // "DOCK" and the seconds left, or nothing
 
-const field = (column, row, kind, offset, places, cargo = false) => (
-  { column, row: PANEL_ROW + row, kind, offset, places, cargo });
+const field = (column, row, kind, offset, places) => (
+  { column, row: PANEL_ROW + row, kind, offset, places });
 
 export const FIELDS = [
   field(9, 0, CREDITS, STATS_CREDITS, 6),
@@ -29,13 +29,9 @@ export const FIELDS = [
   field(6, 1, BAR, STATS_FUEL, BAR_CELLS),
   field(22, 1, BAR, STATS_HULL, BAR_CELLS),
 ];
+// For these the offset is the ore type.
 for (let type = 0; type < ORE_TYPES; type++) {
-  const column = type * ORE_CELLS;
-  FIELDS.push(
-    field(column + 2, 2, NUMBER, CARGO_COUNTS + (type << 1), 4, true),
-    field(column, 3, SHORT, STATS_DELIVERED + (type << 1), 3),
-    field(column + 4, 3, SHORT, STATS_REQUIRED + (type << 1), 3),
-  );
+  FIELDS.push(field(type * ORE_CELLS + 4, 2, NEEDED, type, 2));
 }
 
 // Labels and their ink colours, which never change.
@@ -44,7 +40,7 @@ const LABELS = [
 ];
 const COLOURS = [
   [0, 0, 16, YELLOW], [16, 0, 16, WHITE], [0, 1, 16, CYAN], [16, 1, 16, GREEN],
-  [0, 2, 32, WHITE | BRIGHT], [0, 3, 32, YELLOW],
+  [0, 2, 32, WHITE | BRIGHT],
 ];
 
 // A bar of BAR_CELLS cells, filled from the left to `value` pixels, 5 pixels high.
@@ -84,8 +80,7 @@ export class Panel {
       }
       for (const [column, row, text] of LABELS) drawText(screen, column, PANEL_ROW + row, text);
       for (let type = 0; type < ORE_TYPES; type++) {
-        drawIcon(screen, type * ORE_CELLS, PANEL_ROW + 2, type);
-        drawText(screen, type * ORE_CELLS + 3, PANEL_ROW + 3, '/');
+        drawIcon(screen, type * ORE_CELLS + 2, PANEL_ROW + 2, type);
       }
       this.drawn[buffer].fill(NEVER_DRAWN);
       screen.swap();
@@ -97,12 +92,11 @@ export class Panel {
     const drawn = this.drawn[screen.drawing.index];
     let count = 0;
     for (let i = 0; i < FIELDS.length; i++) {
-      const { column, row, kind, offset, places, cargo: carried } = FIELDS[i];
-      const source = carried ? cargo : stats;
+      const { column, row, kind, offset, places } = FIELDS[i];
       let value;
       if (kind === CREDITS) value = stats.credits;
-      else if (kind === BAR || kind === DOCKING || places === 2) value = source.u8(offset);
-      else value = source.u16(offset);
+      else if (kind === NEEDED) value = stillNeeded(stats, cargo, offset);
+      else value = stats.u8(offset);
       if (drawn[i] === value) continue;
       drawn[i] = value;
       count++;
@@ -110,7 +104,7 @@ export class Panel {
       else if (kind === DOCKING) {
         drawText(screen, column, row, value ? 'DOCK ' : '      ');
         if (value) drawNumber(screen, column + 5, row, value, 1);
-      } else drawNumber(screen, column, row, kind === SHORT && value > 0x999 ? 0x999 : value, places);
+      } else drawNumber(screen, column, row, value, places);
     }
     return count;
   }

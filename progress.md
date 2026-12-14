@@ -7,7 +7,7 @@ and `intent/intent.md` the build order. Each intent file has its own `Status:` l
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 193 tests passed
+node --test                   # 194 tests passed
 npm run test:spectrum         # 16 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font

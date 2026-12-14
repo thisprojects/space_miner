@@ -104,14 +104,16 @@ The font runs from space to `Z` (59 characters, 472 bytes), so a glyph is at
 |---|---|
 | 1 | Credits (6 digits), "DOCK" and the seconds left while returning, level (2 digits) |
 | 2 | Fuel bar, hull bar (10 cells, `BAR_STEPS` = 80 steps) |
-| 3 | For each ore type: its shape and the amount carried (4 digits) |
-| 4 | For each ore type: delivered and required (3 digits each, stopping at 999) |
+| 3 | For each ore type: its shape and how many are still to be collected (2 digits, white) |
+| 4 | Empty |
 
 - `reset` draws the colours and labels into both buffers, once.
-- `update` compares each of the 17 fields with what the drawing buffer last showed, and
+- `update` compares each of the 9 fields with what the drawing buffer last showed, and
   redraws only those that differ. A change therefore reaches the two buffers over two
   updates, and nothing is written to the buffer on show.
-- The values are in `Cargo` and `Stats` (`js/game/stats.js`). Only the cargo changes yet:
-  credits, level, fuel, hull, delivered and required wait for their features.
+- The values are in `Cargo` and `Stats` (`js/game/stats.js`).
+- An ore count is what the level requires, less what is aboard and what has been delivered,
+  and never below zero (`stillNeeded` in `js/game/level.js`). So it falls as ore is picked
+  up, and does not change on delivery.
 
 The Z80 version is not written, so its cost is not measured.

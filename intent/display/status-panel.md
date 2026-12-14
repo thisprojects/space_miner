@@ -26,6 +26,6 @@ Changed and unchanged fields across buffer swaps.
 Panel layout, in `docs/display.md`.
 
 ## Layout
-Row 1: credits, level. Row 2: fuel bar, hull bar. Row 3: each ore shape with the amount
-carried. Row 4: each ore type's delivered and required amounts, 3 digits each, so a level
-can require at most 999 of a type.
+Row 1: credits, level. Row 2: fuel bar, hull bar. Row 3: each ore shape with the 2-digit
+count still to be collected, in white. Row 4: empty. No level asks for more than 20 of a
+type, so 2 digits are enough.

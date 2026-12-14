@@ -46,21 +46,21 @@ test('a new game shows its labels and values in both buffers', () => {
     assert.equal(read(screen, 23, 0, 8), 'LEVEL 01');
     assert.equal(read(screen, 1, 1, 4), 'FUEL');
     assert.equal(read(screen, 17, 1, 4), 'HULL');
-    assert.equal(read(screen, 2, 2, 4), '0000');
-    for (const column of [0, 8, 16, 24]) assert.equal(read(screen, column, 3, 7), '000/000');
+    for (const column of [4, 12, 20, 28]) assert.equal(read(screen, column, 2, 2), '00');
   }
 });
 
 test('unchanged fields are not redrawn, and a change reaches both buffers', () => {
-  const { screen, cargo, update } = setUp();
+  const { screen, stats, cargo, update } = setUp();
+  stats.set16(s.STATS_REQUIRED + 2, 0x0012);
   update();
   update();
   assert.equal(update(), 0);
   cargo.add(1);
   assert.deepEqual([update(), update(), update()], [1, 1, 0]);
-  assert.equal(read(screen, 10, 2, 4), '0001');
+  assert.equal(read(screen, 12, 2, 2), '11');
   screen.swap();
-  assert.equal(read(screen, 10, 2, 4), '0001');
+  assert.equal(read(screen, 12, 2, 2), '11');
 });
 
 test('nothing is written to the buffer on show', () => {
@@ -72,12 +72,27 @@ test('nothing is written to the buffer on show', () => {
   assert.deepEqual([...screen.shown.bitmap], before);
 });
 
-test('delivered and required amounts stop at 999', () => {
-  const { screen, stats, update } = setUp();
-  stats.set16(s.STATS_DELIVERED + 6, 0x1234);
-  stats.set16(s.STATS_REQUIRED + 6, 0x0057);
+test('the ore row counts down, stays put on delivery and stops at zero', () => {
+  const { screen, stats, cargo, update } = setUp();
+  stats.set16(s.STATS_REQUIRED + 6, 0x0010);
+  const shows = () => {
+    update();
+    return read(screen, 28, 2, 2);
+  };
+  assert.equal(shows(), '10');
+  cargo.add(3);
+  assert.equal(shows(), '09');
+  cargo.clear(); // handed over: the same number still to find
+  stats.set16(s.STATS_DELIVERED + 6, 0x0001);
+  assert.equal(shows(), '09');
+  for (let i = 0; i < 12; i++) cargo.add(3);
+  assert.equal(shows(), '00');
+});
+
+test('the last panel row is empty', () => {
+  const { screen, update } = setUp();
   update();
-  assert.equal(read(screen, 24, 3, 7), '999/057');
+  assert.ok(screen.shown.bitmap.slice(184 * 32).every((byte) => byte === 0));
 });
 
 test('bars fill from the left, a pixel to a step', () => {
@@ -97,7 +112,7 @@ test('the playfield is left alone, and each ore type has its own icon', () => {
   const { screen, update } = setUp();
   update();
   assert.ok(screen.shown.bitmap.slice(0, 160 * 32).every((byte) => byte === 0));
-  const icons = [0, 8, 16, 24].map((column) => String(Array.from({ length: 8 }, (_, line) =>
+  const icons = [2, 10, 18, 26].map((column) => String(Array.from({ length: 8 }, (_, line) =>
     screen.shown.bitmap[(22 * 8 + line) * 32 + column])));
   assert.equal(new Set(icons).size, 4);
 });
