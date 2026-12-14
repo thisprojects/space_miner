@@ -44,7 +44,7 @@ implementing it, and propose a cheaper alternative.
 | Modules | 2 slots; first four are shield, fuel tank, engine and ore magnet |
 | Upgrades | Ship modules in a fixed-size array, one struct / class per module type |
 | Playfield | One screen, wraps at the edges, no scrolling |
-| Colour | White playfield, except a red targeting mark and yellow blast ring; colour in the status panel |
+| Colour | White playfield, except a red targeting mark, yellow blast ring and red flash on collision; colour in the status panel |
 | Update rate | Fixed 25 Hz (every second PAL frame) |
 | Screen | 256x192, 1 bit per pixel |
 | Layout | Playfield 256x160; status panel 256x32 below it |
@@ -117,7 +117,7 @@ js/
   main.js            25 Hz loop
   game/              portable logic: no DOM, no canvas
     constants.js  structs.js  pool.js  tables.js  random.js  input.js
-    ship.js  module.js  motion.js  asteroid.js  rocket.js  explosion.js  laser.js  ore.js  collision.js  damage.js  stats.js  level.js  waves.js  mothership.js  menu.js  bcd.js  state.js  game.js
+    ship.js  module.js  motion.js  asteroid.js  rocket.js  explosion.js  laser.js  ore.js  collision.js  damage.js  debris.js  stats.js  level.js  waves.js  mothership.js  menu.js  bcd.js  state.js  game.js
   platform/          machine-specific: the only code that touches the browser
     screen.js  line.js  text.js  input.js  clock.js  seed.js  pixels.js  render.js  panel.js  sound.js
 z80/

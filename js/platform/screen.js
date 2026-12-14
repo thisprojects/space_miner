@@ -26,11 +26,12 @@ export const MAX_BOXES = 48;
 const BOX_SIZE = 4;
 
 // Single dots are erased by remembering the byte each one was put in, which costs much less
-// than a box each. Enough for the target, four rockets and four explosion rings.
-export const MAX_DOTS = 112;
+// than a box each. Enough for the target, four rockets, four explosion rings and debris.
+export const MAX_DOTS = 128;
 
-// Playfield cells given another ink, so they can be made white again. Enough for the target.
-export const MAX_TINTS = 32;
+// Playfield cells given another ink, so they can be made white again. Enough for the target
+// and the flashing ship.
+export const MAX_TINTS = 48;
 
 const createBuffer = (index) => ({
   index, // 0 or 1, for anything that remembers what each buffer holds

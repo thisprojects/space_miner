@@ -1,14 +1,16 @@
 // Draws game objects. Game code holds the state; only this side knows about the screen.
 import {
-  SHIP_RADIUS, ASTEROID_RADIUS, ANGLE_STEPS, ORE_RADIUS, PLAYFIELD_HEIGHT,
+  SHIP_RADIUS, ASTEROID_RADIUS, SAFE_UPDATES, ANGLE_STEPS, ORE_RADIUS, PLAYFIELD_HEIGHT,
 } from '../game/constants.js';
 import {
   SHIP_SHAPE, SHIP_SHAPE_VERTICES, ASTEROID_SHAPE, ASTEROID_VERTICES,
   BLAST_RING, BLAST_RING_DOTS, EXPLOSION_RINGS, ORE_SHAPE, ORE_DOTS,
+  DEBRIS, DEBRIS_DOTS,
 } from '../game/tables.js';
 import { drawLine, drawShape } from './line.js';
 import { drawText, drawNumber } from './text.js';
 import { RED, YELLOW } from './screen.js';
+import { SHIP_SAFE } from '../game/structs.js';
 import { levelComplete } from '../game/level.js';
 
 export function drawShip(screen, ship) {
@@ -16,6 +18,21 @@ export function drawShip(screen, ship) {
   const first = (angle << 2) + angle; // angle * SHIP_SHAPE_VERTICES, which is 5
   drawShape(screen, ship.x, ship.y, SHIP_SHAPE, first, SHIP_SHAPE_VERTICES);
   screen.addBox(ship.x, ship.y, SHIP_RADIUS);
+  // After a collision the ship flashes red, 4 updates on and 4 off, until it can be hit again.
+  const safe = ship.u8(SHIP_SAFE);
+  if (safe !== 0 && ((SAFE_UPDATES - safe) & FLASH_BIT) === 0) tintShip(screen, ship.x, ship.y);
+}
+
+const FLASH_BIT = 4;
+const FLASH_REACH = 9; // the ship's outline is never further than this from its centre
+
+// Every colour cell the ship may be in, red.
+function tintShip(screen, x, y) {
+  for (let top = (y - FLASH_REACH) & ~7; top <= y + FLASH_REACH; top += 8) {
+    for (let left = (x - FLASH_REACH) & ~7; left <= x + FLASH_REACH; left += 8) {
+      screen.tintCell(left, top, RED);
+    }
+  }
 }
 
 // The jagged edge of each quarter present, and a straight cut edge from the centre wherever
@@ -134,5 +151,17 @@ export function drawMothership(screen, stats, paid, bonusPaid) {
 export function drawMenuCursor(screen, cursor) {
   for (let line = 0; line < MENU_ROWS.length; line++) {
     drawText(screen, 8, MENU_ROWS[line], line === cursor ? '>' : ' ');
+  }
+}
+
+// Each piece as a short streak: where it is now and where it was.
+export function drawDebris(screen, debris) {
+  if (!debris.active) return;
+  const { x, y, age } = debris;
+  for (let frame = age > 0 ? age - 1 : age; frame <= age; frame++) {
+    const first = frame << 4; // frame * DEBRIS_DOTS * 2
+    for (let i = first; i < first + (DEBRIS_DOTS << 1); i += 2) {
+      screen.plotDot(x + DEBRIS[i], y + DEBRIS[i + 1]);
+    }
   }
 }

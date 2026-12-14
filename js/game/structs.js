@@ -102,6 +102,13 @@ export const STATE_TICKS = 3; // updates counted towards the next second of a co
 export const STATE_CURSOR = 4; // the line chosen on the mothership screen
 export const STATE_SIZE = 5;
 
+// Pieces thrown off the ship by a collision
+export const DEBRIS_FLAGS = REC_FLAGS;
+export const DEBRIS_X = 1; // where the collision was, in whole pixels
+export const DEBRIS_Y = 2;
+export const DEBRIS_AGE = 3;
+export const DEBRIS_SIZE = 4;
+
 export class Struct {
   constructor(bytes, base) {
     this.bytes = bytes;

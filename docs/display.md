@@ -71,7 +71,7 @@ Until waves are built, O adds four more asteroids to go over the limit, or remov
 ## Dots
 
 `plotDot(x, y)` draws a point that the next `erase()` removes by clearing the byte it is in,
-with no box. Each buffer holds up to 112. Use it for scattered dots such as the target and
+with no box. Each buffer holds up to 128. Use it for scattered dots such as the target and
 explosion rings. The Z80 version is still to be written.
 
 ## Text
@@ -121,5 +121,5 @@ The Z80 version is not written, so its cost is not measured.
 ## Playfield colour
 
 The playfield is white on black. `tintCell(x, y, ink)` colours the 8x8 cell holding a point,
-and the next `erase()` makes it white again. Each buffer remembers up to 32 cells. Only the
-targeting mark uses it. The Z80 version is not written, so its cost is not measured.
+and the next `erase()` makes it white again. Each buffer remembers up to 48 cells. The
+targeting mark and the ship after a collision use it. The Z80 version is not written, so its cost is not measured.

@@ -29,9 +29,9 @@ function touching(ship, asteroid) {
 }
 
 // Flying into a quarter breaks it off, with no ore, and damages the ship. Then nothing can
-// be collided with for SAFE_UPDATES, so one crash counts once.
+// be collided with for SAFE_UPDATES, so one crash counts once. Returns true if it crashed.
 export function collideShip(ship, asteroids, cargo) {
-  if (!ship.active || ship.u8(SHIP_SAFE) !== 0) return;
+  if (!ship.active || ship.u8(SHIP_SAFE) !== 0) return false;
   for (let i = 0; i < asteroids.count; i++) {
     const asteroid = asteroids.records[i];
     if (!asteroid.active) continue;
@@ -40,8 +40,9 @@ export function collideShip(ship, asteroids, cargo) {
     damageAsteroid(asteroids, asteroid, 1 << position);
     ship.set8(SHIP_SAFE, SAFE_UPDATES);
     harm(ship, cargo, COLLISION_DAMAGE);
-    return;
+    return true;
   }
+  return false;
 }
 
 // Damages the ship once for each rocket that has just gone off near it. Call it after

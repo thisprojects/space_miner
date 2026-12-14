@@ -18,7 +18,7 @@ import { STATE_CURSOR } from './game/structs.js';
 import {
   drawShip, drawAsteroid, drawTarget, drawRocket, drawExplosion, drawOre, drawTitle,
   drawGameOver, drawMothership,
-  drawMenuCursor,
+  drawMenuCursor, drawDebris,
 } from './platform/render.js';
 import { Panel } from './platform/panel.js';
 
@@ -73,7 +73,7 @@ function drawStars() {
 // Erase everything before drawing anything, so overlapping objects stay whole.
 function drawPlay() {
   const {
-    ship, laser, asteroids, rockets, explosions, ore,
+    ship, laser, asteroids, rockets, explosions, ore, debris,
   } = game;
   screen.erase();
   drawStars(); // redrawn, as erasing may clear them
@@ -84,6 +84,7 @@ function drawPlay() {
     if (ore.records[i].active) drawOre(screen, ore.records[i]);
   }
   if (ship.active) drawShip(screen, ship);
+  drawDebris(screen, debris);
   for (let i = 0; i < rockets.count; i++) {
     if (rockets.records[i].active) drawRocket(screen, rockets.records[i]);
   }

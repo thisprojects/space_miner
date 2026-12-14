@@ -7,11 +7,11 @@ and `intent/intent.md` the build order. Each intent file has its own `Status:` l
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 197 tests passed
+node --test                   # 201 tests passed
 npm run test:spectrum         # 16 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
-node tools/build-spectrum.js  # build/space_miner.tap (3068 of 15104 bytes)
+node tools/build-spectrum.js  # build/space_miner.tap (3228 of 15104 bytes)
 ```
 
 ## What works

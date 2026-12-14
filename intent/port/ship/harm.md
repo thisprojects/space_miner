@@ -8,7 +8,7 @@ Estimated size: 250 lines
 Collisions and blasts wear down the hull.
 
 ## Scope
-- In: `damage.asm`.
+- In: `damage.asm`, the debris record and drawing, and the red flash.
 - Out: Game over.
 
 ## Target hardware

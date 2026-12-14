@@ -81,6 +81,8 @@ export const REPAIR_PRICE = 0x0001; // for one point of hull
 export const BUY_STEPS = 8; // bought with one press: a tenth of a bar
 export const FREE_FUEL = 320; // a tank below this is topped up to it, for nothing
 
+export const DEBRIS_UPDATES = 10; // how long pieces fly from the ship after a collision
+
 // Pool sizes
 export const MAX_ASTEROIDS = 8;
 export const MAX_ROCKETS = 4;

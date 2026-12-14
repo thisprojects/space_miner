@@ -15,6 +15,7 @@ import { createRockets, launchRocket, updateRockets, blastRockets } from './rock
 import { createExplosions, updateExplosions, startExplosions, explodeAt } from './explosion.js';
 import { createOre, updateOre, collectOre, Cargo } from './ore.js';
 import { collideShip, blastShip } from './damage.js';
+import { Debris } from './debris.js';
 import { startLevel, nextLevel, levelComplete } from './level.js';
 import { deliverCargo, giveFreeFuel } from './mothership.js';
 import { updateMenu, MENU_LAUNCH } from './menu.js';
@@ -32,6 +33,7 @@ export class Game {
     this.laser = new Laser();
     this.stats = new Stats();
     this.cargo = new Cargo();
+    this.debris = new Debris();
     this.asteroids = createAsteroids();
     this.rockets = createRockets();
     this.explosions = createExplosions();
@@ -53,6 +55,7 @@ export class Game {
     this.asteroids.clear();
     this.rockets.clear();
     this.explosions.clear();
+    this.debris.clear();
     this.ore.clear();
     spawnWave(this.asteroids, this.random, this.ship, this.stats);
     this.showShip();
@@ -127,13 +130,14 @@ export class Game {
   // the ship drifts on and can still be harmed.
   play(input, locked) {
     const {
-      ship, laser, asteroids, rockets, explosions, ore, cargo,
+      ship, laser, asteroids, rockets, explosions, ore, cargo, debris,
     } = this;
     const alive = ship.active;
     if (!locked) laser.update(input, ship);
     ship.update(input, locked || laser.on);
     updateAsteroids(asteroids);
-    collideShip(ship, asteroids, cargo);
+    debris.update();
+    if (collideShip(ship, asteroids, cargo)) debris.start(ship.x, ship.y);
     if (!locked && input.wasPressed(ACTION_FIRE)) launchRocket(rockets, ship, laser);
     updateExplosions(explosions);
     updateOre(ore);

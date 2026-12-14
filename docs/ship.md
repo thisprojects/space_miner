@@ -86,3 +86,8 @@ goes on drifting and can turn, target and fire. Refuelling comes with the mother
   and the carried ore is lost. Game over is `intent/game-flow/game-over.md`.
 
 The code is in `js/game/damage.js`.
+
+A collision also shows: 8 short streaks fly from the ship for `DEBRIS_UPDATES` (10), from the
+generated `DEBRIS` table (`js/game/debris.js`), and the ship flashes red until it can be hit
+again. The colour is by 8x8 cell, so anything close to the ship flashes with it. Blasts show
+neither.

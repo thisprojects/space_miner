@@ -81,6 +81,8 @@ REPAIR_PRICE        EQU 0x0001  ; for one point of hull
 BUY_STEPS           EQU 8       ; bought with one press
 FREE_FUEL           EQU 320     ; a tank below this is topped up to it
 
+DEBRIS_UPDATES      EQU 10      ; pieces flying after a collision
+
 ; Pool sizes
 MAX_ASTEROIDS       EQU 8
 MAX_ROCKETS         EQU 4
