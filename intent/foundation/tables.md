@@ -1,6 +1,6 @@
 # Table generator
 
-Status: draft
+Status: done
 Depends on: project-setup
 Estimated size: 250 lines
 
@@ -16,9 +16,9 @@ Tables are signed bytes. The script may use floating point, because it does not 
 the game.
 
 ## Acceptance criteria
-- [ ] One command writes both the JavaScript and Z80 files.
-- [ ] Running it twice gives identical output.
-- [ ] Output files are marked as generated.
+- [x] One command writes both the JavaScript and Z80 files.
+- [x] Running it twice gives identical output.
+- [x] Output files are marked as generated.
 
 ## Tests
 JavaScript and Z80 files hold the same values; committed files match the generator.

@@ -59,3 +59,25 @@ masked result is very slightly less likely to be zero. A seed of 0 is replaced b
 
 Add `?seed=1234` (0 to 65535) to the page address. Without it a seed is taken from the
 clock. The page shows the seed in use, so a game can be repeated.
+
+## Lookup tables
+
+`tools/tables.js` writes `js/game/tables.js` and `z80/game/tables.asm` with the same signed
+byte values. Commit both, and never edit them by hand.
+
+```sh
+node tools/tables.js
+```
+
+To add a table, add an entry (`name`, `comment`, `values`) to `TABLES` in the script, run it
+and commit the output. A test fails if the committed files do not match the script.
+
+### Sine table and angles
+
+`SIN_TABLE` has 32 entries, with 127 standing for 1.0. Angle 0 points up the screen and
+angles increase clockwise, so a direction is:
+
+```
+dx =  SIN_TABLE[angle]
+dy = -SIN_TABLE[(angle + 8) & 31]
+```

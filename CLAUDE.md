@@ -110,6 +110,7 @@ Planned layout (partly built; see `README.md`):
 index.html
 intent/              intent.md, then one folder per section
 tests/               node --test files
+tools/               development scripts (table generator)
 js/
   main.js            25 Hz loop
   game/              portable logic: no DOM, no canvas

@@ -26,5 +26,7 @@ node --test
 | `js/main.js` | Entry point |
 | `js/game/` | Portable logic: no DOM, no canvas |
 | `js/platform/` | Browser-specific code |
+| `tools/` | Development scripts, such as the table generator |
+| `z80/` | Spectrum code (only generated tables so far) |
 | `tests/` | Tests, named `*.test.js` |
 | `docs/` | How each part works |
