@@ -26,8 +26,8 @@ export const MAX_BOXES = 48;
 const BOX_SIZE = 4;
 
 // Single dots are erased by remembering the byte each one was put in, which costs much less
-// than a box each. Enough for the target and four explosion rings.
-export const MAX_DOTS = 96;
+// than a box each. Enough for the target, four rockets and four explosion rings.
+export const MAX_DOTS = 112;
 
 const createBuffer = () => ({
   bitmap: new Uint8Array(BITMAP_SIZE),

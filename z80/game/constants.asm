@@ -35,7 +35,10 @@ ROCKET_RANGE        EQU 120     ; pixels, at most 127
 ASTEROID_HIT_RADIUS EQU 14      ; at most 15
 QUARTER_CENTRE_DISTANCE EQU 9   ; what a blast reaches
 
+EXPLOSION_UPDATES   EQU 4       ; how long the ring takes to reach the blast radius
+
 ; Pool sizes
 MAX_ASTEROIDS       EQU 8
 MAX_ROCKETS         EQU 4
 MAX_ORE             EQU 8
+MAX_EXPLOSIONS      EQU 4

@@ -47,5 +47,16 @@ every asteroid, including across edges.
 - A rocket that strikes a quarter always breaks it, and a neighbour too if it lands near
   where they join.
 
-The ship is not damaged yet (`intent/ship/damage.md`) and there is nothing to see but the
-asteroid breaking (`intent/weapons/explosions.md`).
+The ship is not damaged yet (`intent/ship/damage.md`).
+
+## Explosion ring
+
+A ring of 16 dots shows where a rocket went off, growing over `EXPLOSION_UPDATES` (4) to the
+blast radius: 3, 6, 9, then 12 pixels. It is for show only.
+
+- `js/game/explosion.js` holds up to 4. Each records its centre and age.
+- `EXPLOSION_RINGS` has one ring for each age, 32 bytes each. Other rocket types will need
+  their own rings and a type in the record.
+- The dots are erased like the target's, without boxes.
+
+It has not been drawn on the Z80, so its cost there is not measured.

@@ -11,11 +11,12 @@ import { Keyboard, KEY_ACTIONS } from './platform/input.js';
 import { Input, ACTION_FIRE } from './game/input.js';
 import { Ship } from './game/ship.js';
 import {
-  drawShip, drawAsteroid, drawTarget, drawRocket,
+  drawShip, drawAsteroid, drawTarget, drawRocket, drawExplosion,
 } from './platform/render.js';
 import {
   createRockets, launchRocket, updateRockets, blastRockets,
 } from './game/rocket.js';
+import { createExplosions, updateExplosions, startExplosions } from './game/explosion.js';
 import { Laser } from './game/laser.js';
 import { createAsteroids, spawnAsteroid, updateAsteroids } from './game/asteroid.js';
 
@@ -53,6 +54,7 @@ const ship = new Ship();
 ship.reset();
 const laser = new Laser();
 const rockets = createRockets();
+const explosions = createExplosions();
 
 // Temporary until waves are built: three asteroids (the largest wave) at the start, away from
 // the ship. O adds five more, which goes over budget, and O again removes them.
@@ -84,6 +86,9 @@ function draw() {
     if (rockets.records[i].active) drawRocket(screen, rockets.records[i]);
   }
   drawTarget(screen, laser);
+  for (let i = 0; i < explosions.count; i++) {
+    if (explosions.records[i].active) drawExplosion(screen, explosions.records[i]);
+  }
 }
 
 const keyboard = new Keyboard();
@@ -98,8 +103,10 @@ function update() {
   ship.update(input, laser.on);
   updateAsteroids(asteroids);
   if (input.wasPressed(ACTION_FIRE)) launchRocket(rockets, ship, laser);
+  updateExplosions(explosions);
   updateRockets(rockets, asteroids);
   blastRockets(rockets, asteroids);
+  startExplosions(explosions, rockets);
   screen.resetCounts();
   draw();
   screen.swap();

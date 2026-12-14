@@ -71,5 +71,5 @@ Until waves are built, O adds four more asteroids to go over the limit, or remov
 ## Dots
 
 `plotDot(x, y)` draws a point that the next `erase()` removes by clearing the byte it is in,
-with no box. Each buffer holds up to 96. Use it for scattered dots such as the target and
+with no box. Each buffer holds up to 112. Use it for scattered dots such as the target and
 explosion rings. The Z80 version is still to be written.

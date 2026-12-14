@@ -188,6 +188,26 @@ export const SPLIT_TABLE = new Int8Array([
   0, 0, 8, 0, 0, 0, 0, 0,
 ]);
 
+// one ring for each age, growing to the blast radius: x, y pairs as BLAST_RING
+export const EXPLOSION_RINGS = new Int8Array([
+  0, -3, 1, -3, 2, -2, 3, -1,
+  3, 0, 3, 1, 2, 2, 1, 3,
+  0, 3, -1, 3, -2, 2, -3, 1,
+  -3, 0, -3, -1, -2, -2, -1, -3,
+  0, -6, 2, -6, 4, -4, 6, -2,
+  6, 0, 6, 2, 4, 4, 2, 6,
+  0, 6, -2, 6, -4, 4, -6, 2,
+  -6, 0, -6, -2, -4, -4, -2, -6,
+  0, -9, 3, -8, 6, -6, 8, -3,
+  9, 0, 8, 3, 6, 6, 3, 8,
+  0, 9, -3, 8, -6, 6, -8, 3,
+  -9, 0, -8, -3, -6, -6, -3, -8,
+  0, -12, 5, -11, 8, -8, 11, -5,
+  12, 0, 11, 5, 8, 8, 5, 11,
+  0, 12, -5, 11, -8, 8, -11, 5,
+  -12, 0, -11, -5, -8, -8, -5, -11,
+]);
+
 // by |dy| * 16 + |dx| from an asteroid: -1 if outside it, else the angle 0-8 from vertical
 export const HIT_TABLE = new Int8Array([
   0, 8, 8, 8, 8, 8, 8, 8,

@@ -57,6 +57,13 @@ export const ROCKET_SIZE = 16;
 export const FLAG_STEEP = 0x02; // y is the longer side
 export const FLAG_EXPLODED = 0x04; // stays for one update, at the point it went off
 
+// The ring shown where a rocket went off
+export const EXPLOSION_FLAGS = REC_FLAGS;
+export const EXPLOSION_X = 1; // whole pixels
+export const EXPLOSION_Y = 2;
+export const EXPLOSION_AGE = 3; // updates shown so far: which ring to draw
+export const EXPLOSION_SIZE = 8;
+
 export class Struct {
   constructor(bytes, base) {
     this.bytes = bytes;

@@ -2,7 +2,7 @@
 import { SHIP_RADIUS, ASTEROID_RADIUS, ANGLE_STEPS } from '../game/constants.js';
 import {
   SHIP_SHAPE, SHIP_SHAPE_VERTICES, ASTEROID_SHAPE, ASTEROID_VERTICES,
-  BLAST_RING, BLAST_RING_DOTS,
+  BLAST_RING, BLAST_RING_DOTS, EXPLOSION_RINGS,
 } from '../game/tables.js';
 import { drawLine, drawShape } from './line.js';
 
@@ -51,9 +51,19 @@ export function drawTarget(screen, laser) {
     screen.plotDot(x, y - step);
     screen.plotDot(x, y + step);
   }
-  for (let i = 0; i < BLAST_RING_DOTS << 1; i += 2) {
-    screen.plotDot(x + BLAST_RING[i], y + BLAST_RING[i + 1]);
+  drawRing(screen, x, y, BLAST_RING, 0);
+}
+
+// One ring of dots from a table, starting at `first`.
+function drawRing(screen, x, y, table, first) {
+  for (let i = first; i < first + (BLAST_RING_DOTS << 1); i += 2) {
+    screen.plotDot(x + table[i], y + table[i + 1]);
   }
+}
+
+export function drawExplosion(screen, explosion) {
+  // age * BLAST_RING_DOTS * 2, which is 32
+  drawRing(screen, explosion.x, explosion.y, EXPLOSION_RINGS, explosion.age << 5);
 }
 
 // A 2x2 block of dots.

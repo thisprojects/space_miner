@@ -1,22 +1,23 @@
 # Progress
 
-As of 2026-12-14, after the rocket blast. `CLAUDE.md` holds the rules and decisions,
+As of 2026-12-14, after explosions. `CLAUDE.md` holds the rules and decisions,
 and `intent/intent.md` the build order. Each intent file has its own `Status:` line.
 
 ## Picking up
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 118 tests passed
+node --test                   # 122 tests passed
 npm run test:spectrum         # 16 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
-node tools/build-spectrum.js  # build/space_miner.tap (2876 of 15104 bytes)
+node tools/build-spectrum.js  # build/space_miner.tap (3004 of 15104 bytes)
 ```
 
 ## What works
 
 In the browser: flying the ship (W, A, D), three drifting, rotating asteroids, the
-targeting laser (L, then W A S D) and rockets (Space). P pauses, full stop steps one
+targeting laser (L, then W A S D) and rockets (Space) that break the
+asteroids. P pauses, full stop steps one
 update, O adds asteroids to go over budget.
 
 On the Spectrum: only a test pattern. The screen, line and erase routines are written and
@@ -31,19 +32,18 @@ timed; no game logic is ported.
 | `spectrum/` | build, test harness, lines, erasing, timing |
 | `ship/` | input, movement |
 | `asteroids/` | shapes, movement, drawing, damage |
-| `weapons/` | targeting, rockets, blast |
+| `weapons/` | targeting, rockets, blast, explosions |
 
 `spectrum/screen.md` is in progress: it needs an eye check for tearing or flicker
 (`open -a Fuse build/space_miner.tap`).
 
 ## Next
 
-1. `weapons/explosions.md`.
-2. `ore/`: pieces, then collection.
-3. `display/`: text, status panel. `ship/`: fuel, damage.
-4. `game-flow/`: states, level requirements, waves, mothership return, game over. The game
+1. `ore/`: pieces, then collection.
+2. `display/`: text, status panel. `ship/`: fuel, damage.
+3. `game-flow/`: states, level requirements, waves, mothership return, game over. The game
    is then playable.
-5. Rocket types, modules, the mothership shop, sound, the rest of the Spectrum port, C64.
+4. Rocket types, modules, the mothership shop, sound, the rest of the Spectrum port, C64.
 
 ## Things to know first
 

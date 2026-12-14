@@ -20,6 +20,7 @@ mark is out of range explodes where its range ends.
 One table entry per type, shared with Z80. One count per type.
 
 ## Acceptance criteria
+- [ ] Each type's explosion ring ends at its blast radius.
 - [ ] A type with no ammunition cannot be fired.
 - [ ] R skips types with no ammunition.
 - [ ] A new type needs only a table entry.

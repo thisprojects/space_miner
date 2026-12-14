@@ -1,0 +1,47 @@
+// The ring that shows where a rocket went off. It is for show only: the damage is done by
+// blastRockets, once.
+import {
+  Struct, EXPLOSION_X, EXPLOSION_Y, EXPLOSION_AGE, EXPLOSION_SIZE,
+} from './structs.js';
+import { MAX_EXPLOSIONS, EXPLOSION_UPDATES } from './constants.js';
+import { Pool } from './pool.js';
+
+export class Explosion extends Struct {
+  get x() {
+    return this.u8(EXPLOSION_X);
+  }
+
+  get y() {
+    return this.u8(EXPLOSION_Y);
+  }
+
+  get age() {
+    return this.u8(EXPLOSION_AGE);
+  }
+}
+
+export const createExplosions = () => new Pool(Explosion, MAX_EXPLOSIONS, EXPLOSION_SIZE);
+
+// Ages every ring and frees those that have been shown in full.
+export function updateExplosions(explosions) {
+  for (let i = 0; i < explosions.count; i++) {
+    const explosion = explosions.records[i];
+    if (!explosion.active) continue;
+    const age = explosion.age + 1;
+    if (age === EXPLOSION_UPDATES) explosions.free(explosion);
+    else explosion.set8(EXPLOSION_AGE, age);
+  }
+}
+
+// Starts a ring for each rocket that has just gone off. Call it after updateExplosions and
+// updateRockets. With the pool full there is no ring, though the blast still happens.
+export function startExplosions(explosions, rockets) {
+  for (let i = 0; i < rockets.count; i++) {
+    const rocket = rockets.records[i];
+    if (!rocket.active || !rocket.exploded) continue;
+    const explosion = explosions.allocate();
+    if (explosion === null) return;
+    explosion.set8(EXPLOSION_X, rocket.x);
+    explosion.set8(EXPLOSION_Y, rocket.y);
+  }
+}

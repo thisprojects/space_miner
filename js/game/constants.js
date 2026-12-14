@@ -34,7 +34,10 @@ export const ROCKET_RANGE = 120; // pixels, at most 127
 export const ASTEROID_HIT_RADIUS = 14; // at most 15
 export const QUARTER_CENTRE_DISTANCE = 9; // from an asteroid's centre: what a blast reaches
 
+export const EXPLOSION_UPDATES = 4; // how long the ring takes to reach the blast radius
+
 // Pool sizes
 export const MAX_ASTEROIDS = 8;
 export const MAX_ROCKETS = 4;
 export const MAX_ORE = 8;
+export const MAX_EXPLOSIONS = 4;
