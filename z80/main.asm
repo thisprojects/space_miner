@@ -86,6 +86,8 @@ STAR_COUNT      EQU 8
         INCLUDE "platform/screen.asm"
         INCLUDE "game/pool.asm"
         INCLUDE "game/random.asm"
+        INCLUDE "game/motion.asm"
+        INCLUDE "game/bcd.asm"
         INCLUDE "game/tables.asm"
 
         END start

@@ -1,6 +1,6 @@
 # Movement, decimal digits and shared checks
 
-Status: draft
+Status: done
 Depends on: record-tests
 Estimated size: 250 lines
 
@@ -15,8 +15,8 @@ The small routines many features call.
 8.8 adds and `DAA`. No multiply or divide.
 
 ## Acceptance criteria
-- [ ] The routine leaves the same record bytes as JavaScript.
-- [ ] Digits stop at their limits as in JavaScript.
+- [x] The routine leaves the same record bytes as JavaScript.
+- [x] Digits stop at their limits as in JavaScript.
 
 ## Tests
 Each edge wrap, negative shifts, every digit carry and borrow.

@@ -106,6 +106,23 @@ await compareRecords([{
 
 Their speed has not been measured: neither is used many times in an update.
 
+## Movement and decimal digits
+
+`z80/game/motion.asm` and `z80/game/bcd.asm` behave as their JavaScript modules.
+
+| Routine | Takes | Gives |
+|---|---|---|
+| `motion_move` | `HL` a moving record | the record moved and wrapped |
+| `motion_shift_down` | `DE` signed value, `B` places (1-15) | `DE`, rounded towards zero |
+| `bcd_next` | `HL` up to 4 digits | `HL` one higher |
+| `bcd_add` | `HL`, `DE` two 3-byte numbers | the first becomes the sum, at most 999999 |
+| `bcd_subtract` | `HL`, `DE`, the first not smaller | the first becomes the difference |
+
+- `bcd_next` must not be given 9999: it wraps to 0, where JavaScript does not. The game
+  always stops there first.
+- `motion_move` is about 290 T-states with its call, counted from instruction timings and
+  not measured. 17 moving objects would be about 5,000, under 4% of an update.
+
 ## Screen
 
 `z80/platform/screen.asm` uses the two 128K screens, banks 5 and 7. Bank 7 stays paged in at
