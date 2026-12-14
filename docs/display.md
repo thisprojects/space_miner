@@ -74,3 +74,25 @@ Until waves are built, O adds four more asteroids to go over the limit, or remov
 `plotDot(x, y)` draws a point that the next `erase()` removes by clearing the byte it is in,
 with no box. Each buffer holds up to 112. Use it for scattered dots such as the target and
 explosion rings. The Z80 version is still to be written.
+
+## Text
+
+`js/platform/text.js` draws into 8x8 character cells, 32 across and 24 down (rows 20-23 are
+the panel).
+
+| Routine | Draws |
+|---|---|
+| `drawChar(screen, column, row, code)` | One character, by ASCII code |
+| `drawText(screen, column, row, text)` | A run of characters |
+| `drawNumber(screen, column, row, digits, places)` | 1 to 4 decimal digits of a BCD number, with leading zeros |
+
+A cell is copied over what was there, and costs no line pixels. It draws into the drawing
+buffer only, so panel text must be drawn into both.
+
+Characters: `A-Z`, `0-9`, space and `! % ( ) + , - . / : < = > ?`. There is no lower case.
+Other codes between space and `Z` are blank, and codes outside that range show `?`.
+
+The font runs from space to `Z` (59 characters, 472 bytes), so a glyph is at
+`(code - 32) * 8` with no lookup. To add a character in that range, add its 5x7 pattern to
+`GLYPHS` in `tools/font.js` and run `node tools/font.js`, which writes
+`js/platform/font.js` and `z80/platform/font.asm`. The Z80 drawing routine is not written.

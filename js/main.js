@@ -16,6 +16,7 @@ import {
 import {
   createRockets, launchRocket, updateRockets, blastRockets,
 } from './game/rocket.js';
+import { drawText } from './platform/text.js';
 import { createExplosions, updateExplosions, startExplosions } from './game/explosion.js';
 import { Laser } from './game/laser.js';
 import { createOre, updateOre, collectOre, Cargo } from './game/ore.js';
@@ -40,13 +41,22 @@ function show() {
   context.putImageData(image, 0, 0);
 }
 
-// Temporary scenery: fixed stars and four colours in the panel.
+// Until the status panel is built: its four rows, to check the font by eye.
+const SAMPLE = [
+  'SPACE MINER',
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+  '0123456789',
+  '.,:!?-+=/%()<>',
+];
+
+// Temporary scenery: fixed stars, and four colours in the panel with a sample of the font.
 const stars = Array.from({ length: 40 }, () => [random.next16() & 0xff, random.next16() & 0x7f]);
 for (let buffer = 0; buffer < 2; buffer++) {
   [RED, GREEN, CYAN, YELLOW].forEach((colour, row) => {
     for (let column = 0; column < 32; column++) {
       screen.setPanelColour(column, row, attribute(BLACK, colour));
     }
+    drawText(screen, 1, 20 + row, SAMPLE[row]);
   });
   screen.swap();
 }

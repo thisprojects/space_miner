@@ -1,6 +1,6 @@
 # Text and font
 
-Status: draft
+Status: done
 Depends on: framebuffer, foundation (tables)
 Estimated size: 250 lines
 
@@ -12,13 +12,14 @@ Our own 8x8 font for words and numbers, identical on every platform.
 - Out: vector lettering, proportional spacing.
 
 ## Target hardware
-8 bytes per character, about 320 bytes for 40 characters. Character cells make drawing a
+8 bytes per character. The font covers ASCII space to `Z`, 472 bytes, so that no lookup is
+needed. Character cells make drawing a
 straight byte copy. Numbers are kept as decimal digits (BCD), so showing them needs no
 divide.
 
 ## Acceptance criteria
-- [ ] Every supported character draws correctly at any cell.
-- [ ] Text does not count towards line pixels.
+- [x] Every supported character draws correctly at any cell.
+- [x] Text does not count towards line pixels.
 
 ## Tests
 Glyph bytes at known cells; numbers with leading zeros.

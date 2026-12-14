@@ -1,15 +1,16 @@
 # Progress
 
-As of 2026-12-14, after ore collection. `CLAUDE.md` holds the rules and decisions,
+As of 2026-12-14, after display text. `CLAUDE.md` holds the rules and decisions,
 and `intent/intent.md` the build order. Each intent file has its own `Status:` line.
 
 ## Picking up
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 135 tests passed
+node --test                   # 142 tests passed
 npm run test:spectrum         # 16 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
+node tools/font.js            # regenerate the font
 node tools/build-spectrum.js  # build/space_miner.tap (3068 of 15104 bytes)
 ```
 
@@ -28,7 +29,7 @@ timed; no game logic is ported.
 | Section | Intents |
 |---|---|
 | `foundation/` | all |
-| `display/` | framebuffer, lines, erasing, budget counts |
+| `display/` | framebuffer, lines, erasing, budget counts, text |
 | `spectrum/` | build, test harness, lines, erasing, timing |
 | `ship/` | input, movement |
 | `asteroids/` | shapes, movement, drawing, damage |
@@ -40,7 +41,7 @@ timed; no game logic is ported.
 
 ## Next
 
-1. `display/`: text, status panel. `ship/`: fuel, damage.
+1. `display/`: status panel. `ship/`: fuel, damage.
 2. `game-flow/`: states, level requirements, waves, mothership return, game over. The game
    is then playable.
 3. Rocket types, modules, the mothership shop, sound, the rest of the Spectrum port, C64.
