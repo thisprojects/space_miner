@@ -10,7 +10,7 @@ import { SIN_TABLE, QUARTER_CENTRE, ORE_TYPES } from './tables.js';
 import { Pool } from './pool.js';
 import { move, shiftDown } from './motion.js';
 import { inBlast, near } from './collision.js';
-import { nextDigits } from './bcd.js';
+import { nextDigits, subtractDigits } from './bcd.js';
 
 const ANGLE_MASK = ANGLE_STEPS - 1;
 const QUARTER_TURN = ANGLE_STEPS >> 2;
@@ -100,7 +100,15 @@ export class Cargo extends Struct {
     if (count !== MOST_CARRIED) this.set16(CARGO_COUNTS + (type << 1), nextDigits(count));
   }
 
-  // Everything carried is lost, as when the ship is destroyed.
+  // A hit on the ship: one of each type aboard is lost.
+  loseOne() {
+    for (let type = 0; type < ORE_TYPES; type++) {
+      const count = this.digits(type);
+      if (count !== 0) this.set16(CARGO_COUNTS + (type << 1), subtractDigits(count, 1));
+    }
+  }
+
+  // Empties the hold, for a new game or after a delivery.
   clear() {
     for (let offset = 0; offset < CARGO_SIZE; offset++) this.set8(offset, 0);
   }

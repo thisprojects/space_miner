@@ -22,7 +22,8 @@ One byte of hull. At most 8 box checks per update.
 - [x] One collision damages the ship once, not on every update it overlaps.
 - [x] A collision breaks off the quarter and releases no ore.
 - [x] A ship inside a rocket blast is damaged once.
-- [x] At zero hull the ship is destroyed and carried ore is lost (`Cargo.clear`).
+- [x] Each hit loses one of each ore type aboard (`Cargo.loseOne`).
+- [x] At zero hull the ship is destroyed.
 
 ## Tests
 Each damage source, repeated overlap, destruction.

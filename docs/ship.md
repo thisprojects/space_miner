@@ -82,8 +82,10 @@ goes on drifting and can turn, target and fire. Refuelling comes with the mother
   breaks off and drops no ore. The ship's movement is not changed.
 - A blast damages the ship if its centre is within `BLAST_RADIUS` of where the rocket went
   off. Each rocket counts once, even during the safe time.
-- At zero the ship is destroyed: it is no longer drawn and cannot move, aim, fire or collect,
-  and the carried ore is lost. Game over is `intent/game-flow/game-over.md`.
+- Each hit, from either, also loses one of each ore type aboard (`Cargo.loseOne`), so the
+  panel's ore counts go back up. A count of none stays at none. Delivered ore is safe.
+- At zero the ship is destroyed: it is no longer drawn and cannot move, aim, fire or collect.
+  The game is then over, and nothing aboard is delivered. Game over is `intent/game-flow/game-over.md`.
 
 The code is in `js/game/damage.js`.
 

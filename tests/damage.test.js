@@ -83,16 +83,15 @@ test('a blast damages a ship inside it, once, and not one outside', () => {
   assert.equal(ship.hull, HULL_MAX - BLAST_DAMAGE);
 });
 
-test('the third blast destroys the ship, and the cargo is lost', () => {
+test('the third blast destroys the ship', () => {
   const { ship, cargo, rockets } = setUp();
   for (let i = 0; i < 3; i++) {
     assert.ok(ship.active);
-    assert.equal(cargo.digits(2), 1);
     rockets.clear();
     burst(rockets, 128, 80);
     blastShip(ship, rockets, cargo);
   }
-  assert.deepEqual([ship.active, ship.hull, cargo.digits(2)], [false, 0, 0]);
+  assert.deepEqual([ship.active, ship.hull], [false, 0]);
 });
 
 test('the fourth collision destroys the ship', () => {
@@ -125,4 +124,23 @@ test('a destroyed ship cannot move, aim, fire or collect', () => {
   spawnOre(ore, new Random(), 128, 80);
   collectOre(ore, ship, cargo);
   assert.equal(ore.activeCount(), 1);
+});
+
+const held = (cargo) => [0, 1, 2, 3].map((type) => cargo.digits(type));
+
+test('each hit, by collision or blast, costs one of each ore aboard', () => {
+  const { ship, cargo, asteroids, rockets } = setUp();
+  cargo.clear();
+  for (let i = 0; i < 10; i++) cargo.add(0); // ten, so that the digits borrow
+  cargo.add(1);
+  cargo.add(3);
+  cargo.add(3);
+  put(asteroids, 128, 80);
+  collideShip(ship, asteroids, cargo);
+  assert.deepEqual(held(cargo), [0x09, 0, 0, 1]);
+  collideShip(ship, asteroids, cargo); // still safe, so nothing more is lost
+  assert.deepEqual(held(cargo), [0x09, 0, 0, 1]);
+  burst(rockets, 128, 80);
+  blastShip(ship, rockets, cargo);
+  assert.deepEqual(held(cargo), [0x08, 0, 0, 0]);
 });

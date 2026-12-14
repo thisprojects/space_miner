@@ -31,7 +31,7 @@ does.
 
 `ship/movement` is the first build to try by hand. From then on each feature is wired into
 the main loop as it lands, so the Spectrum game grows like the browser one did. Sections are
-built in the order above, except `ship/harm`, which follows `weapons/blast`.
+built in the order above, except `ship/harm`, which follows `ore/collection`.
 
 ## Timing
 `asteroids/collision` and `weapons/rockets` are the first real measure of game logic. If

@@ -1,4 +1,5 @@
-// What harms the ship: flying into asteroids, and its own rocket blasts.
+// What harms the ship: flying into asteroids, and its own rocket blasts. Each hit also costs
+// one of each ore aboard.
 import { SHIP_SAFE } from './structs.js';
 import {
   ASTEROID_RADIUS, SHIP_RADIUS, COLLISION_DAMAGE, BLAST_DAMAGE, SAFE_UPDATES,
@@ -13,7 +14,7 @@ const HULL_POINTS = new Uint8Array([0, 1, 3]);
 
 function harm(ship, cargo, amount) {
   ship.damage(amount);
-  if (!ship.active) cargo.clear();
+  cargo.loseOne();
 }
 
 // The position of the quarter the ship is touching, or -1.
