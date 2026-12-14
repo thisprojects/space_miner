@@ -31,7 +31,9 @@ function screenFrom(path) {
     const line = Math.floor(top + (24 + y + 0.5) * scale);
     const row = height > 0 ? height - 1 - line : line;
     const at = start + row * stride + column * size;
-    return data[at] + data[at + 1] + data[at + 2] < 330;
+    // Ink is black and paper light grey. Fuse smooths the picture when the window is not a
+    // whole multiple of 320x240, so a sample beside ink comes out mid-grey: ask for dark.
+    return data[at] + data[at + 1] + data[at + 2] < 250;
   };
 }
 

@@ -1,6 +1,6 @@
 # Drawing the ship and asteroids
 
-Status: draft
+Status: done
 Depends on: record-tests, spectrum (lines, erasing)
 Estimated size: 250 lines
 
@@ -15,7 +15,7 @@ The ship and asteroids appear from their records.
 Indexes the existing tables with shifts and adds and calls `line_shape`.
 
 ## Acceptance criteria
-- [ ] The screen matches the JavaScript framebuffer for every angle and quarter mask tried.
+- [x] The screen matches the JavaScript framebuffer for every angle and quarter mask tried.
 
 ## Tests
 Whole and part asteroids, both across the edges.

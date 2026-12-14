@@ -65,7 +65,9 @@ const [bytes] = await runZ80(
 - One case can return at most 6,140 bytes. Longer lists are split over several launches.
 
 The loader collects results, writes them to the screen as pixels with a checksum, and the
-harness decodes a screenshot of the Fuse window.
+harness decodes a screenshot of the Fuse window. A run that reports "did not finish" may
+have finished and been misread: if the window is not a whole multiple of 320x240, Fuse
+smooths the picture, and the harness relies on a darkness threshold to see through it.
 
 ### Comparing with JavaScript
 
@@ -172,6 +174,28 @@ one line drawn 512 times and includes setting the line up.
 | Short steep | 16 | 121 |
 
 Setting up a line costs more per pixel the shorter it is: see Whole scenes below.
+
+## Drawing objects
+
+`z80/platform/render.asm` draws the same pixels as `js/platform/render.js`, and notes one
+box for each object.
+
+| Routine | Takes | Draws |
+|---|---|---|
+| `render_ship` | `IX` a ship record | the outline at its angle |
+| `render_asteroid` | `IX` an asteroid record | each quarter present, with cut edges |
+
+The red flash after a collision is not ported yet (`intent/port/ship/harm.md`).
+
+Measured in Fuse on the 128K, drawing into screen 7, contention included. Each figure is one
+object drawn and noted, at one angle; erasing is extra.
+
+| Object | T-states |
+|---|---|
+| Ship | 7,200 |
+| Asteroid, whole | 15,500 |
+| Asteroid, three quarters | 16,100 |
+| Asteroid, one quarter | 8,900 |
 
 ## Erasing
 

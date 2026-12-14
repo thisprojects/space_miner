@@ -84,6 +84,8 @@ stars:                                  ; x, y
 STAR_COUNT      EQU 8
 
         INCLUDE "platform/screen.asm"
+        INCLUDE "platform/line.asm"
+        INCLUDE "platform/render.asm"
         INCLUDE "game/pool.asm"
         INCLUDE "game/random.asm"
         INCLUDE "game/motion.asm"
