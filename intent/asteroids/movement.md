@@ -1,6 +1,6 @@
 # Asteroid records and movement
 
-Status: draft
+Status: done
 Depends on: foundation (structs, pools, random numbers), shapes
 Estimated size: 350 lines
 
@@ -17,9 +17,9 @@ present and one byte naming the outline of each quarter (2 bits each). It fits i
 The update uses adds only. Slow rotation changes the angle once every few updates.
 
 ## Acceptance criteria
-- [ ] Position and angle wrap as 8 and 16 bit values would.
-- [ ] The same seed gives the same asteroids and movement.
-- [ ] Spawning into a full pool does nothing.
+- [x] Position and angle wrap as 8 and 16 bit values would.
+- [x] The same seed gives the same asteroids and movement.
+- [x] Spawning into a full pool does nothing.
 
 ## Tests
 Wrapping at each edge, angle wrap, determinism, full pool.

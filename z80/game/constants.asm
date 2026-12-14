@@ -16,6 +16,9 @@ SHIP_THRUST_SHIFT   EQU 2
 SHIP_DRAG_SHIFT     EQU 6
 SHIP_RADIUS         EQU 10
 
+; Fewest updates between an asteroid's rotation steps.
+ASTEROID_SPIN_MIN   EQU 4
+
 ; Pool sizes
 MAX_ASTEROIDS       EQU 8
 MAX_ROCKETS         EQU 4

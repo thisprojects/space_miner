@@ -9,10 +9,10 @@ import {
 } from './constants.js';
 import { ACTION_UP, ACTION_LEFT, ACTION_RIGHT } from './input.js';
 import { SIN_TABLE } from './tables.js';
+import { move } from './motion.js';
 
 const ANGLE_MASK = ANGLE_STEPS - 1;
 const QUARTER_TURN = ANGLE_STEPS >> 2;
-const Y_LIMIT = PLAYFIELD_HEIGHT << 8;
 
 // Shifts the size of a signed value, so both directions behave the same.
 const shiftDown = (value, shift) => (value < 0 ? -(-value >> shift) : value >> shift);
@@ -83,10 +83,6 @@ export class Ship extends Struct {
     this.set16(SHIP_DX, dx);
     this.set16(SHIP_DY, dy);
 
-    this.set16(SHIP_X, this.u16(SHIP_X) + dx); // wraps at 256 pixels by itself
-    let y = this.u16(SHIP_Y) + dy;
-    if (y < 0) y += Y_LIMIT;
-    if (y >= Y_LIMIT) y -= Y_LIMIT;
-    this.set16(SHIP_Y, y);
+    move(this);
   }
 }

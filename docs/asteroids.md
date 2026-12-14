@@ -22,3 +22,26 @@ outline joins any other. The straight cut edges to the centre are not in the tab
 
 To change a shape, edit `QUARTER_OUTLINES` in `tools/tables.js`, run it and commit both
 generated files. Keep the first and last points, and stay within 16 pixels of the centre.
+
+## Records
+
+`js/game/asteroid.js`. A pool of 8 records, 16 bytes each (`AST_` offsets in
+`js/game/structs.js`).
+
+| Offset | Field | Meaning |
+|---|---|---|
+| 0 | flags | Bit 0: active |
+| 1, 3 | x, y | 8.8 fixed, centre of the asteroid |
+| 5, 7 | dx, dy | Signed 8.8, pixels per update |
+| 9 | angle | 0-31 |
+| 10 | spin step | 1, or 31 to turn the other way |
+| 11, 12 | spin period, timer | The angle steps once every 4 to 7 updates |
+| 13 | mask | Bits 0-3: which quarters are present |
+| 14 | outlines | 2 bits for each position |
+
+- `spawnAsteroid(pool, random, x, y)` makes a whole asteroid with a random heading, angle,
+  spin and outlines. It moves at up to half a pixel per update on each axis. A full pool
+  gives `null` and uses no random numbers.
+- `updateAsteroids(pool)` moves and turns every active one.
+
+Moving and wrapping is shared with the ship (`js/game/motion.js`).

@@ -15,6 +15,9 @@ export const SHIP_THRUST_SHIFT = 2; // thrust is the sine table value shifted do
 export const SHIP_DRAG_SHIFT = 6; // drag takes 1/64 of the speed each update
 export const SHIP_RADIUS = 10; // the ship is drawn within this many pixels of its centre
 
+// Fewest updates between an asteroid's rotation steps. Up to 3 more are added at random.
+export const ASTEROID_SPIN_MIN = 4;
+
 // Pool sizes
 export const MAX_ASTEROIDS = 8;
 export const MAX_ROCKETS = 4;

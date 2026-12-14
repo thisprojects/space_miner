@@ -4,6 +4,26 @@
 export const REC_FLAGS = 0; // the first byte of every pooled record
 export const FLAG_ACTIVE = 0x01;
 
+// Every moving record starts with these, so one routine can move any of them.
+export const MOVE_X = 1; // 8.8 fixed, low byte first
+export const MOVE_Y = 3; // 8.8 fixed, 0 to just under PLAYFIELD_HEIGHT
+export const MOVE_DX = 5; // signed 8.8
+export const MOVE_DY = 7; // signed 8.8
+
+// An asteroid
+export const AST_FLAGS = REC_FLAGS;
+export const AST_X = MOVE_X;
+export const AST_Y = MOVE_Y;
+export const AST_DX = MOVE_DX;
+export const AST_DY = MOVE_DY;
+export const AST_ANGLE = 9; // 0-31
+export const AST_SPIN_STEP = 10; // added to the angle: 1, or 31 to turn the other way
+export const AST_SPIN_PERIOD = 11; // updates between rotation steps
+export const AST_SPIN_TIMER = 12; // updates left until the next step
+export const AST_MASK = 13; // bits 0-3: the quarter at that position is present
+export const AST_OUTLINES = 14; // 2 bits for each position: which outline it uses
+export const AST_SIZE = 16;
+
 // The ship
 export const SHIP_FLAGS = REC_FLAGS; // bit 0: active, bit 1: thrusting
 export const SHIP_X = 1; // 8.8 fixed, low byte first
