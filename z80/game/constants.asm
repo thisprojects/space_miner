@@ -45,6 +45,11 @@ ORE_COLLECT_RADIUS  EQU 7       ; how near the ship's centre a piece is picked u
 
 BAR_STEPS           EQU 80      ; a full fuel or hull bar in the panel
 
+; Fuel
+FUEL_MAX            EQU 1280    ; BAR_STEPS << FUEL_BAR_SHIFT
+FUEL_BAR_SHIFT      EQU 4
+FUEL_THRUST_USE     EQU 1       ; in each update of thrust
+
 ; Pool sizes
 MAX_ASTEROIDS       EQU 8
 MAX_ROCKETS         EQU 4

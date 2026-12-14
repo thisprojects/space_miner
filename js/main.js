@@ -18,6 +18,7 @@ import {
 } from './game/rocket.js';
 import { Panel } from './platform/panel.js';
 import { Stats } from './game/stats.js';
+import { STATS_FUEL } from './game/structs.js';
 import { createExplosions, updateExplosions, startExplosions } from './game/explosion.js';
 import { Laser } from './game/laser.js';
 import { createOre, updateOre, collectOre, Cargo } from './game/ore.js';
@@ -116,6 +117,7 @@ function update() {
   startExplosions(explosions, rockets);
   screen.resetCounts();
   draw();
+  stats.set8(STATS_FUEL, ship.fuelBar);
   panel.update(screen, stats, cargo);
   screen.swap();
   show();

@@ -1,6 +1,6 @@
 # Fuel
 
-Status: draft
+Status: done
 Depends on: ship (movement), display (status panel)
 Estimated size: 200 lines
 
@@ -19,8 +19,8 @@ can still turn, target, fire and return to the mothership.
 A 16-bit count reduced by a constant while thrusting.
 
 ## Acceptance criteria
-- [ ] Only thrust uses fuel.
-- [ ] With no fuel, thrust does nothing and the other controls work.
+- [x] Only thrust uses fuel.
+- [x] With no fuel, thrust does nothing and the other controls work.
 
 ## Tests
 Use per update, stopping at zero, controls when empty.

@@ -44,6 +44,11 @@ export const ORE_COLLECT_RADIUS = 7; // how near the ship's centre a piece is pi
 
 export const BAR_STEPS = 80; // a full fuel or hull bar in the panel, one step to a pixel
 
+// Fuel. The tank is BAR_STEPS << FUEL_BAR_SHIFT, so the panel bar needs only a shift.
+export const FUEL_MAX = 1280;
+export const FUEL_BAR_SHIFT = 4;
+export const FUEL_THRUST_USE = 1; // in each update of thrust: a full tank gives 51 seconds
+
 // Pool sizes
 export const MAX_ASTEROIDS = 8;
 export const MAX_ROCKETS = 4;

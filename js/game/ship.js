@@ -1,11 +1,12 @@
 // The player's ship: turning, thrust, drag, speed limit and wrapping.
 import {
   Struct, FLAG_ACTIVE, FLAG_THRUSTING,
-  SHIP_FLAGS, SHIP_X, SHIP_Y, SHIP_DX, SHIP_DY, SHIP_ANGLE, SHIP_SIZE,
+  SHIP_FLAGS, SHIP_X, SHIP_Y, SHIP_DX, SHIP_DY, SHIP_ANGLE, SHIP_FUEL, SHIP_SIZE,
 } from './structs.js';
 import {
   SCREEN_WIDTH, PLAYFIELD_HEIGHT, ANGLE_STEPS,
-  SHIP_MAX_SPEED, SHIP_THRUST_SHIFT, SHIP_DRAG_SHIFT,
+  SHIP_MAX_SPEED, SHIP_THRUST_SHIFT, SHIP_DRAG_SHIFT, FUEL_MAX, FUEL_BAR_SHIFT,
+  FUEL_THRUST_USE,
 } from './constants.js';
 import { ACTION_UP, ACTION_LEFT, ACTION_RIGHT } from './input.js';
 import { SIN_TABLE } from './tables.js';
@@ -13,8 +14,6 @@ import { move, shiftDown } from './motion.js';
 
 const ANGLE_MASK = ANGLE_STEPS - 1;
 const QUARTER_TURN = ANGLE_STEPS >> 2;
-
-// Shifts the size of a signed value, so both directions behave the same.
 
 // Slows a speed by a fraction of itself, and by at least 1 so that it reaches zero.
 function drag(speed) {
@@ -41,6 +40,7 @@ export class Ship extends Struct {
     this.set8(SHIP_FLAGS, FLAG_ACTIVE);
     this.set16(SHIP_X, (SCREEN_WIDTH >> 1) << 8);
     this.set16(SHIP_Y, (PLAYFIELD_HEIGHT >> 1) << 8);
+    this.set16(SHIP_FUEL, FUEL_MAX);
   }
 
   get x() {
@@ -59,6 +59,20 @@ export class Ship extends Struct {
     return (this.u8(SHIP_FLAGS) & FLAG_THRUSTING) !== 0;
   }
 
+  get fuel() {
+    return this.u16(SHIP_FUEL);
+  }
+
+  // The tank as a panel bar, rounded up so that it is empty only when the fuel is.
+  get fuelBar() {
+    return (this.fuel + (1 << FUEL_BAR_SHIFT) - 1) >> FUEL_BAR_SHIFT;
+  }
+
+  burnFuel() {
+    const left = this.fuel - FUEL_THRUST_USE;
+    this.set16(SHIP_FUEL, left > 0 ? left : 0);
+  }
+
   // `locked` is true while the laser is on: the keys belong to its cursor, so the ship can
   // neither turn nor thrust, and only drifts.
   update(input, locked = false) {
@@ -70,7 +84,9 @@ export class Ship extends Struct {
 
     let dx = this.s16(SHIP_DX);
     let dy = this.s16(SHIP_DY);
-    if (holding(ACTION_UP)) {
+    // With the tank empty the reserve runs everything but the engine.
+    if (holding(ACTION_UP) && this.fuel !== 0) {
+      this.burnFuel();
       // Angle 0 points up and angles increase clockwise.
       dx += shiftDown(SIN_TABLE[angle], SHIP_THRUST_SHIFT);
       dy -= shiftDown(SIN_TABLE[(angle + QUARTER_TURN) & ANGLE_MASK], SHIP_THRUST_SHIFT);

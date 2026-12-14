@@ -56,3 +56,15 @@ The constants are in `js/game/constants.js` and `z80/game/constants.asm`; change
 
 The outline is `SHIP_SHAPE`, a generated table of 5 vertices at each of the 32 angles.
 `js/platform/render.js` draws it and notes its erase box.
+
+## Fuel
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `FUEL_MAX` | 1280 | A full tank, held as 16 bits in the ship record |
+| `FUEL_THRUST_USE` | 1 | Used in each update of thrust, so a tank gives 51 seconds |
+| `FUEL_BAR_SHIFT` | 4 | The panel bar is the fuel, rounded up, shifted right by this |
+
+Only thrust uses fuel. At zero the ship is on its reserve: the engine does nothing, but it
+goes on drifting and can turn, target and fire. Refuelling comes with the mothership
+(`intent/game-flow/`).
