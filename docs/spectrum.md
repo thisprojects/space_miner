@@ -86,3 +86,34 @@ bytes), which hides the Spectrum's interleaved layout.
 The frame interrupt (mode 2) only counts frames. An update is two frames. An update that
 takes longer is shown at the following frame, straight after the interrupt, so it never
 tears.
+
+## Lines
+
+`z80/platform/line.asm` draws the same pixels as `js/platform/line.js`.
+
+| Routine | Does |
+|---|---|
+| `line_draw` | Draws from `E`, `D` (x, y with y 0-159) by `C`, `B` (dx, dy, -127 to 127) |
+| `line_shape` | Joins `B` vertices of the table at `HL` around the centre `E`, `D` |
+
+There is one loop for each of the eight directions. Each steps the screen address and pixel
+bit directly, including the wrap between rows 159 and 0. `line_draw` writes the two error
+terms into the loop before jumping to it, so the code must be in RAM and is not re-entrant.
+
+### Measured cost
+
+Measured in Fuse on the 128K, drawing into screen 7, contention included. Each figure is
+one line drawn 512 times and includes setting the line up.
+
+| Line | Length in pixels | T-states per pixel |
+|---|---|---|
+| Horizontal | 100 | 90 |
+| Vertical | 100 | 102 |
+| Shallow, either way | 100 | 104 |
+| Steep | 100 | 109-112 |
+| Diagonal | 100 | 126 |
+| Short shallow | 16 | 138 |
+| Short steep | 16 | 147 |
+
+At 138-147 T-states, 600 pixels of short lines take about 83,000-88,000 of the 141,800
+T-states in an update. Shapes use short lines, so this is the figure to plan with.

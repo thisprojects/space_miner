@@ -129,6 +129,15 @@ screen_plot:
         ld a, d
         cp PLAYFIELD_HEIGHT
         ret nc
+        call screen_locate
+        ld a, (hl)
+        or c
+        ld (hl), a
+        ret
+
+; Find the point at x = E, y = D (0-159) in the drawing screen: HL = its byte, C = its bit.
+; Changes AF and B.
+screen_locate:
         ld l, d
         ld h, 0
         add hl, hl
@@ -144,7 +153,8 @@ screen_plot:
         inc hl
         ld a, (screen_base)
         or (hl)
-        ld b, a                         ; BC = the screen byte
+        ld b, a
+        push bc                         ; the screen byte
         ld a, e
         and 7
         ld hl, screen_masks
@@ -153,9 +163,8 @@ screen_plot:
         adc a, h
         sub l
         ld h, a
-        ld a, (bc)
-        or (hl)
-        ld (bc), a
+        ld c, (hl)
+        pop hl
         ret
 
 ; Colour a panel cell of the drawing screen: column C (0-31), row B (0-3), attribute A.

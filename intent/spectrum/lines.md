@@ -1,6 +1,6 @@
 # Z80 line drawing
 
-Status: draft
+Status: done
 Depends on: screen, display (lines)
 Estimated size: 350 lines
 
@@ -15,8 +15,8 @@ The same lines as JavaScript, as fast as practical.
 The hottest code in the game. Separate loops for shallow and steep lines, held in bank 2.
 
 ## Acceptance criteria
-- [ ] Pixels are identical to JavaScript for every test case.
-- [ ] T-states per pixel are recorded for each direction.
+- [x] Pixels are identical to JavaScript for every test case.
+- [x] T-states per pixel are recorded for each direction.
 
 ## Tests
 All octants, single points, wrapping.
