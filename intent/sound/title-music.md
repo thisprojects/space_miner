@@ -25,4 +25,5 @@ Register output for the first notes; looping; stopping.
 Tune format, in `docs/sound.md`.
 
 ## Open questions
-Who writes the tune, and whether it is made in a tracker and converted.
+The user writes the tune in their own ZX Spectrum audio tracker. Still to find out: the
+tracker's export format, which the pattern player must read.

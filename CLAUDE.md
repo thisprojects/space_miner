@@ -104,7 +104,7 @@ template; each section has its own folder, with one intent file per feature.
 The JavaScript and Z80 trees have the same modules with the same names and routine names.
 Change the structure in one and you change it in the other.
 
-Planned layout (nothing is built yet):
+Planned layout (only the project setup is built; see `README.md`):
 
 ```
 index.html

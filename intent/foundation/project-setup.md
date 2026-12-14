@@ -1,6 +1,6 @@
 # Project setup and testing
 
-Status: draft
+Status: done
 Depends on: none
 Estimated size: 150 lines
 
@@ -16,8 +16,8 @@ A page that runs and a test command that passes, so later features only add to t
 None. Browser and development tooling only.
 
 ## Acceptance criteria
-- [ ] The page loads from a local server with no console errors.
-- [ ] `node --test` runs and passes with nothing installed.
+- [x] The page loads from a local server with no console errors.
+- [x] `node --test` runs and passes with nothing installed.
 
 ## Tests
 One smoke test that imports a `game/` module outside the browser.

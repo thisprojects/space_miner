@@ -1,0 +1,29 @@
+# Space Miner
+
+A 2D vector-graphics game for the ZX Spectrum 128 and Commodore 64, prototyped in
+JavaScript. See `CLAUDE.md` for the rules and `intent/` for the plan.
+
+The prototype needs only Python 3 (to serve the page) and Node.js (to test).
+
+## Run
+
+```sh
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>. For now the page shows an empty black screen.
+
+## Test
+
+```sh
+node --test
+```
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `js/main.js` | Entry point |
+| `js/game/` | Portable logic: no DOM, no canvas |
+| `js/platform/` | Browser-specific code |
+| `tests/` | Tests, named `*.test.js` |
