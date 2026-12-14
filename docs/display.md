@@ -117,3 +117,9 @@ The font runs from space to `Z` (59 characters, 472 bytes), so a glyph is at
   up, and does not change on delivery.
 
 The Z80 version is not written, so its cost is not measured.
+
+## Playfield colour
+
+The playfield is white on black. `tintCell(x, y, ink)` colours the 8x8 cell holding a point,
+and the next `erase()` makes it white again. Each buffer remembers up to 32 cells. Only the
+targeting mark uses it. The Z80 version is not written, so its cost is not measured.

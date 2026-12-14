@@ -29,6 +29,9 @@ const BOX_SIZE = 4;
 // than a box each. Enough for the target, four rockets and four explosion rings.
 export const MAX_DOTS = 112;
 
+// Playfield cells given another ink, so they can be made white again. Enough for the target.
+export const MAX_TINTS = 32;
+
 const createBuffer = (index) => ({
   index, // 0 or 1, for anything that remembers what each buffer holds
   bitmap: new Uint8Array(BITMAP_SIZE),
@@ -37,6 +40,8 @@ const createBuffer = (index) => ({
   boxCount: 0,
   dots: new Uint16Array(MAX_DOTS), // bitmap offsets to clear before the next draw
   dotCount: 0,
+  tints: new Uint16Array(MAX_TINTS), // playfield cells to make white before the next draw
+  tintCount: 0,
   overflowed: false,
 });
 
@@ -86,7 +91,20 @@ export class Screen {
     buffer.dots[buffer.dotCount++] = (row << 5) | ((x & 0xff) >> 3);
   }
 
-  // column 0-31, row 0-3 within the panel. The playfield cannot be coloured.
+  // Colour the ink of the 8x8 cell holding a playfield point, until the next erase. Anything
+  // else in the cell takes the colour too, as on the Spectrum. x and y wrap as plotDot.
+  tintCell(x, y, ink) {
+    let row = y;
+    if (row < 0) row += PLAYFIELD_HEIGHT;
+    if (row >= PLAYFIELD_HEIGHT) row -= PLAYFIELD_HEIGHT;
+    const buffer = this.drawing;
+    if (buffer.tintCount === MAX_TINTS) return;
+    const cell = ((row >> 3) << 5) | ((x & 0xff) >> 3);
+    buffer.attributes[cell] = attribute(ink);
+    buffer.tints[buffer.tintCount++] = cell;
+  }
+
+  // column 0-31, row 0-3 within the panel.
   setPanelColour(column, row, value) {
     if (column < 0 || column >= ROW_BYTES || row < 0 || row >= ATTR_ROWS - PANEL_ROW) return;
     this.drawing.attributes[((PANEL_ROW + row) << 5) | column] = value;
@@ -132,6 +150,9 @@ export class Screen {
       for (let i = 0; i < buffer.dotCount; i++) buffer.bitmap[buffer.dots[i]] = 0;
       this.bytesCleared += buffer.dotCount;
     }
+    for (let i = 0; i < buffer.tintCount; i++) buffer.attributes[buffer.tints[i]] = attribute(WHITE);
+    this.bytesCleared += buffer.tintCount;
+    buffer.tintCount = 0;
     buffer.dotCount = 0;
     buffer.boxCount = 0;
     buffer.overflowed = false;

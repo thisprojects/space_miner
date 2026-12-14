@@ -6,7 +6,9 @@ import * as keys from '../js/game/input.js';
 import * as s from '../js/game/structs.js';
 import { BLAST_RADIUS, LASER_SPEED } from '../js/game/constants.js';
 import { BLAST_RING } from '../js/game/tables.js';
-import { Screen, MAX_DOTS } from '../js/platform/screen.js';
+import {
+  Screen, MAX_DOTS, RED, YELLOW, WHITE,
+} from '../js/platform/screen.js';
 import { drawTarget } from '../js/platform/render.js';
 
 const input = (held = 0, pressed = 0) => {
@@ -119,4 +121,41 @@ test('the target shows only while the laser is on, and the mark is kept', () => 
   laser.update(L, ship); // on again
   drawTarget(screen, laser);
   assert.ok(!blank(screen));
+});
+
+// The ink of the cell holding a playfield point.
+const ink = (screen, x, y) => screen.drawing.attributes[(y >> 3) * 32 + (x >> 3)] & 7;
+
+test('the cross is red and the ring yellow, until erased', () => {
+  const { ship, laser } = setUp();
+  laser.update(L, ship);
+  laser.set8(s.LASER_X, 100);
+  laser.set8(s.LASER_Y, 84);
+  const screen = new Screen();
+  drawTarget(screen, laser);
+  assert.equal(ink(screen, 101, 84), RED);
+  assert.equal(ink(screen, 100 + BLAST_RADIUS, 84), YELLOW);
+  assert.equal(ink(screen, 140, 84), WHITE);
+  screen.erase();
+  assert.ok(screen.drawing.attributes.every((value) => value === WHITE));
+});
+
+test('colour wraps with the target, stays out of the panel and leaves neither screen', () => {
+  for (const [x, y] of [[0, 0], [255, 159], [128, 155]]) {
+    const { ship, laser } = setUp();
+    laser.update(L, ship);
+    laser.set8(s.LASER_X, x);
+    laser.set8(s.LASER_Y, y);
+    const screen = new Screen();
+    for (let buffer = 0; buffer < 2; buffer++) {
+      drawTarget(screen, laser);
+      assert.ok(screen.drawing.attributes.slice(20 * 32).every((value) => value === WHITE));
+      screen.swap();
+    }
+    for (let buffer = 0; buffer < 2; buffer++) {
+      screen.clearPlayfield(); // as when the screen changes
+      assert.ok(screen.drawing.attributes.every((value) => value === WHITE), `${x},${y}`);
+      screen.swap();
+    }
+  }
 });

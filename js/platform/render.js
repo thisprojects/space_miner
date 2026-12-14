@@ -8,6 +8,7 @@ import {
 } from '../game/tables.js';
 import { drawLine, drawShape } from './line.js';
 import { drawText, drawNumber } from './text.js';
+import { RED, YELLOW } from './screen.js';
 import { levelComplete } from '../game/level.js';
 
 export function drawShip(screen, ship) {
@@ -46,18 +47,27 @@ function drawCut(screen, x, y, vertex) {
 
 const TARGET_ARM = 3; // pixels of each arm of the cross
 
-// While the laser is on: the mark as a cross, with the blast radius dotted around it. With
-// it off nothing shows, though the mark is kept and can still be fired at.
+// While the laser is on: the mark as a red cross, with the blast radius dotted around it in
+// yellow. With it off nothing shows, though the mark is kept and can still be fired at.
 export function drawTarget(screen, laser) {
   if (!laser.on) return;
   const { x, y } = laser;
-  for (let step = 1; step <= TARGET_ARM; step++) {
-    screen.plotDot(x - step, y);
-    screen.plotDot(x + step, y);
-    screen.plotDot(x, y - step);
-    screen.plotDot(x, y + step);
-  }
   drawRing(screen, x, y, BLAST_RING, 0);
+  for (let i = 0; i < BLAST_RING_DOTS << 1; i += 2) {
+    screen.tintCell(x + BLAST_RING[i], y + BLAST_RING[i + 1], YELLOW);
+  }
+  // The cross last, so that a cell shared with the ring is red.
+  for (let step = 1; step <= TARGET_ARM; step++) {
+    drawMark(screen, x - step, y);
+    drawMark(screen, x + step, y);
+    drawMark(screen, x, y - step);
+    drawMark(screen, x, y + step);
+  }
+}
+
+function drawMark(screen, x, y) {
+  screen.plotDot(x, y);
+  screen.tintCell(x, y, RED);
 }
 
 // One ring of dots from a table, starting at `first`.
