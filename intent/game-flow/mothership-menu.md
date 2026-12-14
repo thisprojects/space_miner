@@ -1,30 +1,30 @@
 # Mothership menu
 
-Status: draft
-Depends on: mothership-return, ship (modules), weapons (rocket types)
-Estimated size: 450 lines
+Status: done
+Depends on: mothership-return
+Estimated size: 250 lines
 
 ## Intent
 One screen, after every return, where the player spends credits and launches again.
 
 ## Scope
-- In: delivery summary, refuel, repair, rocket ammunition, buying and fitting modules,
-  launch.
-- Out: what modules and rockets do.
+- In: delivery summary, refuel, repair, free fuel, launch.
+- Out: rocket ammunition and modules (`mothership-shop.md`).
 
 ## Target hardware
 A text screen using the 8x8 font. Prices are constants in the type tables.
 
 ## Acceptance criteria
-- [ ] The player chooses how much to refuel and repair.
-- [ ] Nothing can be bought without enough credits, and credits never go below zero.
-- [ ] The free fuel is always given.
+- [x] The player chooses how much to refuel and repair.
+- [x] Nothing can be bought without enough credits, and credits never go below zero.
+- [x] A tank below a quarter is always topped up to it.
 
 ## Tests
-Exact, insufficient and surplus credits; full slots.
+Exact, insufficient and surplus credits; full bars.
 
 ## Documentation
 Menu controls and prices, in `docs/game-flow.md`.
 
-## Open questions
-Prices. If this looks likely to pass 1,000 lines, split buying into its own intent.
+## Decisions
+1 credit for each step of a bar, 8 steps to a press. Free fuel tops the tank up to a quarter.
+Buying rockets and modules was split into `mothership-shop.md`.

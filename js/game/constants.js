@@ -75,6 +75,12 @@ export const RETURN_SECONDS = 5; // the countdown, at most 9
 export const CREDITS_PER_ORE = 0x0010;
 export const MISSION_BONUS = 0x0100; // for a whole level on the first trip
 
+// Buying at the mothership. Prices are in decimal digits, as CREDITS_PER_ORE.
+export const FUEL_PRICE = 0x0001; // for one step of the fuel bar
+export const REPAIR_PRICE = 0x0001; // for one point of hull
+export const BUY_STEPS = 8; // bought with one press: a tenth of a bar
+export const FREE_FUEL = 320; // a tank below this is topped up to it, for nothing
+
 // Pool sizes
 export const MAX_ASTEROIDS = 8;
 export const MAX_ROCKETS = 4;

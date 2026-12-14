@@ -1,6 +1,8 @@
 // The whole game: its records, and what one update does in each state.
 import { GAME_OVER_DELAY, RETURN_SECONDS, UPDATE_HZ } from './constants.js';
-import { STATS_FUEL, STATS_HULL, STATS_COUNTDOWN, STATE_TICKS } from './structs.js';
+import {
+  STATS_FUEL, STATS_HULL, STATS_COUNTDOWN, STATE_TICKS, STATE_CURSOR,
+} from './structs.js';
 import { ACTION_FIRE, ACTION_MOTHERSHIP } from './input.js';
 import {
   State, STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER,
@@ -14,7 +16,9 @@ import { createExplosions, updateExplosions, startExplosions, explodeAt } from '
 import { createOre, updateOre, collectOre, Cargo } from './ore.js';
 import { collideShip, blastShip } from './damage.js';
 import { startLevel, nextLevel, levelComplete } from './level.js';
-import { deliverCargo } from './mothership.js';
+import { deliverCargo, giveFreeFuel } from './mothership.js';
+import { updateMenu, MENU_LAUNCH } from './menu.js';
+import { subtractDigits } from './bcd.js';
 import { spawnWave, updateWaves } from './waves.js';
 
 export class Game {
@@ -23,6 +27,7 @@ export class Game {
     this.random = random;
     this.state = new State();
     this.bonusPaid = false; // for the mothership screen
+    this.paid = 0; // what the last delivery earned, as decimal digits
     this.ship = new Ship();
     this.laser = new Laser();
     this.stats = new Stats();
@@ -63,13 +68,14 @@ export class Game {
       this.play(input, true);
       if (!this.ship.active) this.wreck();
       else this.countDown();
+    } else if (current === STATE_MENU) {
+      if (updateMenu(this.state, input, this.stats, this.ship)) this.launch();
+      this.showShip();
     } else if (input.wasPressed(ACTION_FIRE)) {
       if (current === STATE_TITLE) {
         this.start();
         startLevel(this.stats, this.random);
         this.state.change(STATE_PLAYING);
-      } else if (current === STATE_MENU) {
-        this.launch();
       } else if (current === STATE_OVER) {
         this.state.change(STATE_TITLE);
       }
@@ -95,8 +101,18 @@ export class Game {
     const seconds = this.stats.u8(STATS_COUNTDOWN) - 1;
     this.stats.set8(STATS_COUNTDOWN, seconds);
     if (seconds !== 0) return;
+    this.dock();
+  }
+
+  // Delivers, and opens the mothership screen.
+  dock() {
+    const before = this.stats.credits;
     this.bonusPaid = deliverCargo(this.stats, this.cargo);
+    this.paid = subtractDigits(this.stats.credits, before);
+    giveFreeFuel(this.ship);
+    this.showShip();
     this.state.change(STATE_MENU);
+    this.state.set8(STATE_CURSOR, MENU_LAUNCH);
   }
 
   // Leaves the mothership, for the next level if this one is done.

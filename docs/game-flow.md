@@ -17,7 +17,7 @@ the current state.
 | Title | The name and "PRESS SPACE". Space starts a new game |
 | Playing | The game |
 | Returning | The game, with the controls locked and a countdown |
-| Menu | The mothership screen. Space launches |
+| Menu | The mothership screen: buy fuel and repairs, then launch |
 | Game over | "GAME OVER" and "PRESS SPACE". Space goes to the title |
 
 After the ship is destroyed the game plays on for `GAME_OVER_DELAY` (50 updates, 2 seconds)
@@ -71,6 +71,23 @@ At zero the ore is delivered:
 An empty return counts as a trip. Credits are 6 decimal digits and stop at 999999. The two
 constants are written in hex, so that the digits are the amount: `0x0010` is ten.
 
-The mothership screen says whether the level is complete. Space launches again: on the next
+The mothership screen says what was paid and whether the level is complete. Launching on the next
 level if it is, or with the progress kept if not. The ship starts at rest in the middle with
 the fuel and hull it came back with, under a new wave. Loose ore and rockets are gone.
+
+## The mothership screen
+
+W and S move the arrow and Space picks the line. It starts on launch.
+
+| Line | One press | Constant |
+|---|---|---|
+| Buy fuel | Up to 8 steps of the fuel bar at 1 credit each | `FUEL_PRICE`, `BUY_STEPS` |
+| Repair hull | Up to 8 points of hull at 1 credit each | `REPAIR_PRICE` |
+| Launch | Back out | |
+
+An empty bar costs 80 credits to fill, the price of 8 pieces of ore. Buying stops when the
+bar is full or the credits run out. On docking, a tank below `FREE_FUEL` (a quarter) is
+topped up to it for nothing. It is not added to what is there, so returning again and again
+does not fill the tank.
+
+Rocket ammunition and modules will be sold here (`intent/game-flow/mothership-shop.md`).

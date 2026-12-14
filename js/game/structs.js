@@ -99,7 +99,8 @@ export const STATE_CURRENT = 0;
 export const STATE_TIMER = 1; // updates counted towards the next change
 export const STATE_WAVE = 2; // updates the screen has been clear for
 export const STATE_TICKS = 3; // updates counted towards the next second of a countdown
-export const STATE_SIZE = 4;
+export const STATE_CURSOR = 4; // the line chosen on the mothership screen
+export const STATE_SIZE = 5;
 
 export class Struct {
   constructor(bytes, base) {

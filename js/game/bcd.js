@@ -20,3 +20,16 @@ export function addDigits(a, b) {
   }
   return carry ? 0x999999 : sum;
 }
+
+// a less b, where a is not the smaller. Digits compare in the same order as numbers.
+export function subtractDigits(a, b) {
+  let difference = 0;
+  let borrow = 0;
+  for (let shift = 0; shift < 24; shift += 4) {
+    let digit = ((a >> shift) & 15) - ((b >> shift) & 15) - borrow;
+    borrow = digit < 0 ? 1 : 0;
+    if (borrow) digit += 10;
+    difference |= digit << shift;
+  }
+  return difference;
+}

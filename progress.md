@@ -1,13 +1,13 @@
 # Progress
 
-As of 2026-12-14, after the mothership return. The game is playable. `CLAUDE.md` holds the rules and decisions,
+As of 2026-12-14, after the mothership menu. The game is playable. `CLAUDE.md` holds the rules and decisions,
 and `intent/intent.md` the build order. Each intent file has its own `Status:` line.
 
 ## Picking up
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 186 tests passed
+node --test                   # 193 tests passed
 npm run test:spectrum         # 16 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
@@ -35,20 +35,20 @@ timed; no game logic is ported.
 | `asteroids/` | shapes, movement, drawing, damage |
 | `weapons/` | targeting, rockets, blast, explosions |
 | `ore/` | pieces (shapes still to be checked by eye), collection |
-| `game-flow/` | states, game over, level requirements, waves, mothership return |
+| `game-flow/` | states, game over, level requirements, waves, mothership return, menu |
 
 `spectrum/screen.md` is in progress: it needs an eye check for tearing or flicker
 (`open -a Fuse build/space_miner.tap`).
 
 ## Next
 
-1. `game-flow/mothership-menu.md`: refuel and repair (with the free fuel). Its shop needs
-   rocket types and modules.
-2. Rocket types, modules, the shop, sound, the rest of the Spectrum port, C64.
+1. `weapons/rocket-types.md`, `ship/modules.md` and `ship/module-effects.md`, then
+   `game-flow/mothership-shop.md`.
+2. Sound, the rest of the Spectrum port, C64.
 
 ## Things to know first
 
-- **No refuelling or repair.** The ship launches again with what it came back with.
+- **Balance is a guess.** Ore pay, fuel and repair prices, tank size and damage need playing.
 - **Not on the Z80 yet.** `plotDot` (dots erased without boxes) and everything in
   `js/game/`.
 - **Budget.** At most 500 line pixels per update and 3 asteroids to a wave. The timing

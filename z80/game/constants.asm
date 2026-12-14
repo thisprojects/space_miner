@@ -75,6 +75,12 @@ RETURN_SECONDS      EQU 5       ; the countdown, at most 9
 CREDITS_PER_ORE     EQU 0x0010
 MISSION_BONUS       EQU 0x0100
 
+; Buying
+FUEL_PRICE          EQU 0x0001  ; for one step of the fuel bar
+REPAIR_PRICE        EQU 0x0001  ; for one point of hull
+BUY_STEPS           EQU 8       ; bought with one press
+FREE_FUEL           EQU 320     ; a tank below this is topped up to it
+
 ; Pool sizes
 MAX_ASTEROIDS       EQU 8
 MAX_ROCKETS         EQU 4

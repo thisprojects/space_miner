@@ -14,9 +14,11 @@ import {
   STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER,
 } from './game/state.js';
 import { spawnAsteroid } from './game/asteroid.js';
+import { STATE_CURSOR } from './game/structs.js';
 import {
   drawShip, drawAsteroid, drawTarget, drawRocket, drawExplosion, drawOre, drawTitle,
   drawGameOver, drawMothership,
+  drawMenuCursor,
 } from './platform/render.js';
 import { Panel } from './platform/panel.js';
 
@@ -100,10 +102,11 @@ function draw() {
     extras = []; // a new game reuses their records
     drawStars();
     if (state === STATE_TITLE) drawTitle(screen);
-    if (state === STATE_MENU) drawMothership(screen, game.stats, game.bonusPaid);
+    if (state === STATE_MENU) drawMothership(screen, game.stats, game.paid, game.bonusPaid);
     if (state === STATE_OVER) drawGameOver(screen);
   }
   if (state === STATE_PLAYING || state === STATE_RETURNING) drawPlay();
+  if (state === STATE_MENU) drawMenuCursor(screen, game.state.u8(STATE_CURSOR));
   panel.update(screen, game.stats, game.cargo);
 }
 

@@ -7,7 +7,7 @@ import {
   BLAST_RING, BLAST_RING_DOTS, EXPLOSION_RINGS, ORE_SHAPE, ORE_DOTS,
 } from '../game/tables.js';
 import { drawLine, drawShape } from './line.js';
-import { drawText } from './text.js';
+import { drawText, drawNumber } from './text.js';
 import { levelComplete } from '../game/level.js';
 
 export function drawShip(screen, ship) {
@@ -92,6 +92,8 @@ export function drawOre(screen, ore) {
   screen.addBox(x, y, ORE_RADIUS);
 }
 
+const MENU_ROWS = [10, 12, 14]; // fuel, repair, launch
+
 // The screens that are only words. They do not move, so each buffer needs drawing once.
 export function drawTitle(screen) {
   drawText(screen, 10, 6, 'SPACE MINER');
@@ -103,10 +105,22 @@ export function drawGameOver(screen) {
   drawText(screen, 10, 12, 'PRESS SPACE');
 }
 
-export function drawMothership(screen, stats, bonusPaid) {
-  drawText(screen, 11, 5, 'MOTHERSHIP');
+// The words that stay put. The arrow is drawn by drawMenuCursor.
+export function drawMothership(screen, stats, paid, bonusPaid) {
+  drawText(screen, 11, 2, 'MOTHERSHIP');
+  drawText(screen, 10, 4, 'PAID');
+  drawNumber(screen, 15, 4, paid, 6);
   const complete = levelComplete(stats);
-  drawText(screen, 9, 9, complete ? 'LEVEL COMPLETE' : 'MORE ORE NEEDED');
-  if (bonusPaid) drawText(screen, 10, 11, 'BONUS PAID');
-  drawText(screen, 10, 15, 'PRESS SPACE');
+  drawText(screen, 9, 6, complete ? 'LEVEL COMPLETE' : 'MORE ORE NEEDED');
+  if (bonusPaid) drawText(screen, 11, 8, 'BONUS PAID');
+  drawText(screen, 10, MENU_ROWS[0], 'BUY FUEL');
+  drawText(screen, 10, MENU_ROWS[1], 'REPAIR HULL');
+  drawText(screen, 10, MENU_ROWS[2], 'LAUNCH');
+  drawText(screen, 4, 17, 'W S CHOOSE  SPACE SELECT');
+}
+
+export function drawMenuCursor(screen, cursor) {
+  for (let line = 0; line < MENU_ROWS.length; line++) {
+    drawText(screen, 8, MENU_ROWS[line], line === cursor ? '>' : ' ');
+  }
 }
