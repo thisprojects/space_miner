@@ -91,6 +91,21 @@ await compareRecords([{
 - To check a value returned in a register, store it into a record made for the purpose.
 - Cases are spread over as many launches of Fuse as they need.
 
+## Pools and random numbers
+
+`z80/game/pool.asm` and `z80/game/random.asm` behave as their JavaScript modules.
+
+| Routine | Takes | Gives |
+|---|---|---|
+| `pool_allocate` | `HL` first record, `B` count, `C` size | `HL` a zeroed, active record; carry set if full |
+| `pool_free` | `HL` a record | |
+| `pool_clear` | `HL`, `B`, `C` | |
+| `pool_active_count` | `HL`, `B`, `C` | `A` records in use |
+| `random_seed` | `HL` the 2 bytes of state, `DE` the seed | |
+| `random_next16` | `HL` the state | `DE` the next number, 1-65535 |
+
+Their speed has not been measured: neither is used many times in an update.
+
 ## Screen
 
 `z80/platform/screen.asm` uses the two 128K screens, banks 5 and 7. Bank 7 stays paged in at
