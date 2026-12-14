@@ -1,6 +1,6 @@
 # Spectrum screen
 
-Status: in progress
+Status: done
 Depends on: build, test-harness
 Estimated size: 250 lines
 
@@ -17,7 +17,7 @@ Banks 5 and 7 through port `0x7FFD`; both are contended. A table of 160 row addr
 bytes) hides the interleaved layout. An update is two frames.
 
 ## Acceptance criteria
-- [ ] No tearing or flicker when switching.
+- [x] No tearing or flicker when switching.
 - [x] Points match the JavaScript framebuffer.
 - [x] A late update is shown a frame later, not half drawn.
 

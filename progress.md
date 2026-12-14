@@ -13,7 +13,11 @@ npm run test:spectrum         # 54 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
 node tools/build-spectrum.js  # build/space_miner.tap (7584 of 15104 bytes)
+/Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
+  --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
+
+Without that last switch (the `=` matters), Fuse's keyboard joystick takes the A key.
 
 ## What works
 
@@ -50,7 +54,7 @@ against JavaScript:
 |---|---|
 | `foundation/` | all |
 | `display/` | all |
-| `spectrum/` | build, test harness, lines, erasing, timing |
+| `spectrum/` | build, test harness, screen, lines, erasing, timing |
 | `ship/` | input, movement, fuel, damage |
 | `asteroids/` | shapes, movement, drawing, damage |
 | `weapons/` | targeting, rockets, blast, explosions |
@@ -59,9 +63,6 @@ against JavaScript:
 | `port/foundation/` | all 3: record tests, pools and random numbers, maths |
 | `port/display/` | all 4: shapes, dots, text, panel |
 | `port/ship/` | input, movement, condition |
-
-`spectrum/screen.md` is in progress: it needs an eye check for tearing or flicker
-(`open -a Fuse build/space_miner.tap`).
 
 ## Next
 
@@ -78,7 +79,12 @@ against JavaScript:
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Bank 2 space.** 7,584 of 15,104 bytes used. If the port will not fit, plan other banks.
+- **Bank 2 space.** 7,584 of 15,104 bytes used after 10 of the 25 port features. It may not
+  fit: if not, plan other banks.
+- **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
+  Split a feature before starting if it looks past 400 lines.
+- **If Fuse tests say "did not finish",** the screen may have been misread from the Fuse
+  window rather than the Z80 failing. See `tools/fuse/harness.js`.
 - **Budget.** At most 500 line pixels per update and 3 asteroids to a wave. The timing
   scenes (`docs/spectrum.md`) show 4 would also fit, if wanted. The 30,000 T-states kept
   for game logic and sound is an estimate.
