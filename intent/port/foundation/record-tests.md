@@ -1,6 +1,6 @@
 # Record layouts and comparison tests
 
-Status: draft
+Status: done
 Depends on: spectrum (test harness)
 Estimated size: 300 lines
 
@@ -15,8 +15,8 @@ Every later port can check a Z80 routine against its JavaScript original with a 
 Offsets are `EQU`s with the names in `structs.js`. Many cases go on one tape, as Fuse is slow to start.
 
 ## Acceptance criteria
-- [ ] Every offset and flag equals its JavaScript export, checked by `node --test`.
-- [ ] A test can set records, call a routine and compare the bytes that result.
+- [x] Every offset and flag equals its JavaScript export, checked by `node --test`.
+- [x] A test can set records, call a routine and compare the bytes that result.
 
 ## Tests
 The offset comparison, and a trivial routine run through the helper.

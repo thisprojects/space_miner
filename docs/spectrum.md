@@ -67,6 +67,30 @@ const [bytes] = await runZ80(
 The loader collects results, writes them to the screen as pixels with a checksum, and the
 harness decodes a screenshot of the Fuse window.
 
+### Comparing with JavaScript
+
+Record layouts are in `z80/game/structs.asm`, with the same names as `js/game/structs.js`;
+`node --test` fails if any differ. `compareRecords` in `tools/fuse/records.js` gives the same
+records to a Z80 routine and to its JavaScript original, and compares the bytes left behind:
+
+```js
+await compareRecords([{
+  name: 'turning left',
+  records: { ship: ship.bytes, input: input.bytes },
+  code: (at) => `
+        ld ix, ${at.ship}
+        ld iy, ${at.input}
+        call ship_update`,
+  js: (records) => new Ship(records.ship, 0).update(new Input(records.input, 0)),
+}], { includes: ['game/structs.asm', 'game/ship.asm'] });
+```
+
+(`ship.asm` is an example: it is not written yet.)
+
+- The records are loaded one after another from `0xB100`, up to 3,072 bytes.
+- To check a value returned in a register, store it into a record made for the purpose.
+- Cases are spread over as many launches of Fuse as they need.
+
 ## Screen
 
 `z80/platform/screen.asm` uses the two 128K screens, banks 5 and 7. Bank 7 stays paged in at

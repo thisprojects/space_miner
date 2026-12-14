@@ -1,0 +1,110 @@
+; Record layouts: offsets and flags, the same names as js/game/structs.js.
+; tests/z80-structs.test.js checks that every one matches.
+; 16-bit values are stored low byte first.
+
+REC_FLAGS           EQU 0       ; the first byte of every pooled record
+FLAG_ACTIVE         EQU 0x01
+
+; Every moving record starts with these, so one routine can move any of them.
+MOVE_X              EQU 1       ; 8.8 fixed
+MOVE_Y              EQU 3       ; 8.8 fixed, 0 to just under PLAYFIELD_HEIGHT
+MOVE_DX             EQU 5       ; signed 8.8
+MOVE_DY             EQU 7       ; signed 8.8
+
+; An asteroid
+AST_FLAGS           EQU REC_FLAGS
+AST_X               EQU MOVE_X
+AST_Y               EQU MOVE_Y
+AST_DX              EQU MOVE_DX
+AST_DY              EQU MOVE_DY
+AST_ANGLE           EQU 9       ; 0-31
+AST_SPIN_STEP       EQU 10      ; added to the angle: 1, or 31 to turn the other way
+AST_SPIN_PERIOD     EQU 11      ; updates between rotation steps
+AST_SPIN_TIMER      EQU 12      ; updates left until the next step
+AST_MASK            EQU 13      ; bits 0-3: the quarter at that position is present
+AST_OUTLINES        EQU 14      ; 2 bits for each position: which outline it uses
+AST_SIZE            EQU 16
+
+; The ship
+SHIP_FLAGS          EQU REC_FLAGS
+SHIP_X              EQU 1
+SHIP_Y              EQU 3
+SHIP_DX             EQU 5
+SHIP_DY             EQU 7
+SHIP_ANGLE          EQU 9       ; 0-31
+SHIP_FUEL           EQU 10      ; 16 bits, 0 to FUEL_MAX
+SHIP_HULL           EQU 12      ; 0 to HULL_MAX
+SHIP_SAFE           EQU 13      ; updates until it can collide again
+SHIP_SIZE           EQU 16
+FLAG_THRUSTING      EQU 0x02
+
+; The targeting laser
+LASER_FLAGS         EQU 0
+LASER_X             EQU 1       ; the mark, in whole pixels
+LASER_Y             EQU 2
+LASER_SIZE          EQU 4
+FLAG_LASER_ON       EQU 0x01
+FLAG_LASER_MARKED   EQU 0x02
+
+; A rocket
+ROCKET_FLAGS        EQU REC_FLAGS
+ROCKET_X            EQU 1       ; whole pixels
+ROCKET_Y            EQU 2
+ROCKET_STEP_X       EQU 3       ; signed: -1 or 1
+ROCKET_STEP_Y       EQU 4
+ROCKET_MAJOR        EQU 5       ; the longer side of the line
+ROCKET_MINOR        EQU 6
+ROCKET_ERROR        EQU 7
+ROCKET_LEFT         EQU 8       ; steps left to the mark
+ROCKET_FUEL         EQU 9       ; range left, in half pixels
+ROCKET_SIZE         EQU 16
+FLAG_STEEP          EQU 0x02
+FLAG_EXPLODED       EQU 0x04
+
+; The ring shown where a rocket went off
+EXPLOSION_FLAGS     EQU REC_FLAGS
+EXPLOSION_X         EQU 1
+EXPLOSION_Y         EQU 2
+EXPLOSION_AGE       EQU 3
+EXPLOSION_SIZE      EQU 8
+
+; A loose piece of ore
+ORE_FLAGS           EQU REC_FLAGS
+ORE_X               EQU MOVE_X
+ORE_Y               EQU MOVE_Y
+ORE_DX              EQU MOVE_DX
+ORE_DY              EQU MOVE_DY
+ORE_TYPE            EQU 9       ; 0-3
+ORE_TIMER           EQU 10      ; updates left
+ORE_SIZE            EQU 16
+
+; Ore carried: 4 decimal digits in 2 bytes for each type, the low digits first
+CARGO_COUNTS        EQU 0
+CARGO_SIZE          EQU 8
+
+; What the status panel shows
+STATS_CREDITS       EQU 0       ; 6 digits, in 3 bytes
+STATS_LEVEL         EQU 3       ; 2 digits
+STATS_FUEL          EQU 4       ; 0 to BAR_STEPS
+STATS_HULL          EQU 5       ; 0 to BAR_STEPS
+STATS_DIFFICULTY    EQU 6
+STATS_COUNTDOWN     EQU 7       ; seconds left before docking, or 0
+STATS_DELIVERED     EQU 8       ; 4 digits for each ore type
+STATS_REQUIRED      EQU 16      ; the same
+STATS_TRIPS         EQU 24
+STATS_SIZE          EQU 26
+
+; Which screen of the game is running
+STATE_CURRENT       EQU 0
+STATE_TIMER         EQU 1
+STATE_WAVE          EQU 2
+STATE_TICKS         EQU 3
+STATE_CURSOR        EQU 4
+STATE_SIZE          EQU 5
+
+; Pieces thrown off the ship by a collision
+DEBRIS_FLAGS        EQU REC_FLAGS
+DEBRIS_X            EQU 1
+DEBRIS_Y            EQU 2
+DEBRIS_AGE          EQU 3
+DEBRIS_SIZE         EQU 4

@@ -4,6 +4,7 @@
 ; crossing the screen, to show that switching screens does not flicker.
 
         INCLUDE "game/constants.asm"
+        INCLUDE "game/structs.asm"
 
 CODE_START      EQU 0x8000              ; bank 2, not contended
 STACK_TOP       EQU 0xC000              ; grows down, below the paged area

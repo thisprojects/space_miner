@@ -7,8 +7,8 @@ and `intent/intent.md` the build order. Each intent file has its own `Status:` l
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 202 tests passed
-npm run test:spectrum         # 16 tests passed, in Fuse
+node --test                   # 207 tests passed
+npm run test:spectrum         # 18 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
 node tools/build-spectrum.js  # build/space_miner.tap (3228 of 15104 bytes)
@@ -22,7 +22,8 @@ ore to collect, the status panel, fuel and hull damage. P pauses, full stop step
 update, O adds asteroids to go over budget.
 
 On the Spectrum: only a test pattern. The screen, line and erase routines are written and
-timed; no game logic is ported.
+timed; no game logic is ported. Record layouts and a way to compare Z80 routines with
+JavaScript are ready (`port/foundation/record-tests.md`).
 
 ## Done
 
@@ -43,7 +44,7 @@ timed; no game logic is ported.
 ## Next
 
 1. The Spectrum port, planned in `intent/port/` (25 features). Start with
-   `port/foundation/record-tests.md`.
+   `port/foundation/pools-random.md`.
 2. Sound, rocket types, modules, the shop, C64.
 
 ## Things to know first

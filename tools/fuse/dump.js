@@ -2,22 +2,31 @@
 // from a screenshot of the Spectrum screen.
 
 export const SCRATCH = 0xb000; // 256 bytes that test cases may use
+export const RECORDS = 0xb100; // where records under test are loaded
+export const RECORDS_SIZE = 0x0c00;
+const DATA_PER_PROGRAM = 3000; // room for cases' own data beside the code under test
+const CASE_CODE = 64; // about what one case's instructions take
 const RESULTS = 0x9800; // results are collected here: not in the paged area
 const HEADER = 4; // two marker bytes and a 16-bit checksum
 export const CAPACITY = 6144 - HEADER; // result bytes that fit on one screen
 const MARKER = [0x5a, 0x38];
 
-// Groups cases so that each group's results fit on one screen.
+// Groups cases so that each group's results fit on one screen, and cases that carry `data`
+// bytes leave room for the program.
 export function batches(cases) {
   const groups = [];
   let size = CAPACITY + 1;
+  let program = 0;
   for (const testCase of cases) {
     const length = testCase.result[1];
     if (length > CAPACITY) throw new RangeError(`a result of ${length} bytes is too big`);
-    if (size + length > CAPACITY) {
+    const carried = testCase.data ? testCase.data + CASE_CODE : 0;
+    if (size + length > CAPACITY || program + carried > DATA_PER_PROGRAM) {
       groups.push([]);
       size = 0;
+      program = 0;
     }
+    program += carried;
     groups.at(-1).push(testCase);
     size += length;
   }
