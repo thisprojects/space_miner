@@ -19,6 +19,7 @@ Type is 2 random bits. The lifetime is a countdown set from the constant `ORE_LI
 - [ ] All four types can be told apart at actual size.
 - [ ] A rocket that strikes a piece destroys it and explodes there.
 - [ ] Each quarter shot off an asteroid releases one piece.
+- [ ] A blast destroys loose ore within its radius, but not the ore it has just released.
 - [ ] Release into a full pool does nothing.
 - [ ] A piece disappears after `ORE_LIFETIME` updates.
 

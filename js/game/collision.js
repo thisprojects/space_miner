@@ -1,25 +1,50 @@
 // What is touching what. Box checks and a table: no multiply or square root.
-import { PLAYFIELD_HEIGHT, ANGLE_STEPS } from './constants.js';
-import { HIT_TABLE } from './tables.js';
+import { PLAYFIELD_HEIGHT, ANGLE_STEPS, BLAST_RADIUS } from './constants.js';
+import { HIT_TABLE, BLAST_WIDTH, QUARTER_CENTRE } from './tables.js';
 
 const HALF_HEIGHT = PLAYFIELD_HEIGHT >> 1;
 const HALF_TURN = ANGLE_STEPS >> 1;
 
+// How far it is from one place to another, the shorter way round the playfield.
+function across(from, to) {
+  const d = (to - from) & 0xff; // as a signed byte
+  return d > 127 ? d - 256 : d;
+}
+
+function down(from, to) {
+  let d = to - from;
+  if (d >= HALF_HEIGHT) d -= PLAYFIELD_HEIGHT;
+  if (d < -HALF_HEIGHT) d += PLAYFIELD_HEIGHT;
+  return d;
+}
+
 // The position (0-3) of the asteroid's quarter at the point x, y, or -1 if the point misses
 // it or that quarter has gone.
 export function quarterAt(asteroid, x, y) {
-  let dx = (x - asteroid.x) & 0xff; // the shorter way, as a signed byte
-  if (dx > 127) dx -= 256;
-  let dy = y - asteroid.y;
-  if (dy >= HALF_HEIGHT) dy -= PLAYFIELD_HEIGHT;
-  if (dy < -HALF_HEIGHT) dy += PLAYFIELD_HEIGHT;
-  const across = dx < 0 ? -dx : dx;
-  const down = dy < 0 ? -dy : dy;
-  if (across > 15 || down > 15) return -1;
-  let heading = HIT_TABLE[(down << 4) | across]; // clockwise from up, in the first quadrant
+  const dx = across(asteroid.x, x);
+  const dy = down(asteroid.y, y);
+  const wide = dx < 0 ? -dx : dx;
+  const high = dy < 0 ? -dy : dy;
+  if (wide > 15 || high > 15) return -1;
+  let heading = HIT_TABLE[(high << 4) | wide]; // clockwise from up, in the first quadrant
   if (heading < 0) return -1;
   if (dy > 0) heading = HALF_TURN - heading;
   if (dx < 0) heading = ANGLE_STEPS - heading;
   const position = ((heading - asteroid.angle) & (ANGLE_STEPS - 1)) >> 3;
   return asteroid.mask & (1 << position) ? position : -1;
+}
+
+// A mask of the asteroid's quarters whose middle is within a blast at x, y.
+export function quartersWithin(asteroid, x, y) {
+  let hit = 0;
+  for (let position = 0; position < 4; position++) {
+    if (!(asteroid.mask & (1 << position))) continue;
+    const heading = (asteroid.angle + (position << 3) + 4) & (ANGLE_STEPS - 1);
+    const dx = across(x, asteroid.x + QUARTER_CENTRE[heading << 1]);
+    const dy = down(y, asteroid.y + QUARTER_CENTRE[(heading << 1) + 1]);
+    const high = dy < 0 ? -dy : dy;
+    if (high > BLAST_RADIUS) continue;
+    if ((dx < 0 ? -dx : dx) <= BLAST_WIDTH[high]) hit |= 1 << position;
+  }
+  return hit;
 }

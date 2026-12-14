@@ -160,6 +160,22 @@ BLAST_RING:
         DEFB 0, 12, -5, 11, -8, 8, -11, 5
         DEFB -12, 0, -11, -5, -8, -8, -5, -11
 
+; by |dy| from a blast: the largest |dx| that is inside it
+BLAST_WIDTH:
+        DEFB 12, 12, 12, 12, 11, 11, 10, 10
+        DEFB 9, 8, 7, 5, 3
+
+; x, y from an asteroid to the middle of a quarter, by the angle towards it
+QUARTER_CENTRE:
+        DEFB 0, -9, 2, -9, 3, -8, 5, -7
+        DEFB 6, -6, 7, -5, 8, -3, 9, -2
+        DEFB 9, 0, 9, 2, 8, 3, 7, 5
+        DEFB 6, 6, 5, 7, 3, 8, 2, 9
+        DEFB 0, 9, -2, 9, -3, 8, -5, 7
+        DEFB -6, 6, -7, 5, -8, 3, -9, 2
+        DEFB -9, 0, -9, -2, -8, -3, -7, -5
+        DEFB -6, -6, -5, -7, -3, -8, -2, -9
+
 ; by quarter mask: the quarter to move to a new asteroid, or 0 if it stays whole
 SPLIT_TABLE:
         DEFB 0, 0, 0, 0, 0, 4, 0, 0

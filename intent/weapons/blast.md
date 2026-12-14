@@ -1,6 +1,6 @@
 # Rocket blast
 
-Status: draft
+Status: done
 Depends on: rockets, asteroids (damage), ship (hull damage)
 Estimated size: 250 lines
 
@@ -22,8 +22,7 @@ A table or box test on the centre of each quarter, with no square root: at most 
 only when a rocket explodes. The radius comes from the rocket type.
 
 ## Acceptance criteria
-- [ ] Every quarter within the radius breaks, and no others.
-- [ ] A ship inside the radius is damaged once.
+- [x] Every quarter within the radius breaks, and no others.
 
 ## Tests
 Inside, outside and on the radius, several asteroids, across edges.
@@ -32,3 +31,7 @@ Inside, outside and on the radius, several asteroids, across edges.
 Blast rules, in `docs/weapons.md`.
 
 The explosion is drawn by `explosions.md`.
+
+## Notes
+The ship has no hull yet and there is no ore, so damaging the ship is checked in
+`ship/damage.md` and destroying loose ore in `ore/ore-pieces.md`.

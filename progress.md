@@ -1,16 +1,16 @@
 # Progress
 
-As of 2026-12-14, after asteroid damage. `CLAUDE.md` holds the rules and decisions,
+As of 2026-12-14, after the rocket blast. `CLAUDE.md` holds the rules and decisions,
 and `intent/intent.md` the build order. Each intent file has its own `Status:` line.
 
 ## Picking up
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 112 tests passed
+node --test                   # 118 tests passed
 npm run test:spectrum         # 16 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
-node tools/build-spectrum.js  # build/space_miner.tap (2799 of 15104 bytes)
+node tools/build-spectrum.js  # build/space_miner.tap (2876 of 15104 bytes)
 ```
 
 ## What works
@@ -31,27 +31,25 @@ timed; no game logic is ported.
 | `spectrum/` | build, test harness, lines, erasing, timing |
 | `ship/` | input, movement |
 | `asteroids/` | shapes, movement, drawing, damage |
-| `weapons/` | targeting, rockets |
+| `weapons/` | targeting, rockets, blast |
 
 `spectrum/screen.md` is in progress: it needs an eye check for tearing or flicker
 (`open -a Fuse build/space_miner.tap`).
 
 ## Next
 
-1. `weapons/blast.md`, so that rockets break asteroids.
-2. `weapons/explosions.md`.
-3. `ore/`: pieces, then collection.
-4. `display/`: text, status panel. `ship/`: fuel, damage.
-5. `game-flow/`: states, level requirements, waves, mothership return, game over. The game
+1. `weapons/explosions.md`.
+2. `ore/`: pieces, then collection.
+3. `display/`: text, status panel. `ship/`: fuel, damage.
+4. `game-flow/`: states, level requirements, waves, mothership return, game over. The game
    is then playable.
-6. Rocket types, modules, the mothership shop, sound, the rest of the Spectrum port, C64.
+5. Rocket types, modules, the mothership shop, sound, the rest of the Spectrum port, C64.
 
 ## Things to know first
 
-- **Damage is not wired in.** `damageAsteroid` (`js/game/asteroid.js`) is ready for the
-  blast to call. Releasing ore on damage comes with `ore-pieces.md`.
-- **Blast hook.** An exploded rocket stays for one update with `FLAG_EXPLODED`, at the
-  point where it went off (`js/game/rocket.js`).
+- **Ore.** `damageAsteroid` returns the quarters broken off; ore release, and a blast
+  destroying loose ore, come with `ore-pieces.md`.
+- **The ship is never harmed.** Blast and collision damage are in `ship/damage.md`.
 - **Not on the Z80 yet.** `plotDot` (dots erased without boxes) and everything in
   `js/game/`.
 - **Budget.** At most 500 line pixels per update and 3 asteroids to a wave. The timing

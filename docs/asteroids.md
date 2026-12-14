@@ -77,4 +77,4 @@ The two halves of a split keep the angle, spin and outline, and each is pushed t
 own side, adding up to a quarter of a pixel per update on each axis (`SPLIT_PUSH_SHIFT`).
 Each goes on rotating about the old centre. With the pool full the pair stays joined.
 
-Nothing calls this yet: the rocket blast and ship collisions will. No ore is released yet.
+The rocket blast calls this, and ship collisions will. No ore is released yet.

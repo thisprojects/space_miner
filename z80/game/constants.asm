@@ -33,6 +33,7 @@ SPLIT_PUSH_SHIFT    EQU 1
 ROCKET_SPEED        EQU 4       ; pixels along its path in each update
 ROCKET_RANGE        EQU 120     ; pixels, at most 127
 ASTEROID_HIT_RADIUS EQU 14      ; at most 15
+QUARTER_CENTRE_DISTANCE EQU 9   ; what a blast reaches
 
 ; Pool sizes
 MAX_ASTEROIDS       EQU 8

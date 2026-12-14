@@ -13,7 +13,9 @@ import { Ship } from './game/ship.js';
 import {
   drawShip, drawAsteroid, drawTarget, drawRocket,
 } from './platform/render.js';
-import { createRockets, launchRocket, updateRockets } from './game/rocket.js';
+import {
+  createRockets, launchRocket, updateRockets, blastRockets,
+} from './game/rocket.js';
 import { Laser } from './game/laser.js';
 import { createAsteroids, spawnAsteroid, updateAsteroids } from './game/asteroid.js';
 
@@ -66,7 +68,7 @@ function toggleExtras() {
     extras.forEach((asteroid) => asteroids.free(asteroid));
     extras = [];
   } else {
-    extras = EXTRA_POSITIONS.map(spawnAt);
+    extras = EXTRA_POSITIONS.map(spawnAt).filter(Boolean); // the pool may fill
   }
 }
 
@@ -97,6 +99,7 @@ function update() {
   updateAsteroids(asteroids);
   if (input.wasPressed(ACTION_FIRE)) launchRocket(rockets, ship, laser);
   updateRockets(rockets, asteroids);
+  blastRockets(rockets, asteroids);
   screen.resetCounts();
   draw();
   screen.swap();

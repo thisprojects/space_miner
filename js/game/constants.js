@@ -32,6 +32,7 @@ export const SPLIT_PUSH_SHIFT = 1;
 export const ROCKET_SPEED = 4; // pixels along its path in each update
 export const ROCKET_RANGE = 120; // pixels, at most 127
 export const ASTEROID_HIT_RADIUS = 14; // at most 15
+export const QUARTER_CENTRE_DISTANCE = 9; // from an asteroid's centre: what a blast reaches
 
 // Pool sizes
 export const MAX_ASTEROIDS = 8;

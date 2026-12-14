@@ -8,7 +8,8 @@ import {
   PLAYFIELD_HEIGHT, MAX_ROCKETS, ROCKET_SPEED, ROCKET_RANGE,
 } from './constants.js';
 import { Pool } from './pool.js';
-import { quarterAt } from './collision.js';
+import { quarterAt, quartersWithin } from './collision.js';
+import { damageAsteroid } from './asteroid.js';
 
 const HALF_HEIGHT = PLAYFIELD_HEIGHT >> 1;
 
@@ -110,5 +111,19 @@ export function updateRockets(rockets, asteroids) {
     if (!rocket.active) continue;
     if (rocket.exploded) rockets.free(rocket);
     else rocket.update(asteroids);
+  }
+}
+
+// Breaks every quarter within reach of each rocket that has just gone off. Call it once after
+// updateRockets: an exploded rocket lasts one update, so each blast happens once.
+export function blastRockets(rockets, asteroids) {
+  for (let i = 0; i < rockets.count; i++) {
+    const rocket = rockets.records[i];
+    if (!rocket.active || !rocket.exploded) continue;
+    for (let j = 0; j < asteroids.count; j++) {
+      const asteroid = asteroids.records[j];
+      if (!asteroid.active) continue;
+      damageAsteroid(asteroids, asteroid, quartersWithin(asteroid, rocket.x, rocket.y));
+    }
   }
 }

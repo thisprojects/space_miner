@@ -21,6 +21,7 @@ One byte of hull. At most 8 box checks per update.
 ## Acceptance criteria
 - [ ] One collision damages the ship once, not on every update it overlaps.
 - [ ] A collision breaks off the quarter and releases no ore.
+- [ ] A ship inside a rocket blast is damaged once.
 - [ ] At zero hull the ship is destroyed and carried ore is lost.
 
 ## Tests

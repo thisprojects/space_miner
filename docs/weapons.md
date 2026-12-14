@@ -29,10 +29,23 @@ can be in flight.
 - A diagonal step costs half as much range again, so the range is about the same every way.
 - A missing quarter does not stop it.
 
-Going off does not break anything yet: that is `intent/weapons/blast.md`. An exploded
-rocket stays for one update with `FLAG_EXPLODED`, at the point where it went off, for the
-blast to use.
+An exploded rocket stays for one update with `FLAG_EXPLODED`, at the point where it went
+off, and `blastRockets` uses that.
 
 A hit is within `ASTEROID_HIT_RADIUS` (14) of an asteroid's centre. `HIT_TABLE`, indexed by
 `|dy| * 16 + |dx|`, gives both the answer and the angle that picks the quarter
 (`quarterAt` in `js/game/collision.js`).
+
+## Blast
+
+Where a rocket goes off, every quarter whose middle is within `BLAST_RADIUS` (12) breaks, on
+every asteroid, including across edges.
+
+- A quarter's middle is `QUARTER_CENTRE_DISTANCE` (9) from the asteroid's centre
+  (`QUARTER_CENTRE` table). An edge inside the dotted ring is not enough.
+- `BLAST_WIDTH`, by `|dy|`, gives the circle. At most 32 quarters are tested.
+- A rocket that strikes a quarter always breaks it, and a neighbour too if it lands near
+  where they join.
+
+The ship is not damaged yet (`intent/ship/damage.md`) and there is nothing to see but the
+asteroid breaking (`intent/weapons/explosions.md`).
