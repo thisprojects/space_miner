@@ -1,12 +1,16 @@
 // The pure half of the Fuse harness: writes the loader program and reads its results back
 // from a screenshot of the Spectrum screen.
 
-export const SCRATCH = 0xb000; // 256 bytes that test cases may use
-export const RECORDS = 0xb100; // where records under test are loaded
-export const RECORDS_SIZE = 0x0c00;
+export const SCRATCH = 0xf400; // 256 bytes that test cases may use
+export const RECORDS = 0xf500; // where records under test are loaded
+export const RECORDS_SIZE = 0x0a00;
 const DATA_PER_PROGRAM = 3000; // room for cases' own data beside the code under test
 const CASE_CODE = 64; // about what one case's instructions take
-const RESULTS = 0x9800; // results are collected here: not in the paged area
+// Results, scratch and records sit in bank 7 above its screen, paged in at 0xC000, leaving
+// bank 2 to the program as in the game.
+const RESULTS = 0xdc00;
+const PROGRAM_LIMIT = 0xbb00; // as CODE_LIMIT: above are the interrupt table and stack
+const SHOW_BANK_5 = 0x17; // with bank 7 at 0xC000
 const HEADER = 4; // two marker bytes and a 16-bit checksum
 export const CAPACITY = 6144 - HEADER; // result bytes that fit on one screen
 const MARKER = [0x5a, 0x38];
@@ -55,10 +59,13 @@ ${code}
 h_start:
         di
         ld sp, 0xC000
+        ld bc, 0x7FFD
+        ld a, ${SHOW_BANK_5}
+        out (c), a
 ${runs}
 
         ld bc, 0x7FFD                   ; show screen 5 again
-        ld a, 0x10
+        ld a, ${SHOW_BANK_5}
         out (c), a
         call h_clear
         ld hl, 0x5800                   ; black ink on white paper
@@ -104,8 +111,8 @@ h_next:
 
 ${includes.map((file) => `        INCLUDE "${file}"`).join('\n')}
 h_end:
-        IF h_end > ${RESULTS}
-        .ERROR the test program runs into the results
+        IF h_end > ${PROGRAM_LIMIT}
+        .ERROR the test program does not fit in bank 2
         ENDIF
 
         END h_start

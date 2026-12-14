@@ -13,6 +13,18 @@ FRAMES_PER_UPDATE EQU 2
 MAX_BOXES       EQU 48
 BOX_LIST_SIZE   EQU 2 + MAX_BOXES * 4
 
+; Single dots are erased by remembering the byte each one went in, and coloured cells are
+; made white again the same way. A list is a count and then screen addresses.
+MAX_DOTS        EQU 128
+MAX_TINTS       EQU 48
+DOT_LIST_SIZE   EQU 1 + MAX_DOTS * 2
+TINT_LIST_SIZE  EQU 1 + MAX_TINTS * 2
+
+; Inks, on black paper
+RED             EQU 2
+YELLOW          EQU 6
+WHITE           EQU 7
+
 ; Interrupt mode 2: whatever the bus holds, the vector read from the table is 0xBBBB.
 IM2_TABLE       EQU 0xBD00              ; 257 bytes
 IM2_BYTE        EQU 0xBB
@@ -124,6 +136,11 @@ row:
         ld hl, 0
         ld (box_list_40), hl            ; count and overflow flag
         ld (box_list_C0), hl
+        xor a
+        ld (dot_list_40), a
+        ld (dot_list_C0), a
+        ld (tint_list_40), a
+        ld (tint_list_C0), a
         ei
         ret
         ENDP
@@ -297,9 +314,126 @@ top_done:
         ret
         ENDP
 
+; Draw a dot at x = E, y = D (0-159) that the next erase removes, without a box.
+; Changes AF, BC, DE and HL.
+screen_plot_dot:
+        PROC
+        LOCAL room
+        call screen_locate
+        ld a, (hl)
+        or c
+        ld (hl), a
+        ex de, hl                       ; DE = the byte
+        call dot_list
+        ld a, (hl)
+        cp MAX_DOTS
+        jr c, room
+        call box_list                   ; full: the next erase clears everything
+        inc hl
+        ld (hl), 1
+        ret
+room:
+        inc (hl)
+        jp list_store
+        ENDP
+
+; Colour the ink of the cell holding x = E, y = D (0-159) with A, until the next erase.
+; Changes AF, BC, DE and HL.
+screen_tint_cell:
+        ld c, a                         ; ink
+        call tint_list
+        ld a, (hl)
+        cp MAX_TINTS
+        ret nc                          ; full: left white
+        ld a, d                         ; attribute address: base + 0x1800 + row * 32 + column
+        add a, a
+        add a, a
+        and 0xE0
+        ld b, a
+        ld a, e
+        rrca
+        rrca
+        rrca
+        and 31
+        or b
+        ld e, a
+        ld a, d
+        rlca
+        rlca
+        and 3
+        or 0x18
+        ld d, a
+        ld a, (screen_base)
+        or d
+        ld d, a                         ; DE = the attribute
+        ld a, c
+        ld (de), a
+        ld a, (hl)
+        inc (hl)
+
+; Put DE in the list at HL as entry A, counting from 0.
+list_store:
+        add a, a
+        inc hl
+        add a, l
+        ld l, a
+        adc a, h
+        sub l
+        ld h, a
+        ld (hl), e
+        inc hl
+        ld (hl), d
+        ret
+
+; HL = the dot or tint list of the drawing screen. Changes AF.
+dot_list:
+        ld hl, dot_list_40
+        ld a, (screen_base)
+        rla
+        ret nc
+        ld hl, dot_list_C0
+        ret
+
+tint_list:
+        ld hl, tint_list_40
+        ld a, (screen_base)
+        rla
+        ret nc
+        ld hl, tint_list_C0
+        ret
+
 ; Clear what was last drawn into the drawing screen. Call before drawing anything.
 ; Changes AF, BC, DE and HL.
 screen_erase:
+        call erase_boxes
+        call dot_list
+        ld c, 0
+        call restore_list
+        call tint_list
+        ld c, WHITE
+
+; Write C to every address in the list at HL, and empty the list.
+restore_list:
+        PROC
+        LOCAL next
+        ld a, (hl)
+        or a
+        ret z
+        ld (hl), 0
+        inc hl
+        ld b, a
+next:
+        ld e, (hl)
+        inc hl
+        ld d, (hl)
+        inc hl
+        ld a, c
+        ld (de), a
+        djnz next
+        ret
+        ENDP
+
+erase_boxes:
         PROC
         LOCAL next, done, everything
         call box_list
@@ -405,3 +539,7 @@ screen_swapped: DEFB 0                  ; screen_ticks at the last swap
 screen_rows:    DEFS PLAYFIELD_HEIGHT * 2
 box_list_40:    DEFS BOX_LIST_SIZE      ; for the screen at 0x4000
 box_list_C0:    DEFS BOX_LIST_SIZE      ; for the screen at 0xC000
+dot_list_40:    DEFS DOT_LIST_SIZE
+dot_list_C0:    DEFS DOT_LIST_SIZE
+tint_list_40:   DEFS TINT_LIST_SIZE
+tint_list_C0:   DEFS TINT_LIST_SIZE

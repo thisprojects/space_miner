@@ -64,6 +64,9 @@ const [bytes] = await runZ80(
 - Put all the cases for a file in one `runZ80` call: each launch of Fuse takes seconds.
 - One case can return at most 6,140 bytes. Longer lists are split over several launches.
 
+A test program may be as large as the game may be (up to `0xBB00`). Results, `H_SCRATCH`
+and records are held in bank 7, above its screen, so do not page it out in a test.
+
 The loader collects results, writes them to the screen as pixels with a checksum, and the
 harness decodes a screenshot of the Fuse window. A run that reports "did not finish" may
 have finished and been misread: if the window is not a whole multiple of 320x240, Fuse
@@ -89,7 +92,7 @@ await compareRecords([{
 
 (`ship.asm` is an example: it is not written yet.)
 
-- The records are loaded one after another from `0xB100`, up to 3,072 bytes.
+- The records are loaded one after another from `0xF500`, up to 2,560 bytes.
 - To check a value returned in a register, store it into a record made for the purpose.
 - Cases are spread over as many launches of Fuse as they need.
 
@@ -137,6 +140,8 @@ being drawn (`0x40` or `0xC0`).
 | `screen_swap` | Waits for the end of the update, then shows the drawing screen |
 | `screen_plot` | Sets the point at `E`, `D` (x, y); ignores rows 160 and below |
 | `screen_panel_colour` | Sets panel cell `C`, `B` (column, row) to attribute `A` |
+| `screen_plot_dot` | As `screen_plot` for rows 0-159, and notes it for erasing |
+| `screen_tint_cell` | Gives the cell at `E`, `D` the ink `A` until the next erase |
 
 `screen_rows` holds the offset of each of the 160 playfield rows from the screen base (320
 bytes), which hides the Spectrum's interleaved layout.
@@ -185,7 +190,14 @@ box for each object.
 | `render_ship` | `IX` a ship record | the outline at its angle |
 | `render_asteroid` | `IX` an asteroid record | each quarter present, with cut edges |
 
-The red flash after a collision is not ported yet (`intent/port/ship/harm.md`).
+| Routine | Takes | Draws |
+|---|---|---|
+| `render_target` | `IX` the laser record | with the laser on, a yellow ring and a red cross |
+| `render_explosion` | `IX` an explosion record | the ring for its age |
+| `render_rocket` | `IX` a rocket record | a 2x2 block of dots |
+| `render_ore` | `IX` an ore record | its type's dots, with one box |
+
+The red flash and debris after a collision are not ported yet (`intent/port/ship/harm.md`).
 
 Measured in Fuse on the 128K, drawing into screen 7, contention included. Each figure is one
 object drawn and noted, at one angle; erasing is extra.
@@ -196,6 +208,20 @@ object drawn and noted, at one angle; erasing is extra.
 | Asteroid, whole | 15,500 |
 | Asteroid, three quarters | 16,100 |
 | Asteroid, one quarter | 8,900 |
+
+### Cost of dots
+
+Timed over 16 dots, 256 times:
+
+| | T-states |
+|---|---|
+| Drawing a dot | about 600 |
+| Erasing a dot | about 70 |
+| An explosion ring, drawn and erased | 10,800 |
+| The target (28 coloured dots), drawn and erased | 29,600 |
+
+The target takes about a fifth of an update. It shows only while the laser is on, when the
+ship cannot thrust, but asteroids are still moving and drawn. It has not been optimised.
 
 ## Erasing
 

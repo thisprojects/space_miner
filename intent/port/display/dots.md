@@ -1,6 +1,6 @@
 # Dots, the target, rockets, rings and ore
 
-Status: draft
+Status: done
 Depends on: shapes
 Estimated size: 350 lines
 
@@ -18,9 +18,9 @@ Each screen keeps up to 128 dot addresses and 48 coloured cells. Clearing a dot 
 than a box.
 
 ## Acceptance criteria
-- [ ] The screen matches JavaScript for each thing drawn.
-- [ ] No dot or colour is left on either screen after swaps.
-- [ ] The cost per dot is measured.
+- [x] The screen matches JavaScript for each thing drawn.
+- [x] No dot or colour is left on either screen after swaps.
+- [x] The cost per dot is measured.
 
 ## Tests
 Wrapping, a full list, erase across both screens.

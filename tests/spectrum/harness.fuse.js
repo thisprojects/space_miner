@@ -27,7 +27,7 @@ test('routines run and their results come back', { skip }, async () => {
     { code: '', result: [0x4000, 4] },
   ], { includes: ['game/tables.asm'] });
 
-  assert.equal(SCRATCH, 0xb000);
+  assert.equal(SCRATCH, 0xf400);
   assert.deepEqual([...sum], [44]);
   assert.deepEqual([...table], [...new Uint8Array(SIN_TABLE.buffer)]);
   assert.equal(screen[0], 0x81);

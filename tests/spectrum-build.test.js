@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as constants from '../js/game/constants.js';
 import { build } from '../tools/build-spectrum.js';
@@ -23,7 +23,9 @@ test('the tape builds and the code fits in bank 2', { skip }, () => {
     assert.ok(build(dir) > 0);
     assert.ok(existsSync(join(dir, 'space_miner.tap')));
     // No local folder names end up in the tape.
-    assert.ok(!readFileSync(join(dir, 'space_miner.tap'), 'latin1').includes('/'));
+    // (A slash alone is just a byte of code.)
+    const tape = readFileSync(join(dir, 'space_miner.tap'), 'latin1');
+    for (const folder of [homedir(), tmpdir(), dir]) assert.ok(!tape.includes(folder), folder);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

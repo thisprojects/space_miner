@@ -116,6 +116,153 @@ render_cut:
         ld de, (render_centre)
         jp line_draw
 
+; IX = the laser record. While the laser is on: the blast radius as a yellow ring of dots,
+; then the mark as a red cross. Changes AF, BC, DE and HL.
+render_target:
+        bit 0, (ix + LASER_FLAGS)       ; FLAG_LASER_ON
+        ret z
+        ld e, (ix + LASER_X)
+        ld d, (ix + LASER_Y)
+        ld (render_centre), de
+        ld a, YELLOW
+        ld (render_ink), a
+        ld hl, BLAST_RING
+        ld b, BLAST_RING_DOTS
+        call render_tinted
+        ld a, RED                       ; last, so that a shared cell is red
+        ld (render_ink), a
+        ld hl, target_cross
+        ld b, TARGET_DOTS
+        jp render_tinted
+
+; IX = an explosion record: the ring for its age.
+render_explosion:
+        ld e, (ix + EXPLOSION_X)
+        ld d, (ix + EXPLOSION_Y)
+        ld (render_centre), de
+        ld a, (ix + EXPLOSION_AGE)      ; 32 bytes of ring for each age
+        add a, a
+        add a, a
+        add a, a
+        add a, a
+        add a, a
+        ld e, a
+        ld d, 0
+        ld hl, EXPLOSION_RINGS
+        add hl, de
+        ld b, BLAST_RING_DOTS
+        jp render_dots
+
+; IX = a rocket record: a 2x2 block of dots.
+render_rocket:
+        ld e, (ix + ROCKET_X)
+        ld d, (ix + ROCKET_Y)
+        ld (render_centre), de
+        ld hl, rocket_block
+        ld b, 4
+        jp render_dots
+
+; IX = an ore record: the dots of its type, erased with one small box.
+render_ore:
+        PROC
+        LOCAL next
+        ld e, (ix + ORE_X + 1)
+        ld d, (ix + ORE_Y + 1)
+        ld (render_centre), de
+        ld a, (ix + ORE_TYPE)           ; 16 bytes of dots for each type
+        add a, a
+        add a, a
+        add a, a
+        add a, a
+        ld e, a
+        ld d, 0
+        ld hl, ORE_SHAPE
+        add hl, de
+        ld b, ORE_DOTS
+next:
+        push bc
+        call render_point
+        push hl
+        call screen_plot
+        pop hl
+        pop bc
+        djnz next
+        ld de, (render_centre)
+        ld a, ORE_RADIUS
+        jp screen_add_box
+        ENDP
+
+; Plot B dots from the table of x, y offsets at HL, around the centre.
+render_dots:
+        PROC
+        LOCAL next
+next:
+        push bc
+        call render_point
+        push hl
+        call screen_plot_dot
+        pop hl
+        pop bc
+        djnz next
+        ret
+        ENDP
+
+; The same, colouring the cell of each with render_ink.
+render_tinted:
+        PROC
+        LOCAL next
+next:
+        push bc
+        call render_point
+        push hl
+        push de
+        call screen_plot_dot
+        pop de
+        ld a, (render_ink)
+        call screen_tint_cell
+        pop hl
+        pop bc
+        djnz next
+        ret
+        ENDP
+
+; E, D = the centre plus the offset at HL, which moves on. x wraps as a byte and y at the
+; playfield edges. Changes AF.
+render_point:
+        PROC
+        LOCAL up, wrapped, done
+        ld de, (render_centre)
+        ld a, (hl)
+        add a, e
+        ld e, a
+        inc hl
+        ld a, (hl)
+        inc hl
+        or a
+        jp m, up
+        add a, d
+        jr c, wrapped
+        cp PLAYFIELD_HEIGHT
+        jr c, done
+wrapped:
+        sub PLAYFIELD_HEIGHT
+        jr done
+up:
+        add a, d
+        jr c, done
+        add a, PLAYFIELD_HEIGHT
+done:
+        ld d, a
+        ret
+        ENDP
+
+TARGET_DOTS     EQU 12
+target_cross:                           ; 3 pixels on each arm
+        DEFB -1, 0, 1, 0, 0, -1, 0, 1, -2, 0, 2, 0, 0, -2, 0, 2, -3, 0, 3, 0, 0, -3, 0, 3
+rocket_block:
+        DEFB 0, 0, 1, 0, 0, 1, 1, 1
+
+render_ink:         DEFB 0
 render_centre:      DEFW 0              ; x, y
 render_vertex:      DEFW 0              ; this quarter's first vertex in ASTEROID_SHAPE
 render_angle:       DEFB 0              ; this quarter's angle
