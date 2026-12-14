@@ -1,6 +1,6 @@
 # Keyboard input
 
-Status: draft
+Status: in progress
 Depends on: record-tests
 Estimated size: 200 lines
 
@@ -15,11 +15,11 @@ The keys become the same action bits as in the browser.
 Reads port `0xFE` half rows for W A S D, Space, L, R and M.
 
 ## Acceptance criteria
-- [ ] Each key sets its action and no other.
-- [ ] "Pressed" lasts one update.
+- [x] Each key sets its action and no other.
+- [x] "Pressed" lasts one update.
 
 ## Tests
-The mapping from half row bits, fed in by the test. A check of real keys by hand.
+The mapping from half row bits, fed in by the test. A check of real keys by hand: still to do, with the letters on the test pattern.
 
 ## Documentation
 `docs/spectrum.md`.

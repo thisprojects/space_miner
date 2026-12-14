@@ -15,7 +15,7 @@ open -a Fuse build/space_miner.tap
 The build writes `build/space_miner.tap`, with a `.bin` and a symbol file beside it. In Fuse,
 choose the Spectrum 128K or +2 and load the tape (from the 128 menu, Tape Loader). You
 should see stars, a dot crossing the screen and red, green, cyan and yellow stripes at the
-bottom.
+bottom. Holding a game key shows its letter near the top: `W S A D`, `+` for Space, `L R M`.
 
 Fuse can also be started from the command line, where `--tape` loads and runs the tape
 (`--machine plus2` for the +2):
@@ -249,6 +249,27 @@ Its speed has not been measured: text is drawn only when something changes.
 
 An update in which nothing changes is about 7,500 T-states, 5% of an update, measured in
 Fuse. Most of it is likely the four ore counts, which are worked out again each time.
+
+## Keyboard
+
+`z80/platform/input.asm` fills the same two input bytes as `js/platform/input.js`, with the
+action bits in `z80/game/input.asm`.
+
+| Routine | Takes | Does |
+|---|---|---|
+| `input_init` | | forgets what was down; call once |
+| `input_read` | `HL` an input record | reads the keys into it; once per update |
+| `input_apply` | `HL` an input record | the same from `input_rows`, for tests |
+
+| Key | Half row (port `0xFE`, high byte) | Bit |
+|---|---|---|
+| A, S, D | `0xFD` | 0, 1, 2 |
+| W, R | `0xFB` | 1, 3 |
+| L | `0xBF` | 1 |
+| Space, M | `0x7F` | 0, 2 |
+
+The keys are looked at once per update, so a tap shorter than 40 ms can be missed. The
+browser catches those.
 
 ## Erasing
 
