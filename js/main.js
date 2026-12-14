@@ -10,11 +10,13 @@ import { toRGBA } from './platform/pixels.js';
 import { Keyboard, KEY_ACTIONS } from './platform/input.js';
 import { Input } from './game/input.js';
 import { Game } from './game/game.js';
-import { STATE_TITLE, STATE_PLAYING, STATE_OVER } from './game/state.js';
+import {
+  STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER,
+} from './game/state.js';
 import { spawnAsteroid } from './game/asteroid.js';
 import {
   drawShip, drawAsteroid, drawTarget, drawRocket, drawExplosion, drawOre, drawTitle,
-  drawGameOver,
+  drawGameOver, drawMothership,
 } from './platform/render.js';
 import { Panel } from './platform/panel.js';
 
@@ -98,9 +100,10 @@ function draw() {
     extras = []; // a new game reuses their records
     drawStars();
     if (state === STATE_TITLE) drawTitle(screen);
+    if (state === STATE_MENU) drawMothership(screen, game.stats, game.bonusPaid);
     if (state === STATE_OVER) drawGameOver(screen);
   }
-  if (state === STATE_PLAYING) drawPlay();
+  if (state === STATE_PLAYING || state === STATE_RETURNING) drawPlay();
   panel.update(screen, game.stats, game.cargo);
 }
 

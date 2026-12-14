@@ -66,6 +66,15 @@ WAVE_SIZE_MIN       EQU 2
 WAVE_SIZE_MAX       EQU 3       ; set by the Spectrum timing
 SPEED_STEPS_MAX     EQU 3       ; each adds a quarter to asteroid speed
 
+; Waves
+WAVE_DELAY          EQU 25      ; updates the screen stays clear
+WAVE_SAFE_DISTANCE  EQU 39      ; new asteroids are further than this; at most 39
+
+; Returning. Credits are decimal digits: 0x0010 is ten.
+RETURN_SECONDS      EQU 5       ; the countdown, at most 9
+CREDITS_PER_ORE     EQU 0x0010
+MISSION_BONUS       EQU 0x0100
+
 ; Pool sizes
 MAX_ASTEROIDS       EQU 8
 MAX_ROCKETS         EQU 4

@@ -83,19 +83,23 @@ export const CARGO_COUNTS = 0; // 2 bytes for each type, the low digits first
 export const CARGO_SIZE = 8;
 
 // What the status panel shows, apart from the cargo. Counts are decimal digits, as Cargo.
-export const STATS_CREDITS = 0; // 4 digits
-export const STATS_LEVEL = 2; // 2 digits
-export const STATS_FUEL = 3; // 0 to BAR_STEPS
-export const STATS_HULL = 4; // 0 to BAR_STEPS
-export const STATS_DIFFICULTY = 5; // levels completed, up to DIFFICULTY_MAX
-export const STATS_DELIVERED = 6; // 4 digits for each ore type
-export const STATS_REQUIRED = 14; // the same
-export const STATS_SIZE = 24;
+export const STATS_CREDITS = 0; // 6 digits, in 3 bytes, the low digits first
+export const STATS_LEVEL = 3; // 2 digits
+export const STATS_FUEL = 4; // 0 to BAR_STEPS
+export const STATS_HULL = 5; // 0 to BAR_STEPS
+export const STATS_DIFFICULTY = 6; // levels completed, up to DIFFICULTY_MAX
+export const STATS_COUNTDOWN = 7; // seconds left before docking, or 0
+export const STATS_DELIVERED = 8; // 4 digits for each ore type
+export const STATS_REQUIRED = 16; // the same
+export const STATS_TRIPS = 24; // returns made on this level: 0 or 1 (meaning any)
+export const STATS_SIZE = 26;
 
 // Which screen of the game is running
 export const STATE_CURRENT = 0;
 export const STATE_TIMER = 1; // updates counted towards the next change
-export const STATE_SIZE = 2;
+export const STATE_WAVE = 2; // updates the screen has been clear for
+export const STATE_TICKS = 3; // updates counted towards the next second of a countdown
+export const STATE_SIZE = 4;
 
 export class Struct {
   constructor(bytes, base) {

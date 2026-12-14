@@ -22,7 +22,7 @@ export function drawText(screen, column, row, text) {
   for (let i = 0; i < text.length; i++) drawChar(screen, column + i, row, text.charCodeAt(i));
 }
 
-// The last `places` (1-4) decimal digits of a BCD number, with leading zeros.
+// The last `places` (1-6) decimal digits of a BCD number, with leading zeros.
 export function drawNumber(screen, column, row, digits, places) {
   let at = column;
   for (let shift = (places - 1) << 2; shift >= 0; shift -= 4) {

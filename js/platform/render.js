@@ -8,6 +8,7 @@ import {
 } from '../game/tables.js';
 import { drawLine, drawShape } from './line.js';
 import { drawText } from './text.js';
+import { levelComplete } from '../game/level.js';
 
 export function drawShip(screen, ship) {
   const angle = ship.angle;
@@ -100,4 +101,12 @@ export function drawTitle(screen) {
 export function drawGameOver(screen) {
   drawText(screen, 11, 8, 'GAME OVER');
   drawText(screen, 10, 12, 'PRESS SPACE');
+}
+
+export function drawMothership(screen, stats, bonusPaid) {
+  drawText(screen, 11, 5, 'MOTHERSHIP');
+  const complete = levelComplete(stats);
+  drawText(screen, 9, 9, complete ? 'LEVEL COMPLETE' : 'MORE ORE NEEDED');
+  if (bonusPaid) drawText(screen, 10, 11, 'BONUS PAID');
+  drawText(screen, 10, 15, 'PRESS SPACE');
 }

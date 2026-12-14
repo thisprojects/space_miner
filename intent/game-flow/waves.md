@@ -1,6 +1,6 @@
 # Asteroid waves
 
-Status: draft
+Status: done
 Depends on: asteroids (movement), level-requirements
 Estimated size: 150 lines
 
@@ -17,8 +17,8 @@ raise the size from 1 or 2 up to that. Three asteroids split into at most 6 piec
 the pool of 8.
 
 ## Acceptance criteria
-- [ ] A wave arrives only when no asteroids remain.
-- [ ] No asteroid appears on top of the ship.
+- [x] A wave arrives only when no asteroids remain.
+- [x] No asteroid appears on top of the ship.
 
 ## Tests
 Clear screen, size cap of 3, determinism, safe entry.

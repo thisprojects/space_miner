@@ -16,7 +16,8 @@ the current state.
 |---|---|
 | Title | The name and "PRESS SPACE". Space starts a new game |
 | Playing | The game |
-| Returning, menu | Allowed by the table, but nothing leads to them yet |
+| Returning | The game, with the controls locked and a countdown |
+| Menu | The mothership screen. Space launches |
 | Game over | "GAME OVER" and "PRESS SPACE". Space goes to the title |
 
 After the ship is destroyed the game plays on for `GAME_OVER_DELAY` (50 updates, 2 seconds)
@@ -39,6 +40,37 @@ Difficulty goes up one step with each level, and stops at `DIFFICULTY_MAX` (15),
 | Asteroids in a wave | 2, then 3 from level 3 | `WAVE_SIZE_MIN`, `WAVE_SIZE_MAX` |
 | Speed of new asteroids | A quarter faster every 4 levels, up to 3 quarters | `SPEED_STEPS_MAX` |
 
-So level 1 asks for 2-5 of each type, and level 16 on for 17-20. The wave size and speed are
-worked out here but used by the waves feature. Nothing can be delivered until the mothership
-return is built.
+So level 1 asks for 2-5 of each type, and level 16 on for 17-20. Ore is delivered by returning to the mothership (below).
+
+## Waves
+
+`js/game/waves.js`. A game starts with a wave, and another arrives when there has been no
+asteroid for `WAVE_DELAY` (25 updates, 1 second). Loose ore and rockets do not hold it back,
+and waves go on arriving however much ore has been delivered.
+
+- Size and speed come from the level (above).
+- Each asteroid is centred on the left or top edge, so it shows on both sides of that edge.
+- One that would be within `WAVE_SAFE_DISTANCE` (39) of the ship, across and down, goes half
+  way round the same edge instead.
+
+## Returning to the mothership
+
+M, at any time in play, starts a countdown of `RETURN_SECONDS` (5). The panel shows "DOCK"
+and the seconds left. It cannot be cancelled.
+
+While it counts, the controls do nothing. The ship drifts, can still be harmed and still
+picks up ore it touches. Destruction ends the game and the carried ore is lost.
+
+At zero the ore is delivered:
+
+| Payment | Constant |
+|---|---|
+| 10 credits for every piece, needed or not | `CREDITS_PER_ORE` |
+| 100 more for the whole level on the first trip | `MISSION_BONUS` |
+
+An empty return counts as a trip. Credits are 6 decimal digits and stop at 999999. The two
+constants are written in hex, so that the digits are the amount: `0x0010` is ten.
+
+The mothership screen says whether the level is complete. Space launches again: on the next
+level if it is, or with the progress kept if not. The ship starts at rest in the middle with
+the fuel and hull it came back with, under a new wave. Loose ore and rockets are gone.

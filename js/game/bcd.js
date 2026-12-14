@@ -7,3 +7,16 @@ export function nextDigits(value) {
   if ((next & 0x0f00) > 0x0900) next += 0x0600;
   return next;
 }
+
+// The sum of two numbers of up to 6 digits, stopping at 999999.
+export function addDigits(a, b) {
+  let sum = 0;
+  let carry = 0;
+  for (let shift = 0; shift < 24; shift += 4) {
+    let digit = ((a >> shift) & 15) + ((b >> shift) & 15) + carry;
+    carry = digit > 9 ? 1 : 0;
+    if (carry) digit -= 10;
+    sum |= digit << shift;
+  }
+  return carry ? 0x999999 : sum;
+}

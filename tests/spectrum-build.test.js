@@ -12,7 +12,7 @@ const skip = spawnSync('pasmo').error ? 'pasmo is not installed' : false;
 test('Z80 and JavaScript constants match', () => {
   const asm = readFileSync(new URL('../z80/game/constants.asm', import.meta.url), 'utf8');
   const equs = Object.fromEntries(
-    [...asm.matchAll(/^(\w+)\s+EQU\s+(\d+)/gm)].map(([, name, value]) => [name, Number(value)]),
+    [...asm.matchAll(/^(\w+)\s+EQU\s+(0x[0-9A-Fa-f]+|\d+)/gm)].map(([, name, value]) => [name, Number(value)]),
   );
   assert.deepEqual(equs, { ...constants });
 });

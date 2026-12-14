@@ -45,6 +45,14 @@ export class Ship extends Struct {
     this.set8(SHIP_HULL, HULL_MAX);
   }
 
+  // Back out from the mothership: at rest in the middle, with the same fuel and hull.
+  relaunch() {
+    const { fuel, hull } = this;
+    this.reset();
+    this.set16(SHIP_FUEL, fuel);
+    this.set8(SHIP_HULL, hull);
+  }
+
   get hull() {
     return this.u8(SHIP_HULL);
   }

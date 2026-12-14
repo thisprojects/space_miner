@@ -67,6 +67,6 @@ test('a new game starts with everything reset', () => {
     [false, false, 0, 0]);
   assert.deepEqual(
     [game.asteroids, game.rockets, game.ore, game.explosions].map((p) => p.activeCount()),
-    [3, 0, 0, 0],
+    [2, 0, 0, 0], // the first wave
   );
 });

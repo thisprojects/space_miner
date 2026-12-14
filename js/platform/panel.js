@@ -4,24 +4,27 @@ import { PANEL_ROW, attribute, BLACK, WHITE, CYAN, GREEN, YELLOW, BRIGHT } from 
 import { drawText, drawNumber } from './text.js';
 import {
   CARGO_COUNTS, STATS_CREDITS, STATS_LEVEL, STATS_FUEL, STATS_HULL, STATS_DELIVERED,
-  STATS_REQUIRED,
+  STATS_REQUIRED, STATS_COUNTDOWN,
 } from '../game/structs.js';
 import { ORE_SHAPE, ORE_DOTS, ORE_TYPES } from '../game/tables.js';
 
 export const BAR_CELLS = 10;
 const ORE_CELLS = 8; // columns given to each ore type
-const NEVER_DRAWN = 0xffff; // no field can hold this
+const NEVER_DRAWN = -1; // no field can hold this
 
 // How a field's value is read and drawn
 const NUMBER = 0; // 4 or 2 digits, from a 16 or 8 bit value
 const BAR = 1;
 const SHORT = 2; // 3 digits, stopping at 999
+const CREDITS = 3; // 6 digits, from 3 bytes
+const DOCKING = 4; // "DOCK" and the seconds left, or nothing
 
 const field = (column, row, kind, offset, places, cargo = false) => (
   { column, row: PANEL_ROW + row, kind, offset, places, cargo });
 
 export const FIELDS = [
-  field(9, 0, NUMBER, STATS_CREDITS, 4),
+  field(9, 0, CREDITS, STATS_CREDITS, 6),
+  field(16, 0, DOCKING, STATS_COUNTDOWN, 1),
   field(29, 0, NUMBER, STATS_LEVEL, 2),
   field(6, 1, BAR, STATS_FUEL, BAR_CELLS),
   field(22, 1, BAR, STATS_HULL, BAR_CELLS),
@@ -68,7 +71,7 @@ function drawIcon(screen, column, row, type) {
 
 export class Panel {
   constructor() {
-    this.drawn = [0, 1].map(() => new Uint16Array(FIELDS.length)); // what each buffer shows
+    this.drawn = [0, 1].map(() => new Int32Array(FIELDS.length)); // what each buffer shows
   }
 
   // Draws the colours and labels into both buffers, and forgets the values. Call once.
@@ -96,12 +99,18 @@ export class Panel {
     for (let i = 0; i < FIELDS.length; i++) {
       const { column, row, kind, offset, places, cargo: carried } = FIELDS[i];
       const source = carried ? cargo : stats;
-      const value = kind === BAR || places === 2 ? source.u8(offset) : source.u16(offset);
+      let value;
+      if (kind === CREDITS) value = stats.credits;
+      else if (kind === BAR || kind === DOCKING || places === 2) value = source.u8(offset);
+      else value = source.u16(offset);
       if (drawn[i] === value) continue;
       drawn[i] = value;
       count++;
       if (kind === BAR) drawBar(screen, column, row, value);
-      else drawNumber(screen, column, row, kind === SHORT && value > 0x999 ? 0x999 : value, places);
+      else if (kind === DOCKING) {
+        drawText(screen, column, row, value ? 'DOCK ' : '      ');
+        if (value) drawNumber(screen, column + 5, row, value, 1);
+      } else drawNumber(screen, column, row, kind === SHORT && value > 0x999 ? 0x999 : value, places);
     }
     return count;
   }

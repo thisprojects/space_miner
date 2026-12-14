@@ -83,7 +83,7 @@ the panel).
 |---|---|
 | `drawChar(screen, column, row, code)` | One character, by ASCII code |
 | `drawText(screen, column, row, text)` | A run of characters |
-| `drawNumber(screen, column, row, digits, places)` | 1 to 4 decimal digits of a BCD number, with leading zeros |
+| `drawNumber(screen, column, row, digits, places)` | 1 to 6 decimal digits of a BCD number, with leading zeros |
 
 A cell is copied over what was there, and costs no line pixels. It draws into the drawing
 buffer only, so panel text must be drawn into both.
@@ -102,13 +102,13 @@ The font runs from space to `Z` (59 characters, 472 bytes), so a glyph is at
 
 | Row | Shows |
 |---|---|
-| 1 | Credits (4 digits), level (2 digits) |
+| 1 | Credits (6 digits), "DOCK" and the seconds left while returning, level (2 digits) |
 | 2 | Fuel bar, hull bar (10 cells, `BAR_STEPS` = 80 steps) |
 | 3 | For each ore type: its shape and the amount carried (4 digits) |
 | 4 | For each ore type: delivered and required (3 digits each, stopping at 999) |
 
 - `reset` draws the colours and labels into both buffers, once.
-- `update` compares each of the 16 fields with what the drawing buffer last showed, and
+- `update` compares each of the 17 fields with what the drawing buffer last showed, and
   redraws only those that differ. A change therefore reaches the two buffers over two
   updates, and nothing is written to the buffer on show.
 - The values are in `Cargo` and `Stats` (`js/game/stats.js`). Only the cargo changes yet:

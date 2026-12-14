@@ -65,6 +65,16 @@ export const WAVE_SIZE_MIN = 2; // asteroids in a wave at level 1
 export const WAVE_SIZE_MAX = 3; // set by the Spectrum timing
 export const SPEED_STEPS_MAX = 3; // each adds a quarter to the speed of new asteroids
 
+// Waves
+export const WAVE_DELAY = 25; // updates the screen stays clear before the next wave
+export const WAVE_SAFE_DISTANCE = 39; // new asteroids are further than this; at most 39
+
+// Returning to the mothership. Credits are written in hex so that each digit is a decimal
+// digit: 0x0010 is ten credits.
+export const RETURN_SECONDS = 5; // the countdown, at most 9
+export const CREDITS_PER_ORE = 0x0010;
+export const MISSION_BONUS = 0x0100; // for a whole level on the first trip
+
 // Pool sizes
 export const MAX_ASTEROIDS = 8;
 export const MAX_ROCKETS = 4;

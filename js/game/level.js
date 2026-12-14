@@ -1,6 +1,6 @@
 // What each level asks for, what has been delivered towards it, and how hard it is.
 import {
-  STATS_LEVEL, STATS_DIFFICULTY, STATS_DELIVERED, STATS_REQUIRED,
+  STATS_LEVEL, STATS_DIFFICULTY, STATS_DELIVERED, STATS_REQUIRED, STATS_TRIPS,
 } from './structs.js';
 import {
   ORE_REQUIRED_MIN, ORE_REQUIRED_SPREAD, DIFFICULTY_MAX, WAVE_SIZE_MIN, WAVE_SIZE_MAX,
@@ -14,6 +14,7 @@ const MOST_DELIVERED = 0x9999;
 
 // Chooses a random amount of each ore type, with nothing yet delivered.
 export function startLevel(stats, random) {
+  stats.set8(STATS_TRIPS, 0);
   const least = ORE_REQUIRED_MIN + stats.u8(STATS_DIFFICULTY);
   for (let type = 0; type < ORE_TYPES; type++) {
     const amount = least + (random.next16() & ORE_REQUIRED_SPREAD);

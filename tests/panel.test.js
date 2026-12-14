@@ -42,7 +42,7 @@ test('a new game shows its labels and values in both buffers', () => {
   const { screen, update } = setUp();
   for (let i = 0; i < 2; i++) {
     assert.equal(update(), FIELDS.length);
-    assert.equal(read(screen, 1, 0, 12), 'CREDITS 0000');
+    assert.equal(read(screen, 1, 0, 14), 'CREDITS 000000');
     assert.equal(read(screen, 23, 0, 8), 'LEVEL 01');
     assert.equal(read(screen, 1, 1, 4), 'FUEL');
     assert.equal(read(screen, 17, 1, 4), 'HULL');
