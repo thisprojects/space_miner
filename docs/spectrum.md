@@ -223,6 +223,19 @@ Timed over 16 dots, 256 times:
 The target takes about a fifth of an update. It shows only while the laser is on, when the
 ship cannot thrust, but asteroids are still moving and drawn. It has not been optimised.
 
+## Text
+
+`z80/platform/text.asm` draws the same cells as `js/platform/text.js`, with the font in
+`z80/platform/font.asm`. A cell is 8 bytes copied; nothing is erased first.
+
+| Routine | Takes | Draws |
+|---|---|---|
+| `text_char` | `A` code, `C` column, `B` row | one character; off the screen, nothing |
+| `text_draw` | `HL` a string ending in 0, `C`, `B` | the string |
+| `text_number` | `HL` BCD digits, low first, `A` places (1-6), `C`, `B` | with leading zeros |
+
+Its speed has not been measured: text is drawn only when something changes.
+
 ## Erasing
 
 In `z80/platform/screen.asm`, as `js/platform/screen.js`: each screen has a list of 48

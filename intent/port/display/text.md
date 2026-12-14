@@ -1,6 +1,6 @@
 # Text and numbers
 
-Status: draft
+Status: done
 Depends on: spectrum (screen)
 Estimated size: 250 lines
 
@@ -15,7 +15,7 @@ Our font on the Spectrum.
 A cell is 8 byte copies, one screen third at a time. A glyph is at `(code - 32) * 8`.
 
 ## Acceptance criteria
-- [ ] Every character matches JavaScript in all three screen thirds.
+- [x] Every character matches JavaScript in all three screen thirds.
 
 ## Tests
 Each glyph, numbers of 1 to 6 digits.
