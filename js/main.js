@@ -1,5 +1,7 @@
 // Entry point: sets up the screen and runs the 25 Hz loop.
-import { SCREEN_WIDTH, SCREEN_HEIGHT, PLAYFIELD_HEIGHT } from './game/constants.js';
+import {
+  SCREEN_WIDTH, SCREEN_HEIGHT, PLAYFIELD_HEIGHT, LINE_PIXEL_LIMIT,
+} from './game/constants.js';
 import { Random } from './game/random.js';
 import { seedFromQuery } from './platform/seed.js';
 import { Clock } from './platform/clock.js';
@@ -39,13 +41,17 @@ for (let buffer = 0; buffer < 2; buffer++) {
   screen.swap();
 }
 
-// x, y and the x, y speeds of each hexagon.
-const hexagons = [[0, 60, 2, 1], [160, 156, -1, -2]];
+// x, y and the x, y speeds of each hexagon. O adds the last five, to go over budget.
+const hexagons = [
+  [0, 60, 2, 1], [160, 156, -1, -2], [40, 20, 1, 2], [90, 100, -2, 1],
+  [200, 40, 1, -1], [130, 70, -1, 1], [230, 130, 2, -1],
+];
+let shownHexagons = 2;
 
 function drawTestPattern() {
   screen.erase();
   for (const [x, y] of stars) screen.plot(x, y); // redrawn, as erasing may clear them
-  for (const h of hexagons) {
+  for (const h of hexagons.slice(0, shownHexagons)) {
     h[0] = (h[0] + h[2]) & 0xff;
     h[1] += h[3];
     if (h[1] < 0) h[1] += PLAYFIELD_HEIGHT;
@@ -57,13 +63,14 @@ function drawTestPattern() {
 
 let updates = 0;
 
-// One game update. Returns true if it went over budget; nothing is counted yet.
+// One game update. Returns true if it went over budget.
 function update() {
   updates++;
+  screen.resetCounts();
   drawTestPattern();
   screen.swap();
   show();
-  return false;
+  return screen.overBudget();
 }
 
 const clock = new Clock(update);
@@ -74,13 +81,15 @@ addEventListener('keydown', (event) => {
   if (event.repeat) return;
   if (event.code === 'KeyP') clock.togglePause();
   if (event.code === 'Period') clock.step();
+  if (event.code === 'KeyO') shownHexagons = shownHexagons === 2 ? hexagons.length : 2;
 });
 
 function frame(now) {
   clock.tick(now);
   const paused = clock.paused ? ' PAUSED' : '';
   const overrun = clock.overrun ? ' OVER BUDGET' : '';
-  status.textContent = `update ${updates}${paused}${overrun}`;
+  status.textContent = `update ${updates}, line pixels ${screen.linePixels}/${LINE_PIXEL_LIMIT}, `
+    + `bytes cleared ${screen.bytesCleared}, objects ${shownHexagons}${paused}${overrun}`;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

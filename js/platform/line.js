@@ -21,6 +21,8 @@ export function drawLine(screen, x0, y0, x1, y1) {
   const width = x1 < x0 ? x0 - x1 : x1 - x0;
   const height = y1 < y0 ? y0 - y1 : y1 - y0;
 
+  screen.linePixels += (width >= height ? width : height) + 1;
+
   if (width >= height) {
     // Shallow: one pixel in each column.
     let error = width >> 1;

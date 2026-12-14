@@ -1,6 +1,6 @@
 # Pixel and object counts
 
-Status: draft
+Status: done
 Depends on: lines, erasing, foundation (game loop)
 Estimated size: 150 lines
 
@@ -17,8 +17,8 @@ A development aid for the prototype only. The limit of 600 line pixels is an est
 The counts are shown outside the game screen, so they cost nothing and use no panel space.
 
 ## Acceptance criteria
-- [ ] Counts are correct and reset every update.
-- [ ] Going over 600 is visible and slows the loop.
+- [x] Counts are correct and reset every update.
+- [x] Going over 600 is visible and slows the loop.
 
 ## Tests
 Known shapes give known counts; the flag at 600 and 601.

@@ -52,3 +52,18 @@ at the playfield edges. Graphics that never move can be redrawn each time withou
 
 If more than 48 boxes are added, the next erase clears the whole playfield. That is slow,
 so it should never happen in play.
+
+## Counts and budget
+
+The line below the screen shows, for the last update:
+
+| Count | Meaning |
+|---|---|
+| line pixels | Pixels drawn by `drawLine`, against `LINE_PIXEL_LIMIT` (600). Points and text are not counted |
+| bytes cleared | Screen bytes cleared by `erase()` |
+| objects | Objects in play (for now, the test hexagons) |
+
+More than 600 line pixels shows `OVER BUDGET` and slows the loop to one update in 60 ms.
+The limit is an estimate until the Z80 routines are timed. Bytes cleared has no limit yet.
+
+While the test pattern exists, O adds five hexagons to go over the limit, or removes them.

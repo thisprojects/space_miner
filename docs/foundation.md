@@ -89,8 +89,8 @@ rate, and runs at most one update per refresh. After a slow or hidden tab it car
 from the present and does not catch up.
 
 An update that reports going over budget lasts 60 ms and not 40 ms, as a missed frame would
-on the Spectrum. This rule is based on estimates, not measured timing. Nothing reports an
-overrun until pixel counting is built (`intent/display/budget-counts.md`).
+on the Spectrum. This rule is based on estimates, not measured timing. The limit is in
+`docs/display.md`.
 
 | Key | Action |
 |---|---|

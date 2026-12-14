@@ -6,6 +6,9 @@ export const UPDATE_HZ = 25;
 export const PLAYFIELD_HEIGHT = 160; // the status panel is below
 export const ANGLE_STEPS = 32;
 
+// Most line pixels drawn in one update. An estimate until timed on the Z80.
+export const LINE_PIXEL_LIMIT = 600;
+
 // Pool sizes
 export const MAX_ASTEROIDS = 8;
 export const MAX_ROCKETS = 4;

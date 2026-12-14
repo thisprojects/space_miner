@@ -1,6 +1,8 @@
 // Two 1-bit screen buffers, as on the Spectrum 128. Rows are stored in simple top to bottom
 // order, 32 bytes each, leftmost pixel in bit 7. Colour is one byte per 8x8 cell.
-import { SCREEN_WIDTH, SCREEN_HEIGHT, PLAYFIELD_HEIGHT } from '../game/constants.js';
+import {
+  SCREEN_WIDTH, SCREEN_HEIGHT, PLAYFIELD_HEIGHT, LINE_PIXEL_LIMIT,
+} from '../game/constants.js';
 
 export const ROW_BYTES = SCREEN_WIDTH >> 3;
 export const BITMAP_SIZE = ROW_BYTES * SCREEN_HEIGHT;
@@ -35,6 +37,17 @@ export class Screen {
   constructor() {
     this.shown = createBuffer(); // on display
     this.drawing = createBuffer(); // being drawn
+    this.resetCounts();
+  }
+
+  // Development counts of what one update costs. Reset them at the start of each update.
+  resetCounts() {
+    this.linePixels = 0; // added to by drawLine
+    this.bytesCleared = 0; // added to by erase
+  }
+
+  overBudget() {
+    return this.linePixels > LINE_PIXEL_LIMIT;
   }
 
   // Show the finished buffer and draw into the other one.
@@ -85,24 +98,29 @@ export class Screen {
     if (buffer.overflowed) {
       // Too many boxes: clear the whole playfield and leave no trails.
       buffer.bitmap.fill(0, 0, PLAYFIELD_HEIGHT << 5);
+      this.bytesCleared += PLAYFIELD_HEIGHT << 5;
     } else {
-      for (let i = 0; i < buffer.boxCount; i++) clearBox(buffer, i << 2);
+      for (let i = 0; i < buffer.boxCount; i++) this.bytesCleared += clearBox(buffer, i << 2);
     }
     buffer.boxCount = 0;
     buffer.overflowed = false;
   }
 }
 
+// Returns the number of bytes cleared.
 function clearBox(buffer, at) {
   const column = buffer.boxes[at];
   const width = buffer.boxes[at + 2];
   const height = buffer.boxes[at + 3];
   let y = buffer.boxes[at + 1];
+  let cleared = 0;
   for (let row = 0; row < height; row++) {
     for (let i = 0; i < width; i++) {
       buffer.bitmap[(y << 5) | ((column + i) & (ROW_BYTES - 1))] = 0;
     }
+    cleared += width;
     y++;
     if (y === PLAYFIELD_HEIGHT) y = 0;
   }
+  return cleared;
 }
