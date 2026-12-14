@@ -1,7 +1,8 @@
 # Progress
 
-As of 2026-12-14, after the mothership menu. The game is playable. `CLAUDE.md` holds the rules and decisions,
-and `intent/intent.md` the build order. Each intent file has its own `Status:` line.
+As of 2026-12-14, after the foundation section of the Spectrum port. The browser game is
+playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
+`intent/port/overview.md` the plan for the port. Each intent file has its own `Status:` line.
 
 ## Picking up
 
@@ -16,15 +17,25 @@ node tools/build-spectrum.js  # build/space_miner.tap (3447 of 15104 bytes)
 
 ## What works
 
-In the browser: a title screen, levels, returning to the mothership (M) and game over, flying the ship (W, A, D), waves of drifting, rotating asteroids, the
-targeting laser (L, then W A S D), rockets (Space) that break the asteroids,
-ore to collect, the status panel, fuel and hull damage. P pauses, full stop steps one
-update, O adds asteroids to go over budget.
+**In the browser:** a title screen, levels, waves of drifting, rotating asteroids, flying
+the ship (W, A, D), the targeting laser (L, then W A S D), rockets (Space), ore to collect,
+the status panel, fuel and hull damage, returning to the mothership (M) and game over.
+P pauses, full stop steps one update, O adds asteroids to go over budget.
 
-On the Spectrum: only a test pattern. The screen, line and erase routines are written and
-timed; no game logic is ported. Record layouts and a way to compare Z80 routines with
-JavaScript are ready (`port/foundation/record-tests.md`), and pools, random numbers, movement and digits are
-ported.
+**On the Spectrum:** the tape still shows only a test pattern. Ready and tested against
+JavaScript, but not yet used by it:
+
+- screen, line drawing and box erasing
+- record layouts and the comparison helper (`tools/fuse/records.js`)
+- pools, random numbers, movement with wrapping, decimal digits
+
+## Recent changes to the game
+
+- One white ore row in the panel: 2 digits for each type, counting down what is still needed.
+- The targeting cross (red) and blast circle (yellow) show only while the laser is on. The
+  mark is kept, and Space still fires at it.
+- A collision throws debris and flashes the ship red.
+- Each hit on the ship loses one of each ore aboard. Delivered ore is safe.
 
 ## Done
 
@@ -38,24 +49,30 @@ ported.
 | `weapons/` | targeting, rockets, blast, explosions |
 | `ore/` | pieces (shapes still to be checked by eye), collection |
 | `game-flow/` | states, game over, level requirements, waves, mothership return, menu |
+| `port/foundation/` | all 3: record tests, pools and random numbers, maths |
 
 `spectrum/screen.md` is in progress: it needs an eye check for tearing or flicker
 (`open -a Fuse build/space_miner.tap`).
 
 ## Next
 
-1. The Spectrum port, planned in `intent/port/` (25 features). Start with
-   `port/display/shapes.md`.
-2. Sound, rocket types, modules, the shop, C64.
+1. `port/display/shapes.md`: the ship and asteroids drawn on the Spectrum. Step 4 of the 25
+   in the port; the first build you can fly is step 9, `port/ship/movement.md`.
+2. The rest of the port, in the order in `intent/port/overview.md`, with `ship/harm` after
+   `ore/collection`. Check the timings at `asteroids/collision` and `weapons/rockets`.
+3. Not yet built anywhere: sound (`intent/sound/`), rocket types, modules, the shop, C64.
 
 ## Things to know first
 
-- **Balance is a guess.** Ore pay, fuel and repair prices, tank size and damage need playing.
-- **Not on the Z80 yet.** `plotDot` (dots erased without boxes) and everything in
-  `js/game/`.
+- **Balance is a guess.** Ore pay, fuel and repair prices, tank size, damage and the ore
+  lost to a hit need playing.
+- **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
+  its colour. Accepted so far.
+- **Bank 2 space.** 3,447 of 15,104 bytes used. If the port will not fit, plan other banks.
 - **Budget.** At most 500 line pixels per update and 3 asteroids to a wave. The timing
   scenes (`docs/spectrum.md`) show 4 would also fit, if wanted. The 30,000 T-states kept
   for game logic and sound is an estimate.
+  Moving an object is about 290 T-states, counted and not measured.
 - **To judge by play.** Asteroid speed and outlines, cursor speed, blast radius, rocket
   speed and range.
 
