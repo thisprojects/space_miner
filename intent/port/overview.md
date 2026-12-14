@@ -9,20 +9,20 @@ does.
   method, the result must still match.
 - Each routine's test runs it in Fuse against the JavaScript.
 - A logic routine that is called often has its T-states measured and recorded.
-- Code and records stay in bank 2 (`0x8000-0xBAFF`, 15,104 bytes, 3,068 used now). If it
+- Code and records stay in bank 2 (`0x8000-0xBAFF`, 15,104 bytes, 3,228 used now). If it
   will not fit, stop and plan the use of other banks before going on.
 - Sizes count added and removed lines of code, tests and documentation. A port that will
   pass about 400 is split first.
 
 ## Build order
 
-25 features, about 6,500 lines.
+25 features, about 6,550 lines.
 
 | Order | Section | Features | Lines |
 |---|---|---|---|
 | 1 | `foundation/` | 3 | 800 |
 | 2 | `display/` | 4 | 1,150 |
-| 3 | `ship/` | 4 | 950 |
+| 3 | `ship/` | 4 | 1,000 |
 | 4 | `asteroids/` | 3 | 750 |
 | 5 | `weapons/` | 3 | 750 |
 | 6 | `ore/` | 2 | 450 |

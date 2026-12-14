@@ -9,11 +9,13 @@ Everything drawn from dots, erased without boxes.
 
 ## Scope
 - In: `screen_plot_dot` with a remembered list for each screen; target, rocket, explosion ring and ore drawing;
-  red and yellow colour cells for the target, made white again.
+  `screen_tint_cell` for the red cross and yellow ring, made white again. The target is drawn
+  only while the laser is on.
 - Out: What moves them.
 
 ## Target hardware
-Each screen keeps up to 112 addresses. Clearing one is far cheaper than a box.
+Each screen keeps up to 128 dot addresses and 48 coloured cells. Clearing a dot is far cheaper
+than a box.
 
 ## Acceptance criteria
 - [ ] The screen matches JavaScript for each thing drawn.

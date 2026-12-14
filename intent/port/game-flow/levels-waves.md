@@ -8,7 +8,7 @@ Estimated size: 300 lines
 Each level asks for ore, and waves arrive when the sky is clear.
 
 ## Scope
-- In: `level.asm` and `waves.asm`.
+- In: the rest of `level.asm` (`level_still_needed` comes with the panel) and `waves.asm`.
 - Out: Delivery.
 
 ## Target hardware

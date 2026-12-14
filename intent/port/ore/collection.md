@@ -5,7 +5,7 @@ Depends on: pieces, display (panel)
 Estimated size: 150 lines
 
 ## Intent
-Flying into ore fills the counts in the panel.
+Flying into ore counts down the panel's ore row.
 
 ## Scope
 - In: The cargo record and collection.
