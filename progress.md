@@ -42,9 +42,9 @@ timed; no game logic is ported.
 
 ## Next
 
-1. `weapons/rocket-types.md`, `ship/modules.md` and `ship/module-effects.md`, then
-   `game-flow/mothership-shop.md`.
-2. Sound, the rest of the Spectrum port, C64.
+1. The Spectrum port, planned in `intent/port/` (25 features). Start with
+   `port/foundation/record-tests.md`.
+2. Sound, rocket types, modules, the shop, C64.
 
 ## Things to know first
 

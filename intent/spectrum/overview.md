@@ -17,5 +17,4 @@ Do this as soon as the JavaScript framebuffer, line and erasing features are don
 6. `timing.md`
 
 ## Stage 2: port the game
-After the JavaScript prototype. Each port gets its own intent, written once the JavaScript
-feature it copies is done.
+After the JavaScript prototype. The plan is in `intent/port/`.
