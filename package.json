@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "test:spectrum": "node --test --test-concurrency=1 tests/spectrum/*.fuse.js"
   }
 }

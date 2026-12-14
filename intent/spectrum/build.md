@@ -1,6 +1,6 @@
 # Spectrum build
 
-Status: in progress
+Status: done
 Depends on: foundation (project setup, tables)
 Estimated size: 150 lines
 
@@ -16,7 +16,7 @@ Code and tables go in bank 2 (`0x8000-0xBFFF`), which is not contended.
 
 ## Acceptance criteria
 - [x] One command builds the `.tap`.
-- [ ] It loads and runs on 128K and +2 in an emulator.
+- [x] It loads and runs on 128K and +2 in an emulator.
 
 ## Tests
 The build succeeds and the output stays within bank 2.

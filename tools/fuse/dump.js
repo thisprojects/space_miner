@@ -1,0 +1,127 @@
+// The pure half of the Fuse harness: writes the loader program and reads its results back
+// from a screenshot of the Spectrum screen.
+
+export const SCRATCH = 0xb000; // 256 bytes that test cases may use
+const RESULTS = 0xc000; // results are collected here before being shown
+const HEADER = 4; // two marker bytes and a 16-bit checksum
+export const CAPACITY = 6144 - HEADER; // result bytes that fit on one screen
+const MARKER = [0x5a, 0x38];
+
+// Groups cases so that each group's results fit on one screen.
+export function batches(cases) {
+  const groups = [];
+  let size = CAPACITY + 1;
+  for (const testCase of cases) {
+    const length = testCase.result[1];
+    if (length > CAPACITY) throw new RangeError(`a result of ${length} bytes is too big`);
+    if (size + length > CAPACITY) {
+      groups.push([]);
+      size = 0;
+    }
+    groups.at(-1).push(testCase);
+    size += length;
+  }
+  return groups;
+}
+
+// One program that runs every case, then shows all the results as pixels.
+export function loaderSource(cases, includes) {
+  const runs = cases.map(({ code, result: [address, length] }) => `
+        call h_clear
+        PROC
+${code}
+        ENDP
+        di
+        ld sp, 0xC000
+        ld hl, ${address}
+        ld de, (h_next)
+        ld bc, ${length}
+        ldir
+        ld (h_next), de`).join('\n');
+  const total = cases.reduce((sum, { result }) => sum + result[1], 0);
+  return `H_SCRATCH       EQU ${SCRATCH}
+
+        ORG 0x8000
+h_start:
+        di
+        ld sp, 0xC000
+${runs}
+
+        call h_clear
+        ld hl, 0x5800                   ; black ink on white paper
+        ld de, 0x5801
+        ld bc, 767
+        ld (hl), 0x38
+        ldir
+        ld hl, ${RESULTS}
+        ld de, ${0x4000 + HEADER}
+        ld bc, ${total}
+        ldir
+        ld hl, ${RESULTS}               ; checksum: the sum of the result bytes
+        ld bc, ${total}
+        ld de, 0
+h_sum:
+        ld a, (hl)
+        add a, e
+        ld e, a
+        jr nc, h_no_carry
+        inc d
+h_no_carry:
+        inc hl
+        dec bc
+        ld a, b
+        or c
+        jr nz, h_sum
+        ld (0x4002), de
+        ld hl, ${MARKER[0] | (MARKER[1] << 8)}        ; written last: the results are complete
+        ld (0x4000), hl
+h_stop:
+        jr h_stop
+
+h_clear:
+        ld hl, 0x4000
+        ld de, 0x4001
+        ld bc, 6143
+        ld (hl), 0
+        ldir
+        ret
+
+h_next:
+        DEFW ${RESULTS}
+
+${includes.map((file) => `        INCLUDE "${file}"`).join('\n')}
+
+        END h_start
+`;
+}
+
+// Where byte `offset` of the Spectrum bitmap (from 0x4000) appears on the screen.
+export function screenPosition(offset) {
+  return {
+    x: (offset & 31) << 3,
+    y: ((offset >> 11) << 6) | (((offset >> 5) & 7) << 3) | ((offset >> 8) & 7),
+  };
+}
+
+// `ink(x, y)` tells whether a screen pixel is set. Returns one array of bytes per case, or
+// null if the screen does not yet hold a complete set of results.
+export function readResults(ink, cases) {
+  const byte = (offset) => {
+    const { x, y } = screenPosition(offset);
+    let value = 0;
+    for (let bit = 0; bit < 8; bit++) value = (value << 1) | (ink(x + bit, y) ? 1 : 0);
+    return value;
+  };
+  if (byte(0) !== MARKER[0] || byte(1) !== MARKER[1]) return null;
+  let offset = HEADER;
+  let sum = 0;
+  const results = cases.map(({ result: [, length] }) => {
+    const bytes = new Uint8Array(length);
+    for (let i = 0; i < length; i++) {
+      bytes[i] = byte(offset++);
+      sum = (sum + bytes[i]) & 0xffff;
+    }
+    return bytes;
+  });
+  return sum === (byte(2) | (byte(3) << 8)) ? results : null;
+}

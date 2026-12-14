@@ -27,7 +27,8 @@ node --test
 node tools/build-spectrum.js
 ```
 
-This needs pasmo. See `docs/spectrum.md`.
+This needs pasmo. Z80 tests run in Fuse with `npm run test:spectrum`. See
+`docs/spectrum.md`.
 
 ## Layout
 
