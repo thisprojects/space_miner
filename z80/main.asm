@@ -1,64 +1,88 @@
 ; Space Miner for the ZX Spectrum 128. Build with: node tools/build-spectrum.js
 ;
-; For now this only shows that the program loads and runs: a black screen with four
-; coloured stripes in the panel, as in the browser test pattern.
+; For now this is a test pattern: stars, four coloured stripes in the panel and a dot
+; crossing the screen, to show that switching screens does not flicker.
 
         INCLUDE "game/constants.asm"
 
 CODE_START      EQU 0x8000              ; bank 2, not contended
 STACK_TOP       EQU 0xC000              ; grows down, below the paged area
-
-SCREEN_BITMAP   EQU 0x4000
-BITMAP_BYTES    EQU 6144
-SCREEN_ATTRS    EQU 0x5800
-ATTR_BYTES      EQU 768
-PANEL_ATTRS     EQU SCREEN_ATTRS + PLAYFIELD_HEIGHT * 4   ; 32 bytes per 8 rows
-
-WHITE_ON_BLACK  EQU 0x07
+DOT_Y           EQU 80
 
         ORG CODE_START
 
 start:
         di
         ld sp, STACK_TOP
-        xor a
-        out (0xFE), a                   ; black border
+        call screen_init
+        call draw_pattern               ; into both screens
+        call screen_swap
+        call draw_pattern
 
-        ld hl, SCREEN_BITMAP            ; clear the bitmap
-        ld de, SCREEN_BITMAP + 1
-        ld bc, BITMAP_BYTES - 1
-        ld (hl), 0
-        ldir
-
-        ld hl, SCREEN_ATTRS             ; white on black everywhere
-        ld de, SCREEN_ATTRS + 1
-        ld bc, ATTR_BYTES - 1
-        ld (hl), WHITE_ON_BLACK
-        ldir
-
-        ld hl, PANEL_ATTRS              ; four rows of coloured paper
-        ld de, stripes
-        ld c, 4
-stripe_row:
-        ld a, (de)
-        inc de
+frame:
+        ld hl, (screen_rows + DOT_Y * 2)    ; clear the dot's row
+        ld a, (screen_base)
+        or h
+        ld h, a
         ld b, 32
-stripe_cell:
-        ld (hl), a
+clear_row:
+        ld (hl), 0
         inc hl
-        djnz stripe_cell
-        dec c
-        jr nz, stripe_row
+        djnz clear_row
+        ld a, (dot_x)
+        inc a
+        ld (dot_x), a
+        ld e, a
+        ld d, DOT_Y
+        call screen_plot
+        call screen_swap
+        jr frame
 
-        im 1
-        ei
-wait:
-        halt
-        jr wait
+draw_pattern:
+        ld hl, stars
+        ld b, STAR_COUNT
+next_star:
+        ld e, (hl)
+        inc hl
+        ld d, (hl)
+        inc hl
+        push bc
+        push hl
+        call screen_plot
+        pop hl
+        pop bc
+        djnz next_star
 
+        ld hl, stripes
+        ld b, 0                         ; panel row
+next_stripe:
+        ld c, 0                         ; column
+next_cell:
+        ld a, (hl)
+        push bc
+        push hl
+        call screen_panel_colour
+        pop hl
+        pop bc
+        inc c
+        ld a, c
+        cp 32
+        jr nz, next_cell
+        inc hl
+        inc b
+        ld a, b
+        cp 4
+        jr nz, next_stripe
+        ret
+
+dot_x:  DEFB 0
 stripes:
         DEFB 2 * 8, 4 * 8, 5 * 8, 6 * 8 ; red, green, cyan, yellow paper
+stars:                                  ; x, y
+        DEFB 12, 6, 200, 14, 90, 30, 150, 50, 30, 100, 230, 120, 110, 140, 60, 155
+STAR_COUNT      EQU 8
 
+        INCLUDE "platform/screen.asm"
         INCLUDE "game/tables.asm"
 
         END start

@@ -2,7 +2,7 @@
 // from a screenshot of the Spectrum screen.
 
 export const SCRATCH = 0xb000; // 256 bytes that test cases may use
-const RESULTS = 0xc000; // results are collected here before being shown
+const RESULTS = 0x9800; // results are collected here: not in the paged area
 const HEADER = 4; // two marker bytes and a 16-bit checksum
 export const CAPACITY = 6144 - HEADER; // result bytes that fit on one screen
 const MARKER = [0x5a, 0x38];
@@ -32,6 +32,7 @@ export function loaderSource(cases, includes) {
 ${code}
         ENDP
         di
+        im 1
         ld sp, 0xC000
         ld hl, ${address}
         ld de, (h_next)
@@ -47,6 +48,9 @@ h_start:
         ld sp, 0xC000
 ${runs}
 
+        ld bc, 0x7FFD                   ; show screen 5 again
+        ld a, 0x10
+        out (c), a
         call h_clear
         ld hl, 0x5800                   ; black ink on white paper
         ld de, 0x5801
@@ -90,6 +94,10 @@ h_next:
         DEFW ${RESULTS}
 
 ${includes.map((file) => `        INCLUDE "${file}"`).join('\n')}
+h_end:
+        IF h_end > ${RESULTS}
+        .ERROR the test program runs into the results
+        ENDIF
 
         END h_start
 `;

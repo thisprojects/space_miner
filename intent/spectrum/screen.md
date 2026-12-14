@@ -1,6 +1,6 @@
 # Spectrum screen
 
-Status: draft
+Status: in progress
 Depends on: build, test-harness
 Estimated size: 250 lines
 
@@ -18,8 +18,8 @@ bytes) hides the interleaved layout. An update is two frames.
 
 ## Acceptance criteria
 - [ ] No tearing or flicker when switching.
-- [ ] Points match the JavaScript framebuffer.
-- [ ] A late update is shown a frame later, not half drawn.
+- [x] Points match the JavaScript framebuffer.
+- [x] A late update is shown a frame later, not half drawn.
 
 ## Tests
 Row addresses and point bits in the harness; switching checked by eye.

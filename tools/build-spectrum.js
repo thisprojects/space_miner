@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const CODE_START = 0x8000;
-export const CODE_LIMIT = 0xbf00; // the top 256 bytes of bank 2 are the stack
+export const CODE_LIMIT = 0xbb00; // above are the interrupt vector, its table and the stack
 
 const source = fileURLToPath(new URL('../z80/', import.meta.url));
 
