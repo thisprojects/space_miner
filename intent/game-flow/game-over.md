@@ -1,0 +1,25 @@
+# Game over
+
+Status: draft
+Depends on: ship (hull damage)
+Estimated size: 150 lines
+
+## Intent
+The player has one ship. Losing it ends the game.
+
+## Scope
+- In: the game over screen and starting a new game.
+- Out: high score table.
+
+## Target hardware
+A text screen using the 8x8 font.
+
+## Acceptance criteria
+- [ ] Zero hull ends the game, including during the return countdown.
+- [ ] A new game starts with everything reset.
+
+## Tests
+Destruction in play and during the countdown; reset state.
+
+## Documentation
+Game states, in `docs/game-flow.md`.

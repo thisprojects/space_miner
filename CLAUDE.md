@@ -20,10 +20,36 @@ implementing it, and propose a cheaper alternative.
 |---|---|
 | View | 2D top-down, rotate and thrust |
 | Core loop | Shoot asteroids, collect ore |
+| Levels | Collect a random required amount of each of 4 ore types |
+| Mothership | "Return to mothership" key, usable at any time; partial returns keep level progress |
+| Return | Countdown, with the ship frozen and still vulnerable |
+| Mission bonus | Only for completing a level on the first go |
+| Fuel | Limited; when empty a reserve allows everything except thrust |
+| Damage | Hull bar, reduced by collisions and rocket blasts |
+| Repair and fuel | Cost credits; a small amount of fuel is always free |
+| Targeting | Free cursor; the laser works only while the engine is off; a placed mark is kept and can be fired at while flying |
+| Game over | Losing the ship ends the game |
+| Rocket flight | Automatic straight line to the mark; strikes the first thing in the way, including ore; may cross screen edges |
+| Cargo | No limit |
+| Credits | A fixed, tunable number per ore piece; spent on ship modules |
+| Keys | W thrust, A and D turn, Space fire, L laser, R rocket type, M mothership; W A S D move the laser cursor |
+| Handling | Slight drag, no brake, one angle step per update |
+| Main weapon | Rockets; the targeting laser must mark the impact spot before firing |
+| Rocket types | Vary in range, blast radius and speed; the basic one is free and unlimited, others are bought as ammunition |
+| Blast | Breaks every asteroid quarter within its radius and damages a ship inside it |
+| Waves | A new wave of asteroids arrives when the screen is clear |
+| Loose ore | Disappears after a configurable time |
+| Difficulty | Each level: more ore, faster asteroids, bigger waves |
+| Sound | Original title music; effects only in play; AY emulated in the browser |
+| Modules | 2 slots; first four are shield, fuel tank, engine and ore magnet |
+| Upgrades | Ship modules in a fixed-size array, one struct / class per module type |
 | Playfield | One screen, wraps at the edges, no scrolling |
 | Colour | Mono playfield; colour only in the status panel |
 | Update rate | Fixed 25 Hz (every second PAL frame) |
 | Screen | 256x192, 1 bit per pixel |
+| Layout | Playfield 256x160; status panel 256x32 below it |
+| Erasing | Clear the bounding box of each object drawn, tracked per screen buffer |
+| Text | Our own 8x8 font, aligned to character cells |
 | Maths | Integer and 8.8 fixed-point only |
 
 ## Hard rules for game code (JavaScript and assembly)
@@ -53,12 +79,25 @@ has been timed.
 - C64 PAL: under 39,300 cycles per update. It is the tighter machine for drawing, so the
   port may need sprites for small objects or a lower update rate.
 - Starting limit: **600 line pixels drawn per update**.
-- Starting pool sizes: 1 ship, 8 asteroids, 4 bullets, 8 ore fragments.
-- These pool maximums at full size would exceed the pixel limit. Ore and bullets should be
+- Starting pool sizes: 1 ship, 8 asteroids, 4 rockets, 8 ore fragments.
+- These pool maximums at full size would exceed the pixel limit. Ore and rockets should be
   dots or tiny shapes, and waves must be designed to stay inside the limit.
 
 The prototype must show live counts of pixels drawn and active objects, and flag any update
 that goes over the limit.
+
+## Feature intents
+
+Work is planned in `intent/`. `intent/intent.md` is the high-level intent and holds the
+template; each section has its own folder, with one intent file per feature.
+
+- Write the feature's intent file before writing its code.
+- Every feature includes its tests and documentation in the same change.
+- Keep each feature small enough for a person to review: a few hundred changed lines, and
+  never more than 1,000, counting added and removed lines across code, tests and
+  documentation. Generated table files do not count.
+- If a feature is likely to exceed this, split it before starting. If it grows past the
+  limit during the work, stop and propose a split.
 
 ## Architecture
 
@@ -69,13 +108,15 @@ Planned layout (nothing is built yet):
 
 ```
 index.html
+intent/              intent.md, then one folder per section
+tests/               node --test files
 js/
   main.js            25 Hz loop
   game/              portable logic: no DOM, no canvas
     constants.js  structs.js  tables.js  random.js
-    ship.js  asteroid.js  bullet.js  ore.js  collision.js  game.js
+    ship.js  module.js  asteroid.js  rocket.js  laser.js  ore.js  collision.js  game.js
   platform/          machine-specific: the only code that touches the browser
-    screen.js  line.js  input.js  sound.js
+    screen.js  line.js  text.js  input.js  sound.js
 z80/
   main.asm
   game/              same module names as js/game
@@ -125,7 +166,18 @@ AST_SIZE    EQU 16
   the same `UPPER_SNAKE` names as JavaScript.
 - File names match across both trees.
 
+## Testing and tables
+
+- Tests use Node's built-in runner: `node --test`. No test libraries.
+- Lookup tables are generated by a script, which writes both JavaScript and Z80 files.
+  Commit the output; never edit it by hand.
+
 ## Spectrum 128 notes
+
+- Target the original 128K and grey +2, checked in Fuse. pasmo builds a `.tap`.
+- Z80 routines are tested automatically in Fuse against the JavaScript results.
+- The line and box-clearing routines are written and timed early; the rest of the game is
+  ported after the JavaScript prototype.
 
 - pasmo has no `STRUCT` directive, so structs are `EQU` offsets. Use `INCLUDE` for modules
   and `PROC` / `LOCAL` for local labels.
@@ -144,9 +196,6 @@ python3 -m http.server 8000
 
 ## Open questions
 
-- Status panel size and position (working assumption: playfield 256x160, panel below).
-- How shapes are erased: clear bounding boxes, redraw old lines, or clear the playfield.
-- What ore is for: score only, or cargo, fuel and upgrades.
 - Hazards beyond asteroid collision.
-- Input: keyboard layout and Kempston joystick.
-- Spectrum build output and loading (`.tap`, 128K bank loading).
+- Kempston joystick mapping (keyboard comes first).
+- How the `.tap` loads extra 128K banks, once the game needs them.
