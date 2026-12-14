@@ -42,6 +42,8 @@ export const ORE_RADIUS = 2; // of the shapes, and what a rocket must come withi
 export const ORE_DRIFT_SHIFT = 2; // a piece drifts at sine value >> this
 export const ORE_COLLECT_RADIUS = 7; // how near the ship's centre a piece is picked up
 
+export const BAR_STEPS = 80; // a full fuel or hull bar in the panel, one step to a pixel
+
 // Pool sizes
 export const MAX_ASTEROIDS = 8;
 export const MAX_ROCKETS = 4;

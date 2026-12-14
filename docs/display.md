@@ -59,7 +59,6 @@ The line below the screen shows, for the last update:
 
 | Count | Meaning |
 |---|---|
-| ore | How many of each type are aboard: types 0 to 3 |
 | line pixels | Pixels drawn by `drawLine`, against `LINE_PIXEL_LIMIT` (500). Points and text are not counted |
 | bytes cleared | Screen bytes cleared by `erase()` |
 | objects | Objects in play: the ship, asteroids, rockets and ore |
@@ -96,3 +95,23 @@ The font runs from space to `Z` (59 characters, 472 bytes), so a glyph is at
 `(code - 32) * 8` with no lookup. To add a character in that range, add its 5x7 pattern to
 `GLYPHS` in `tools/font.js` and run `node tools/font.js`, which writes
 `js/platform/font.js` and `z80/platform/font.asm`. The Z80 drawing routine is not written.
+
+## Status panel
+
+`js/platform/panel.js`. 4 rows below the playfield:
+
+| Row | Shows |
+|---|---|
+| 1 | Credits (4 digits), level (2 digits) |
+| 2 | Fuel bar, hull bar (10 cells, `BAR_STEPS` = 80 steps) |
+| 3 | For each ore type: its shape and the amount carried (4 digits) |
+| 4 | For each ore type: delivered and required (3 digits each, stopping at 999) |
+
+- `reset` draws the colours and labels into both buffers, once.
+- `update` compares each of the 16 fields with what the drawing buffer last showed, and
+  redraws only those that differ. A change therefore reaches the two buffers over two
+  updates, and nothing is written to the buffer on show.
+- The values are in `Cargo` and `Stats` (`js/game/stats.js`). Only the cargo changes yet:
+  credits, level, fuel, hull, delivered and required wait for their features.
+
+The Z80 version is not written, so its cost is not measured.

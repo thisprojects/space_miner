@@ -79,6 +79,15 @@ export const ORE_SIZE = 16;
 export const CARGO_COUNTS = 0; // 2 bytes for each type, the low digits first
 export const CARGO_SIZE = 8;
 
+// What the status panel shows, apart from the cargo. Counts are decimal digits, as Cargo.
+export const STATS_CREDITS = 0; // 4 digits
+export const STATS_LEVEL = 2; // 2 digits
+export const STATS_FUEL = 3; // 0 to BAR_STEPS
+export const STATS_HULL = 4; // 0 to BAR_STEPS
+export const STATS_DELIVERED = 6; // 4 digits for each ore type
+export const STATS_REQUIRED = 14; // the same
+export const STATS_SIZE = 24;
+
 export class Struct {
   constructor(bytes, base) {
     this.bytes = bytes;

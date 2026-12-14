@@ -117,9 +117,9 @@ js/
   main.js            25 Hz loop
   game/              portable logic: no DOM, no canvas
     constants.js  structs.js  pool.js  tables.js  random.js  input.js
-    ship.js  module.js  motion.js  asteroid.js  rocket.js  explosion.js  laser.js  ore.js  collision.js  game.js
+    ship.js  module.js  motion.js  asteroid.js  rocket.js  explosion.js  laser.js  ore.js  collision.js  stats.js  game.js
   platform/          machine-specific: the only code that touches the browser
-    screen.js  line.js  text.js  input.js  clock.js  seed.js  pixels.js  render.js  sound.js
+    screen.js  line.js  text.js  input.js  clock.js  seed.js  pixels.js  render.js  panel.js  sound.js
 z80/
   main.asm
   game/              same module names as js/game

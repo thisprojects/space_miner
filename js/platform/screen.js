@@ -29,7 +29,8 @@ const BOX_SIZE = 4;
 // than a box each. Enough for the target, four rockets and four explosion rings.
 export const MAX_DOTS = 112;
 
-const createBuffer = () => ({
+const createBuffer = (index) => ({
+  index, // 0 or 1, for anything that remembers what each buffer holds
   bitmap: new Uint8Array(BITMAP_SIZE),
   attributes: new Uint8Array(ROW_BYTES * ATTR_ROWS).fill(attribute(WHITE)),
   boxes: new Uint8Array(MAX_BOXES * BOX_SIZE), // what to clear before the next draw
@@ -41,8 +42,8 @@ const createBuffer = () => ({
 
 export class Screen {
   constructor() {
-    this.shown = createBuffer(); // on display
-    this.drawing = createBuffer(); // being drawn
+    this.shown = createBuffer(0); // on display
+    this.drawing = createBuffer(1); // being drawn
     this.resetCounts();
   }
 

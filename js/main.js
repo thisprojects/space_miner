@@ -5,7 +5,7 @@ import {
 import { Random } from './game/random.js';
 import { seedFromQuery } from './platform/seed.js';
 import { Clock } from './platform/clock.js';
-import { Screen, attribute, BLACK, RED, GREEN, CYAN, YELLOW } from './platform/screen.js';
+import { Screen } from './platform/screen.js';
 import { toRGBA } from './platform/pixels.js';
 import { Keyboard, KEY_ACTIONS } from './platform/input.js';
 import { Input, ACTION_FIRE } from './game/input.js';
@@ -16,7 +16,8 @@ import {
 import {
   createRockets, launchRocket, updateRockets, blastRockets,
 } from './game/rocket.js';
-import { drawText } from './platform/text.js';
+import { Panel } from './platform/panel.js';
+import { Stats } from './game/stats.js';
 import { createExplosions, updateExplosions, startExplosions } from './game/explosion.js';
 import { Laser } from './game/laser.js';
 import { createOre, updateOre, collectOre, Cargo } from './game/ore.js';
@@ -41,25 +42,13 @@ function show() {
   context.putImageData(image, 0, 0);
 }
 
-// Until the status panel is built: its four rows, to check the font by eye.
-const SAMPLE = [
-  'SPACE MINER',
-  'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-  '0123456789',
-  '.,:!?-+=/%()<>',
-];
-
-// Temporary scenery: fixed stars, and four colours in the panel with a sample of the font.
+// Temporary scenery: fixed stars.
 const stars = Array.from({ length: 40 }, () => [random.next16() & 0xff, random.next16() & 0x7f]);
-for (let buffer = 0; buffer < 2; buffer++) {
-  [RED, GREEN, CYAN, YELLOW].forEach((colour, row) => {
-    for (let column = 0; column < 32; column++) {
-      screen.setPanelColour(column, row, attribute(BLACK, colour));
-    }
-    drawText(screen, 1, 20 + row, SAMPLE[row]);
-  });
-  screen.swap();
-}
+
+const panel = new Panel();
+panel.reset(screen);
+const stats = new Stats();
+stats.reset();
 
 const ship = new Ship();
 ship.reset();
@@ -127,6 +116,7 @@ function update() {
   startExplosions(explosions, rockets);
   screen.resetCounts();
   draw();
+  panel.update(screen, stats, cargo);
   screen.swap();
   show();
   return screen.overBudget();
@@ -157,16 +147,13 @@ const heldKeys = () => Object.entries(KEY_ACTIONS)
   .map(([code]) => code.replace('Key', ''))
   .join(' ');
 
-// How many of each ore type are aboard, until the status panel can show them.
-const carried = () => [0, 1, 2, 3].map((type) => cargo.digits(type).toString(16)).join(' ');
-
 function frame(now) {
   clock.tick(now);
   const paused = clock.paused ? ' PAUSED' : '';
   const aiming = laser.on ? ' LASER' : '';
   const overrun = clock.overrun ? ' OVER BUDGET' : '';
   status.textContent = `update ${updates}, line pixels ${screen.linePixels}/${LINE_PIXEL_LIMIT}, `
-    + `bytes cleared ${screen.bytesCleared}, objects ${asteroids.activeCount() + rockets.activeCount() + ore.activeCount() + 1}, ore ${carried()}, keys ${heldKeys() || '-'}${aiming}${paused}${overrun}`;
+    + `bytes cleared ${screen.bytesCleared}, objects ${asteroids.activeCount() + rockets.activeCount() + ore.activeCount() + 1}, keys ${heldKeys() || '-'}${aiming}${paused}${overrun}`;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

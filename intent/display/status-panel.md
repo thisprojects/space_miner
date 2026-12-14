@@ -1,6 +1,6 @@
 # Status panel layout
 
-Status: draft
+Status: done
 Depends on: text
 Estimated size: 200 lines
 
@@ -16,8 +16,8 @@ The panel is never cleared by boxes. A changed field is drawn into both buffers 
 updates.
 
 ## Acceptance criteria
-- [ ] Unchanged fields are not redrawn.
-- [ ] A change appears in both buffers without flicker.
+- [x] Unchanged fields are not redrawn.
+- [x] A change appears in both buffers without flicker.
 
 ## Tests
 Changed and unchanged fields across buffer swaps.
@@ -25,6 +25,7 @@ Changed and unchanged fields across buffer swaps.
 ## Documentation
 Panel layout, in `docs/display.md`.
 
-## Open questions
-Where each value goes. It needs credits, fuel, hull and, for each of the 4 ore types, its shape with the
-amount carried, delivered and required.
+## Layout
+Row 1: credits, level. Row 2: fuel bar, hull bar. Row 3: each ore shape with the amount
+carried. Row 4: each ore type's delivered and required amounts, 3 digits each, so a level
+can require at most 999 of a type.
