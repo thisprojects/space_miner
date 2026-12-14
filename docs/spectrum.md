@@ -14,8 +14,8 @@ open -a Fuse build/space_miner.tap
 
 The build writes `build/space_miner.tap`, with a `.bin` and a symbol file beside it. In Fuse,
 choose the Spectrum 128K or +2 and load the tape (from the 128 menu, Tape Loader). You
-should see stars, a dot crossing the screen and red, green, cyan and yellow stripes at the
-bottom. Holding a game key shows its letter near the top: `W S A D`, `+` for Space, `L R M`.
+should see the ship among a few stars. **A** and **D** turn it and **W** thrusts. Holding a
+game key shows its letter near the top: `W S A D`, `+` for Space, `L R M`.
 
 Fuse can also be started from the command line, where `--tape` loads and runs the tape
 (`--machine plus2` for the +2):
@@ -270,6 +270,19 @@ action bits in `z80/game/input.asm`.
 
 The keys are looked at once per update, so a tap shorter than 40 ms can be missed. The
 browser catches those.
+
+## Ship
+
+`z80/game/ship.asm` behaves as `js/game/ship.js`. Damage and relaunch are not ported yet.
+
+| Routine | Takes | Does |
+|---|---|---|
+| `ship_reset` | `IX` a ship record | at rest in the middle, full tank and hull |
+| `ship_update` | `IX` ship, `HL` input, `A` not 0 with the laser on | one update |
+
+The loop in `z80/main.asm` reads the keys, updates, erases, draws and swaps. A test runs it
+for 100 updates and finds they take 200 frames: 25 updates a second. The tank is kept full
+until the panel is wired in.
 
 ## Erasing
 

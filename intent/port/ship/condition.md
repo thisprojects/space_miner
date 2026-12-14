@@ -8,7 +8,8 @@ Estimated size: 200 lines
 Thrust uses fuel and the ship can be damaged and relaunched.
 
 ## Scope
-- In: Fuel use, the bar value, damage, destruction and relaunch.
+- In: the bar value, damage, destruction and relaunch, and the panel in the main loop.
+  (`ship_update` already uses fuel, to match JavaScript.)
 - Out: What causes damage.
 
 ## Target hardware

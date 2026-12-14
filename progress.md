@@ -1,6 +1,6 @@
 # Progress
 
-As of 2026-12-14, after the keyboard input of the Spectrum port. The browser game is
+As of 2026-12-14, after the first flyable build of the Spectrum port. The browser game is
 playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
 `intent/port/overview.md` the plan for the port. Each intent file has its own `Status:` line.
 
@@ -9,10 +9,10 @@ playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the buil
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
 node --test                   # 208 tests passed
-npm run test:spectrum         # 44 tests passed, in Fuse
+npm run test:spectrum         # 50 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
-node tools/build-spectrum.js  # build/space_miner.tap (7191 of 15104 bytes)
+node tools/build-spectrum.js  # build/space_miner.tap (7462 of 15104 bytes)
 ```
 
 ## What works
@@ -22,8 +22,8 @@ the ship (W, A, D), the targeting laser (L, then W A S D), rockets (Space), ore 
 the status panel, fuel and hull damage, returning to the mothership (M) and game over.
 P pauses, full stop steps one update, O adds asteroids to go over budget.
 
-**On the Spectrum:** the tape still shows only a test pattern (with a letter for each game key held). Ready and tested against
-JavaScript, but not yet used by it:
+**On the Spectrum:** fly the ship among the stars (A and D turn, W thrusts). Ready and tested
+against JavaScript:
 
 - screen, line drawing and box erasing
 - record layouts and the comparison helper (`tools/fuse/records.js`)
@@ -33,6 +33,7 @@ JavaScript, but not yet used by it:
 - text and numbers in our font
 - the status panel, redrawn only where it changes
 - keyboard input
+- the ship's turning, thrust and drag
 
 ## Recent changes to the game
 
@@ -57,15 +58,16 @@ JavaScript, but not yet used by it:
 | `port/foundation/` | all 3: record tests, pools and random numbers, maths |
 | `port/display/` | all 4: shapes, dots, text, panel |
 
-`port/ship/input.md` is in progress: hold W, S, A, D, Space, L, R and M in Fuse and check
-that each shows its letter (Space shows `+`).
+`port/ship/input.md` and `port/ship/movement.md` are in progress, waiting for a check by
+hand: fly the ship, and hold W, S, A, D, Space, L, R and M to see that each shows its letter
+(Space shows `+`).
 
 `spectrum/screen.md` is in progress: it needs an eye check for tearing or flicker
 (`open -a Fuse build/space_miner.tap`).
 
 ## Next
 
-1. `port/ship/movement.md`: flying the ship, step 9 of the 25 in the port and the first build you can fly.
+1. `port/ship/condition.md`: fuel and hull, with the panel. Step 10 of the 25 in the port.
 2. The rest of the port, in the order in `intent/port/overview.md`, with `ship/harm` after
    `ore/collection`. Check the timings at `asteroids/collision` and `weapons/rockets`.
 3. Not yet built anywhere: sound (`intent/sound/`), rocket types, modules, the shop, C64.
@@ -78,7 +80,7 @@ that each shows its letter (Space shows `+`).
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Bank 2 space.** 7,191 of 15,104 bytes used. If the port will not fit, plan other banks.
+- **Bank 2 space.** 7,462 of 15,104 bytes used. If the port will not fit, plan other banks.
 - **Budget.** At most 500 line pixels per update and 3 asteroids to a wave. The timing
   scenes (`docs/spectrum.md`) show 4 would also fit, if wanted. The 30,000 T-states kept
   for game logic and sound is an estimate.
