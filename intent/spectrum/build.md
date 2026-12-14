@@ -1,6 +1,6 @@
 # Spectrum build
 
-Status: draft
+Status: in progress
 Depends on: foundation (project setup, tables)
 Estimated size: 150 lines
 
@@ -15,7 +15,7 @@ One command turns the `z80/` tree into a `.tap` that loads and runs.
 Code and tables go in bank 2 (`0x8000-0xBFFF`), which is not contended.
 
 ## Acceptance criteria
-- [ ] One command builds the `.tap`.
+- [x] One command builds the `.tap`.
 - [ ] It loads and runs on 128K and +2 in an emulator.
 
 ## Tests

@@ -21,6 +21,14 @@ steps one update.
 node --test
 ```
 
+## Spectrum
+
+```sh
+node tools/build-spectrum.js
+```
+
+This needs pasmo. See `docs/spectrum.md`.
+
 ## Layout
 
 | Path | Contents |
@@ -29,6 +37,6 @@ node --test
 | `js/game/` | Portable logic: no DOM, no canvas |
 | `js/platform/` | Browser-specific code |
 | `tools/` | Development scripts, such as the table generator |
-| `z80/` | Spectrum code (only generated tables so far) |
+| `z80/` | Spectrum code (constants, tables and a start-up program so far) |
 | `tests/` | Tests, named `*.test.js` |
 | `docs/` | How each part works |
