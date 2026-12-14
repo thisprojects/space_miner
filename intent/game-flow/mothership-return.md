@@ -28,6 +28,7 @@ so they can be shown without dividing.
 - [ ] A partial delivery pays no bonus and the level continues with progress kept.
 - [ ] Delivering the last required ore completes the level.
 - [ ] Carried counts are empty afterwards.
+- [ ] Destruction during the countdown ends the game.
 
 ## Tests
 Empty, partial, exact and surplus deliveries; credit limit.

@@ -1,6 +1,6 @@
 # Game states
 
-Status: draft
+Status: done
 Depends on: foundation (game loop), display (text)
 Estimated size: 200 lines
 
@@ -15,7 +15,7 @@ Move cleanly between the screens of the game.
 One state byte selecting a routine from a table.
 
 ## Acceptance criteria
-- [ ] Only the defined changes of state can happen.
+- [x] Only the defined changes of state can happen.
 
 ## Tests
 Every change of state.
@@ -23,5 +23,5 @@ Every change of state.
 ## Documentation
 State diagram, in `docs/game-flow.md`.
 
-## Open questions
-What the title screen shows. Proposal: name and "press space".
+## Decisions
+The title screen shows the name and "press space".

@@ -7,6 +7,7 @@ import {
   BLAST_RING, BLAST_RING_DOTS, EXPLOSION_RINGS, ORE_SHAPE, ORE_DOTS,
 } from '../game/tables.js';
 import { drawLine, drawShape } from './line.js';
+import { drawText } from './text.js';
 
 export function drawShip(screen, ship) {
   const angle = ship.angle;
@@ -88,4 +89,15 @@ export function drawOre(screen, ore) {
     screen.plot(x + ORE_SHAPE[i], row);
   }
   screen.addBox(x, y, ORE_RADIUS);
+}
+
+// The screens that are only words. They do not move, so each buffer needs drawing once.
+export function drawTitle(screen) {
+  drawText(screen, 10, 6, 'SPACE MINER');
+  drawText(screen, 10, 12, 'PRESS SPACE');
+}
+
+export function drawGameOver(screen) {
+  drawText(screen, 11, 8, 'GAME OVER');
+  drawText(screen, 10, 12, 'PRESS SPACE');
 }

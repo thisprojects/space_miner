@@ -55,6 +55,8 @@ export const COLLISION_DAMAGE = 20; // four collisions destroy a full hull
 export const BLAST_DAMAGE = 27; // three blasts
 export const SAFE_UPDATES = 25; // after a collision, no other for this long
 
+export const GAME_OVER_DELAY = 50; // updates the wreck is shown before the game over screen
+
 // Pool sizes
 export const MAX_ASTEROIDS = 8;
 export const MAX_ROCKETS = 4;

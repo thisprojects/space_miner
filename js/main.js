@@ -8,24 +8,15 @@ import { Clock } from './platform/clock.js';
 import { Screen } from './platform/screen.js';
 import { toRGBA } from './platform/pixels.js';
 import { Keyboard, KEY_ACTIONS } from './platform/input.js';
-import { Input, ACTION_FIRE } from './game/input.js';
-import { Ship } from './game/ship.js';
+import { Input } from './game/input.js';
+import { Game } from './game/game.js';
+import { STATE_TITLE, STATE_PLAYING, STATE_OVER } from './game/state.js';
+import { spawnAsteroid } from './game/asteroid.js';
 import {
-  drawShip, drawAsteroid, drawTarget, drawRocket, drawExplosion, drawOre,
+  drawShip, drawAsteroid, drawTarget, drawRocket, drawExplosion, drawOre, drawTitle,
+  drawGameOver,
 } from './platform/render.js';
-import {
-  createRockets, launchRocket, updateRockets, blastRockets,
-} from './game/rocket.js';
 import { Panel } from './platform/panel.js';
-import { Stats } from './game/stats.js';
-import { STATS_FUEL, STATS_HULL } from './game/structs.js';
-import {
-  createExplosions, updateExplosions, startExplosions, explodeAt,
-} from './game/explosion.js';
-import { collideShip, blastShip } from './game/damage.js';
-import { Laser } from './game/laser.js';
-import { createOre, updateOre, collectOre, Cargo } from './game/ore.js';
-import { createAsteroids, spawnAsteroid, updateAsteroids } from './game/asteroid.js';
 
 const canvas = document.getElementById('screen');
 canvas.width = SCREEN_WIDTH;
@@ -51,39 +42,37 @@ const stars = Array.from({ length: 40 }, () => [random.next16() & 0xff, random.n
 
 const panel = new Panel();
 panel.reset(screen);
-const stats = new Stats();
-stats.reset();
+const game = new Game(random);
 
-const ship = new Ship();
-ship.reset();
-const laser = new Laser();
-const rockets = createRockets();
-const explosions = createExplosions();
-const ore = createOre();
-const cargo = new Cargo();
-
-// Temporary until waves are built: three asteroids (the largest wave) at the start, away from
-// the ship. O adds five more, which goes over budget, and O again removes them.
-const asteroids = createAsteroids();
-const START_POSITIONS = [[40, 30], [216, 30], [40, 130]];
+// Temporary: O adds five more asteroids, which goes over budget, and O again removes them.
 const EXTRA_POSITIONS = [[216, 130], [128, 20], [128, 140], [20, 80], [236, 80]];
-const spawnAt = ([x, y]) => spawnAsteroid(asteroids, random, x, y);
-START_POSITIONS.forEach(spawnAt);
 let extras = [];
 
 function toggleExtras() {
+  if (game.state.current !== STATE_PLAYING) return;
   if (extras.length) {
-    extras.forEach((asteroid) => asteroids.free(asteroid));
+    extras.forEach((asteroid) => game.asteroids.free(asteroid));
     extras = [];
   } else {
-    extras = EXTRA_POSITIONS.map(spawnAt).filter(Boolean); // the pool may fill
+    extras = EXTRA_POSITIONS.map(([x, y]) => spawnAsteroid(game.asteroids, random, x, y))
+      .filter(Boolean); // the pool may fill
   }
 }
 
+// The state each buffer last drew, so that a new screen starts from a clear playfield.
+const drawnState = [-1, -1];
+
+function drawStars() {
+  for (const [x, y] of stars) screen.plot(x, y);
+}
+
 // Erase everything before drawing anything, so overlapping objects stay whole.
-function draw() {
+function drawPlay() {
+  const {
+    ship, laser, asteroids, rockets, explosions, ore,
+  } = game;
   screen.erase();
-  for (const [x, y] of stars) screen.plot(x, y); // redrawn, as erasing may clear them
+  drawStars(); // redrawn, as erasing may clear them
   for (let i = 0; i < asteroids.count; i++) {
     if (asteroids.records[i].active) drawAsteroid(screen, asteroids.records[i]);
   }
@@ -100,6 +89,21 @@ function draw() {
   }
 }
 
+function draw() {
+  const state = game.state.current;
+  const changed = drawnState[screen.drawing.index] !== state;
+  drawnState[screen.drawing.index] = state;
+  if (changed) {
+    screen.clearPlayfield();
+    extras = []; // a new game reuses their records
+    drawStars();
+    if (state === STATE_TITLE) drawTitle(screen);
+    if (state === STATE_OVER) drawGameOver(screen);
+  }
+  if (state === STATE_PLAYING) drawPlay();
+  panel.update(screen, game.stats, game.cargo);
+}
+
 const keyboard = new Keyboard();
 const input = new Input();
 let updates = 0;
@@ -108,25 +112,9 @@ let updates = 0;
 function update() {
   updates++;
   keyboard.read(input);
-  const alive = ship.active;
-  laser.update(input, ship);
-  ship.update(input, laser.on);
-  updateAsteroids(asteroids);
-  collideShip(ship, asteroids, cargo);
-  if (input.wasPressed(ACTION_FIRE)) launchRocket(rockets, ship, laser);
-  updateExplosions(explosions);
-  updateOre(ore);
-  collectOre(ore, ship, cargo);
-  updateRockets(rockets, asteroids, ore);
-  blastRockets(rockets, asteroids, ore, random);
-  blastShip(ship, rockets, cargo);
-  startExplosions(explosions, rockets);
-  if (alive && !ship.active) explodeAt(explosions, ship.x, ship.y);
+  game.update(input);
   screen.resetCounts();
   draw();
-  stats.set8(STATS_FUEL, ship.fuelBar);
-  stats.set8(STATS_HULL, ship.hull);
-  panel.update(screen, stats, cargo);
   screen.swap();
   show();
   return screen.overBudget();
@@ -157,13 +145,16 @@ const heldKeys = () => Object.entries(KEY_ACTIONS)
   .map(([code]) => code.replace('Key', ''))
   .join(' ');
 
+const objects = () => game.asteroids.activeCount() + game.rockets.activeCount()
+  + game.ore.activeCount() + (game.ship.active ? 1 : 0);
+
 function frame(now) {
   clock.tick(now);
   const paused = clock.paused ? ' PAUSED' : '';
-  const aiming = laser.on ? ' LASER' : '';
+  const aiming = game.laser.on ? ' LASER' : '';
   const overrun = clock.overrun ? ' OVER BUDGET' : '';
   status.textContent = `update ${updates}, line pixels ${screen.linePixels}/${LINE_PIXEL_LIMIT}, `
-    + `bytes cleared ${screen.bytesCleared}, objects ${asteroids.activeCount() + rockets.activeCount() + ore.activeCount() + (ship.active ? 1 : 0)}, keys ${heldKeys() || '-'}${aiming}${paused}${overrun}`;
+    + `bytes cleared ${screen.bytesCleared}, objects ${objects()}, keys ${heldKeys() || '-'}${aiming}${paused}${overrun}`;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

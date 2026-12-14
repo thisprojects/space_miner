@@ -91,6 +91,11 @@ export const STATS_DELIVERED = 6; // 4 digits for each ore type
 export const STATS_REQUIRED = 14; // the same
 export const STATS_SIZE = 24;
 
+// Which screen of the game is running
+export const STATE_CURRENT = 0;
+export const STATE_TIMER = 1; // updates counted towards the next change
+export const STATE_SIZE = 2;
+
 export class Struct {
   constructor(bytes, base) {
     this.bytes = bytes;

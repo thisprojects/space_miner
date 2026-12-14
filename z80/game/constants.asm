@@ -56,6 +56,8 @@ COLLISION_DAMAGE    EQU 20
 BLAST_DAMAGE        EQU 27
 SAFE_UPDATES        EQU 25      ; after a collision
 
+GAME_OVER_DELAY     EQU 50      ; updates before the game over screen
+
 ; Pool sizes
 MAX_ASTEROIDS       EQU 8
 MAX_ROCKETS         EQU 4

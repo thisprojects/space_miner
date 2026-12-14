@@ -114,6 +114,12 @@ export class Screen {
     buffer.boxCount++;
   }
 
+  // Clear the whole playfield of the drawing buffer, as when changing screens.
+  clearPlayfield() {
+    this.drawing.overflowed = true;
+    this.erase();
+  }
+
   // Clear what was last drawn into the drawing buffer. Call before drawing anything.
   erase() {
     const buffer = this.drawing;
