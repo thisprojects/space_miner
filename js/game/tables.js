@@ -164,6 +164,12 @@ export const BLAST_RING = new Int8Array([
   -12, 0, -11, -5, -8, -8, -5, -11,
 ]);
 
+// by quarter mask: the quarter to move to a new asteroid, or 0 if it stays whole
+export const SPLIT_TABLE = new Int8Array([
+  0, 0, 0, 0, 0, 4, 0, 0,
+  0, 0, 8, 0, 0, 0, 0, 0,
+]);
+
 // by |dy| * 16 + |dx| from an asteroid: -1 if outside it, else the angle 0-8 from vertical
 export const HIT_TABLE = new Int8Array([
   0, 8, 8, 8, 8, 8, 8, 8,

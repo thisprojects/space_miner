@@ -12,3 +12,6 @@ export function move(record) {
   if (y >= Y_LIMIT) y -= Y_LIMIT;
   record.set16(MOVE_Y, y);
 }
+
+// A signed shift that rounds towards zero, so both directions are treated alike.
+export const shiftDown = (value, shift) => (value < 0 ? -(-value >> shift) : value >> shift);

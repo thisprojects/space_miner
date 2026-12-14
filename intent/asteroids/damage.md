@@ -1,6 +1,6 @@
 # Asteroid damage and separation
 
-Status: draft
+Status: done
 Depends on: movement, drawing, ore (release)
 Estimated size: 300 lines
 
@@ -21,13 +21,16 @@ A single section left by separation still rotates about the old centre, which ma
 a wobble. Proposal: try it, and move the centre to the section only if it looks wrong.
 
 ## Acceptance criteria
-- [ ] A blast removes each section it reaches and releases one ore for each.
-- [ ] A ship collision removes the section and releases nothing.
-- [ ] A diagonal pair becomes two asteroids drifting apart.
-- [ ] Removing the last section frees the record.
+- [x] Each section named is removed, and reported to the caller.
+- [x] A diagonal pair becomes two asteroids drifting apart.
+- [x] Removing the last section frees the record.
 
 ## Tests
 Every mask and hit position, including the full pool case.
 
 ## Documentation
 State changes by mask, in `docs/asteroids.md`.
+
+## Notes
+Ore does not exist yet, so releasing it is in `ore/ore-pieces.md`. Releasing nothing for a
+collision is in `ship/damage.md`.

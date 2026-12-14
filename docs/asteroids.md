@@ -61,3 +61,20 @@ the asteroid.
 | 1 | 54 |
 
 Two diagonally opposite quarters draw correctly, though damage will split them apart.
+
+## Damage
+
+`damageAsteroid(pool, asteroid, hit)` breaks off the quarters in the mask `hit` and returns
+the mask of those that were there. What follows depends on the quarters left:
+
+| Left (binary, bit 0 = position 0) | Result |
+|---|---|
+| none | The record is freed |
+| `0101` or `1010` | Split into two single quarters (`SPLIT_TABLE`) |
+| anything else | One asteroid |
+
+The two halves of a split keep the angle, spin and outline, and each is pushed towards its
+own side, adding up to a quarter of a pixel per update on each axis (`SPLIT_PUSH_SHIFT`).
+Each goes on rotating about the old centre. With the pool full the pair stays joined.
+
+Nothing calls this yet: the rocket blast and ship collisions will. No ore is released yet.

@@ -160,6 +160,11 @@ BLAST_RING:
         DEFB 0, 12, -5, 11, -8, 8, -11, 5
         DEFB -12, 0, -11, -5, -8, -8, -5, -11
 
+; by quarter mask: the quarter to move to a new asteroid, or 0 if it stays whole
+SPLIT_TABLE:
+        DEFB 0, 0, 0, 0, 0, 4, 0, 0
+        DEFB 0, 0, 8, 0, 0, 0, 0, 0
+
 ; by |dy| * 16 + |dx| from an asteroid: -1 if outside it, else the angle 0-8 from vertical
 HIT_TABLE:
         DEFB 0, 8, 8, 8, 8, 8, 8, 8

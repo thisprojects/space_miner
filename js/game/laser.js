@@ -10,9 +10,9 @@ import {
   ACTION_UP, ACTION_DOWN, ACTION_LEFT, ACTION_RIGHT, ACTION_LASER,
 } from './input.js';
 import { SIN_TABLE } from './tables.js';
+import { shiftDown } from './motion.js';
 
 const QUARTER_TURN = ANGLE_STEPS >> 2;
-const shiftDown = (value, shift) => (value < 0 ? -(-value >> shift) : value >> shift);
 
 // Keeps a y that is less than one playfield height outside the playfield on it.
 function wrapY(y) {

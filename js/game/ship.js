@@ -9,13 +9,12 @@ import {
 } from './constants.js';
 import { ACTION_UP, ACTION_LEFT, ACTION_RIGHT } from './input.js';
 import { SIN_TABLE } from './tables.js';
-import { move } from './motion.js';
+import { move, shiftDown } from './motion.js';
 
 const ANGLE_MASK = ANGLE_STEPS - 1;
 const QUARTER_TURN = ANGLE_STEPS >> 2;
 
 // Shifts the size of a signed value, so both directions behave the same.
-const shiftDown = (value, shift) => (value < 0 ? -(-value >> shift) : value >> shift);
 
 // Slows a speed by a fraction of itself, and by at least 1 so that it reaches zero.
 function drag(speed) {

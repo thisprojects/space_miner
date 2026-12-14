@@ -26,6 +26,9 @@ BLAST_RADIUS        EQU 12      ; of the basic rocket
 LASER_SPEED         EQU 3       ; pixels the cursor moves in each update
 LASER_START_SHIFT   EQU 1
 
+; A separated quarter is pushed away at sine value >> this.
+SPLIT_PUSH_SHIFT    EQU 1
+
 ; The basic rocket
 ROCKET_SPEED        EQU 4       ; pixels along its path in each update
 ROCKET_RANGE        EQU 120     ; pixels, at most 127

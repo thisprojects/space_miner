@@ -25,6 +25,9 @@ export const BLAST_RADIUS = 12; // of the basic rocket, marked around the target
 export const LASER_SPEED = 3; // pixels the cursor moves in each update
 export const LASER_START_SHIFT = 1; // a new cursor starts sine value >> this ahead of the ship
 
+// A separated quarter is pushed away at sine value >> this, in 1/256 pixels per update.
+export const SPLIT_PUSH_SHIFT = 1;
+
 // The basic rocket
 export const ROCKET_SPEED = 4; // pixels along its path in each update
 export const ROCKET_RANGE = 120; // pixels, at most 127

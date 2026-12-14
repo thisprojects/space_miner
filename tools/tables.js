@@ -70,6 +70,15 @@ export const TABLES = [
       rotate([0, -BLAST_RADIUS], (i * ANGLE_STEPS) / BLAST_DOTS)).flat(),
   },
   {
+    name: 'SPLIT_TABLE',
+    comment: 'by quarter mask: the quarter to move to a new asteroid, or 0 if it stays whole',
+    values: Array.from({ length: 16 }, (_, mask) => {
+      if (mask === 0b0101) return 0b0100;
+      if (mask === 0b1010) return 0b1000;
+      return 0;
+    }),
+  },
+  {
     name: 'HIT_TABLE',
     comment: 'by |dy| * 16 + |dx| from an asteroid: -1 if outside it, else the angle 0-8 from vertical',
     values: Array.from({ length: 256 }, (_, i) => {

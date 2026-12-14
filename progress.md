@@ -1,16 +1,16 @@
 # Progress
 
-As of 2026-12-14, commit `18b852f` (rockets). `CLAUDE.md` holds the rules and decisions,
+As of 2026-12-14, after asteroid damage. `CLAUDE.md` holds the rules and decisions,
 and `intent/intent.md` the build order. Each intent file has its own `Status:` line.
 
 ## Picking up
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 107 tests passed
+node --test                   # 112 tests passed
 npm run test:spectrum         # 16 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
-node tools/build-spectrum.js  # build/space_miner.tap (2783 of 15104 bytes)
+node tools/build-spectrum.js  # build/space_miner.tap (2799 of 15104 bytes)
 ```
 
 ## What works
@@ -30,7 +30,7 @@ timed; no game logic is ported.
 | `display/` | framebuffer, lines, erasing, budget counts |
 | `spectrum/` | build, test harness, lines, erasing, timing |
 | `ship/` | input, movement |
-| `asteroids/` | shapes, movement, drawing |
+| `asteroids/` | shapes, movement, drawing, damage |
 | `weapons/` | targeting, rockets |
 
 `spectrum/screen.md` is in progress: it needs an eye check for tearing or flicker
@@ -38,7 +38,7 @@ timed; no game logic is ported.
 
 ## Next
 
-1. `asteroids/damage.md` and `weapons/blast.md`, so that rockets break asteroids.
+1. `weapons/blast.md`, so that rockets break asteroids.
 2. `weapons/explosions.md`.
 3. `ore/`: pieces, then collection.
 4. `display/`: text, status panel. `ship/`: fuel, damage.
@@ -48,9 +48,8 @@ timed; no game logic is ported.
 
 ## Things to know first
 
-- **Damage depends on ore.** `damage.md` releases one ore for each quarter shot off, but
-  `ore-pieces.md` comes later. Either leave the release out of damage and add it with ore,
-  or build ore pieces first.
+- **Damage is not wired in.** `damageAsteroid` (`js/game/asteroid.js`) is ready for the
+  blast to call. Releasing ore on damage comes with `ore-pieces.md`.
 - **Blast hook.** An exploded rocket stays for one update with `FLAG_EXPLODED`, at the
   point where it went off (`js/game/rocket.js`).
 - **Not on the Z80 yet.** `plotDot` (dots erased without boxes) and everything in

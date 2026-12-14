@@ -3,10 +3,12 @@ import {
   Struct, AST_X, AST_Y, AST_DX, AST_DY, AST_ANGLE, AST_SPIN_STEP, AST_SPIN_PERIOD,
   AST_SPIN_TIMER, AST_MASK, AST_OUTLINES, AST_SIZE,
 } from './structs.js';
-import { MAX_ASTEROIDS, ANGLE_STEPS, ASTEROID_SPIN_MIN } from './constants.js';
-import { SIN_TABLE } from './tables.js';
+import {
+  MAX_ASTEROIDS, ANGLE_STEPS, ASTEROID_SPIN_MIN, SPLIT_PUSH_SHIFT,
+} from './constants.js';
+import { SIN_TABLE, SPLIT_TABLE } from './tables.js';
 import { Pool } from './pool.js';
-import { move } from './motion.js';
+import { move, shiftDown } from './motion.js';
 
 const ANGLE_MASK = ANGLE_STEPS - 1;
 const QUARTER_TURN = ANGLE_STEPS >> 2;
@@ -71,6 +73,42 @@ export function spawnAsteroid(asteroids, random, x, y) {
   asteroid.set8(AST_MASK, ALL_QUARTERS);
   asteroid.set8(AST_OUTLINES, look);
   return asteroid;
+}
+
+// Adds to the velocity, towards the middle of the quarter at position 0-3.
+function push(asteroid, position) {
+  const heading = (asteroid.angle + (position << 3) + (QUARTER_TURN >> 1)) & ANGLE_MASK;
+  const up = SIN_TABLE[(heading + QUARTER_TURN) & ANGLE_MASK];
+  asteroid.set16(AST_DX, asteroid.s16(AST_DX) + shiftDown(SIN_TABLE[heading], SPLIT_PUSH_SHIFT));
+  asteroid.set16(AST_DY, asteroid.s16(AST_DY) - shiftDown(up, SPLIT_PUSH_SHIFT));
+}
+
+// Two quarters touching only at the centre become two asteroids, drifting apart. With no
+// free record they stay together.
+function separate(asteroids, asteroid) {
+  const moved = SPLIT_TABLE[asteroid.mask];
+  if (moved === 0) return;
+  const other = asteroids.allocate();
+  if (other === null) return;
+  for (let offset = 0; offset < AST_SIZE; offset++) other.set8(offset, asteroid.u8(offset));
+  const kept = asteroid.mask ^ moved;
+  asteroid.set8(AST_MASK, kept);
+  other.set8(AST_MASK, moved);
+  const position = kept === 1 ? 0 : 1; // the other is opposite
+  push(asteroid, position);
+  push(other, position + 2);
+}
+
+// Breaks off the quarters in `hit` (a mask). Returns the mask of those that were there, so
+// the caller knows what was shot off. An asteroid with nothing left is freed.
+export function damageAsteroid(asteroids, asteroid, hit) {
+  const removed = asteroid.mask & hit;
+  if (removed === 0) return 0;
+  const left = asteroid.mask ^ removed;
+  asteroid.set8(AST_MASK, left);
+  if (left === 0) asteroids.free(asteroid);
+  else separate(asteroids, asteroid);
+  return removed;
 }
 
 export function updateAsteroids(asteroids) {
