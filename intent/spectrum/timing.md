@@ -1,6 +1,6 @@
 # Timing and pixel budget
 
-Status: draft
+Status: in progress
 Depends on: lines, erasing
 Estimated size: 150 lines
 
@@ -15,8 +15,8 @@ Replace the estimated 600 pixel limit with a measured one.
 Every screen write is contended. Measure in Fuse, for example with border colour changes.
 
 ## Acceptance criteria
-- [ ] Time for 600 line pixels plus erasing is measured on 128K timing.
-- [ ] Room left for game logic and sound is stated.
+- [x] Time for 600 line pixels plus erasing is measured on 128K timing.
+- [x] Room left for game logic and sound is stated.
 - [ ] `CLAUDE.md` and the display intents carry the measured limit.
 
 ## Tests

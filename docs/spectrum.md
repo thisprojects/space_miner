@@ -115,8 +115,8 @@ one line drawn 512 times and includes setting the line up.
 | Short shallow | 16 | 138 |
 | Short steep | 16 | 147 |
 
-At 138-147 T-states, 600 pixels of short lines take about 83,000-88,000 of the 141,800
-T-states in an update. Shapes use short lines, so this is the figure to plan with.
+The game's shapes use lines of about 6 pixels, which cost much more per pixel than these:
+see Whole scenes below.
 
 ## Erasing
 
@@ -145,3 +145,23 @@ Measured in Fuse on the 128K, contention included: noting one box and clearing i
 | Whole playfield | 256 x 160 | 74,200 |
 
 Small boxes are mostly setup, so many dots are expensive: 16 of them cost about 18,000.
+
+## Whole scenes
+
+Measured by `tests/spectrum/timing.fuse.js`: scenes from a fixed seed, erased and drawn with
+the Z80 routines in Fuse on the 128K. An update is 141,800 T-states.
+
+| Scene, each with the ship | Line pixels | T-states | Of which erasing | Of an update |
+|---|---|---|---|---|
+| 3 whole asteroids | 362 | 103,000 | 18,000 | 73% |
+| 4 whole asteroids | 468 | 133,000 | 24,000 | 94% |
+| 4 whole asteroids, 8 ore | 468 | 145,000 | 34,000 | 102% |
+| 5 three-quarter asteroids | 594 | 158,000 | 28,000 | 111% |
+| 8 single quarters, 8 ore | 501 | 157,000 | 55,000 | 110% |
+
+Lines in these scenes cost 200-240 T-states per pixel, because setting up each short line
+costs more than drawing it. None of these figures includes game logic, sound or the text
+panel. Ore is counted only for erasing, as it has no shape yet.
+
+So 600 line pixels do not fit. With the present routines, leaving about 30,000 T-states for
+the rest of the game (an estimate), the room is roughly 350-400 pixels.
