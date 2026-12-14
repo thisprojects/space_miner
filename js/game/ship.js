@@ -1,0 +1,92 @@
+// The player's ship: turning, thrust, drag, speed limit and wrapping.
+import {
+  Struct, FLAG_ACTIVE, FLAG_THRUSTING,
+  SHIP_FLAGS, SHIP_X, SHIP_Y, SHIP_DX, SHIP_DY, SHIP_ANGLE, SHIP_SIZE,
+} from './structs.js';
+import {
+  SCREEN_WIDTH, PLAYFIELD_HEIGHT, ANGLE_STEPS,
+  SHIP_MAX_SPEED, SHIP_THRUST_SHIFT, SHIP_DRAG_SHIFT,
+} from './constants.js';
+import { ACTION_UP, ACTION_LEFT, ACTION_RIGHT } from './input.js';
+import { SIN_TABLE } from './tables.js';
+
+const ANGLE_MASK = ANGLE_STEPS - 1;
+const QUARTER_TURN = ANGLE_STEPS >> 2;
+const Y_LIMIT = PLAYFIELD_HEIGHT << 8;
+
+// Shifts the size of a signed value, so both directions behave the same.
+const shiftDown = (value, shift) => (value < 0 ? -(-value >> shift) : value >> shift);
+
+// Slows a speed by a fraction of itself, and by at least 1 so that it reaches zero.
+function drag(speed) {
+  if (speed === 0) return 0;
+  const size = speed < 0 ? -speed : speed;
+  const loss = (size >> SHIP_DRAG_SHIFT) || 1;
+  return speed < 0 ? speed + loss : speed - loss;
+}
+
+function limit(speed) {
+  if (speed > SHIP_MAX_SPEED) return SHIP_MAX_SPEED;
+  if (speed < -SHIP_MAX_SPEED) return -SHIP_MAX_SPEED;
+  return speed;
+}
+
+export class Ship extends Struct {
+  constructor(bytes = new Uint8Array(SHIP_SIZE), base = 0) {
+    super(bytes, base);
+  }
+
+  // At rest in the middle of the playfield, pointing up.
+  reset() {
+    for (let offset = 0; offset < SHIP_SIZE; offset++) this.set8(offset, 0);
+    this.set8(SHIP_FLAGS, FLAG_ACTIVE);
+    this.set16(SHIP_X, (SCREEN_WIDTH >> 1) << 8);
+    this.set16(SHIP_Y, (PLAYFIELD_HEIGHT >> 1) << 8);
+  }
+
+  get x() {
+    return this.u8(SHIP_X + 1); // whole pixels
+  }
+
+  get y() {
+    return this.u8(SHIP_Y + 1);
+  }
+
+  get angle() {
+    return this.u8(SHIP_ANGLE);
+  }
+
+  get thrusting() {
+    return (this.u8(SHIP_FLAGS) & FLAG_THRUSTING) !== 0;
+  }
+
+  update(input) {
+    let angle = this.angle;
+    if (input.isHeld(ACTION_LEFT)) angle = (angle - 1) & ANGLE_MASK;
+    if (input.isHeld(ACTION_RIGHT)) angle = (angle + 1) & ANGLE_MASK;
+    this.set8(SHIP_ANGLE, angle);
+
+    let dx = this.s16(SHIP_DX);
+    let dy = this.s16(SHIP_DY);
+    if (input.isHeld(ACTION_UP)) {
+      // Angle 0 points up and angles increase clockwise.
+      dx += shiftDown(SIN_TABLE[angle], SHIP_THRUST_SHIFT);
+      dy -= shiftDown(SIN_TABLE[(angle + QUARTER_TURN) & ANGLE_MASK], SHIP_THRUST_SHIFT);
+      this.set8(SHIP_FLAGS, this.u8(SHIP_FLAGS) | FLAG_THRUSTING);
+    } else {
+      dx = drag(dx);
+      dy = drag(dy);
+      this.set8(SHIP_FLAGS, this.u8(SHIP_FLAGS) & ~FLAG_THRUSTING);
+    }
+    dx = limit(dx);
+    dy = limit(dy);
+    this.set16(SHIP_DX, dx);
+    this.set16(SHIP_DY, dy);
+
+    this.set16(SHIP_X, this.u16(SHIP_X) + dx); // wraps at 256 pixels by itself
+    let y = this.u16(SHIP_Y) + dy;
+    if (y < 0) y += Y_LIMIT;
+    if (y >= Y_LIMIT) y -= Y_LIMIT;
+    this.set16(SHIP_Y, y);
+  }
+}

@@ -9,6 +9,12 @@ export const ANGLE_STEPS = 32;
 // Most line pixels drawn in one update. An estimate until timed on the Z80.
 export const LINE_PIXEL_LIMIT = 600;
 
+// Ship handling. Speeds are 8.8 fixed point pixels per update.
+export const SHIP_MAX_SPEED = 512; // on each axis
+export const SHIP_THRUST_SHIFT = 2; // thrust is the sine table value shifted down by this
+export const SHIP_DRAG_SHIFT = 6; // drag takes 1/64 of the speed each update
+export const SHIP_RADIUS = 10; // the ship is drawn within this many pixels of its centre
+
 // Pool sizes
 export const MAX_ASTEROIDS = 8;
 export const MAX_ROCKETS = 4;

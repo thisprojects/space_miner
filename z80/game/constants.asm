@@ -10,6 +10,12 @@ ANGLE_STEPS         EQU 32
 ; Most line pixels drawn in one update. An estimate until timed.
 LINE_PIXEL_LIMIT    EQU 600
 
+; Ship handling. Speeds are 8.8 fixed point pixels per update.
+SHIP_MAX_SPEED      EQU 512     ; on each axis
+SHIP_THRUST_SHIFT   EQU 2
+SHIP_DRAG_SHIFT     EQU 6
+SHIP_RADIUS         EQU 10
+
 ; Pool sizes
 MAX_ASTEROIDS       EQU 8
 MAX_ROCKETS         EQU 4

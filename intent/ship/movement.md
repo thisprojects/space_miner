@@ -1,6 +1,6 @@
 # Ship movement
 
-Status: draft
+Status: done
 Depends on: input, foundation (structs, tables), display (lines, erasing)
 Estimated size: 300 lines
 
@@ -17,10 +17,10 @@ shifted fraction of the velocity away each update, so no multiply is needed. The
 generated table for all 32 angles, about 16 pixels long (proposal).
 
 ## Acceptance criteria
-- [ ] A full turn takes 32 updates.
-- [ ] Without thrust the ship slows gently and comes to a complete stop.
-- [ ] Drag behaves the same in every direction, including small negative speeds.
-- [ ] Position wraps at all four edges, and speed never exceeds the limit.
+- [x] A full turn takes 32 updates.
+- [x] Without thrust the ship slows gently and comes to a complete stop.
+- [x] Drag behaves the same in every direction, including small negative speeds.
+- [x] Position wraps at all four edges, and speed never exceeds the limit.
 
 ## Tests
 Turning, thrust at each angle, drag to zero in both signs, speed limit, wrapping.

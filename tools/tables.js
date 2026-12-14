@@ -10,13 +10,32 @@ const PER_LINE = 8;
 // Rounds halves away from zero, so negative values mirror positive ones.
 const round = (value) => Math.sign(value) * Math.round(Math.abs(value)) || 0;
 
-// Every table holds signed bytes. Add new tables to this list.
+// The ship pointing up (angle 0), closed by repeating the nose. x, y pairs.
+const SHIP_OUTLINE = [[0, -8], [6, 7], [0, 4], [-6, 7], [0, -8]];
+
+// Turns a point clockwise on the screen by a number of angle steps.
+function rotate([x, y], angle) {
+  const radians = (2 * Math.PI * angle) / ANGLE_STEPS;
+  const sin = Math.sin(radians);
+  const cos = Math.cos(radians);
+  return [round(x * cos - y * sin), round(x * sin + y * cos)];
+}
+
+// Every table holds signed bytes. Add new tables to this list. `scalars` are single values
+// that go with a table.
 export const TABLES = [
   {
     name: 'SIN_TABLE',
     comment: 'sine of each angle step, 127 = 1.0',
     values: Array.from({ length: ANGLE_STEPS }, (_, angle) =>
       round(127 * Math.sin((2 * Math.PI * angle) / ANGLE_STEPS))),
+  },
+  {
+    name: 'SHIP_SHAPE',
+    comment: 'ship outline at each angle step, as x, y pairs',
+    scalars: { SHIP_SHAPE_VERTICES: SHIP_OUTLINE.length },
+    values: Array.from({ length: ANGLE_STEPS }, (_, angle) =>
+      SHIP_OUTLINE.flatMap((point) => rotate(point, angle))).flat(),
   },
 ];
 
@@ -34,8 +53,9 @@ function rows(values) {
 }
 
 export function toJavaScript(tables) {
-  const blocks = tables.map(({ name, comment, values }) => [
+  const blocks = tables.map(({ name, comment, values, scalars = {} }) => [
     `// ${comment}`,
+    ...Object.entries(scalars).map(([key, value]) => `export const ${key} = ${value};`),
     `export const ${name} = new Int8Array([`,
     ...rows(values).map((row) => `  ${row},`),
     ']);',
@@ -44,8 +64,9 @@ export function toJavaScript(tables) {
 }
 
 export function toZ80(tables) {
-  const blocks = tables.map(({ name, comment, values }) => [
+  const blocks = tables.map(({ name, comment, values, scalars = {} }) => [
     `; ${comment}`,
+    ...Object.entries(scalars).map(([key, value]) => `${key} EQU ${value}`),
     `${name}:`,
     ...rows(values).map((row) => `        DEFB ${row}`),
   ].join('\n'));

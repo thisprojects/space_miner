@@ -10,6 +10,8 @@ import { toRGBA } from './platform/pixels.js';
 import { drawShape } from './platform/line.js';
 import { Keyboard, KEY_ACTIONS } from './platform/input.js';
 import { Input } from './game/input.js';
+import { Ship } from './game/ship.js';
+import { drawShip } from './platform/render.js';
 
 const canvas = document.getElementById('screen');
 canvas.width = SCREEN_WIDTH;
@@ -30,8 +32,8 @@ function show() {
   context.putImageData(image, 0, 0);
 }
 
-// Temporary test pattern until there are game objects: fixed stars, two drifting hexagons
-// and four colours in the panel.
+// Temporary scenery until there are more game objects: fixed stars, four colours in the
+// panel, and drifting hexagons that O adds to go over budget.
 const hexagon = new Int8Array([16, 0, 8, 14, -8, 14, -16, 0, -8, -14, 8, -14, 16, 0]);
 const stars = Array.from({ length: 40 }, () => [random.next16() & 0xff, random.next16() & 0x7f]);
 for (let buffer = 0; buffer < 2; buffer++) {
@@ -43,12 +45,14 @@ for (let buffer = 0; buffer < 2; buffer++) {
   screen.swap();
 }
 
-// x, y and the x, y speeds of each hexagon. O adds the last five, to go over budget.
+// x, y and the x, y speeds of each hexagon.
 const hexagons = [
   [0, 60, 2, 1], [160, 156, -1, -2], [40, 20, 1, 2], [90, 100, -2, 1],
   [200, 40, 1, -1], [130, 70, -1, 1], [230, 130, 2, -1],
 ];
-let shownHexagons = 2;
+let shownHexagons = 0;
+const ship = new Ship();
+ship.reset();
 
 function drawTestPattern() {
   screen.erase();
@@ -61,6 +65,7 @@ function drawTestPattern() {
     drawShape(screen, h[0], h[1], hexagon, 0, 7);
     screen.addBox(h[0], h[1], 16);
   }
+  drawShip(screen, ship);
 }
 
 const keyboard = new Keyboard();
@@ -71,6 +76,7 @@ let updates = 0;
 function update() {
   updates++;
   keyboard.read(input);
+  ship.update(input);
   screen.resetCounts();
   drawTestPattern();
   screen.swap();
@@ -91,7 +97,7 @@ addEventListener('keydown', (event) => {
   if (event.repeat) return;
   if (event.code === 'KeyP') clock.togglePause();
   if (event.code === 'Period') clock.step();
-  if (event.code === 'KeyO') shownHexagons = shownHexagons === 2 ? hexagons.length : 2;
+  if (event.code === 'KeyO') shownHexagons = shownHexagons === 0 ? hexagons.length : 0;
 });
 
 addEventListener('keyup', (event) => keyboard.keyUp(event.code));
@@ -108,7 +114,7 @@ function frame(now) {
   const paused = clock.paused ? ' PAUSED' : '';
   const overrun = clock.overrun ? ' OVER BUDGET' : '';
   status.textContent = `update ${updates}, line pixels ${screen.linePixels}/${LINE_PIXEL_LIMIT}, `
-    + `bytes cleared ${screen.bytesCleared}, objects ${shownHexagons}, keys ${heldKeys() || '-'}${paused}${overrun}`;
+    + `bytes cleared ${screen.bytesCleared}, objects ${shownHexagons + 1}, keys ${heldKeys() || '-'}${paused}${overrun}`;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

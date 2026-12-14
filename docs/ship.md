@@ -31,3 +31,28 @@ What each action does is decided by the features that read it.
 - Keys tapped while paused arrive with the next update.
 
 P (pause), full stop (step) and O (overload test) are development keys, not actions.
+
+## Movement
+
+`js/game/ship.js`. The record is described by the `SHIP_` offsets in `js/game/structs.js`.
+Position and speed are 8.8 fixed point, so speeds are in 256ths of a pixel per update.
+
+Each update:
+
+1. A or D turns one angle step (32 to a turn, about 1.3 seconds).
+2. W adds thrust: the sine table value shifted down by `SHIP_THRUST_SHIFT`.
+3. Without thrust, drag takes `speed >> SHIP_DRAG_SHIFT` off each axis, and at least 1.
+4. Each axis is limited to `SHIP_MAX_SPEED`. Diagonal speed can therefore reach about 1.4
+   times the straight-line limit.
+5. The ship moves, wrapping at 256 across and 160 down.
+
+| Constant | Value | Effect of raising it |
+|---|---|---|
+| `SHIP_MAX_SPEED` | 512 (2 pixels per update) | Faster top speed |
+| `SHIP_THRUST_SHIFT` | 2 | Weaker thrust |
+| `SHIP_DRAG_SHIFT` | 6 | Longer drift |
+
+The constants are in `js/game/constants.js` and `z80/game/constants.asm`; change both.
+
+The outline is `SHIP_SHAPE`, a generated table of 5 vertices at each of the 32 angles.
+`js/platform/render.js` draws it and notes its erase box.
