@@ -41,6 +41,7 @@ EXPLOSION_UPDATES   EQU 4       ; how long the ring takes to reach the blast rad
 ORE_LIFETIME        EQU 250     ; updates before a piece disappears, at most 255
 ORE_RADIUS          EQU 2
 ORE_DRIFT_SHIFT     EQU 2
+ORE_COLLECT_RADIUS  EQU 7       ; how near the ship's centre a piece is picked up
 
 ; Pool sizes
 MAX_ASTEROIDS       EQU 8

@@ -59,9 +59,10 @@ The line below the screen shows, for the last update:
 
 | Count | Meaning |
 |---|---|
+| ore | How many of each type are aboard: types 0 to 3 |
 | line pixels | Pixels drawn by `drawLine`, against `LINE_PIXEL_LIMIT` (500). Points and text are not counted |
 | bytes cleared | Screen bytes cleared by `erase()` |
-| objects | Objects in play: the ship and asteroids |
+| objects | Objects in play: the ship, asteroids, rockets and ore |
 
 More than 500 line pixels shows `OVER BUDGET` and slows the loop to one update in 60 ms.
 The limit comes from timing the Z80 routines (`docs/spectrum.md`). Bytes cleared has no limit yet.

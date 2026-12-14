@@ -74,6 +74,11 @@ export const ORE_TYPE = 9; // 0-3
 export const ORE_TIMER = 10; // updates left
 export const ORE_SIZE = 16;
 
+// Ore carried by the ship: a count for each type, as 4 decimal digits in 2 bytes, so that it
+// can be shown without dividing.
+export const CARGO_COUNTS = 0; // 2 bytes for each type, the low digits first
+export const CARGO_SIZE = 8;
+
 export class Struct {
   constructor(bytes, base) {
     this.bytes = bytes;

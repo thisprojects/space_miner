@@ -40,6 +40,7 @@ export const EXPLOSION_UPDATES = 4; // how long the ring takes to reach the blas
 export const ORE_LIFETIME = 250; // updates before a piece disappears, at most 255 (10 s)
 export const ORE_RADIUS = 2; // of the shapes, and what a rocket must come within
 export const ORE_DRIFT_SHIFT = 2; // a piece drifts at sine value >> this
+export const ORE_COLLECT_RADIUS = 7; // how near the ship's centre a piece is picked up
 
 // Pool sizes
 export const MAX_ASTEROIDS = 8;

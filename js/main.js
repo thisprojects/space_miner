@@ -18,7 +18,7 @@ import {
 } from './game/rocket.js';
 import { createExplosions, updateExplosions, startExplosions } from './game/explosion.js';
 import { Laser } from './game/laser.js';
-import { createOre, updateOre } from './game/ore.js';
+import { createOre, updateOre, collectOre, Cargo } from './game/ore.js';
 import { createAsteroids, spawnAsteroid, updateAsteroids } from './game/asteroid.js';
 
 const canvas = document.getElementById('screen');
@@ -57,6 +57,7 @@ const laser = new Laser();
 const rockets = createRockets();
 const explosions = createExplosions();
 const ore = createOre();
+const cargo = new Cargo();
 
 // Temporary until waves are built: three asteroids (the largest wave) at the start, away from
 // the ship. O adds five more, which goes over budget, and O again removes them.
@@ -110,6 +111,7 @@ function update() {
   if (input.wasPressed(ACTION_FIRE)) launchRocket(rockets, ship, laser);
   updateExplosions(explosions);
   updateOre(ore);
+  collectOre(ore, ship, cargo);
   updateRockets(rockets, asteroids, ore);
   blastRockets(rockets, asteroids, ore, random);
   startExplosions(explosions, rockets);
@@ -145,13 +147,16 @@ const heldKeys = () => Object.entries(KEY_ACTIONS)
   .map(([code]) => code.replace('Key', ''))
   .join(' ');
 
+// How many of each ore type are aboard, until the status panel can show them.
+const carried = () => [0, 1, 2, 3].map((type) => cargo.digits(type).toString(16)).join(' ');
+
 function frame(now) {
   clock.tick(now);
   const paused = clock.paused ? ' PAUSED' : '';
   const aiming = laser.on ? ' LASER' : '';
   const overrun = clock.overrun ? ' OVER BUDGET' : '';
   status.textContent = `update ${updates}, line pixels ${screen.linePixels}/${LINE_PIXEL_LIMIT}, `
-    + `bytes cleared ${screen.bytesCleared}, objects ${asteroids.activeCount() + rockets.activeCount() + ore.activeCount() + 1}, keys ${heldKeys() || '-'}${aiming}${paused}${overrun}`;
+    + `bytes cleared ${screen.bytesCleared}, objects ${asteroids.activeCount() + rockets.activeCount() + ore.activeCount() + 1}, ore ${carried()}, keys ${heldKeys() || '-'}${aiming}${paused}${overrun}`;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

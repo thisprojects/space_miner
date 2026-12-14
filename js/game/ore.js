@@ -1,17 +1,19 @@
 // Loose ore: released from broken quarters, drifting until it is destroyed or times out.
 import {
-  Struct, ORE_X, ORE_Y, ORE_DX, ORE_DY, ORE_TYPE, ORE_TIMER, ORE_SIZE,
+  Struct, ORE_X, ORE_Y, ORE_DX, ORE_DY, ORE_TYPE, ORE_TIMER, ORE_SIZE, CARGO_COUNTS,
+  CARGO_SIZE,
 } from './structs.js';
 import {
-  MAX_ORE, ANGLE_STEPS, PLAYFIELD_HEIGHT, ORE_LIFETIME, ORE_DRIFT_SHIFT,
+  MAX_ORE, ANGLE_STEPS, PLAYFIELD_HEIGHT, ORE_LIFETIME, ORE_DRIFT_SHIFT, ORE_COLLECT_RADIUS,
 } from './constants.js';
 import { SIN_TABLE, QUARTER_CENTRE, ORE_TYPES } from './tables.js';
 import { Pool } from './pool.js';
 import { move, shiftDown } from './motion.js';
-import { inBlast } from './collision.js';
+import { inBlast, near } from './collision.js';
 
 const ANGLE_MASK = ANGLE_STEPS - 1;
 const QUARTER_TURN = ANGLE_STEPS >> 2;
+const MOST_CARRIED = 0x9999; // as decimal digits
 
 export class Ore extends Struct {
   get x() {
@@ -78,5 +80,42 @@ export function blastOre(pool, x, y) {
   for (let i = 0; i < pool.count; i++) {
     const ore = pool.records[i];
     if (ore.active && inBlast(x, y, ore.x, ore.y)) pool.free(ore);
+  }
+}
+
+export class Cargo extends Struct {
+  constructor(bytes = new Uint8Array(CARGO_SIZE), base = 0) {
+    super(bytes, base);
+  }
+
+  // The count for a type as decimal digits: 0x0123 means 123.
+  digits(type) {
+    return this.u16(CARGO_COUNTS + (type << 1));
+  }
+
+  // One more of a type, stopping at 9999. The Z80 does this with ADD and DAA.
+  add(type) {
+    let count = this.digits(type);
+    if (count === MOST_CARRIED) return;
+    count += 1;
+    if ((count & 0x000f) > 9) count += 0x0006;
+    if ((count & 0x00f0) > 0x0090) count += 0x0060;
+    if ((count & 0x0f00) > 0x0900) count += 0x0600;
+    this.set16(CARGO_COUNTS + (type << 1), count);
+  }
+
+  // Everything carried is lost, as when the ship is destroyed.
+  clear() {
+    for (let offset = 0; offset < CARGO_SIZE; offset++) this.set8(offset, 0);
+  }
+}
+
+// Picks up every piece the ship is touching.
+export function collectOre(pool, ship, cargo) {
+  for (let i = 0; i < pool.count; i++) {
+    const ore = pool.records[i];
+    if (!ore.active || !near(ship.x, ship.y, ore.x, ore.y, ORE_COLLECT_RADIUS)) continue;
+    cargo.add(ore.type);
+    pool.free(ore);
   }
 }

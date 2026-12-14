@@ -1,13 +1,13 @@
 # Progress
 
-As of 2026-12-14, after ore pieces. `CLAUDE.md` holds the rules and decisions,
+As of 2026-12-14, after ore collection. `CLAUDE.md` holds the rules and decisions,
 and `intent/intent.md` the build order. Each intent file has its own `Status:` line.
 
 ## Picking up
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 130 tests passed
+node --test                   # 135 tests passed
 npm run test:spectrum         # 16 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/build-spectrum.js  # build/space_miner.tap (3068 of 15104 bytes)
@@ -33,23 +33,22 @@ timed; no game logic is ported.
 | `ship/` | input, movement |
 | `asteroids/` | shapes, movement, drawing, damage |
 | `weapons/` | targeting, rockets, blast, explosions |
-| `ore/` | pieces (shapes still to be checked by eye) |
+| `ore/` | pieces (shapes still to be checked by eye), collection |
 
 `spectrum/screen.md` is in progress: it needs an eye check for tearing or flicker
 (`open -a Fuse build/space_miner.tap`).
 
 ## Next
 
-1. `ore/collection.md`.
-2. `display/`: text, status panel. `ship/`: fuel, damage.
-3. `game-flow/`: states, level requirements, waves, mothership return, game over. The game
+1. `display/`: text, status panel. `ship/`: fuel, damage.
+2. `game-flow/`: states, level requirements, waves, mothership return, game over. The game
    is then playable.
-4. Rocket types, modules, the mothership shop, sound, the rest of the Spectrum port, C64.
+3. Rocket types, modules, the mothership shop, sound, the rest of the Spectrum port, C64.
 
 ## Things to know first
 
-- **Ore.** Pieces drop and drift but cannot be collected. `near` in `js/game/collision.js`
-  is the box check for it.
+- **Ore.** Collected into `Cargo` (`js/game/ore.js`). Nothing spends it yet, and it shows
+  only in the status line under the game.
 - **The ship is never harmed.** Blast and collision damage are in `ship/damage.md`.
 - **Not on the Z80 yet.** `plotDot` (dots erased without boxes) and everything in
   `js/game/`.

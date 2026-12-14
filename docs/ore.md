@@ -18,7 +18,14 @@ quarter lost to a collision will release none.
 - A rocket that comes within `ORE_RADIUS` (2) of a piece goes off there.
 - A blast destroys the loose pieces within `BLAST_RADIUS`, before it releases new ones.
 
-Pieces cannot be collected yet (`intent/ore/collection.md`).
+## Collecting
+
+Flying within `ORE_COLLECT_RADIUS` (7) of a piece, across and down, picks it up. There is no
+limit to how much the ship can carry.
+
+`Cargo` in `js/game/ore.js` has a count for each type: 4 packed decimal digits in 2 bytes,
+stopping at 9999, so the panel can show it without dividing. `clear()` empties it, for when
+the ship is destroyed. Delivery and credits come with the mothership.
 
 ## Record
 
