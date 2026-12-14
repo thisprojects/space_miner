@@ -1,11 +1,38 @@
 // Draws game objects. Game code holds the state; only this side knows about the screen.
-import { SHIP_RADIUS } from '../game/constants.js';
-import { SHIP_SHAPE, SHIP_SHAPE_VERTICES } from '../game/tables.js';
-import { drawShape } from './line.js';
+import { SHIP_RADIUS, ASTEROID_RADIUS, ANGLE_STEPS } from '../game/constants.js';
+import { SHIP_SHAPE, SHIP_SHAPE_VERTICES, ASTEROID_SHAPE, ASTEROID_VERTICES } from '../game/tables.js';
+import { drawLine, drawShape } from './line.js';
 
 export function drawShip(screen, ship) {
   const angle = ship.angle;
   const first = (angle << 2) + angle; // angle * SHIP_SHAPE_VERTICES, which is 5
   drawShape(screen, ship.x, ship.y, SHIP_SHAPE, first, SHIP_SHAPE_VERTICES);
   screen.addBox(ship.x, ship.y, SHIP_RADIUS);
+}
+
+// The jagged edge of each quarter present, and a straight cut edge from the centre wherever
+// the neighbouring quarter is missing. Joined quarters show no line between them.
+export function drawAsteroid(screen, asteroid) {
+  const { x, y, mask } = asteroid;
+  let angle = asteroid.angle;
+  for (let position = 0; position < 4; position++) {
+    if (mask & (1 << position)) {
+      // (outline * 32 + angle) * 5, as shifts and adds
+      const outline = asteroid.outline(position);
+      const entry = (outline << 5) + angle;
+      const first = (entry << 2) + entry;
+      drawShape(screen, x, y, ASTEROID_SHAPE, first, ASTEROID_VERTICES);
+      if (!(mask & (1 << ((position + 3) & 3)))) drawCut(screen, x, y, first);
+      if (!(mask & (1 << ((position + 1) & 3)))) {
+        drawCut(screen, x, y, first + ASTEROID_VERTICES - 1);
+      }
+    }
+    angle = (angle + (ANGLE_STEPS >> 2)) & (ANGLE_STEPS - 1);
+  }
+  screen.addBox(x, y, ASTEROID_RADIUS);
+}
+
+// From the centre to one vertex of the asteroid table.
+function drawCut(screen, x, y, vertex) {
+  drawLine(screen, x, y, x + ASTEROID_SHAPE[vertex << 1], y + ASTEROID_SHAPE[(vertex << 1) + 1]);
 }

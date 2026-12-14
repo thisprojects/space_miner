@@ -1,17 +1,17 @@
 // Entry point: sets up the screen and runs the 25 Hz loop.
 import {
-  SCREEN_WIDTH, SCREEN_HEIGHT, PLAYFIELD_HEIGHT, LINE_PIXEL_LIMIT,
+  SCREEN_WIDTH, SCREEN_HEIGHT, LINE_PIXEL_LIMIT,
 } from './game/constants.js';
 import { Random } from './game/random.js';
 import { seedFromQuery } from './platform/seed.js';
 import { Clock } from './platform/clock.js';
 import { Screen, attribute, BLACK, RED, GREEN, CYAN, YELLOW } from './platform/screen.js';
 import { toRGBA } from './platform/pixels.js';
-import { drawShape } from './platform/line.js';
 import { Keyboard, KEY_ACTIONS } from './platform/input.js';
 import { Input } from './game/input.js';
 import { Ship } from './game/ship.js';
-import { drawShip } from './platform/render.js';
+import { drawShip, drawAsteroid } from './platform/render.js';
+import { createAsteroids, spawnAsteroid, updateAsteroids } from './game/asteroid.js';
 
 const canvas = document.getElementById('screen');
 canvas.width = SCREEN_WIDTH;
@@ -32,9 +32,7 @@ function show() {
   context.putImageData(image, 0, 0);
 }
 
-// Temporary scenery until there are more game objects: fixed stars, four colours in the
-// panel, and drifting hexagons that O adds to go over budget.
-const hexagon = new Int8Array([16, 0, 8, 14, -8, 14, -16, 0, -8, -14, 8, -14, 16, 0]);
+// Temporary scenery: fixed stars and four colours in the panel.
 const stars = Array.from({ length: 40 }, () => [random.next16() & 0xff, random.next16() & 0x7f]);
 for (let buffer = 0; buffer < 2; buffer++) {
   [RED, GREEN, CYAN, YELLOW].forEach((colour, row) => {
@@ -45,25 +43,33 @@ for (let buffer = 0; buffer < 2; buffer++) {
   screen.swap();
 }
 
-// x, y and the x, y speeds of each hexagon.
-const hexagons = [
-  [0, 60, 2, 1], [160, 156, -1, -2], [40, 20, 1, 2], [90, 100, -2, 1],
-  [200, 40, 1, -1], [130, 70, -1, 1], [230, 130, 2, -1],
-];
-let shownHexagons = 0;
 const ship = new Ship();
 ship.reset();
 
-function drawTestPattern() {
+// Temporary until waves are built: four asteroids at the start, away from the ship. O adds
+// four more, which goes over budget, and O again removes them.
+const asteroids = createAsteroids();
+const START_POSITIONS = [[40, 30], [216, 30], [40, 130], [216, 130]];
+const EXTRA_POSITIONS = [[128, 20], [128, 140], [20, 80], [236, 80]];
+const spawnAt = ([x, y]) => spawnAsteroid(asteroids, random, x, y);
+START_POSITIONS.forEach(spawnAt);
+let extras = [];
+
+function toggleExtras() {
+  if (extras.length) {
+    extras.forEach((asteroid) => asteroids.free(asteroid));
+    extras = [];
+  } else {
+    extras = EXTRA_POSITIONS.map(spawnAt);
+  }
+}
+
+// Erase everything before drawing anything, so overlapping objects stay whole.
+function draw() {
   screen.erase();
   for (const [x, y] of stars) screen.plot(x, y); // redrawn, as erasing may clear them
-  for (const h of hexagons.slice(0, shownHexagons)) {
-    h[0] = (h[0] + h[2]) & 0xff;
-    h[1] += h[3];
-    if (h[1] < 0) h[1] += PLAYFIELD_HEIGHT;
-    if (h[1] >= PLAYFIELD_HEIGHT) h[1] -= PLAYFIELD_HEIGHT;
-    drawShape(screen, h[0], h[1], hexagon, 0, 7);
-    screen.addBox(h[0], h[1], 16);
+  for (let i = 0; i < asteroids.count; i++) {
+    if (asteroids.records[i].active) drawAsteroid(screen, asteroids.records[i]);
   }
   drawShip(screen, ship);
 }
@@ -77,8 +83,9 @@ function update() {
   updates++;
   keyboard.read(input);
   ship.update(input);
+  updateAsteroids(asteroids);
   screen.resetCounts();
-  drawTestPattern();
+  draw();
   screen.swap();
   show();
   return screen.overBudget();
@@ -97,7 +104,7 @@ addEventListener('keydown', (event) => {
   if (event.repeat) return;
   if (event.code === 'KeyP') clock.togglePause();
   if (event.code === 'Period') clock.step();
-  if (event.code === 'KeyO') shownHexagons = shownHexagons === 0 ? hexagons.length : 0;
+  if (event.code === 'KeyO') toggleExtras();
 });
 
 addEventListener('keyup', (event) => keyboard.keyUp(event.code));
@@ -114,7 +121,7 @@ function frame(now) {
   const paused = clock.paused ? ' PAUSED' : '';
   const overrun = clock.overrun ? ' OVER BUDGET' : '';
   status.textContent = `update ${updates}, line pixels ${screen.linePixels}/${LINE_PIXEL_LIMIT}, `
-    + `bytes cleared ${screen.bytesCleared}, objects ${shownHexagons + 1}, keys ${heldKeys() || '-'}${paused}${overrun}`;
+    + `bytes cleared ${screen.bytesCleared}, objects ${asteroids.activeCount() + 1}, keys ${heldKeys() || '-'}${paused}${overrun}`;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

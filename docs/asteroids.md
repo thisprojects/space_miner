@@ -45,3 +45,19 @@ generated files. Keep the first and last points, and stay within 16 pixels of th
 - `updateAsteroids(pool)` moves and turns every active one.
 
 Moving and wrapping is shared with the ship (`js/game/motion.js`).
+
+## Drawing
+
+`drawAsteroid` (`js/platform/render.js`) draws the jagged edge of each quarter present. A
+straight cut edge runs from the centre wherever the neighbouring quarter is missing, so
+joined quarters show no line between them. One erase box of radius `ASTEROID_RADIUS` covers
+the asteroid.
+
+| Quarters | Line pixels (about) |
+|---|---|
+| 4 | 106 |
+| 3 | 110 |
+| 2 adjacent | 83 |
+| 1 | 56 |
+
+Two diagonally opposite quarters draw correctly, though damage will split them apart.

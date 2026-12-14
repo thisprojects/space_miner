@@ -19,6 +19,8 @@ SHIP_RADIUS         EQU 10
 ; Fewest updates between an asteroid's rotation steps.
 ASTEROID_SPIN_MIN   EQU 4
 
+ASTEROID_RADIUS     EQU 16      ; matches the shape tables
+
 ; Pool sizes
 MAX_ASTEROIDS       EQU 8
 MAX_ROCKETS         EQU 4

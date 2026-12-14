@@ -61,9 +61,9 @@ The line below the screen shows, for the last update:
 |---|---|
 | line pixels | Pixels drawn by `drawLine`, against `LINE_PIXEL_LIMIT` (600). Points and text are not counted |
 | bytes cleared | Screen bytes cleared by `erase()` |
-| objects | Objects in play (for now, the ship and any test hexagons) |
+| objects | Objects in play: the ship and asteroids |
 
 More than 600 line pixels shows `OVER BUDGET` and slows the loop to one update in 60 ms.
 The limit is an estimate until the Z80 routines are timed. Bytes cleared has no limit yet.
 
-While the test scenery exists, O adds seven hexagons to go over the limit, or removes them.
+Until waves are built, O adds four more asteroids to go over the limit, or removes them.

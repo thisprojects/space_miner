@@ -1,6 +1,6 @@
 # Asteroid drawing
 
-Status: draft
+Status: done
 Depends on: display (line drawing, erasing, pixel count), shapes, movement
 Estimated size: 250 lines
 
@@ -27,10 +27,10 @@ A damaged asteroid with three sections costs a little more than a whole one. Fou
 come to about 440 pixels, or about 485 with the ship.
 
 ## Acceptance criteria
-- [ ] A full asteroid has no internal lines.
-- [ ] Every exposed cut edge is drawn, for all section masks.
-- [ ] An asteroid crossing a screen edge appears on both sides.
-- [ ] Pixels are included in the live count.
+- [x] A full asteroid has no internal lines.
+- [x] Every exposed cut edge is drawn, for all section masks.
+- [x] An asteroid crossing a screen edge appears on both sides.
+- [x] Pixels are included in the live count.
 
 ## Tests
 Compare framebuffer output with expected lines for each mask; wrapping cases.

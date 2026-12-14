@@ -18,6 +18,8 @@ export const SHIP_RADIUS = 10; // the ship is drawn within this many pixels of i
 // Fewest updates between an asteroid's rotation steps. Up to 3 more are added at random.
 export const ASTEROID_SPIN_MIN = 4;
 
+export const ASTEROID_RADIUS = 16; // as SHIP_RADIUS; matches the shape tables
+
 // Pool sizes
 export const MAX_ASTEROIDS = 8;
 export const MAX_ROCKETS = 4;
