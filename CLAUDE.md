@@ -117,7 +117,7 @@ js/
     constants.js  structs.js  pool.js  tables.js  random.js
     ship.js  module.js  asteroid.js  rocket.js  laser.js  ore.js  collision.js  game.js
   platform/          machine-specific: the only code that touches the browser
-    screen.js  line.js  text.js  input.js  clock.js  seed.js  sound.js
+    screen.js  line.js  text.js  input.js  clock.js  seed.js  pixels.js  sound.js
 z80/
   main.asm
   game/              same module names as js/game

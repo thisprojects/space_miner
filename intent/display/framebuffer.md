@@ -1,6 +1,6 @@
 # Framebuffer and screen buffers
 
-Status: draft
+Status: done
 Depends on: foundation (project setup, game loop)
 Estimated size: 250 lines
 
@@ -18,9 +18,9 @@ Colour is one attribute byte per 8x8 cell. The browser stores pixels in simple r
 the Spectrum's interleaved row order stays inside the Z80 platform code.
 
 ## Acceptance criteria
-- [ ] Only finished buffers are shown.
-- [ ] A point can be plotted anywhere in the playfield.
-- [ ] Colour appears only in the panel.
+- [x] Only finished buffers are shown.
+- [x] A point can be plotted anywhere in the playfield.
+- [x] Colour appears only in the panel.
 
 ## Tests
 Bit positions, buffer swapping, limits of the screen.

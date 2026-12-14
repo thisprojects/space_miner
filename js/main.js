@@ -3,6 +3,8 @@ import { SCREEN_WIDTH, SCREEN_HEIGHT } from './game/constants.js';
 import { Random } from './game/random.js';
 import { seedFromQuery } from './platform/seed.js';
 import { Clock } from './platform/clock.js';
+import { Screen, attribute, BLACK, RED, GREEN, CYAN, YELLOW } from './platform/screen.js';
+import { toRGBA } from './platform/pixels.js';
 
 const canvas = document.getElementById('screen');
 canvas.width = SCREEN_WIDTH;
@@ -14,11 +16,35 @@ const random = new Random();
 random.seed(seed);
 document.getElementById('seed').textContent = `seed ${seed}`;
 
+const screen = new Screen();
+const context = canvas.getContext('2d');
+const image = context.createImageData(SCREEN_WIDTH, SCREEN_HEIGHT);
+
+function show() {
+  toRGBA(screen.shown, image.data);
+  context.putImageData(image, 0, 0);
+}
+
+// Temporary test pattern until there is something to draw: random stars in the playfield
+// and four colours in the panel. It is drawn into both buffers.
+const stars = Array.from({ length: 40 }, () => [random.next16() & 0xff, random.next16() & 0x7f]);
+for (let buffer = 0; buffer < 2; buffer++) {
+  for (const [x, y] of stars) screen.plot(x, y);
+  [RED, GREEN, CYAN, YELLOW].forEach((colour, row) => {
+    for (let column = 0; column < 32; column++) {
+      screen.setPanelColour(column, row, attribute(BLACK, colour));
+    }
+  });
+  screen.swap();
+}
+
 let updates = 0;
 
 // One game update. Returns true if it went over budget; nothing is counted yet.
 function update() {
   updates++;
+  screen.swap();
+  show();
   return false;
 }
 
