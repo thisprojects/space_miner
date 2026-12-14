@@ -81,3 +81,20 @@ angles increase clockwise, so a direction is:
 dx =  SIN_TABLE[angle]
 dy = -SIN_TABLE[(angle + 8) & 31]
 ```
+
+## Game loop
+
+The game updates 25 times a second (`js/platform/clock.js`), whatever the display's refresh
+rate, and runs at most one update per refresh. After a slow or hidden tab it carries on
+from the present and does not catch up.
+
+An update that reports going over budget lasts 60 ms and not 40 ms, as a missed frame would
+on the Spectrum. This rule is based on estimates, not measured timing. Nothing reports an
+overrun until pixel counting is built (`intent/display/budget-counts.md`).
+
+| Key | Action |
+|---|---|
+| P | Pause or resume |
+| Full stop | While paused, run one update |
+
+The line below the screen shows the update number, `PAUSED` and `OVER BUDGET`.

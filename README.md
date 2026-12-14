@@ -11,7 +11,8 @@ The prototype needs only Python 3 (to serve the page) and Node.js (to test).
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000>. For now the page shows an empty black screen.
+Then open <http://localhost:8000>. For now the page shows an empty black screen with an update counter. P pauses, and full stop
+steps one update.
 
 ## Test
 

@@ -1,6 +1,6 @@
 # Game loop, overruns and stepping
 
-Status: draft
+Status: done
 Depends on: project-setup
 Estimated size: 250 lines
 
@@ -17,10 +17,10 @@ prototype must do it: an update over the pixel limit lasts three frames (60 ms) 
 two. This is a proposal based on estimates, not measured timing.
 
 ## Acceptance criteria
-- [ ] Updates run at 25 Hz whatever the display refresh rate.
-- [ ] No catching up after a slow or hidden tab.
-- [ ] An overrun is visible on screen and delays the next update.
-- [ ] While paused, one key advances exactly one update.
+- [x] Updates run at 25 Hz whatever the display refresh rate.
+- [x] No catching up after a slow or hidden tab.
+- [x] An overrun is visible on screen and delays the next update.
+- [x] While paused, one key advances exactly one update.
 
 ## Tests
 Timing logic driven by a fake clock.
