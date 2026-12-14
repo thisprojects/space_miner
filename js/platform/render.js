@@ -1,6 +1,9 @@
 // Draws game objects. Game code holds the state; only this side knows about the screen.
 import { SHIP_RADIUS, ASTEROID_RADIUS, ANGLE_STEPS } from '../game/constants.js';
-import { SHIP_SHAPE, SHIP_SHAPE_VERTICES, ASTEROID_SHAPE, ASTEROID_VERTICES } from '../game/tables.js';
+import {
+  SHIP_SHAPE, SHIP_SHAPE_VERTICES, ASTEROID_SHAPE, ASTEROID_VERTICES,
+  BLAST_RING, BLAST_RING_DOTS,
+} from '../game/tables.js';
 import { drawLine, drawShape } from './line.js';
 
 export function drawShip(screen, ship) {
@@ -35,4 +38,20 @@ export function drawAsteroid(screen, asteroid) {
 // From the centre to one vertex of the asteroid table.
 function drawCut(screen, x, y, vertex) {
   drawLine(screen, x, y, x + ASTEROID_SHAPE[vertex << 1], y + ASTEROID_SHAPE[(vertex << 1) + 1]);
+}
+
+// The mark as a cross, longer while the laser is on, with the blast radius dotted around it.
+export function drawTarget(screen, laser) {
+  if (!laser.marked) return;
+  const { x, y } = laser;
+  const arm = laser.on ? 3 : 2;
+  for (let step = 1; step <= arm; step++) {
+    screen.plotDot(x - step, y);
+    screen.plotDot(x + step, y);
+    screen.plotDot(x, y - step);
+    screen.plotDot(x, y + step);
+  }
+  for (let i = 0; i < BLAST_RING_DOTS << 1; i += 2) {
+    screen.plotDot(x + BLAST_RING[i], y + BLAST_RING[i + 1]);
+  }
 }

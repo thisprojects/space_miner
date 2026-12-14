@@ -27,6 +27,8 @@ checked, so a fast rocket cannot pass through a quarter.
 - [ ] The rocket follows a straight line and needs no steering.
 - [ ] It explodes at the first thing it strikes, at the mark, or at the end of its range.
 - [ ] Striking ore destroys that piece.
+- [ ] No rocket can be fired without a mark.
+- [ ] A rocket can be fired at a placed mark while thrusting.
 - [ ] Moving the ship after launch does not change the path.
 
 ## Tests

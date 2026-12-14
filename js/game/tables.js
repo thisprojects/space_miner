@@ -154,3 +154,12 @@ export const ASTEROID_SHAPE = new Int8Array([
   -2, -14, 13, -9, -6, -15, 1, -14,
   15, -6, -3, -16, 3, -14, 16, -3,
 ]);
+
+// dots marking the blast radius, as x, y pairs around the centre
+export const BLAST_RING_DOTS = 16;
+export const BLAST_RING = new Int8Array([
+  0, -12, 5, -11, 8, -8, 11, -5,
+  12, 0, 11, 5, 8, 8, 5, 11,
+  0, 12, -5, 11, -8, 8, -11, 5,
+  -12, 0, -11, -5, -8, -8, -5, -11,
+]);

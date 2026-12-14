@@ -1,6 +1,6 @@
 # Targeting laser
 
-Status: draft
+Status: done
 Depends on: ship, display
 Estimated size: 250 lines
 
@@ -19,16 +19,15 @@ The laser only works while the engine is off. The ship may still be drifting. Wh
 laser is on, W moves the cursor and does not fire the engine; L switches the laser off.
 
 ## Target hardware
-A small crosshair, with the selected rocket's blast radius shown as 16 dots from a precalculated table
+A small crosshair, with the selected rocket's blast radius shown as 16 dots from a precalculated table.
+All are dots erased by remembering their bytes, not with boxes
 (proposal: a solid circle of radius 24 would be about 135 line pixels).
 
 ## Acceptance criteria
-- [ ] The engine cannot fire while the laser is on.
-- [ ] The laser works while drifting, including on reserve with no fuel.
-- [ ] No rocket can be fired without a mark.
-- [ ] The mark stays where it was placed, including while thrusting.
-- [ ] A rocket can be fired at a placed mark while thrusting.
-- [ ] The blast radius is visible before firing.
+- [x] The engine cannot fire while the laser is on.
+- [x] The laser works while drifting, including on reserve with no fuel.
+- [x] The mark stays where it was placed, including while thrusting.
+- [x] The blast radius is visible before firing.
 
 ## Tests
 Placement, wrapping at edges, firing without a mark.
@@ -41,6 +40,3 @@ Keyboard first, with few enough actions to map to a Kempston joystick later. L s
 the laser on, and W, A, S and D then move the cursor. Space fires.
 
 A mark already placed is kept when the ship thrusts, and the player can fire while flying.
-
-## Open questions
-- Whether the mark stays after firing. Proposal: yes, until the player moves it.

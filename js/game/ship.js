@@ -60,15 +60,18 @@ export class Ship extends Struct {
     return (this.u8(SHIP_FLAGS) & FLAG_THRUSTING) !== 0;
   }
 
-  update(input) {
+  // `locked` is true while the laser is on: the keys belong to its cursor, so the ship can
+  // neither turn nor thrust, and only drifts.
+  update(input, locked = false) {
+    const holding = (action) => !locked && input.isHeld(action);
     let angle = this.angle;
-    if (input.isHeld(ACTION_LEFT)) angle = (angle - 1) & ANGLE_MASK;
-    if (input.isHeld(ACTION_RIGHT)) angle = (angle + 1) & ANGLE_MASK;
+    if (holding(ACTION_LEFT)) angle = (angle - 1) & ANGLE_MASK;
+    if (holding(ACTION_RIGHT)) angle = (angle + 1) & ANGLE_MASK;
     this.set8(SHIP_ANGLE, angle);
 
     let dx = this.s16(SHIP_DX);
     let dy = this.s16(SHIP_DY);
-    if (input.isHeld(ACTION_UP)) {
+    if (holding(ACTION_UP)) {
       // Angle 0 points up and angles increase clockwise.
       dx += shiftDown(SIN_TABLE[angle], SHIP_THRUST_SHIFT);
       dy -= shiftDown(SIN_TABLE[(angle + QUARTER_TURN) & ANGLE_MASK], SHIP_THRUST_SHIFT);

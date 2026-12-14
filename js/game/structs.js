@@ -34,6 +34,14 @@ export const SHIP_ANGLE = 9; // 0-31
 export const SHIP_SIZE = 16;
 export const FLAG_THRUSTING = 0x02;
 
+// The targeting laser
+export const LASER_FLAGS = 0;
+export const LASER_X = 1; // the mark, in whole pixels
+export const LASER_Y = 2;
+export const LASER_SIZE = 4;
+export const FLAG_LASER_ON = 0x01;
+export const FLAG_LASER_MARKED = 0x02; // a mark has been placed
+
 export class Struct {
   constructor(bytes, base) {
     this.bytes = bytes;

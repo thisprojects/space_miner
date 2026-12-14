@@ -21,6 +21,11 @@ ASTEROID_SPIN_MIN   EQU 4
 
 ASTEROID_RADIUS     EQU 16      ; matches the shape tables
 
+; Targeting laser
+BLAST_RADIUS        EQU 12      ; of the basic rocket
+LASER_SPEED         EQU 3       ; pixels the cursor moves in each update
+LASER_START_SHIFT   EQU 1
+
 ; Pool sizes
 MAX_ASTEROIDS       EQU 8
 MAX_ROCKETS         EQU 4

@@ -67,3 +67,9 @@ More than 500 line pixels shows `OVER BUDGET` and slows the loop to one update i
 The limit comes from timing the Z80 routines (`docs/spectrum.md`). Bytes cleared has no limit yet.
 
 Until waves are built, O adds four more asteroids to go over the limit, or removes them.
+
+## Dots
+
+`plotDot(x, y)` draws a point that the next `erase()` removes by clearing the byte it is in,
+with no box. Each buffer holds up to 96. Use it for scattered dots such as the target and
+explosion rings. The Z80 version is still to be written.

@@ -10,7 +10,8 @@ import { toRGBA } from './platform/pixels.js';
 import { Keyboard, KEY_ACTIONS } from './platform/input.js';
 import { Input } from './game/input.js';
 import { Ship } from './game/ship.js';
-import { drawShip, drawAsteroid } from './platform/render.js';
+import { drawShip, drawAsteroid, drawTarget } from './platform/render.js';
+import { Laser } from './game/laser.js';
 import { createAsteroids, spawnAsteroid, updateAsteroids } from './game/asteroid.js';
 
 const canvas = document.getElementById('screen');
@@ -45,6 +46,7 @@ for (let buffer = 0; buffer < 2; buffer++) {
 
 const ship = new Ship();
 ship.reset();
+const laser = new Laser();
 
 // Temporary until waves are built: three asteroids (the largest wave) at the start, away from
 // the ship. O adds five more, which goes over budget, and O again removes them.
@@ -72,6 +74,7 @@ function draw() {
     if (asteroids.records[i].active) drawAsteroid(screen, asteroids.records[i]);
   }
   drawShip(screen, ship);
+  drawTarget(screen, laser);
 }
 
 const keyboard = new Keyboard();
@@ -82,7 +85,8 @@ let updates = 0;
 function update() {
   updates++;
   keyboard.read(input);
-  ship.update(input);
+  laser.update(input, ship);
+  ship.update(input, laser.on);
   updateAsteroids(asteroids);
   screen.resetCounts();
   draw();
@@ -119,9 +123,10 @@ const heldKeys = () => Object.entries(KEY_ACTIONS)
 function frame(now) {
   clock.tick(now);
   const paused = clock.paused ? ' PAUSED' : '';
+  const aiming = laser.on ? ' LASER' : '';
   const overrun = clock.overrun ? ' OVER BUDGET' : '';
   status.textContent = `update ${updates}, line pixels ${screen.linePixels}/${LINE_PIXEL_LIMIT}, `
-    + `bytes cleared ${screen.bytesCleared}, objects ${asteroids.activeCount() + 1}, keys ${heldKeys() || '-'}${paused}${overrun}`;
+    + `bytes cleared ${screen.bytesCleared}, objects ${asteroids.activeCount() + 1}, keys ${heldKeys() || '-'}${aiming}${paused}${overrun}`;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

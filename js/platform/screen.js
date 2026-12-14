@@ -25,11 +25,17 @@ export const attribute = (ink, paper = BLACK) => ink | (paper << 3);
 export const MAX_BOXES = 48;
 const BOX_SIZE = 4;
 
+// Single dots are erased by remembering the byte each one was put in, which costs much less
+// than a box each. Enough for the target and four explosion rings.
+export const MAX_DOTS = 96;
+
 const createBuffer = () => ({
   bitmap: new Uint8Array(BITMAP_SIZE),
   attributes: new Uint8Array(ROW_BYTES * ATTR_ROWS).fill(attribute(WHITE)),
   boxes: new Uint8Array(MAX_BOXES * BOX_SIZE), // what to clear before the next draw
   boxCount: 0,
+  dots: new Uint16Array(MAX_DOTS), // bitmap offsets to clear before the next draw
+  dotCount: 0,
   overflowed: false,
 });
 
@@ -62,6 +68,21 @@ export class Screen {
     if (y < 0 || y >= PLAYFIELD_HEIGHT) return;
     const column = x & 0xff;
     this.drawing.bitmap[(y << 5) | (column >> 3)] |= 0x80 >> (column & 7);
+  }
+
+  // Draw a dot that the next erase removes, without a box. x wraps as a byte, and y may be
+  // up to one playfield height outside the playfield.
+  plotDot(x, y) {
+    let row = y;
+    if (row < 0) row += PLAYFIELD_HEIGHT;
+    if (row >= PLAYFIELD_HEIGHT) row -= PLAYFIELD_HEIGHT;
+    this.plot(x, row);
+    const buffer = this.drawing;
+    if (buffer.dotCount === MAX_DOTS) {
+      buffer.overflowed = true;
+      return;
+    }
+    buffer.dots[buffer.dotCount++] = (row << 5) | ((x & 0xff) >> 3);
   }
 
   // column 0-31, row 0-3 within the panel. The playfield cannot be coloured.
@@ -101,7 +122,10 @@ export class Screen {
       this.bytesCleared += PLAYFIELD_HEIGHT << 5;
     } else {
       for (let i = 0; i < buffer.boxCount; i++) this.bytesCleared += clearBox(buffer, i << 2);
+      for (let i = 0; i < buffer.dotCount; i++) buffer.bitmap[buffer.dots[i]] = 0;
+      this.bytesCleared += buffer.dotCount;
     }
+    buffer.dotCount = 0;
     buffer.boxCount = 0;
     buffer.overflowed = false;
   }

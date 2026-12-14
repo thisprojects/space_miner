@@ -151,3 +151,11 @@ ASTEROID_SHAPE:
         DEFB -11, -11, -5, -13, 11, -11, -9, -13
         DEFB -2, -14, 13, -9, -6, -15, 1, -14
         DEFB 15, -6, -3, -16, 3, -14, 16, -3
+
+; dots marking the blast radius, as x, y pairs around the centre
+BLAST_RING_DOTS EQU 16
+BLAST_RING:
+        DEFB 0, -12, 5, -11, 8, -8, 11, -5
+        DEFB 12, 0, 11, 5, 8, 8, 5, 11
+        DEFB 0, 12, -5, 11, -8, 8, -11, 5
+        DEFB -12, 0, -11, -5, -8, -8, -5, -11

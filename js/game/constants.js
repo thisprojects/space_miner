@@ -20,6 +20,11 @@ export const ASTEROID_SPIN_MIN = 4;
 
 export const ASTEROID_RADIUS = 16; // as SHIP_RADIUS; matches the shape tables
 
+// Targeting laser
+export const BLAST_RADIUS = 12; // of the basic rocket, marked around the target
+export const LASER_SPEED = 3; // pixels the cursor moves in each update
+export const LASER_START_SHIFT = 1; // a new cursor starts sine value >> this ahead of the ship
+
 // Pool sizes
 export const MAX_ASTEROIDS = 8;
 export const MAX_ROCKETS = 4;
