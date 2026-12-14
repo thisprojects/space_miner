@@ -23,6 +23,8 @@ A small crosshair, with the selected rocket's blast radius shown as 16 dots from
 All are dots erased by remembering their bytes, not with boxes
 (proposal: a solid circle of radius 24 would be about 135 line pixels).
 
+Both are shown only while the laser is on. With it off the mark is kept, unseen.
+
 ## Acceptance criteria
 - [x] The engine cannot fire while the laser is on.
 - [x] The laser works while drifting, including on reserve with no fuel.

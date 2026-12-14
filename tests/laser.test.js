@@ -107,3 +107,16 @@ test('one dot too many clears the whole playfield', () => {
   screen.erase();
   assert.ok(blank(screen));
 });
+
+test('the target shows only while the laser is on, and the mark is kept', () => {
+  const { ship, laser } = setUp();
+  laser.update(L, ship);
+  laser.update(L, ship); // off
+  const screen = new Screen();
+  drawTarget(screen, laser);
+  assert.ok(blank(screen));
+  assert.ok(laser.marked);
+  laser.update(L, ship); // on again
+  drawTarget(screen, laser);
+  assert.ok(!blank(screen));
+});

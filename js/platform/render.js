@@ -44,12 +44,14 @@ function drawCut(screen, x, y, vertex) {
   drawLine(screen, x, y, x + ASTEROID_SHAPE[vertex << 1], y + ASTEROID_SHAPE[(vertex << 1) + 1]);
 }
 
-// The mark as a cross, longer while the laser is on, with the blast radius dotted around it.
+const TARGET_ARM = 3; // pixels of each arm of the cross
+
+// While the laser is on: the mark as a cross, with the blast radius dotted around it. With
+// it off nothing shows, though the mark is kept and can still be fired at.
 export function drawTarget(screen, laser) {
-  if (!laser.marked) return;
+  if (!laser.on) return;
   const { x, y } = laser;
-  const arm = laser.on ? 3 : 2;
-  for (let step = 1; step <= arm; step++) {
+  for (let step = 1; step <= TARGET_ARM; step++) {
     screen.plotDot(x - step, y);
     screen.plotDot(x + step, y);
     screen.plotDot(x, y - step);
