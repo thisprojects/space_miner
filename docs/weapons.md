@@ -47,7 +47,7 @@ every asteroid, including across edges.
 - A rocket that strikes a quarter always breaks it, and a neighbour too if it lands near
   where they join.
 
-The ship is not damaged yet (`intent/ship/damage.md`).
+A ship inside the blast is damaged (`docs/ship.md`).
 
 ## Explosion ring
 

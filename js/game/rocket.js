@@ -104,7 +104,7 @@ export const createRockets = () => new Pool(Rocket, MAX_ROCKETS, ROCKET_SIZE);
 
 // Fires from the ship at the laser's mark. Returns null without a mark or a free rocket.
 export function launchRocket(rockets, ship, laser) {
-  if (!laser.marked) return null;
+  if (!ship.active || !laser.marked) return null;
   const rocket = rockets.allocate();
   if (rocket !== null) rocket.aim(ship.x, ship.y, laser.x, laser.y);
   return rocket;

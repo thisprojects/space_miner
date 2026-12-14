@@ -50,6 +50,12 @@ FUEL_MAX            EQU 1280    ; BAR_STEPS << FUEL_BAR_SHIFT
 FUEL_BAR_SHIFT      EQU 4
 FUEL_THRUST_USE     EQU 1       ; in each update of thrust
 
+; Hull damage
+HULL_MAX            EQU 80      ; the same as BAR_STEPS
+COLLISION_DAMAGE    EQU 20
+BLAST_DAMAGE        EQU 27
+SAFE_UPDATES        EQU 25      ; after a collision
+
 ; Pool sizes
 MAX_ASTEROIDS       EQU 8
 MAX_ROCKETS         EQU 4

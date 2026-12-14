@@ -68,3 +68,21 @@ The outline is `SHIP_SHAPE`, a generated table of 5 vertices at each of the 32 a
 Only thrust uses fuel. At zero the ship is on its reserve: the engine does nothing, but it
 goes on drifting and can turn, target and fire. Refuelling comes with the mothership
 (`intent/game-flow/`).
+
+## Hull
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `HULL_MAX` | 80 | A full hull, one step to a pixel of the panel bar |
+| `COLLISION_DAMAGE` | 20 | Flying into an asteroid: the fourth destroys the ship |
+| `BLAST_DAMAGE` | 27 | Being inside a rocket blast: the third destroys it |
+| `SAFE_UPDATES` | 25 | One second after a collision in which there can be no other |
+
+- A collision is the ship's centre, nose or a tail corner inside a quarter. That quarter
+  breaks off and drops no ore. The ship's movement is not changed.
+- A blast damages the ship if its centre is within `BLAST_RADIUS` of where the rocket went
+  off. Each rocket counts once, even during the safe time.
+- At zero the ship is destroyed: it is no longer drawn and cannot move, aim, fire or collect,
+  and the carried ore is lost. Game over is `intent/game-flow/game-over.md`.
+
+The code is in `js/game/damage.js`.

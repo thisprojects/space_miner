@@ -1,12 +1,13 @@
 // The player's ship: turning, thrust, drag, speed limit and wrapping.
 import {
   Struct, FLAG_ACTIVE, FLAG_THRUSTING,
-  SHIP_FLAGS, SHIP_X, SHIP_Y, SHIP_DX, SHIP_DY, SHIP_ANGLE, SHIP_FUEL, SHIP_SIZE,
+  SHIP_FLAGS, SHIP_X, SHIP_Y, SHIP_DX, SHIP_DY, SHIP_ANGLE, SHIP_FUEL, SHIP_HULL,
+  SHIP_SAFE, SHIP_SIZE,
 } from './structs.js';
 import {
   SCREEN_WIDTH, PLAYFIELD_HEIGHT, ANGLE_STEPS,
   SHIP_MAX_SPEED, SHIP_THRUST_SHIFT, SHIP_DRAG_SHIFT, FUEL_MAX, FUEL_BAR_SHIFT,
-  FUEL_THRUST_USE,
+  FUEL_THRUST_USE, HULL_MAX,
 } from './constants.js';
 import { ACTION_UP, ACTION_LEFT, ACTION_RIGHT } from './input.js';
 import { SIN_TABLE } from './tables.js';
@@ -41,6 +42,18 @@ export class Ship extends Struct {
     this.set16(SHIP_X, (SCREEN_WIDTH >> 1) << 8);
     this.set16(SHIP_Y, (PLAYFIELD_HEIGHT >> 1) << 8);
     this.set16(SHIP_FUEL, FUEL_MAX);
+    this.set8(SHIP_HULL, HULL_MAX);
+  }
+
+  get hull() {
+    return this.u8(SHIP_HULL);
+  }
+
+  // Takes hull away. With none left the ship is destroyed: no longer active.
+  damage(amount) {
+    const left = this.hull - amount;
+    this.set8(SHIP_HULL, left > 0 ? left : 0);
+    if (left <= 0) this.set8(SHIP_FLAGS, 0);
   }
 
   get x() {
@@ -76,6 +89,9 @@ export class Ship extends Struct {
   // `locked` is true while the laser is on: the keys belong to its cursor, so the ship can
   // neither turn nor thrust, and only drifts.
   update(input, locked = false) {
+    if (!this.active) return;
+    const safe = this.u8(SHIP_SAFE);
+    if (safe !== 0) this.set8(SHIP_SAFE, safe - 1);
     const holding = (action) => !locked && input.isHeld(action);
     let angle = this.angle;
     if (holding(ACTION_LEFT)) angle = (angle - 1) & ANGLE_MASK;

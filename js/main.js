@@ -18,8 +18,11 @@ import {
 } from './game/rocket.js';
 import { Panel } from './platform/panel.js';
 import { Stats } from './game/stats.js';
-import { STATS_FUEL } from './game/structs.js';
-import { createExplosions, updateExplosions, startExplosions } from './game/explosion.js';
+import { STATS_FUEL, STATS_HULL } from './game/structs.js';
+import {
+  createExplosions, updateExplosions, startExplosions, explodeAt,
+} from './game/explosion.js';
+import { collideShip, blastShip } from './game/damage.js';
 import { Laser } from './game/laser.js';
 import { createOre, updateOre, collectOre, Cargo } from './game/ore.js';
 import { createAsteroids, spawnAsteroid, updateAsteroids } from './game/asteroid.js';
@@ -87,11 +90,11 @@ function draw() {
   for (let i = 0; i < ore.count; i++) {
     if (ore.records[i].active) drawOre(screen, ore.records[i]);
   }
-  drawShip(screen, ship);
+  if (ship.active) drawShip(screen, ship);
   for (let i = 0; i < rockets.count; i++) {
     if (rockets.records[i].active) drawRocket(screen, rockets.records[i]);
   }
-  drawTarget(screen, laser);
+  if (ship.active) drawTarget(screen, laser);
   for (let i = 0; i < explosions.count; i++) {
     if (explosions.records[i].active) drawExplosion(screen, explosions.records[i]);
   }
@@ -105,19 +108,24 @@ let updates = 0;
 function update() {
   updates++;
   keyboard.read(input);
+  const alive = ship.active;
   laser.update(input, ship);
   ship.update(input, laser.on);
   updateAsteroids(asteroids);
+  collideShip(ship, asteroids, cargo);
   if (input.wasPressed(ACTION_FIRE)) launchRocket(rockets, ship, laser);
   updateExplosions(explosions);
   updateOre(ore);
   collectOre(ore, ship, cargo);
   updateRockets(rockets, asteroids, ore);
   blastRockets(rockets, asteroids, ore, random);
+  blastShip(ship, rockets, cargo);
   startExplosions(explosions, rockets);
+  if (alive && !ship.active) explodeAt(explosions, ship.x, ship.y);
   screen.resetCounts();
   draw();
   stats.set8(STATS_FUEL, ship.fuelBar);
+  stats.set8(STATS_HULL, ship.hull);
   panel.update(screen, stats, cargo);
   screen.swap();
   show();
@@ -155,7 +163,7 @@ function frame(now) {
   const aiming = laser.on ? ' LASER' : '';
   const overrun = clock.overrun ? ' OVER BUDGET' : '';
   status.textContent = `update ${updates}, line pixels ${screen.linePixels}/${LINE_PIXEL_LIMIT}, `
-    + `bytes cleared ${screen.bytesCleared}, objects ${asteroids.activeCount() + rockets.activeCount() + ore.activeCount() + 1}, keys ${heldKeys() || '-'}${aiming}${paused}${overrun}`;
+    + `bytes cleared ${screen.bytesCleared}, objects ${asteroids.activeCount() + rockets.activeCount() + ore.activeCount() + (ship.active ? 1 : 0)}, keys ${heldKeys() || '-'}${aiming}${paused}${overrun}`;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

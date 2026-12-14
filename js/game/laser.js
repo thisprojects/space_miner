@@ -43,6 +43,7 @@ export class Laser extends Struct {
   }
 
   update(input, ship) {
+    if (!ship.active) return;
     if (input.wasPressed(ACTION_LASER)) this.toggle(ship);
     if (!this.on) return;
     let { x, y } = this;

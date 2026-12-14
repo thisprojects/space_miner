@@ -1,6 +1,6 @@
 # Hull damage
 
-Status: draft
+Status: done
 Depends on: ship (movement), asteroids, display (status panel)
 Estimated size: 250 lines
 
@@ -19,10 +19,10 @@ not a way to mine. Losing the ship ends the game.
 One byte of hull. At most 8 box checks per update.
 
 ## Acceptance criteria
-- [ ] One collision damages the ship once, not on every update it overlaps.
-- [ ] A collision breaks off the quarter and releases no ore.
-- [ ] A ship inside a rocket blast is damaged once.
-- [ ] At zero hull the ship is destroyed and carried ore is lost (`Cargo.clear`).
+- [x] One collision damages the ship once, not on every update it overlaps.
+- [x] A collision breaks off the quarter and releases no ore.
+- [x] A ship inside a rocket blast is damaged once.
+- [x] At zero hull the ship is destroyed and carried ore is lost (`Cargo.clear`).
 
 ## Tests
 Each damage source, repeated overlap, destruction.
@@ -30,5 +30,5 @@ Each damage source, repeated overlap, destruction.
 ## Documentation
 Damage amounts, in `docs/ship.md`.
 
-## Open questions
-Damage amounts, and whether a collision changes how the ship moves.
+## Decisions
+A full hull takes 4 collisions or 3 blasts. A collision does not change how the ship moves.

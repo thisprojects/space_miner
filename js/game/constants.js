@@ -49,6 +49,12 @@ export const FUEL_MAX = 1280;
 export const FUEL_BAR_SHIFT = 4;
 export const FUEL_THRUST_USE = 1; // in each update of thrust: a full tank gives 51 seconds
 
+// Hull damage
+export const HULL_MAX = 80; // the same as BAR_STEPS, so the panel bar shows it directly
+export const COLLISION_DAMAGE = 20; // four collisions destroy a full hull
+export const BLAST_DAMAGE = 27; // three blasts
+export const SAFE_UPDATES = 25; // after a collision, no other for this long
+
 // Pool sizes
 export const MAX_ASTEROIDS = 8;
 export const MAX_ROCKETS = 4;

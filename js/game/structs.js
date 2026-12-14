@@ -32,6 +32,8 @@ export const SHIP_DX = 5; // signed 8.8
 export const SHIP_DY = 7; // signed 8.8
 export const SHIP_ANGLE = 9; // 0-31
 export const SHIP_FUEL = 10; // 16 bits, 0 to FUEL_MAX
+export const SHIP_HULL = 12; // 0 to HULL_MAX. At 0 the ship is destroyed and inactive
+export const SHIP_SAFE = 13; // updates until it can collide again
 export const SHIP_SIZE = 16;
 export const FLAG_THRUSTING = 0x02;
 

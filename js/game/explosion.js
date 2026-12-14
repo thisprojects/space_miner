@@ -33,15 +33,20 @@ export function updateExplosions(explosions) {
   }
 }
 
+// A ring at x, y. With the pool full there is none.
+export function explodeAt(explosions, x, y) {
+  const explosion = explosions.allocate();
+  if (explosion === null) return;
+  explosion.set8(EXPLOSION_X, x);
+  explosion.set8(EXPLOSION_Y, y);
+}
+
 // Starts a ring for each rocket that has just gone off. Call it after updateExplosions and
 // updateRockets. With the pool full there is no ring, though the blast still happens.
 export function startExplosions(explosions, rockets) {
   for (let i = 0; i < rockets.count; i++) {
     const rocket = rockets.records[i];
     if (!rocket.active || !rocket.exploded) continue;
-    const explosion = explosions.allocate();
-    if (explosion === null) return;
-    explosion.set8(EXPLOSION_X, rocket.x);
-    explosion.set8(EXPLOSION_Y, rocket.y);
+    explodeAt(explosions, rocket.x, rocket.y);
   }
 }
