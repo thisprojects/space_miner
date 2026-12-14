@@ -1,5 +1,5 @@
 // Entry point: sets up the screen and runs the 25 Hz loop.
-import { SCREEN_WIDTH, SCREEN_HEIGHT } from './game/constants.js';
+import { SCREEN_WIDTH, SCREEN_HEIGHT, PLAYFIELD_HEIGHT } from './game/constants.js';
 import { Random } from './game/random.js';
 import { seedFromQuery } from './platform/seed.js';
 import { Clock } from './platform/clock.js';
@@ -26,14 +26,11 @@ function show() {
   context.putImageData(image, 0, 0);
 }
 
-// Temporary test pattern until there are game objects: random stars, two hexagons that
-// cross the screen edges, and four colours in the panel. It is drawn into both buffers.
+// Temporary test pattern until there are game objects: fixed stars, two drifting hexagons
+// and four colours in the panel.
 const hexagon = new Int8Array([16, 0, 8, 14, -8, 14, -16, 0, -8, -14, 8, -14, 16, 0]);
 const stars = Array.from({ length: 40 }, () => [random.next16() & 0xff, random.next16() & 0x7f]);
 for (let buffer = 0; buffer < 2; buffer++) {
-  for (const [x, y] of stars) screen.plot(x, y);
-  drawShape(screen, 0, 60, hexagon, 0, 7);
-  drawShape(screen, 160, 156, hexagon, 0, 7);
   [RED, GREEN, CYAN, YELLOW].forEach((colour, row) => {
     for (let column = 0; column < 32; column++) {
       screen.setPanelColour(column, row, attribute(BLACK, colour));
@@ -42,11 +39,28 @@ for (let buffer = 0; buffer < 2; buffer++) {
   screen.swap();
 }
 
+// x, y and the x, y speeds of each hexagon.
+const hexagons = [[0, 60, 2, 1], [160, 156, -1, -2]];
+
+function drawTestPattern() {
+  screen.erase();
+  for (const [x, y] of stars) screen.plot(x, y); // redrawn, as erasing may clear them
+  for (const h of hexagons) {
+    h[0] = (h[0] + h[2]) & 0xff;
+    h[1] += h[3];
+    if (h[1] < 0) h[1] += PLAYFIELD_HEIGHT;
+    if (h[1] >= PLAYFIELD_HEIGHT) h[1] -= PLAYFIELD_HEIGHT;
+    drawShape(screen, h[0], h[1], hexagon, 0, 7);
+    screen.addBox(h[0], h[1], 16);
+  }
+}
+
 let updates = 0;
 
 // One game update. Returns true if it went over budget; nothing is counted yet.
 function update() {
   updates++;
+  drawTestPattern();
   screen.swap();
   show();
   return false;

@@ -1,6 +1,6 @@
 # Erasing with bounding boxes
 
-Status: draft
+Status: done
 Depends on: framebuffer, lines
 Estimated size: 250 lines
 
@@ -21,9 +21,9 @@ pools and the 16 dots of the blast radius.
 All boxes are cleared before anything is drawn, so overlapping objects stay intact.
 
 ## Acceptance criteria
-- [ ] No trails are left in either buffer.
-- [ ] Wrapped objects are fully erased.
-- [ ] The list cannot overflow with all pools full.
+- [x] No trails are left in either buffer.
+- [x] Wrapped objects are fully erased.
+- [x] The list cannot overflow with all pools full.
 
 ## Tests
 Draw, move and erase over several buffer swaps; wrapping; a full list.

@@ -37,3 +37,18 @@ integer Bresenham with a separate loop for shallow and steep lines.
 
 `drawShape(screen, centreX, centreY, vertices, first, count)` joins vertices from a table of
 signed x, y pairs. To close a shape, repeat its first vertex at the end.
+
+## Erasing
+
+Each buffer keeps a list of up to 48 boxes. Every update:
+
+1. `erase()` clears the boxes recorded the last time this buffer was drawn.
+2. Draw every object, calling `addBox(centreX, centreY, radius)` once for each.
+3. `swap()`.
+
+Erase everything before drawing anything, so overlapping objects stay whole. Use one box per
+object, not one per line or per asteroid quarter. Boxes are widened to whole bytes and wrap
+at the playfield edges. Graphics that never move can be redrawn each time without a box.
+
+If more than 48 boxes are added, the next erase clears the whole playfield. That is slow,
+so it should never happen in play.

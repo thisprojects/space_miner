@@ -19,9 +19,16 @@ export const WHITE = 7;
 export const BRIGHT = 0x40;
 export const attribute = (ink, paper = BLACK) => ink | (paper << 3);
 
+// Erase list: each box is a byte column, a top row, a width in bytes and a height in rows.
+export const MAX_BOXES = 48;
+const BOX_SIZE = 4;
+
 const createBuffer = () => ({
   bitmap: new Uint8Array(BITMAP_SIZE),
   attributes: new Uint8Array(ROW_BYTES * ATTR_ROWS).fill(attribute(WHITE)),
+  boxes: new Uint8Array(MAX_BOXES * BOX_SIZE), // what to clear before the next draw
+  boxCount: 0,
+  overflowed: false,
 });
 
 export class Screen {
@@ -48,5 +55,54 @@ export class Screen {
   setPanelColour(column, row, value) {
     if (column < 0 || column >= ROW_BYTES || row < 0 || row >= ATTR_ROWS - PANEL_ROW) return;
     this.drawing.attributes[((PANEL_ROW + row) << 5) | column] = value;
+  }
+
+  // Note an object drawn into the drawing buffer: every pixel within `radius` (0-79) of its
+  // centre. The centre may be up to one screen outside the playfield.
+  addBox(centreX, centreY, radius) {
+    const buffer = this.drawing;
+    if (buffer.boxCount === MAX_BOXES) {
+      buffer.overflowed = true;
+      return;
+    }
+    const size = (radius << 1) + 1;
+    const left = (centreX - radius) & 0xff;
+    let top = centreY - radius;
+    if (top < 0) top += PLAYFIELD_HEIGHT;
+    if (top >= PLAYFIELD_HEIGHT) top -= PLAYFIELD_HEIGHT;
+
+    const at = buffer.boxCount << 2;
+    buffer.boxes[at] = left >> 3;
+    buffer.boxes[at + 1] = top;
+    buffer.boxes[at + 2] = (((left & 7) + size - 1) >> 3) + 1;
+    buffer.boxes[at + 3] = size;
+    buffer.boxCount++;
+  }
+
+  // Clear what was last drawn into the drawing buffer. Call before drawing anything.
+  erase() {
+    const buffer = this.drawing;
+    if (buffer.overflowed) {
+      // Too many boxes: clear the whole playfield and leave no trails.
+      buffer.bitmap.fill(0, 0, PLAYFIELD_HEIGHT << 5);
+    } else {
+      for (let i = 0; i < buffer.boxCount; i++) clearBox(buffer, i << 2);
+    }
+    buffer.boxCount = 0;
+    buffer.overflowed = false;
+  }
+}
+
+function clearBox(buffer, at) {
+  const column = buffer.boxes[at];
+  const width = buffer.boxes[at + 2];
+  const height = buffer.boxes[at + 3];
+  let y = buffer.boxes[at + 1];
+  for (let row = 0; row < height; row++) {
+    for (let i = 0; i < width; i++) {
+      buffer.bitmap[(y << 5) | ((column + i) & (ROW_BYTES - 1))] = 0;
+    }
+    y++;
+    if (y === PLAYFIELD_HEIGHT) y = 0;
   }
 }
