@@ -1,6 +1,6 @@
 # Flying the ship
 
-Status: in progress
+Status: done
 Depends on: foundation, input, display (shapes)
 Estimated size: 300 lines
 
@@ -16,11 +16,11 @@ Table lookups and 16-bit adds. The loop is read, update, erase, draw, swap.
 
 ## Acceptance criteria
 - [x] The routine leaves the same record bytes as JavaScript.
-- [ ] The ship can be flown in Fuse at 25 updates a second.
+- [x] The ship can be flown in Fuse at 25 updates a second.
 
 ## Tests
 Turning, thrust at all 32 angles, drag, speed limit, wrapping. The speed of the loop is
-tested; flying it by hand is still to do.
+tested; flown by hand in Fuse.
 
 ## Documentation
 `docs/spectrum.md`.

@@ -57,10 +57,7 @@ against JavaScript:
 | `game-flow/` | states, game over, level requirements, waves, mothership return, menu |
 | `port/foundation/` | all 3: record tests, pools and random numbers, maths |
 | `port/display/` | all 4: shapes, dots, text, panel |
-
-`port/ship/input.md` and `port/ship/movement.md` are in progress, waiting for a check by
-hand: fly the ship, and hold W, S, A, D, Space, L, R and M to see that each shows its letter
-(Space shows `+`).
+| `port/ship/` | input, movement |
 
 `spectrum/screen.md` is in progress: it needs an eye check for tearing or flicker
 (`open -a Fuse build/space_miner.tap`).

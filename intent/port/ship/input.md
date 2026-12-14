@@ -1,6 +1,6 @@
 # Keyboard input
 
-Status: in progress
+Status: done
 Depends on: record-tests
 Estimated size: 200 lines
 
@@ -19,7 +19,7 @@ Reads port `0xFE` half rows for W A S D, Space, L, R and M.
 - [x] "Pressed" lasts one update.
 
 ## Tests
-The mapping from half row bits, fed in by the test. A check of real keys by hand: still to do, with the letters on the test pattern.
+The mapping from half row bits, fed in by the test. A check of real keys by hand: done, with the letters on screen.
 
 ## Documentation
 `docs/spectrum.md`.

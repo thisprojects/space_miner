@@ -17,6 +17,10 @@ choose the Spectrum 128K or +2 and load the tape (from the 128 menu, Tape Loader
 should see the ship among a few stars. **A** and **D** turn it and **W** thrusts. Holding a
 game key shows its letter near the top: `W S A D`, `+` for Space, `L R M`.
 
+**If A does nothing**, Fuse is using it for its keyboard joystick, whose "down" key is A and
+"fire" is Space by default. Set the keyboard joystick's output to None in Fuse's joystick
+preferences, or start Fuse with `--joystick-keyboard-output=0` (with the `=`).
+
 Fuse can also be started from the command line, where `--tape` loads and runs the tape
 (`--machine plus2` for the +2):
 
