@@ -1,6 +1,6 @@
 # Structs and object pools
 
-Status: draft
+Status: done
 Depends on: project-setup
 Estimated size: 300 lines
 
@@ -17,9 +17,9 @@ Offsets become `EQU` values. A pool is a block of fixed-size records with an act
 allocation is a bounded linear search.
 
 ## Acceptance criteria
-- [ ] Values wrap at 8 and 16 bits.
-- [ ] A full pool refuses allocation.
-- [ ] Nothing is allocated on the JavaScript heap during play.
+- [x] Values wrap at 8 and 16 bits.
+- [x] A full pool refuses allocation.
+- [x] Nothing is allocated on the JavaScript heap during play.
 
 ## Tests
 Wrapping, signed reads, little-endian order, full and empty pools.

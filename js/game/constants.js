@@ -2,3 +2,11 @@
 export const SCREEN_WIDTH = 256;
 export const SCREEN_HEIGHT = 192;
 export const UPDATE_HZ = 25;
+
+export const PLAYFIELD_HEIGHT = 160; // the status panel is below
+export const ANGLE_STEPS = 32;
+
+// Pool sizes
+export const MAX_ASTEROIDS = 8;
+export const MAX_ROCKETS = 4;
+export const MAX_ORE = 8;

@@ -27,3 +27,4 @@ node --test
 | `js/game/` | Portable logic: no DOM, no canvas |
 | `js/platform/` | Browser-specific code |
 | `tests/` | Tests, named `*.test.js` |
+| `docs/` | How each part works |

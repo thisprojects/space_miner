@@ -104,7 +104,7 @@ template; each section has its own folder, with one intent file per feature.
 The JavaScript and Z80 trees have the same modules with the same names and routine names.
 Change the structure in one and you change it in the other.
 
-Planned layout (only the project setup is built; see `README.md`):
+Planned layout (partly built; see `README.md`):
 
 ```
 index.html
@@ -113,7 +113,7 @@ tests/               node --test files
 js/
   main.js            25 Hz loop
   game/              portable logic: no DOM, no canvas
-    constants.js  structs.js  tables.js  random.js
+    constants.js  structs.js  pool.js  tables.js  random.js
     ship.js  module.js  asteroid.js  rocket.js  laser.js  ore.js  collision.js  game.js
   platform/          machine-specific: the only code that touches the browser
     screen.js  line.js  text.js  input.js  sound.js
