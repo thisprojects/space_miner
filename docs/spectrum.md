@@ -14,7 +14,8 @@ open -a Fuse build/space_miner.tap
 
 The build writes `build/space_miner.tap`, with a `.bin` and a symbol file beside it. In Fuse,
 choose the Spectrum 128K or +2 and load the tape (from the 128 menu, Tape Loader). You
-should see the ship among a few stars, with the status panel below. **A** and **D** turn it
+should see the ship among three drifting asteroids and a few stars, with the status panel
+below. You pass through them for now. **A** and **D** turn it
 and **W** thrusts, which uses fuel. There is no refuelling yet: reload the tape.
 
 **If A does nothing**, Fuse is using it for its keyboard joystick, whose "down" key is A and
@@ -292,6 +293,23 @@ browser catches those.
 
 The loop in `z80/main.asm` reads the keys, updates, erases, draws and swaps. A test runs it
 for 100 updates, panel included, and finds they take 200 frames: 25 updates a second.
+
+## Asteroids
+
+`z80/game/asteroid.asm` spawns, moves and turns asteroids as `js/game/asteroid.js`. Breaking
+them up is not ported yet.
+
+| Routine | Takes | Does |
+|---|---|---|
+| `asteroid_spawn` | `HL` pool, `DE` random state, `B` x, `C` y | a whole asteroid; carry set if the pool is full, else `IX` the record |
+| `asteroid_update` | `IX` an asteroid | drift, and turn when it is time |
+| `asteroid_update_all` | `HL` the pool | `asteroid_update` for each in use |
+
+The same seed gives the same asteroids as JavaScript. A full pool uses no random numbers.
+
+`z80/main.asm` starts three asteroids from a fixed seed (1234). A test runs the whole loop
+with the ship, the panel and three whole asteroids for 100 updates and finds they take 200
+frames: still 25 updates a second.
 
 ## Erasing
 

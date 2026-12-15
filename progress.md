@@ -1,6 +1,6 @@
 # Progress
 
-As of 2026-12-14, after fuel, hull and the panel on the Spectrum. The browser game is
+As of 2026-12-14, after asteroid movement on the Spectrum. The browser game is
 playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
 `intent/port/overview.md` the plan for the port. Each intent file has its own `Status:` line.
 
@@ -9,10 +9,10 @@ playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the buil
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
 node --test                   # 208 tests passed
-npm run test:spectrum         # 54 tests passed, in Fuse
+npm run test:spectrum         # 58 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
-node tools/build-spectrum.js  # build/space_miner.tap (7584 of 15104 bytes)
+node tools/build-spectrum.js  # build/space_miner.tap (7998 of 15104 bytes)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -26,8 +26,8 @@ the ship (W, A, D), the targeting laser (L, then W A S D), rockets (Space), ore 
 the status panel, fuel and hull damage, returning to the mothership (M) and game over.
 P pauses, full stop steps one update, O adds asteroids to go over budget.
 
-**On the Spectrum:** fly the ship among the stars (A and D turn, W thrusts), with the
-status panel and fuel running down. Ready and tested
+**On the Spectrum:** fly the ship (A and D turn, W thrusts) among three
+drifting asteroids, with the status panel and fuel running down. You pass through them. Ready and tested
 against JavaScript:
 
 - screen, line drawing and box erasing
@@ -39,6 +39,7 @@ against JavaScript:
 - the status panel, redrawn only where it changes
 - keyboard input
 - the ship's turning, thrust, drag, fuel, damage and relaunch
+- asteroids spawning, drifting and turning
 
 ## Recent changes to the game
 
@@ -63,10 +64,12 @@ against JavaScript:
 | `port/foundation/` | all 3: record tests, pools and random numbers, maths |
 | `port/display/` | all 4: shapes, dots, text, panel |
 | `port/ship/` | input, movement, condition |
+| `port/asteroids/` | movement |
 
 ## Next
 
-1. `port/asteroids/movement.md`: asteroids spawning and drifting. Step 11 of the 25.
+1. `port/asteroids/collision.md`: hit tests, step 12 of the 25 and the first real check on
+   speed.
 2. The rest of the port, in the order in `intent/port/overview.md`, with `ship/harm` after
    `ore/collection`. Check the timings at `asteroids/collision` and `weapons/rockets`.
 3. Not yet built anywhere: sound (`intent/sound/`), rocket types, modules, the shop, C64.
@@ -79,7 +82,7 @@ against JavaScript:
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Bank 2 space.** 7,584 of 15,104 bytes used after 10 of the 25 port features. It may not
+- **Bank 2 space.** 7,998 of 15,104 bytes used after 11 of the 25 port features. It may not
   fit: if not, plan other banks.
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.

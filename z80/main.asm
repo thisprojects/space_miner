@@ -1,7 +1,7 @@
 ; Space Miner for the ZX Spectrum 128. Build with: node tools/build-spectrum.js
 ;
-; So far: fly the ship (W, A and D) among the stars, with the status panel below. Thrust
-; uses fuel. There is nothing yet to mine or to crash into.
+; So far: fly the ship (W, A and D) among drifting asteroids, with the status panel below.
+; Thrust uses fuel. The asteroids cannot yet be hit, and cannot hurt you.
 
         INCLUDE "game/constants.asm"
         INCLUDE "game/structs.asm"
@@ -22,6 +22,25 @@ start:
         ld hl, stats
         call stats_reset
         call panel_reset                ; colours and labels, into both screens
+        ld hl, random
+        ld de, 1234
+        call random_seed
+        ld hl, start_places
+        ld a, 3
+spawn_next:
+        push af
+        ld b, (hl)
+        inc hl
+        ld c, (hl)
+        inc hl
+        push hl
+        ld hl, asteroids
+        ld de, random
+        call asteroid_spawn
+        pop hl
+        pop af
+        dec a
+        jr nz, spawn_next
 
 ; One update: read, update, erase, draw, swap.
 frame:
@@ -34,8 +53,11 @@ frame:
         ld ix, ship
         ld hl, stats
         call game_show_ship
+        ld hl, asteroids
+        call asteroid_update_all
         call screen_erase
         call draw_stars                 ; again, as erasing may clear them
+        call draw_asteroids
         ld ix, ship
         bit 0, (ix + SHIP_FLAGS)
         call nz, render_ship
@@ -61,6 +83,29 @@ next_star:
         djnz next_star
         ret
 
+; Each asteroid in use.
+draw_asteroids:
+        ld hl, asteroids
+        ld b, MAX_ASTEROIDS
+next_asteroid:
+        bit 0, (hl)
+        jr z, no_asteroid
+        push hl
+        push bc
+        push hl
+        pop ix
+        call render_asteroid
+        pop bc
+        pop hl
+no_asteroid:
+        ld de, AST_SIZE
+        add hl, de
+        djnz next_asteroid
+        ret
+
+start_places:   DEFB 30, 30, 220, 40, 60, 130      ; x, y of the first three
+asteroids:      DEFS MAX_ASTEROIDS * AST_SIZE
+random:         DEFS 2
 ship:           DEFS SHIP_SIZE
 input:          DEFS INPUT_SIZE
 stats:          DEFS STATS_SIZE
@@ -81,6 +126,7 @@ STAR_COUNT      EQU 8
         INCLUDE "game/random.asm"
         INCLUDE "game/motion.asm"
         INCLUDE "game/ship.asm"
+        INCLUDE "game/asteroid.asm"
         INCLUDE "game/stats.asm"
         INCLUDE "game/game.asm"
         INCLUDE "game/bcd.asm"

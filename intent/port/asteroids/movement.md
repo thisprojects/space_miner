@@ -1,6 +1,6 @@
 # Asteroids on the move
 
-Status: draft
+Status: done
 Depends on: foundation, ship (movement)
 Estimated size: 250 lines
 
@@ -15,8 +15,8 @@ Asteroids spawn, drift and turn around the ship.
 At most 8 records. Uses `motion.asm`.
 
 ## Acceptance criteria
-- [ ] The routine leaves the same record bytes as JavaScript.
-- [ ] The same seed gives the same asteroids.
+- [x] The routine leaves the same record bytes as JavaScript.
+- [x] The same seed gives the same asteroids.
 
 ## Tests
 Spawning, spin in both directions, full pool.
