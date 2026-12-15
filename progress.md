@@ -8,8 +8,8 @@ playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the buil
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 208 tests passed
-npm run test:spectrum         # 75 tests passed, in Fuse
+node --test                   # 209 tests passed
+npm run test:spectrum         # 79 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
 node tools/build-spectrum.js  # build/space_miner.tap (10057 of 15104 bytes)
