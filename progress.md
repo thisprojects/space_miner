@@ -1,6 +1,6 @@
 # Progress
 
-As of 2026-12-14, after the mothership menu on the Spectrum. The browser game is
+As of 2026-12-14, after the whole-game replay on the Spectrum. The browser game is
 playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
 `intent/port/overview.md` the plan for the port. Each intent file has its own `Status:` line.
 
@@ -9,7 +9,7 @@ playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the buil
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
 node --test                   # 209 tests passed
-npm run test:spectrum         # 109 tests passed, in Fuse
+npm run test:spectrum         # 112 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
 node tools/build-spectrum.js  # build/space_miner.tap (12645 of 15104 bytes)
@@ -46,6 +46,8 @@ against JavaScript:
 - keyboard input
 - the ship's turning, thrust, drag, fuel, damage and relaunch
 - asteroids spawning, drifting, turning, breaking into quarters and splitting apart
+- whole games: three recorded games, about 2,900 updates, give the same records in the two
+  versions after every update
 - mothership: M counts down 5 seconds, delivers and pays, tops up a low tank; the menu sells
   fuel and repairs and launches the next level
 - game flow: title, playing and game over, the wreck and its explosion, a new game from the
@@ -88,8 +90,8 @@ against JavaScript:
 
 ## Next
 
-1. `port/proof/`, steps 24 and 25: the budget check and the whole game, as listed in
-   `intent/port/overview.md`.
+1. `port/proof/budget.md`, step 25 of 25: the busiest updates in T-states, and the limits in
+   `CLAUDE.md` set from them.
 2. The rest of the port, in the order in `intent/port/overview.md`, with `ship/harm` after
    `ore/collection`. Check the timings at `asteroids/collision` and `weapons/rockets`.
 3. Not yet built anywhere: sound (`intent/sound/`), rocket types, modules, the shop, C64.
@@ -113,7 +115,7 @@ against JavaScript:
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Bank 2 space.** 12,645 of 15,104 bytes used after 23 of the 25 port features. It may not
+- **Bank 2 space.** 12,645 of 15,104 bytes used after 24 of the 25 port features. It may not
   fit: if not, plan other banks.
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.

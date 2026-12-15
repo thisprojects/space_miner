@@ -1,6 +1,6 @@
 # Whole game replay
 
-Status: draft
+Status: done
 Depends on: all of game-flow
 Estimated size: 250 lines
 
@@ -15,7 +15,7 @@ Evidence that the two games behave the same, not just their parts.
 A test-only build reads inputs from memory instead of the keyboard.
 
 ## Acceptance criteria
-- [ ] After 1,000 updates with rockets, ore and a return, every record byte matches.
+- [x] After 1,000 updates with rockets, ore and a return, every record byte matches.
 
 ## Tests
 Two or three recorded games.

@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { NAMES, parts } from './game-records.js';
 import { fuseMissing } from '../../tools/fuse/harness.js';
 import { compareRecords, layout } from '../../tools/fuse/records.js';
 import {
@@ -67,18 +68,6 @@ test('waiting counts updates and says when the time is up', { skip }, async () =
   }
   await compareRecords(cases, { includes });
 });
-
-// The game as main.asm lays it out, in the records the test is given.
-const NAMES = ['state', 'ship', 'laser', 'stats', 'cargo', 'debris', 'asteroids', 'rockets',
-  'explosions', 'ore', 'random', 'input', 'visit'];
-
-function parts(game) {
-  return {
-    state: game.state, ship: game.ship, laser: game.laser, stats: game.stats, cargo: game.cargo,
-    debris: game.debris, asteroids: game.asteroids, rockets: game.rockets,
-    explosions: game.explosions, ore: game.ore,
-  };
-}
 
 // A game in some state, as bytes.
 function setUp(current, options = {}) {

@@ -530,6 +530,39 @@ them as they were.
 blasts, as `Game.play` does. Delivering ore and moving up a level wait for the mothership
 (`game-flow/mothership`): until then the requirements never change.
 
+## Whole-game replay
+
+`tests/spectrum/replay.fuse.js` plays whole games through both versions and compares them, not
+just the parts. The same recorded keys go to the JavaScript `Game` and to the Z80
+`game_update`, from the same records and the same seed, and **after every update a checksum of
+all 391 bytes of records** (`state`, `ship`, `laser`, `stats`, `cargo`, `debris`, the pools,
+`random`, `input` and `visit`) must agree. Only the game runs: drawing is not part of it.
+
+- **Keys.** `player(seed, updates)` is a reproducible player: it flies, turns the laser on,
+  moves the mark, turns it off and fires, or waits. Scenarios join its runs with the keys for
+  the mothership and its menu. `pressed` is worked out from the keys held, as the keyboard
+  does it. Each scenario is at most `MOST` (1,500) updates, as 2 bytes of checksum each must
+  fit one screen of results.
+- **The Z80 side** is a test-only loop, written into the test, that reads one byte of keys
+  from memory for each update, calls `game_update` with the seed for a new game in `BC`, adds
+  up the records and stores the sum. The title is given the same seed in JavaScript.
+- **Three games:** one from the title (flying, shooting, the mothership with nothing aboard);
+  one that starts with ore all round the ship and an empty sky (ore picked up, a wave coming
+  in, delivery, spending); one that starts rich (the first delivery finishes the level and the
+  bonus is paid, the next level is harder, the ship is wrecked, the title, a new game). Together
+  they pass through every state and run about 2,900 updates in about 15 seconds.
+- **Each recording is checked for where it went** (rockets, rings, ore, states, waves, what
+  was paid), so a change to the game that makes a recording stop reaching them fails the
+  test instead of weakening it. If a scenario's keys no longer do that, search for seeds in
+  `player(seed, ...)` that do.
+- **On a difference** the test names the update where the games part, and how many bytes of
+  records there are. To see which record, replay up to that update (`playJs` plays the
+  JavaScript half alone: set `REPLAY_JS_ONLY=1` to run the module without Fuse).
+
+A deliberate change to a constant (such as `FUEL_THRUST_USE`) fails the first game at update
+48. Rare events, such as being hurt by your own blast, are covered by the unit tests rather
+than by these recordings.
+
 ## Hit tests
 
 `z80/game/collision.asm` answers as `js/game/collision.js`, from box checks and tables. Across
