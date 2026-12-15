@@ -14,7 +14,8 @@ import { MAX_ROCKETS, PLAYFIELD_HEIGHT } from '../../js/game/constants.js';
 const skip = fuseMissing;
 const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/pool.asm',
-  'game/collision.asm', 'game/rocket.asm',
+  'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
+  'game/rocket.asm',
 ];
 
 let seed = 777;

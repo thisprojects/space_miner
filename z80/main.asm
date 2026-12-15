@@ -2,8 +2,8 @@
 ;
 ; So far: fly the ship (W, A and D) among drifting asteroids, with the status panel below.
 ; Thrust uses fuel. L switches the targeting laser, and W A S D then move its mark while the
-; ship drifts. Space fires a rocket at the mark. Rockets stop at the first asteroid, but there
-; is no blast yet, and the asteroids cannot hurt you.
+; ship drifts. Space fires a rocket at the mark. A rocket goes off at the first asteroid and breaks
+; what is within its blast. The asteroids cannot hurt you, and no ore comes out yet.
 
         INCLUDE "game/constants.asm"
         INCLUDE "game/structs.asm"
@@ -65,10 +65,18 @@ frame:
         ld de, laser
         call rocket_launch
 no_fire:
+        ld hl, explosions
+        call explosion_update_all
         ld hl, rockets
         ld de, asteroids
         ld bc, ore
         call rocket_update_all
+        ld hl, rockets
+        ld de, asteroids
+        call rocket_blast_all           ; breaks what each rocket that went off reaches
+        ld hl, explosions
+        ld de, rockets
+        call explosion_start
         ld ix, ship
         ld hl, stats
         call game_show_ship
@@ -83,11 +91,12 @@ no_fire:
         ld ix, laser
         call render_target
         call draw_rockets
+        call draw_explosions
         ld hl, stats
         ld de, cargo
         call panel_update
         call screen_swap                ; waits for the end of the update
-        jr frame
+        jp frame
 
 draw_stars:
         ld hl, stars
@@ -125,6 +134,26 @@ no_asteroid:
         djnz next_asteroid
         ret
 
+; Each ring in use.
+draw_explosions:
+        ld hl, explosions
+        ld b, MAX_EXPLOSIONS
+next_ring:
+        bit 0, (hl)
+        jr z, no_ring
+        push hl
+        push bc
+        push hl
+        pop ix
+        call render_explosion
+        pop bc
+        pop hl
+no_ring:
+        ld de, EXPLOSION_SIZE
+        add hl, de
+        djnz next_ring
+        ret
+
 ; Each rocket in use.
 draw_rockets:
         ld hl, rockets
@@ -151,6 +180,7 @@ random:         DEFS 2
 ship:           DEFS SHIP_SIZE
 laser:          DEFS LASER_SIZE
 rockets:        DEFS MAX_ROCKETS * ROCKET_SIZE
+explosions:     DEFS MAX_EXPLOSIONS * EXPLOSION_SIZE
 ore:            DEFS MAX_ORE * ORE_SIZE        ; none yet
 input:          DEFS INPUT_SIZE
 stats:          DEFS STATS_SIZE
@@ -175,6 +205,7 @@ STAR_COUNT      EQU 8
         INCLUDE "game/collision.asm"
         INCLUDE "game/laser.asm"
         INCLUDE "game/rocket.asm"
+        INCLUDE "game/explosion.asm"
         INCLUDE "game/stats.asm"
         INCLUDE "game/game.asm"
         INCLUDE "game/bcd.asm"

@@ -1,7 +1,7 @@
 ; Rockets fly in a straight line to the mark and go off at the first thing in the way, as
 ; js/game/rocket.js. The blast itself comes later: a rocket that has gone off is only marked
 ; (FLAG_EXPLODED), and freed by the next update.
-; Needs constants.asm, structs.asm, pool.asm, collision.asm and tables.asm.
+; Needs constants.asm, structs.asm, pool.asm, collision.asm, tables.asm and asteroid.asm.
 
 ; IX = a new rocket, B, C = x, y of the ship, D, E = x, y of the mark. Sets the path to the
 ; mark, the shorter way round, across an edge if need be. Changes AF, BC, DE and HL.
@@ -350,6 +350,57 @@ rocket_launch:
         ret
 none:
         scf
+        ret
+        ENDP
+
+; HL = the pool of rockets, DE = the pool of asteroids. For each rocket that has just gone off
+; (call it once after rocket_update_all: an exploded rocket lasts one update), breaks every
+; quarter within its blast. Asteroids are visited in order, including any that a split has just
+; made further along. Changes AF, BC, DE, HL and IX.
+rocket_blast_all:
+        PROC
+        LOCAL next_rocket, next_rock, skip_rock, skip
+        ld (rocket_asteroids), de
+        ld b, MAX_ROCKETS
+next_rocket:
+        push bc
+        push hl
+        ld a, (hl)
+        and FLAG_ACTIVE | FLAG_EXPLODED
+        cp FLAG_ACTIVE | FLAG_EXPLODED
+        jr nz, skip
+        inc hl
+        ld b, (hl)                      ; ROCKET_X
+        inc hl
+        ld c, (hl)                      ; ROCKET_Y
+        ld (rocket_point), bc
+        ld hl, (rocket_asteroids)
+        ld b, MAX_ASTEROIDS
+next_rock:
+        push bc
+        push hl
+        bit 0, (hl)
+        jr z, skip_rock
+        push hl
+        pop ix
+        ld bc, (rocket_point)
+        call collision_quarters_within
+        or a
+        jr z, skip_rock
+        ld hl, (rocket_asteroids)
+        call asteroid_damage
+skip_rock:
+        pop hl
+        ld de, AST_SIZE
+        add hl, de
+        pop bc
+        djnz next_rock
+skip:
+        pop hl
+        ld de, ROCKET_SIZE
+        add hl, de
+        pop bc
+        djnz next_rocket
         ret
         ENDP
 

@@ -1,6 +1,6 @@
 # Blast and explosion ring
 
-Status: draft
+Status: done
 Depends on: rockets, asteroids (damage)
 Estimated size: 200 lines
 
@@ -15,7 +15,7 @@ A rocket breaks what is near it and shows a ring.
 At most 32 quarter tests, only when a rocket goes off.
 
 ## Acceptance criteria
-- [ ] The routine leaves the same record bytes as JavaScript.
+- [x] The routine leaves the same record bytes as JavaScript.
 
 ## Tests
 Several asteroids, ring ages, full pool.

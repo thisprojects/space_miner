@@ -15,8 +15,9 @@ open -a Fuse build/space_miner.tap
 The build writes `build/space_miner.tap`, with a `.bin` and a symbol file beside it. In Fuse,
 choose the Spectrum 128K or +2 and load the tape (from the 128 menu, Tape Loader). You
 should see the ship among three drifting asteroids and a few stars, with the status panel
-below. **L** switches the targeting laser, and **Space** fires a rocket at its mark. Rockets stop at
-the first asteroid and vanish, with no blast yet. You pass through the asteroids. **A** and **D** turn it
+below. **L** switches the targeting laser, and **Space** fires a rocket at its mark. A rocket goes off
+at the first asteroid and breaks what is within its blast, with a ring. No ore comes out yet, and
+you pass through the asteroids. **A** and **D** turn it
 and **W** thrusts, which uses fuel. There is no refuelling yet: reload the tape.
 
 **If A does nothing**, Fuse is using it for its keyboard joystick, whose "down" key is A and
@@ -366,6 +367,26 @@ Roughly 4,000 for each rocket. The whole loop (ship, 3 whole asteroids, the lase
 cross, the panel) with two rockets in flight still takes 2 frames an update; with four it
 took three. So the pool is **2 rockets**, in JavaScript too. The drawing uses most of an
 update: see "Budget" in `progress.md`.
+
+## The blast and its ring
+
+| Routine | Takes | Does |
+|---|---|---|
+| `rocket_blast_all` | `HL` rockets, `DE` asteroids | for each rocket that has just gone off, breaks every quarter within its blast (`collision_quarters_within`, then `asteroid_damage`) |
+| `explosion_start` | `HL` explosions, `DE` rockets | a ring for each rocket that has just gone off; none if the pool is full, though the blast still happens |
+| `explosion_update_all` | `HL` explosions | ages every ring; freed after `EXPLOSION_UPDATES` |
+| `explosion_at` | `HL` explosions, `B, C` x, y | one ring |
+
+Asteroids are visited in order, so a piece that a split makes further along the pool is
+blasted too, as in JavaScript. The ore a blast destroys or releases comes with `ore/pieces`;
+`rocket_blast_all` does not touch ore yet.
+
+**Cost of the rings.** A ring takes about 10,800 T-states to draw. In the loop with the laser
+on, 3 whole asteroids and the panel, one ring or two rockets still fit in 2 frames, but two
+rockets in flight and two rings together take 3 frames an update, for the 4 updates the rings
+last. With the laser off (no target ring) two rings and two rockets fit. If that hitch is
+unwelcome: skip the target's yellow ring while a ring is showing, or give rockets fewer
+frames of ring.
 
 ## Hit tests
 

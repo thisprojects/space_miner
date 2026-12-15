@@ -9,7 +9,7 @@ import {
 import { Random } from '../../js/game/random.js';
 import { createRockets } from '../../js/game/rocket.js';
 import * as s from '../../js/game/structs.js';
-import { MAX_ASTEROIDS, MAX_ROCKETS, MAX_ORE } from '../../js/game/constants.js';
+import { MAX_ASTEROIDS, MAX_ROCKETS, MAX_ORE, MAX_EXPLOSIONS } from '../../js/game/constants.js';
 
 const skip = fuseMissing;
 const includes = [
@@ -115,14 +115,14 @@ test('drifting and turning match JavaScript, both ways round', { skip }, async (
 // The loop of main.asm with three whole asteroids and the ship: it must keep to 25 a second.
 // Frames taken by 100 updates of that loop with `count` rockets in flight, which never reach
 // anything: they are put back each update, so they always fly.
-async function hundredUpdates(count) {
+async function hundredUpdates(count, ringCount = 0, laserOn = true) {
   const flying = createRockets();
   for (let i = 0; i < MAX_ROCKETS; i++) {
     flying.records[i].set8(s.ROCKET_FLAGS, i < count ? 1 : 0);
     flying.records[i].aim(10, 10 + i * 8, 250, 14 + i * 8);
   }
   const [[frames]] = await runZ80([{
-    code: `        LOCAL again, over, craft, keys, shown, held, field, place, next_one, draw, none, beam, volley, stones, loose, dart, dart_none
+    code: `        LOCAL again, over, craft, keys, shown, held, field, place, next_one, draw, none, beam, volley, stones, loose, dart, dart_none, rings, ring, ring_none
         jp over
 craft:  DEFS ${s.SHIP_SIZE}
 keys:   DEFS 2
@@ -131,10 +131,11 @@ held:   DEFS ${s.CARGO_SIZE}
 field:  DEFS ${POOL}
 dice:   DEFS 2
 place:  DEFB 30, 30, 220, 40, 60, 130
-beam:   DEFB 3, 100, 60, 0
+beam:   DEFB ${laserOn ? 3 : 2}, 100, 60, 0
 volley: DEFB ${[...flying.bytes].join(', ')}
 stones: DEFS ${s.ROCKET_SIZE * MAX_ROCKETS}
 loose:  DEFS ${MAX_ORE * s.ORE_SIZE}
+rings:  DEFB ${ringCount > 0 ? 1 : 0}, 60, 40, 1, 0, 0, 0, 0, ${ringCount > 1 ? 1 : 0}, 190, 120, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 over:
         call screen_init
         call input_init
@@ -210,6 +211,21 @@ none:   ld de, ${s.AST_SIZE}
         call render_ship
         ld ix, beam
         call render_target
+        ld hl, rings                    ; two rings at once, which two rockets can make
+        ld b, ${MAX_EXPLOSIONS}
+ring:   bit 0, (hl)
+        jr z, ring_none
+        push hl
+        push bc
+        push hl
+        pop ix
+        call render_explosion
+        pop bc
+        pop hl
+ring_none:
+        ld de, ${s.EXPLOSION_SIZE}
+        add hl, de
+        djnz ring
         ld hl, stones
         ld b, ${MAX_ROCKETS}
 dart:   bit 0, (hl)
@@ -250,6 +266,20 @@ test('flying with the laser on and every rocket in flight runs at 25 updates a s
   const frames = await hundredUpdates(MAX_ROCKETS);
   t.diagnostic(`100 updates took ${frames} frames`);
   assert.equal(frames, 200);
+});
+
+// How the update grows as things are added to the same scene (frames for 100 updates, which is
+// 200 at 25 a second; over 255 it wraps, so 300 shows as 44).
+test('the same scene with rings, and with the laser off', { skip }, async (t) => {
+  const real = (frames) => (frames < 100 ? frames + 256 : frames);
+  for (const [name, rockets, rings, laser] of [
+    ['laser on, 2 rockets, 1 ring', 2, 1, true],
+    ['laser on, 0 rockets, 2 rings', 0, 2, true],
+    ['laser off, 2 rockets, 2 rings', 2, 2, false],
+    ['laser off, 0 rockets, 2 rings', 0, 2, false],
+  ]) {
+    t.diagnostic(`${name}: ${real(await hundredUpdates(rockets, rings, laser))} frames`);
+  }
 });
 
 // Every hit on an asteroid with each mask: 16 pools, one for each mask of quarters hit, so
