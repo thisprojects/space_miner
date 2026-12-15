@@ -8,7 +8,7 @@ import { Random } from '../js/game/random.js';
 import { Ship } from '../js/game/ship.js';
 import { Laser } from '../js/game/laser.js';
 import * as s from '../js/game/structs.js';
-import { ROCKET_SPEED, ROCKET_RANGE } from '../js/game/constants.js';
+import { ROCKET_SPEED, ROCKET_RANGE, MAX_ROCKETS } from '../js/game/constants.js';
 
 function setUp(markX, markY, { x = 128, y = 80, marked = true } = {}) {
   const ship = new Ship();
@@ -111,7 +111,7 @@ test('no mark, no rocket, and only as many as the pool holds', () => {
   const unmarked = setUp(200, 80, { marked: false });
   assert.equal(launchRocket(unmarked.rockets, unmarked.ship, unmarked.laser), null);
   const { rockets, ship, laser } = setUp(200, 80);
-  for (let i = 0; i < 4; i++) assert.ok(launchRocket(rockets, ship, laser));
+  for (let i = 0; i < MAX_ROCKETS; i++) assert.ok(launchRocket(rockets, ship, laser));
   assert.equal(launchRocket(rockets, ship, laser), null);
 });
 

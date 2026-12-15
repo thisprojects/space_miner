@@ -7,8 +7,9 @@ import {
   createAsteroids, spawnAsteroid, updateAsteroids, damageAsteroid,
 } from '../../js/game/asteroid.js';
 import { Random } from '../../js/game/random.js';
+import { createRockets } from '../../js/game/rocket.js';
 import * as s from '../../js/game/structs.js';
-import { MAX_ASTEROIDS } from '../../js/game/constants.js';
+import { MAX_ASTEROIDS, MAX_ROCKETS, MAX_ORE } from '../../js/game/constants.js';
 
 const skip = fuseMissing;
 const includes = [
@@ -112,9 +113,16 @@ test('drifting and turning match JavaScript, both ways round', { skip }, async (
 });
 
 // The loop of main.asm with three whole asteroids and the ship: it must keep to 25 a second.
-test('flying among three asteroids with the laser on runs at 25 updates a second', { skip }, async (t) => {
+// Frames taken by 100 updates of that loop with `count` rockets in flight, which never reach
+// anything: they are put back each update, so they always fly.
+async function hundredUpdates(count) {
+  const flying = createRockets();
+  for (let i = 0; i < MAX_ROCKETS; i++) {
+    flying.records[i].set8(s.ROCKET_FLAGS, i < count ? 1 : 0);
+    flying.records[i].aim(10, 10 + i * 8, 250, 14 + i * 8);
+  }
   const [[frames]] = await runZ80([{
-    code: `        LOCAL again, over, craft, keys, shown, held, field, place, next_one, draw, none, beam
+    code: `        LOCAL again, over, craft, keys, shown, held, field, place, next_one, draw, none, beam, volley, stones, loose, dart, dart_none
         jp over
 craft:  DEFS ${s.SHIP_SIZE}
 keys:   DEFS 2
@@ -124,6 +132,9 @@ field:  DEFS ${POOL}
 dice:   DEFS 2
 place:  DEFB 30, 30, 220, 40, 60, 130
 beam:   DEFB 3, 100, 60, 0
+volley: DEFB ${[...flying.bytes].join(', ')}
+stones: DEFS ${s.ROCKET_SIZE * MAX_ROCKETS}
+loose:  DEFS ${MAX_ORE * s.ORE_SIZE}
 over:
         call screen_init
         call input_init
@@ -169,6 +180,14 @@ again:  push bc
         call ship_update
         ld hl, field
         call asteroid_update_all
+        ld hl, volley
+        ld de, stones
+        ld bc, ${s.ROCKET_SIZE * MAX_ROCKETS}
+        ldir
+        ld hl, stones
+        ld de, field
+        ld bc, loose
+        call rocket_update_all
         ld ix, craft
         ld hl, shown
         call game_show_ship
@@ -191,12 +210,28 @@ none:   ld de, ${s.AST_SIZE}
         call render_ship
         ld ix, beam
         call render_target
+        ld hl, stones
+        ld b, ${MAX_ROCKETS}
+dart:   bit 0, (hl)
+        jr z, dart_none
+        push hl
+        push bc
+        push hl
+        pop ix
+        call render_rocket
+        pop bc
+        pop hl
+dart_none:
+        ld de, ${s.ROCKET_SIZE}
+        add hl, de
+        djnz dart
         ld hl, shown
         ld de, held
         call panel_update
         call screen_swap
         pop bc
-        djnz again
+        dec b
+        jp nz, again
         ld a, (screen_ticks)
         ld hl, H_SCRATCH
         sub (hl)
@@ -206,8 +241,13 @@ none:   ld de, ${s.AST_SIZE}
     includes: [...includes, 'game/input.asm', 'game/ship.asm', 'platform/screen.asm',
       'platform/line.asm', 'platform/render.asm', 'platform/input.asm', 'platform/text.asm',
       'platform/font.asm', 'platform/panel.asm', 'game/bcd.asm', 'game/level.asm',
-      'game/stats.asm', 'game/game.asm', 'game/laser.asm'],
+      'game/stats.asm', 'game/game.asm', 'game/laser.asm', 'game/rocket.asm', 'game/collision.asm'],
   });
+  return frames;
+}
+
+test('flying with the laser on and every rocket in flight runs at 25 updates a second', { skip }, async (t) => {
+  const frames = await hundredUpdates(MAX_ROCKETS);
   t.diagnostic(`100 updates took ${frames} frames`);
   assert.equal(frames, 200);
 });

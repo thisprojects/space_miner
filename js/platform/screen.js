@@ -26,7 +26,7 @@ export const MAX_BOXES = 48;
 const BOX_SIZE = 4;
 
 // Single dots are erased by remembering the byte each one was put in, which costs much less
-// than a box each. Enough for the target, four rockets, four explosion rings and debris.
+// than a box each. Enough for the target, two rockets, four explosion rings and debris.
 export const MAX_DOTS = 128;
 
 // Playfield cells given another ink, so they can be made white again. Enough for the target

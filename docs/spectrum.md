@@ -15,7 +15,8 @@ open -a Fuse build/space_miner.tap
 The build writes `build/space_miner.tap`, with a `.bin` and a symbol file beside it. In Fuse,
 choose the Spectrum 128K or +2 and load the tape (from the 128 menu, Tape Loader). You
 should see the ship among three drifting asteroids and a few stars, with the status panel
-below. **L** switches the targeting laser. You pass through the asteroids for now. **A** and **D** turn it
+below. **L** switches the targeting laser, and **Space** fires a rocket at its mark. Rockets stop at
+the first asteroid and vanish, with no blast yet. You pass through the asteroids. **A** and **D** turn it
 and **W** thrusts, which uses fuel. There is no refuelling yet: reload the tape.
 
 **If A does nothing**, Fuse is using it for its keyboard joystick, whose "down" key is A and
@@ -332,6 +333,39 @@ only drifts while you aim. `render_target` draws the red cross and yellow ring w
 A test runs 100 updates of the whole loop with the laser on and finds they still take 200
 frames. To try it in Fuse, press **L**, then **W A S D** to move the cursor; **L** again hides
 it and the mark is kept.
+
+## Rockets
+
+`z80/game/rocket.asm` behaves as `js/game/rocket.js`, up to the moment a rocket goes off. The
+blast comes with `weapons/blast`: for now a rocket that strikes something is marked
+(`FLAG_EXPLODED`) and freed by the next update.
+
+| Routine | Takes | Does |
+|---|---|---|
+| `rocket_aim` | `IX` rocket, `B, C` ship x, y, `D, E` mark x, y | the path to the mark, the shorter way round |
+| `rocket_step` | `IX` rocket | one pixel along it; carry set if it moved, clear if out of range |
+| `rocket_update` | `IX` rocket | up to 4 pixels, each checked; goes off at the first thing in the way |
+| `rocket_update_all` | `HL` rockets, `DE` asteroids, `BC` ore | updates or frees each rocket in use |
+| `rocket_launch` | `HL` rockets, `IX` ship, `DE` laser | fires at the mark; carry set if it could not, else `IX` the rocket |
+
+Each pixel is checked, so nothing is jumped over, but checking every pixel against every
+asteroid and ore piece was the dearest thing so far (94,000 T-states for four rockets among
+full pools). `rocket_gather` now lists, once per update, only the records within
+`STRIKE_REACH` (19: the 4 pixels flown plus the 15 of an asteroid); only those are checked
+pixel by pixel. The answers are exactly the same as JavaScript's.
+
+Cost of four rockets in flight, none about to hit anything, from the frame counter (measured
+before the pool was cut to `MAX_ROCKETS` = 2, so the test now times two):
+
+| Pools | T-states |
+|---|---|
+| 3 asteroids, 3 ore | about 15,500 |
+| 8 asteroids, 8 ore | about 17,700 |
+
+Roughly 4,000 for each rocket. The whole loop (ship, 3 whole asteroids, the laser's ring and
+cross, the panel) with two rockets in flight still takes 2 frames an update; with four it
+took three. So the pool is **2 rockets**, in JavaScript too. The drawing uses most of an
+update: see "Budget" in `progress.md`.
 
 ## Hit tests
 

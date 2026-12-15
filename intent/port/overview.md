@@ -9,7 +9,7 @@ does.
   method, the result must still match.
 - Each routine's test runs it in Fuse against the JavaScript.
 - A logic routine that is called often has its T-states measured and recorded.
-- Code and records stay in bank 2 (`0x8000-0xBAFF`, 15,104 bytes, 8,670 used now). If it
+- Code and records stay in bank 2 (`0x8000-0xBAFF`, 15,104 bytes, 9,507 used now). If it
   will not fit, stop and plan the use of other banks before going on.
 - Sizes count added and removed lines of code, tests and documentation. A port that will
   pass about 400 is split first.
@@ -36,6 +36,11 @@ built in the order above, except `ship/harm`, which follows `ore/collection`.
 ## Timing
 `asteroids/collision` and `weapons/rockets` are the first real measure of game logic. If
 they cost much more than hoped, review the budget there, not at the end.
+
+Rockets cost more than hoped: four in flight took 15,000 to 18,000 T-states even after
+listing only what is near (94,000 before). With the laser on and three whole asteroids, two
+rockets fit in an update and four did not, so the pool is now 2 rockets (decided). Revisit
+at `proof/budget` if the target ring gets cheaper.
 
 ## Not included
 Sound (`intent/sound/`), rocket types, modules, the shop, and the C64. None of them exists in

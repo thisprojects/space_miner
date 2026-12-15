@@ -1,6 +1,6 @@
 # Rockets
 
-Status: draft
+Status: done
 Depends on: laser, asteroids (collision)
 Estimated size: 350 lines
 
@@ -15,8 +15,8 @@ Rockets fly to the mark and go off.
 A Bresenham step for each pixel, 4 to an update, each tested. Likely the dearest logic.
 
 ## Acceptance criteria
-- [ ] The routine leaves the same record bytes as JavaScript.
-- [ ] The cost of 4 rockets among 8 asteroids is measured.
+- [x] The routine leaves the same record bytes as JavaScript.
+- [x] The cost of 4 rockets among 8 asteroids is measured (then the pool cut to 2).
 
 ## Tests
 All directions, shortest way, range, near-side hits.

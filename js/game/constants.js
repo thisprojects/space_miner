@@ -31,6 +31,7 @@ export const SPLIT_PUSH_SHIFT = 1;
 // The basic rocket
 export const ROCKET_SPEED = 4; // pixels along its path in each update
 export const ROCKET_RANGE = 120; // pixels, at most 127
+export const STRIKE_REACH = 19; // ROCKET_SPEED pixels plus the 15 of an asteroid: used by the Z80 pre-filter
 export const ASTEROID_HIT_RADIUS = 14; // at most 15
 export const QUARTER_CENTRE_DISTANCE = 9; // from an asteroid's centre: what a blast reaches
 
@@ -85,6 +86,6 @@ export const DEBRIS_UPDATES = 10; // how long pieces fly from the ship after a c
 
 // Pool sizes
 export const MAX_ASTEROIDS = 8;
-export const MAX_ROCKETS = 4;
+export const MAX_ROCKETS = 2; // four did not fit the update with the laser on (docs/spectrum.md)
 export const MAX_ORE = 8;
 export const MAX_EXPLOSIONS = 4;

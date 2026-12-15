@@ -2,7 +2,8 @@
 ;
 ; So far: fly the ship (W, A and D) among drifting asteroids, with the status panel below.
 ; Thrust uses fuel. L switches the targeting laser, and W A S D then move its mark while the
-; ship drifts. The asteroids cannot yet be hit, and cannot hurt you.
+; ship drifts. Space fires a rocket at the mark. Rockets stop at the first asteroid, but there
+; is no blast yet, and the asteroids cannot hurt you.
 
         INCLUDE "game/constants.asm"
         INCLUDE "game/structs.asm"
@@ -56,6 +57,18 @@ frame:
         ld a, (laser + LASER_FLAGS)
         and FLAG_LASER_ON               ; with the laser on, the ship only drifts
         call ship_update
+        ld a, (input + INPUT_PRESSED)
+        and ACTION_FIRE
+        jr z, no_fire
+        ld hl, rockets
+        ld ix, ship
+        ld de, laser
+        call rocket_launch
+no_fire:
+        ld hl, rockets
+        ld de, asteroids
+        ld bc, ore
+        call rocket_update_all
         ld ix, ship
         ld hl, stats
         call game_show_ship
@@ -69,6 +82,7 @@ frame:
         call nz, render_ship
         ld ix, laser
         call render_target
+        call draw_rockets
         ld hl, stats
         ld de, cargo
         call panel_update
@@ -111,11 +125,33 @@ no_asteroid:
         djnz next_asteroid
         ret
 
+; Each rocket in use.
+draw_rockets:
+        ld hl, rockets
+        ld b, MAX_ROCKETS
+next_rocket:
+        bit 0, (hl)
+        jr z, no_rocket
+        push hl
+        push bc
+        push hl
+        pop ix
+        call render_rocket
+        pop bc
+        pop hl
+no_rocket:
+        ld de, ROCKET_SIZE
+        add hl, de
+        djnz next_rocket
+        ret
+
 start_places:   DEFB 30, 30, 220, 40, 60, 130      ; x, y of the first three
 asteroids:      DEFS MAX_ASTEROIDS * AST_SIZE
 random:         DEFS 2
 ship:           DEFS SHIP_SIZE
 laser:          DEFS LASER_SIZE
+rockets:        DEFS MAX_ROCKETS * ROCKET_SIZE
+ore:            DEFS MAX_ORE * ORE_SIZE        ; none yet
 input:          DEFS INPUT_SIZE
 stats:          DEFS STATS_SIZE
 cargo:          DEFS CARGO_SIZE
@@ -138,6 +174,7 @@ STAR_COUNT      EQU 8
         INCLUDE "game/asteroid.asm"
         INCLUDE "game/collision.asm"
         INCLUDE "game/laser.asm"
+        INCLUDE "game/rocket.asm"
         INCLUDE "game/stats.asm"
         INCLUDE "game/game.asm"
         INCLUDE "game/bcd.asm"
