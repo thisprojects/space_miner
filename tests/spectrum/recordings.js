@@ -1,0 +1,240 @@
+// Recorded games for the replay and budget tests: keys, and the scenario each starts from.
+import { NAMES, recordsOf } from './game-records.js';
+import { Game } from '../../js/game/game.js';
+import { Random } from '../../js/game/random.js';
+import {
+  Input, INPUT_HELD, INPUT_PRESSED, ACTION_UP, ACTION_DOWN, ACTION_LEFT, ACTION_RIGHT, ACTION_FIRE,
+  ACTION_LASER, ACTION_MOTHERSHIP,
+} from '../../js/game/input.js';
+import {
+  STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER,
+} from '../../js/game/state.js';
+import { spawnAsteroid } from '../../js/game/asteroid.js';
+import * as s from '../../js/game/structs.js';
+
+export const NEW_GAME_SEED = 0x1d5b; // what the title is given when Space starts a game
+export const MOST = 1500; // updates in one run: 2 bytes each must fit one screen of results
+
+// ---- The keys --------------------------------------------------------------------------
+
+// A reproducible player: holds a direction for a while, turns the laser on to place a mark,
+// moves it, turns it off, fires, and so on. Each entry is the keys held in one update.
+export function player(seed, updates) {
+  let state = seed;
+  const roll = (n) => { state = (state * 1103515245 + 12345) & 0x7fffffff; return (state >> 8) % n; };
+  const keys = [];
+  const hold = (bits, length) => { for (let i = 0; i < length && keys.length < updates; i++) keys.push(bits); };
+  while (keys.length < updates) {
+    const what = roll(10);
+    if (what < 4) {
+      hold([ACTION_UP, ACTION_LEFT, ACTION_RIGHT, ACTION_UP | ACTION_LEFT, ACTION_UP | ACTION_RIGHT][roll(5)], 3 + roll(14));
+    } else if (what < 7) {
+      // Aim: laser on, move the mark, laser off, fire.
+      hold(ACTION_LASER, 1);
+      hold([ACTION_LEFT, ACTION_RIGHT, ACTION_UP, ACTION_DOWN, ACTION_LEFT | ACTION_UP][roll(5)], 2 + roll(12));
+      hold(0, 1);
+      hold(ACTION_LASER, 1);
+      hold(0, 1);
+      hold(ACTION_FIRE, 1);
+      hold(0, 1 + roll(3));
+      if (roll(2)) { hold(ACTION_FIRE, 1); hold(0, 2); }
+    } else if (what < 9) {
+      hold(0, 4 + roll(20));
+    } else {
+      hold(ACTION_FIRE, 1);
+      hold(0, 1);
+    }
+  }
+  return keys;
+}
+
+// ---- Both games ------------------------------------------------------------------------
+
+export function checksum(records) {
+  let first = 0;
+  let second = 0;
+  for (const name of NAMES) {
+    for (const byte of records[name]) {
+      first = (first + byte) & 0xffff;
+      second = (second + first) & 0xffff;
+    }
+  }
+  return second;
+}
+
+// A game as a scenario sets it up, and the generator it was given.
+export function begin(setUp) {
+  const generator = new Random();
+  const game = new Game(generator);
+  setUp?.(game, generator);
+  return { game, generator, input: new Input() };
+}
+
+// Plays the keys through JavaScript. Returns the checksum after each update, the records at
+// the end, and what happened on the way (to show that a scenario goes where it should).
+export function playJs(scenario, keys) {
+  const { game, generator, input } = begin(scenario.setUp);
+  const start = recordsOf(game, generator, input);
+  const sums = [];
+  const context = []; // what was going on in each update, for saying why one was slow
+  const seen = { states: new Set(), levels: new Set(), rockets: 0, rings: 0, ore: 0, crashes: 0, bought: 0, carried: 0, paid: 0, waves: 0 };
+  let asteroids = game.asteroids.activeCount();
+  let previous = 0;
+  let hull = game.ship.hull;
+  let credits = game.stats.credits;
+  for (const held of keys) {
+    input.set8(INPUT_HELD, held);
+    input.set8(INPUT_PRESSED, held & ~previous & 0xff);
+    previous = held;
+    if (game.state.current === STATE_TITLE && input.wasPressed(ACTION_FIRE)) generator.seed(NEW_GAME_SEED);
+    game.update(input);
+    sums.push(checksum(recordsOf(game, generator, input)));
+    const now = game.asteroids.activeCount();
+    if (asteroids === 0 && now > 0) seen.waves++; // a wave came in
+    asteroids = now;
+    context.push([now, game.rockets.activeCount(), game.explosions.activeCount(), game.ore.activeCount(),
+      game.laser.on ? 1 : 0, game.ship.u8(s.SHIP_SAFE) > 0 ? 1 : 0, game.debris.active ? 1 : 0, game.state.current]);
+    seen.states.add(game.state.current);
+    seen.levels.add(game.stats.u8(s.STATS_LEVEL));
+    if (game.rockets.activeCount()) seen.rockets++;
+    if (game.explosions.activeCount()) seen.rings++;
+    if (game.ore.activeCount()) seen.ore++;
+    if (game.ship.hull < hull) seen.crashes++;
+    for (let t = 0; t < 4; t++) seen.carried = Math.max(seen.carried, game.cargo.digits(t));
+    seen.paid = Math.max(seen.paid, game.paid);
+    if (game.stats.credits < credits) seen.bought++;
+    hull = game.ship.hull;
+    credits = game.stats.credits;
+  }
+  return { start, sums, context, end: recordsOf(game, generator, input), seen };
+}
+
+// ---- Recorded games --------------------------------------------------------------------
+
+const press = (bits) => [bits, 0]; // one update with the keys down, one with them up
+const idle = (n) => Array(n).fill(0);
+const SPACE = press(ACTION_FIRE);
+
+// Menu keys at the mothership: the arrow starts on launch.
+const MENU = [
+  ...press(ACTION_UP), ...press(ACTION_FIRE), // repair
+  ...press(ACTION_FIRE), // and again
+  ...press(ACTION_UP), ...press(ACTION_FIRE), // fuel
+  ...press(ACTION_DOWN), ...press(ACTION_DOWN), ...press(ACTION_FIRE), // launch
+];
+
+// 1. A whole game from the title: some flying and shooting, home with whatever was collected,
+//    and on until the ship is wrecked, then the title and another game.
+export const fresh = {
+  name: 'a game from the title',
+  states: [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU],
+  paid: 0,
+  keys: [
+    ...idle(3), ...SPACE, ...player(1, 500), ...press(ACTION_MOTHERSHIP), ...player(2, 130),
+    ...MENU, ...player(3, 300),
+  ],
+};
+
+// Starts a game, as the title does, and returns the game in its first level.
+function startGame(game, generator) {
+  generator.seed(NEW_GAME_SEED);
+  const input = new Input();
+  input.set8(INPUT_PRESSED, ACTION_FIRE);
+  game.update(input);
+}
+
+// 2. Ore all round the ship, so that it picks some up; home with it, paid for it, and the
+//    credits spent in the menu.
+export const picks = {
+  name: 'ore picked up, delivered and spent',
+  states: [STATE_PLAYING, STATE_RETURNING, STATE_MENU],
+  paid: 0x40,
+  waves: 1,
+  setUp(game, generator) {
+    startGame(game, generator);
+    for (let t = 0; t < 4; t++) {
+      const piece = game.ore.records[t];
+      piece.set8(s.ORE_FLAGS, 1);
+      piece.set8(s.ORE_X + 1, game.ship.x + 2 + t);
+      piece.set8(s.ORE_Y + 1, game.ship.y + 3 - t);
+      piece.set8(s.ORE_TYPE, t);
+      piece.set8(s.ORE_TIMER, 200);
+    }
+    game.asteroids.clear(); // an empty sky, so that the next wave comes in after its delay
+    game.stats.credits = 0x000050;
+    game.ship.set8(s.SHIP_HULL, 50);
+    game.ship.set16(s.SHIP_FUEL, 400);
+  },
+  keys: [
+    ...player(8, 30), ...press(ACTION_MOTHERSHIP), ...player(108, 130), ...MENU, ...player(208, 600),
+  ],
+};
+
+// 3. A rich start: ore enough to finish the level on the first trip home, a low tank and
+//    hull, so that docking pays the bonus and the next level is harder, and the ship is wrecked.
+export const rich = {
+  name: 'a delivery that finishes the level, then a wreck',
+  states: [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER],
+  paid: 0x100,
+  setUp(game, generator) {
+    startGame(game, generator);
+    for (let t = 0; t < 4; t++) {
+      game.stats.set16(s.STATS_REQUIRED + t * 2, 0x0002);
+      game.cargo.set16(s.CARGO_COUNTS + t * 2, 0x0005 + t);
+    }
+    game.stats.credits = 0x000120;
+    game.ship.set16(s.SHIP_FUEL, 100);
+    game.ship.set8(s.SHIP_HULL, 30);
+  },
+  keys: [
+    ...player(5, 60), ...press(ACTION_MOTHERSHIP), ...player(6, 130), ...MENU, ...player(7, 700),
+    ...SPACE, ...idle(60), ...SPACE, ...idle(10), ...SPACE, ...player(8, 150),
+  ],
+};
+
+// 4. The busiest sky the rules allow: a whole wave of 3 asteroids, every piece of ore, rockets,
+//    rings, the laser and a ship that gets hurt. For the timing test.
+export const busiest = {
+  name: 'the busiest sky',
+  states: [STATE_PLAYING],
+  paid: 0,
+  fits: false,
+  setUp(game, generator) {
+    startGame(game, generator);
+    game.asteroids.clear();
+    for (const [x, y] of [[40, 30], [210, 40], [60, 130]]) spawnAsteroid(game.asteroids, generator, x, y);
+    fillOre(game);
+    game.ship.set8(s.SHIP_HULL, 80);
+  },
+  keys: player(21, 700),
+};
+
+// 5. Further than the rules allow, to see how far it is over: all 8 asteroid records in use, whole.
+export const everyPool = {
+  name: 'every asteroid record in use',
+  states: [STATE_PLAYING],
+  paid: 0,
+  fits: false,
+  setUp(game, generator) {
+    startGame(game, generator);
+    game.asteroids.clear();
+    const places = [[40, 30], [210, 40], [60, 130], [200, 120], [128, 20], [20, 80], [236, 90], [150, 145]];
+    for (const [x, y] of places) spawnAsteroid(game.asteroids, generator, x, y);
+    fillOre(game);
+    game.ship.set8(s.SHIP_HULL, 80);
+  },
+  keys: player(21, 700),
+};
+
+function fillOre(game) {
+  for (let i = 0; i < 8; i++) {
+    const piece = game.ore.records[i];
+    piece.set8(s.ORE_FLAGS, 1);
+    piece.set8(s.ORE_X + 1, 20 + i * 28);
+    piece.set8(s.ORE_Y + 1, 25 + ((i * 37) % 110));
+    piece.set8(s.ORE_TYPE, i & 3);
+    piece.set8(s.ORE_TIMER, 250);
+  }
+}
+
+export const scenarios = [fresh, picks, rich];

@@ -617,6 +617,56 @@ Measured in Fuse on the 128K, contention included: noting one box and clearing i
 
 Small boxes are mostly setup, so many dots are expensive: 16 of them cost about 18,000.
 
+## Whole-game timing
+
+`tests/spectrum/budget.fuse.js` times every update of the recorded games (see Whole-game
+replay), with the real code: `game_update`, `draw_screen` and `panel_update`, as the main loop
+calls them, on the 128K in Fuse with contention. Each game is also timed with the drawing and
+panel left out, which gives game logic alone.
+
+**How an update is timed.** An update starts just after a frame interrupt, because the swap
+before it ends just after one. When it is done, the test counts the whole frames that went by,
+then turns of a 35 T-state loop up to the next interrupt, which shows how much of the last frame
+was left. That is accurate to about 35 T-states. The first column below is T-states.
+
+| Game | Updates | Typical | 95% | Worst | Over 141,800 | Logic: typical, worst |
+|---|---|---|---|---|---|---|
+| From the title | 953 | 81,800 | 109,400 | 156,000 | 4 | 10,600, 31,100 |
+| Ore picked up, delivered, spent | 778 | 82,400 | 108,800 | 164,100 | 4 | 9,800, 27,400 |
+| Delivery finishing the level, wreck | 1,134 | 87,500 | 117,600 | 190,800 | 10 | 10,700, 35,600 |
+| The busiest sky (3 whole asteroids, 8 ore) | 700 | 127,500 | 171,200 | 217,400 | 189 | 15,300, 45,400 |
+| Every asteroid record in use (8 whole) | 700 | 239,600 | 285,200 | 319,900 | 581 | 18,900, 66,400 |
+
+**Findings**
+
+- **Typical play fits with room to spare:** about 82,000-87,000 of 141,800, so about 55,000
+  T-states are free for sound. Drawing is most of it; game logic is 10,000.
+- **Every update over budget in the three recorded games opens a screen.** A new screen is drawn
+  from scratch into each of the two buffers, so the update that opens it and the next are slow
+  once, at 143,000-190,000: the first two updates, M, reaching the mothership, launching,
+  and starting a game. The test asserts this: nothing else goes over.
+- **The busiest sky does not fit.** With the rules at their limits (a wave of 3 whole asteroids,
+  every piece of ore, laser and rockets) it takes 127,500 typically and 27% of updates run
+  late. Which ones depends on the ore:
+
+  | Ore on screen | Laser off, no rockets | Laser on, 2 rockets |
+  |---|---|---|
+  | 0-1 | 94,000 | 126,000 |
+  | 2-4 | 103,000 | 146,000 (37 of 44 over) |
+  | 5-8 | 141,000 (13 of 106 over) | 178,000 (all over) |
+
+  Five or more pieces of ore on screen are what push a sky over, then the laser's target
+  (about 29,600 T-states) with rockets and rings.
+- **Game logic is cheap but not 30,000 at the worst:** 45,000 in the busiest sky (8 asteroids:
+  66,000, which the rules do not allow). The 30,000 held for typical play.
+- **Eight whole asteroids** at once, which a wave of 3 cannot make, take 240,000: nearly 4
+  frames an update.
+
+**Cheaper ways to make the busiest sky fit** (not done: optimising is out of this step). In
+order of what they save: draw ore as fewer dots (it has 8 each) or cap it at 4 pieces on screen;
+make the target's ring cheaper; keep the ring off while rockets fly. Any one of them gives sound
+its room back in the busiest sky.
+
 ## Whole scenes
 
 Measured by `tests/spectrum/timing.fuse.js`: scenes from a fixed seed, erased and drawn with
@@ -637,7 +687,8 @@ logic, sound or the text panel. Ore is counted only for erasing, as it has no sh
 ### The limit
 
 `LINE_PIXEL_LIMIT` is 500: about 77,000 T-states of lines, 35,000 of erasing and 30,000 for
-everything else. The last figure is an estimate to check once the game logic is ported.
+everything else. Game logic is now measured (see Whole-game timing): about 10,000 typically and
+45,000 at the worst, so the 30,000 held up for the typical update and not for the busiest.
 
 A wave is at most 3 asteroids, which can split into 6 pieces.
 

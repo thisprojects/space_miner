@@ -1,6 +1,6 @@
 # Whole game timing
 
-Status: draft
+Status: done
 Depends on: replay
 Estimated size: 200 lines
 
@@ -15,8 +15,8 @@ Know whether the game fits 25 updates a second.
 Replaces the 30,000 T-state estimate for game logic. Sound is still to add.
 
 ## Acceptance criteria
-- [ ] The worst and typical update are measured with contention on the 128K.
-- [ ] Any update over 141,800 T-states is listed with its cause.
+- [x] The worst and typical update are measured with contention on the 128K.
+- [x] Any update over 141,800 T-states is listed with its cause.
 
 ## Tests
 The recorded games, timed.

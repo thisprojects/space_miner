@@ -1,6 +1,6 @@
 # Progress
 
-As of 2026-12-14, after the whole-game replay on the Spectrum. The browser game is
+As of 2026-12-14, after the whole-game timing on the Spectrum: all 25 port features are built. The browser game is
 playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
 `intent/port/overview.md` the plan for the port. Each intent file has its own `Status:` line.
 
@@ -9,7 +9,7 @@ playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the buil
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
 node --test                   # 209 tests passed
-npm run test:spectrum         # 112 tests passed, in Fuse
+npm run test:spectrum         # 117 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
 node tools/build-spectrum.js  # build/space_miner.tap (12645 of 15104 bytes)
@@ -46,6 +46,8 @@ against JavaScript:
 - keyboard input
 - the ship's turning, thrust, drag, fuel, damage and relaunch
 - asteroids spawning, drifting, turning, breaking into quarters and splitting apart
+- whole-game timing: typical update 82,000-87,000 T-states of 141,800, game logic 10,000; only
+  opening a screen goes over; the busiest sky does not fit (see below)
 - whole games: three recorded games, about 2,900 updates, give the same records in the two
   versions after every update
 - mothership: M counts down 5 seconds, delivers and pays, tops up a low tank; the menu sells
@@ -90,8 +92,9 @@ against JavaScript:
 
 ## Next
 
-1. `port/proof/budget.md`, step 25 of 25: the busiest updates in T-states, and the limits in
-   `CLAUDE.md` set from them.
+1. The port is finished. Choose between: making the busiest sky fit (ore with fewer dots or
+   capped at 4, a cheaper target), then sound (`intent/sound/`), or rocket types, modules and the
+   shop, or the C64.
 2. The rest of the port, in the order in `intent/port/overview.md`, with `ship/harm` after
    `ore/collection`. Check the timings at `asteroids/collision` and `weapons/rockets`.
 3. Not yet built anywhere: sound (`intent/sound/`), rocket types, modules, the shop, C64.
@@ -103,9 +106,8 @@ against JavaScript:
   Revisit if the target ring gets cheaper.
 - **A crash while firing on a loaded screen drops to 3 frames an update** for the few updates
   the flash, debris, rings, 2 rockets and the laser overlap. Everything else keeps 25 a second.
-- **Ore drawing was missing from the tape until game flow.** Up to 4 pieces still keep 25 a
-  second; 8 at once with the laser on take 3 frames an update. If that matters, draw ore with
-  fewer dots.
+- **Ore drawing:** up to 4 pieces keep 25 a second; 5 or more with the laser on take 3 frames
+  an update. See the budget below.
 - **Firing with the laser on is right at the limit.** While a ring shows, the target's yellow
   ring is left out (JavaScript too), and 2 rockets plus 2 rings then take about 201 frames for
   100 updates. Anything more in that moment (ore, debris, sound) will tip it over.
@@ -115,16 +117,18 @@ against JavaScript:
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Bank 2 space.** 12,645 of 15,104 bytes used after 24 of the 25 port features. It may not
+- **Bank 2 space.** 12,645 of 15,104 bytes used after all 25 port features. It may not
   fit: if not, plan other banks.
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.
 - **If Fuse tests say "did not finish",** the screen may have been misread from the Fuse
   window rather than the Z80 failing. See `tools/fuse/harness.js`.
-- **Budget.** At most 500 line pixels per update and 3 asteroids to a wave. The timing
-  scenes (`docs/spectrum.md`) show 4 would also fit, if wanted. The 30,000 T-states kept
-  for game logic and sound is an estimate.
-  Moving an object is about 290 T-states, counted and not measured.
+- **Budget.** At most 500 line pixels per update and 3 asteroids to a wave. Measured over whole
+  games (`docs/spectrum.md`, Whole-game timing): a typical update takes 82,000-87,000 of 141,800
+  T-states, game logic about 10,000 (45,000 at the worst). The busiest sky the rules allow
+  takes 127,500 typically and 27% of its updates run late, mostly with 5 or more pieces of ore
+  or the laser with rockets. Sound has about 55,000 T-states in typical play and none in that
+  sky. Cheaper ore or target fixes it.
 - **To judge by play.** Asteroid speed and outlines, cursor speed, blast radius, rocket
   speed and range.
 
