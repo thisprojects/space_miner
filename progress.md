@@ -1,6 +1,6 @@
 # Progress
 
-As of 2026-12-14, after asteroid movement on the Spectrum. The browser game is
+As of 2026-12-14, after hit tests on the Spectrum. The browser game is
 playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
 `intent/port/overview.md` the plan for the port. Each intent file has its own `Status:` line.
 
@@ -9,10 +9,10 @@ playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the buil
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
 node --test                   # 208 tests passed
-npm run test:spectrum         # 58 tests passed, in Fuse
+npm run test:spectrum         # 63 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
-node tools/build-spectrum.js  # build/space_miner.tap (7998 of 15104 bytes)
+node tools/build-spectrum.js  # build/space_miner.tap (8290 of 15104 bytes)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -40,6 +40,8 @@ against JavaScript:
 - keyboard input
 - the ship's turning, thrust, drag, fuel, damage and relaunch
 - asteroids spawning, drifting and turning
+- hit tests: near, in a blast, the quarter at a point, the quarters in a blast (not yet used
+  in play; 170 to 520 T-states each, 2,300 to 3,000 for a blast on one asteroid)
 
 ## Recent changes to the game
 
@@ -64,12 +66,11 @@ against JavaScript:
 | `port/foundation/` | all 3: record tests, pools and random numbers, maths |
 | `port/display/` | all 4: shapes, dots, text, panel |
 | `port/ship/` | input, movement, condition |
-| `port/asteroids/` | movement |
+| `port/asteroids/` | movement, collision |
 
 ## Next
 
-1. `port/asteroids/collision.md`: hit tests, step 12 of the 25 and the first real check on
-   speed.
+1. `port/asteroids/damage.md`: breaking asteroids into quarters, step 13 of the 25.
 2. The rest of the port, in the order in `intent/port/overview.md`, with `ship/harm` after
    `ore/collection`. Check the timings at `asteroids/collision` and `weapons/rockets`.
 3. Not yet built anywhere: sound (`intent/sound/`), rocket types, modules, the shop, C64.
@@ -82,7 +83,7 @@ against JavaScript:
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Bank 2 space.** 7,998 of 15,104 bytes used after 11 of the 25 port features. It may not
+- **Bank 2 space.** 8,290 of 15,104 bytes used after 12 of the 25 port features. It may not
   fit: if not, plan other banks.
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.

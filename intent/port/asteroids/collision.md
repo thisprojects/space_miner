@@ -1,6 +1,6 @@
 # Hit tests
 
-Status: draft
+Status: done
 Depends on: movement
 Estimated size: 300 lines
 
@@ -15,8 +15,8 @@ Telling what is touching what.
 Box checks and table lookups. Called often, so measured.
 
 ## Acceptance criteria
-- [ ] The same answer as JavaScript over a grid of points and angles.
-- [ ] The cost of a miss and a hit is measured.
+- [x] The same answer as JavaScript over a grid of points and angles.
+- [x] The cost of a miss and a hit is measured.
 
 ## Tests
 Inside, outside, on the radius, across edges.

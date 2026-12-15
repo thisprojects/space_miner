@@ -127,6 +127,7 @@ STAR_COUNT      EQU 8
         INCLUDE "game/motion.asm"
         INCLUDE "game/ship.asm"
         INCLUDE "game/asteroid.asm"
+        INCLUDE "game/collision.asm"
         INCLUDE "game/stats.asm"
         INCLUDE "game/game.asm"
         INCLUDE "game/bcd.asm"

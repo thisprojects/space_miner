@@ -311,6 +311,32 @@ The same seed gives the same asteroids as JavaScript. A full pool uses no random
 with the ship, the panel and three whole asteroids for 100 updates and finds they take 200
 frames: still 25 updates a second.
 
+## Hit tests
+
+`z80/game/collision.asm` answers as `js/game/collision.js`, from box checks and tables. Across
+wraps at 256 and down at 160, so objects near an edge touch those on the other side. Tested
+over a 41 x 41 square of points around asteroids in the middle and at corners, for radii
+including the exact edge, at 8 angle and mask combinations.
+
+| Routine | Takes | Returns |
+|---|---|---|
+| `collision_down` | `B` from, `C` to | `A` signed distance down, the shorter way round |
+| `collision_near` | `B, C` x, y; `D, E` x2, y2; `H` radius | carry set if within the radius across and down |
+| `collision_in_blast` | `B, C` blast x, y; `D, E` point | carry set if inside the blast |
+| `collision_quarter_at` | `IX` asteroid, `B, C` point | `A` position 0-3, or 255 for a miss |
+| `collision_quarters_within` | `IX` asteroid, `B, C` blast | `A` mask of quarters whose middle is in it |
+
+Cost, from the frame counter (contention included, about 70 T-states of loop in each):
+
+| Call | T-states |
+|---|---|
+| `near`, miss / hit | 173 / 277 |
+| `quarter_at`, miss by the box / hit | 242 / 519 |
+| `quarters_within`, nothing / all four | 2,300 / 2,960 |
+
+A ship against 8 asteroids by `near` is about 2,200 T-states. A blast over 8 asteroids is
+about 24,000, once, when a rocket lands.
+
 ## Erasing
 
 In `z80/platform/screen.asm`, as `js/platform/screen.js`: each screen has a list of 48
