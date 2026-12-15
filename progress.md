@@ -1,6 +1,6 @@
 # Progress
 
-As of 2026-12-14, after game flow states on the Spectrum. The browser game is
+As of 2026-12-14, after the mothership on the Spectrum. The browser game is
 playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
 `intent/port/overview.md` the plan for the port. Each intent file has its own `Status:` line.
 
@@ -9,10 +9,10 @@ playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the buil
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
 node --test                   # 209 tests passed
-npm run test:spectrum         # 100 tests passed, in Fuse
+npm run test:spectrum         # 106 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
-node tools/build-spectrum.js  # build/space_miner.tap (11704 of 15104 bytes)
+node tools/build-spectrum.js  # build/space_miner.tap (12176 of 15104 bytes)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -46,6 +46,8 @@ against JavaScript:
 - keyboard input
 - the ship's turning, thrust, drag, fuel, damage and relaunch
 - asteroids spawning, drifting, turning, breaking into quarters and splitting apart
+- mothership: M counts down 5 seconds, delivers and pays, tops up a low tank; Space then
+  launches the next level (the menu itself is not ported)
 - game flow: title, playing and game over, the wreck and its explosion, a new game from the
   frame count; ore is now drawn
 - levels and waves: random requirements per level, difficulty, a wave of 2-3 asteroids from the
@@ -86,8 +88,8 @@ against JavaScript:
 
 ## Next
 
-1. `port/game-flow/mothership.md`, step 22 of 25: return, countdown, delivery. Nothing delivers
-   ore yet, so every level asks for the same.
+1. `port/game-flow/menu.md`, step 23 of 25: the mothership screen, buying fuel and repairs.
+   Until then Space launches at once.
 2. The rest of the port, in the order in `intent/port/overview.md`, with `ship/harm` after
    `ore/collection`. Check the timings at `asteroids/collision` and `weapons/rockets`.
 3. Not yet built anywhere: sound (`intent/sound/`), rocket types, modules, the shop, C64.
@@ -111,7 +113,7 @@ against JavaScript:
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Bank 2 space.** 11,704 of 15,104 bytes used after 21 of the 25 port features. It may not
+- **Bank 2 space.** 12,176 of 15,104 bytes used after 22 of the 25 port features. It may not
   fit: if not, plan other banks.
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.

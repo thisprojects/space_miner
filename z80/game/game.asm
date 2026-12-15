@@ -1,8 +1,9 @@
 ; The whole game, as js/game/game.js. The records are the ones main.asm defines: ship, laser,
-; stats, cargo, debris, state, input, random and the pools of asteroids, rockets, explosions
-; and ore. Only the title, playing and game over screens are ported so far: returning to the
-; mothership comes later.
+; stats, cargo, debris, state, input, random, visit and the pools of asteroids, rockets,
+; explosions and ore. The mothership screen's menu is not ported yet: it comes with the menu.
 ; Needs all the game modules, and constants.asm, structs.asm, input.asm.
+
+MENU_LAUNCH         EQU 2       ; the line the cursor starts on: from js/game/menu.js
 
 ; IX = the ship, HL = the stats: copies what the panel shows of the ship. Changes AF, BC,
 ; DE and HL.
@@ -71,15 +72,17 @@ zero:
 ; whichever screen the game is on. Changes AF, BC, DE, HL and IX.
 game_update:
         PROC
-        LOCAL playing, begin
+        LOCAL playing, returning, menu, begin
         ld a, (state + STATE_CURRENT)
         cp STATE_PLAYING
         jr z, playing
+        cp STATE_RETURNING
+        jr z, returning
+        cp STATE_MENU
+        jr z, menu
         cp STATE_TITLE
         jr z, begin
-        cp STATE_OVER
-        ret nz                          ; the mothership screens are not ported yet
-        ld a, (input + INPUT_PRESSED)
+        ld a, (input + INPUT_PRESSED)   ; game over
         and ACTION_FIRE
         ret z
         ld hl, state
@@ -101,10 +104,113 @@ begin:
         ld a, STATE_PLAYING
         jp state_change
 playing:
+        xor a
         call game_play
         bit 0, (ix + SHIP_FLAGS)
+        jp z, game_wreck
+        ld a, (input + INPUT_PRESSED)
+        and ACTION_MOTHERSHIP
+        ret z
+        jp game_start_return
+returning:
+        ld a, 1
+        call game_play                  ; the controls do nothing, but the ship can still be hurt
+        bit 0, (ix + SHIP_FLAGS)
+        jp z, game_wreck
+        jp game_count_down
+menu:
+        ; Until the menu is ported, Space launches: the fuel and repair lines come later.
+        ld a, (input + INPUT_PRESSED)
+        and ACTION_FIRE
+        jp nz, game_launch
+        ld ix, ship
+        ld hl, stats
+        jp game_show_ship
+        ENDP
+
+; M was pressed: the countdown to the mothership begins. Changes AF, BC, DE and HL.
+game_start_return:
+        ld a, RETURN_SECONDS
+        ld (stats + STATS_COUNTDOWN), a
+        ld hl, state
+        ld a, STATE_RETURNING
+        call state_change
+        xor a
+        ld (state + STATE_TICKS), a
+        ret
+
+; One update of the countdown: a second is UPDATE_HZ of them, and at zero the ship docks.
+; Changes AF, BC, DE, HL and IX.
+game_count_down:
+        PROC
+        LOCAL store
+        ld a, (state + STATE_TICKS)
+        inc a
+        ld b, a
+        cp UPDATE_HZ
+        jr nz, store
+        xor a
+store:
+        ld (state + STATE_TICKS), a
+        ld a, b
+        cp UPDATE_HZ
         ret nz
-        ; and on into game_wreck
+        ld a, (stats + STATS_COUNTDOWN)
+        dec a
+        ld (stats + STATS_COUNTDOWN), a
+        ret nz
+        ; and on into game_dock
+        ENDP
+
+; Delivers, and opens the mothership screen. visit keeps what the screen shows: whether the
+; bonus was paid, then what the delivery earned as 6 digits. Changes AF, BC, DE, HL and IX.
+game_dock:
+        ld hl, stats + STATS_CREDITS
+        ld de, game_before
+        ld bc, 3
+        ldir
+        ld hl, stats
+        ld de, cargo
+        call mothership_deliver_cargo
+        ld a, 0
+        rla                             ; the carry: 1 if the bonus was paid
+        ld (visit), a
+        ld hl, stats + STATS_CREDITS
+        ld de, visit + 1
+        ld bc, 3
+        ldir
+        ld hl, visit + 1
+        ld de, game_before
+        call bcd_subtract               ; what it earned
+        ld ix, ship
+        call mothership_free_fuel
+        ld ix, ship
+        ld hl, stats
+        call game_show_ship
+        ld hl, state
+        ld a, STATE_MENU
+        call state_change
+        ld a, MENU_LAUNCH
+        ld (state + STATE_CURSOR), a
+        ret
+
+; Leaves the mothership, for the next level if this one is done. Changes AF, BC, DE, HL and IX.
+game_launch:
+        PROC
+        LOCAL same
+        ld hl, stats
+        call level_complete
+        jr nc, same
+        ld hl, stats
+        ld de, random
+        call level_next
+same:
+        ld ix, ship
+        call ship_relaunch
+        call game_clear_space
+        ld hl, state
+        ld a, STATE_PLAYING
+        jp state_change
         ENDP
 
 ; The destroyed ship is shown for a while, then the game is over. Changes AF, BC, DE, HL.
@@ -119,21 +225,30 @@ game_wreck:
         ld a, STATE_OVER
         jp state_change
 
-; One update of flying and mining. Returns IX = the ship. Changes AF, BC, DE and HL.
+; A = 1 while returning: the controls do nothing, but the ship drifts on and can still be
+; hurt. One update of flying and mining. Returns IX = the ship. Changes AF, BC, DE and HL.
 game_play:
         PROC
-        LOCAL no_crash, no_fire, shown
+        LOCAL no_crash, no_fire, shown, unlocked
+        ld (game_locked), a
         ld a, (ship + SHIP_FLAGS)
         and FLAG_ACTIVE
         ld (game_alive), a
+        ld a, (game_locked)
+        or a
+        jr nz, unlocked
         ld ix, laser
         ld hl, input
         ld de, ship
         call laser_update
+unlocked:
         ld ix, ship
         ld hl, input
         ld a, (laser + LASER_FLAGS)
-        and FLAG_LASER_ON               ; with the laser on, the ship only drifts
+        and FLAG_LASER_ON               ; with the laser on, or locked, the ship only drifts
+        ld hl, game_locked
+        or (hl)
+        ld hl, input
         call ship_update
         ld hl, asteroids
         call asteroid_update_all
@@ -150,6 +265,9 @@ game_play:
         ld c, (ix + SHIP_Y + 1)
         call debris_start
 no_crash:
+        ld a, (game_locked)
+        or a
+        jr nz, no_fire
         ld a, (input + INPUT_PRESSED)
         and ACTION_FIRE
         jr z, no_fire
@@ -207,3 +325,5 @@ shown:
         ENDP
 
 game_alive:     DEFB 0
+game_locked:    DEFB 0
+game_before:    DEFS 3                  ; the credits before a delivery

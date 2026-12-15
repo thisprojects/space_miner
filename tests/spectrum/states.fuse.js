@@ -9,9 +9,13 @@ import {
 } from '../../js/game/state.js';
 import { Game } from '../../js/game/game.js';
 import { Random } from '../../js/game/random.js';
-import { Input, ACTION_FIRE, ACTION_UP, ACTION_LEFT, ACTION_LASER } from '../../js/game/input.js';
+import {
+  Input, ACTION_FIRE, ACTION_UP, ACTION_LEFT, ACTION_LASER, ACTION_MOTHERSHIP, INPUT_HELD, INPUT_PRESSED,
+} from '../../js/game/input.js';
 import * as s from '../../js/game/structs.js';
-import { GAME_OVER_DELAY, WAVE_DELAY } from '../../js/game/constants.js';
+import {
+  GAME_OVER_DELAY, WAVE_DELAY, RETURN_SECONDS, UPDATE_HZ,
+} from '../../js/game/constants.js';
 
 const skip = fuseMissing;
 const includes = [
@@ -19,7 +23,7 @@ const includes = [
   'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
   'game/ore.asm', 'game/ship.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
   'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/waves.asm', 'game/stats.asm',
-  'game/state.asm', 'game/game.asm', '../tests/spectrum/game-records.asm',
+  'game/state.asm', 'game/mothership.asm', 'game/game.asm', '../tests/spectrum/game-records.asm',
 ];
 
 const STATES = [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER];
@@ -66,7 +70,7 @@ test('waiting counts updates and says when the time is up', { skip }, async () =
 
 // The game as main.asm lays it out, in the records the test is given.
 const NAMES = ['state', 'ship', 'laser', 'stats', 'cargo', 'debris', 'asteroids', 'rockets',
-  'explosions', 'ore', 'random', 'input'];
+  'explosions', 'ore', 'random', 'input', 'visit'];
 
 function parts(game) {
   return {
@@ -89,9 +93,9 @@ function setUp(current, options = {}) {
   if (options.dead) game.ship.set8(s.SHIP_FLAGS, 0);
   if (options.empty) game.asteroids.clear();
   const input = new Input();
-  input.set8(s.INPUT_HELD, options.held ?? 0);
-  input.set8(s.INPUT_PRESSED, options.pressed ?? 0);
-  const all = { ...parts(game), random: generator, input };
+  input.set8(INPUT_HELD, options.held ?? 0);
+  input.set8(INPUT_PRESSED, options.pressed ?? 0);
+  const all = { ...parts(game), random: generator, input, visit: { bytes: new Uint8Array(4) } };
   // In the order game-records.asm lays them out.
   return Object.fromEntries(NAMES.map((name) => [name, Uint8Array.from(all[name].bytes)]));
 }
@@ -109,10 +113,13 @@ function oneUpdate(name, records, seedValue) {
       generator.seed(state);
       const game = new Game(new Random());
       game.random = generator;
+      game.bonusPaid = r.visit[0] !== 0; // what the mothership screen shows
+      game.paid = r.visit[1] | (r.visit[2] << 8) | (r.visit[3] << 16);
       for (const [part, value] of Object.entries(parts(game))) value.bytes.set(r[part]);
       const title = game.state.current === STATE_TITLE;
       if (title && new Input(r.input, 0).wasPressed(ACTION_FIRE)) generator.seed(seedValue);
       game.update(new Input(r.input, 0));
+      r.visit.set([game.bonusPaid ? 1 : 0, game.paid & 255, (game.paid >> 8) & 255, game.paid >> 16]);
       for (const [part, value] of Object.entries(parts(game))) r[part].set(value.bytes);
     },
   };
@@ -167,9 +174,70 @@ test('playing: an update of flying, and a destroyed ship lasts a while then ends
   await compareRecords(cases, { includes });
 });
 
+test('M while flying starts the countdown, and the controls then lock', { skip }, async () => {
+  const cases = [];
+  for (const [pressed, dead] of [[0, false], [ACTION_MOTHERSHIP, false], [ACTION_MOTHERSHIP | ACTION_FIRE, false], [ACTION_MOTHERSHIP, true]]) {
+    cases.push(oneUpdate(`M ${pressed}${dead ? ' dead' : ''}`,
+      setUp(STATE_PLAYING, { pressed, held: pressed, dead, timer: dead ? 1 : 0 }), 1));
+  }
+  // While returning the keys do nothing but the ship drifts on: thrust, turn, fire and laser.
+  const keys = [ACTION_UP, ACTION_LEFT, ACTION_FIRE, ACTION_LASER, ACTION_UP | ACTION_FIRE | ACTION_LEFT];
+  keys.forEach((held, c) => {
+    const records = setUp(STATE_RETURNING, { held, pressed: held, difficulty: c });
+    records.state[s.STATE_TICKS] = c;
+    records.stats[s.STATS_COUNTDOWN] = RETURN_SECONDS;
+    records.laser.set([s.FLAG_LASER_MARKED, 60, 40, 0]); // a mark to fire at, which a locked ship cannot
+    cases.push(oneUpdate(`returning, keys ${held}`, records, 1));
+  });
+  await compareRecords(cases, { includes });
+});
+
+test('the countdown counts seconds and docks at zero, paying for the ore', { skip }, async () => {
+  const cases = [];
+  const settings = [
+    [0, 5, 0, 0], [UPDATE_HZ - 2, 5, 0, 0], [UPDATE_HZ - 1, 5, 0, 0], [UPDATE_HZ - 1, 2, 0, 0],
+    [UPDATE_HZ - 1, 1, 0, 1], [UPDATE_HZ - 1, 1, 1, 0], [UPDATE_HZ - 1, 1, 1, 1], [UPDATE_HZ - 1, 1, 0, 2],
+  ];
+  settings.forEach(([ticks, seconds, trips, load], c) => {
+    const records = setUp(STATE_RETURNING, { difficulty: c });
+    records.state[s.STATE_TICKS] = ticks;
+    records.stats[s.STATS_COUNTDOWN] = seconds;
+    records.stats[s.STATS_TRIPS] = trips;
+    records.ship[s.SHIP_FUEL] = c % 2 ? 0x10 : 0x00; // a low tank, which the mothership tops up
+    records.ship[s.SHIP_FUEL + 1] = c % 2 ? 0 : 3;
+    for (let t = 0; t < 4; t++) {
+      records.stats[s.STATS_REQUIRED + t * 2] = load === 2 ? 0x01 : 0x03;
+      records.cargo[t * 2] = load === 0 ? 0 : load === 2 ? 0x12 : 0x03 + t;
+    }
+    cases.push(oneUpdate(`ticks ${ticks}, seconds ${seconds}, trips ${trips}, load ${load}`, records, 1));
+  });
+  // A ship destroyed on the way ends the game instead of docking.
+  const wreck = setUp(STATE_RETURNING, { dead: true, timer: 3 });
+  wreck.stats[s.STATS_COUNTDOWN] = 3;
+  cases.push(oneUpdate('wrecked while returning', wreck, 1));
+  await compareRecords(cases, { includes });
+});
+
+test('at the mothership Space launches: on to the next level if this one is done', { skip }, async () => {
+  const cases = [];
+  for (const [pressed, done] of [[0, false], [ACTION_FIRE, false], [ACTION_FIRE, true], [0, true]]) {
+    const records = setUp(STATE_MENU, { pressed, difficulty: 2 });
+    records.state[s.STATE_CURSOR] = 2;
+    records.stats[s.STATS_TRIPS] = 1;
+    for (let t = 0; t < 4; t++) {
+      records.stats[s.STATS_REQUIRED + t * 2] = 3;
+      records.stats[s.STATS_DELIVERED + t * 2] = done ? 3 : 1;
+    }
+    records.ship[s.SHIP_FUEL] = 0x40;
+    records.ship[s.SHIP_HULL] = 33;
+    cases.push(oneUpdate(`menu, ${pressed}, ${done ? 'level done' : 'more needed'}`, records, 1));
+  }
+  await compareRecords(cases, { includes });
+});
+
 test('the records are where game-records.asm says', () => {
   const game = new Game(new Random());
-  const records = Object.fromEntries(NAMES.map((name) => [name, parts(game)[name]?.bytes ?? new Uint8Array(2)]));
+  const records = Object.fromEntries(NAMES.map((name) => [name, parts(game)[name]?.bytes ?? new Uint8Array(name === 'visit' ? 4 : 2)]));
   const { at } = layout(records);
   const file = readFileSync(new URL('./game-records.asm', import.meta.url), 'utf8');
   for (const name of NAMES) {

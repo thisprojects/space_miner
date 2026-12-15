@@ -418,6 +418,16 @@ render_game_over:
         ld bc, 12 * 256 + 10
         jp text_draw
 
+; Until the menu is ported: the mothership screen is only a name and how to leave.
+render_mothership:
+        ld hl, mothership_name
+        ld bc, 2 * 256 + 11
+        call text_draw
+        ld hl, title_press
+        ld bc, 12 * 256 + 10
+        jp text_draw
+
+mothership_name: DEFB "MOTHERSHIP", 0
 title_name:     DEFB "SPACE MINER", 0
 title_press:    DEFB "PRESS SPACE", 0
 over_name:      DEFB "GAME OVER", 0

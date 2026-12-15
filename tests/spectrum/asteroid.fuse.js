@@ -17,7 +17,7 @@ const includes = [
   'game/random.asm', 'game/motion.asm', 'game/asteroid.asm',
 ];
 // What game.asm needs, besides what `includes` has.
-const GAME_MODULES = ['game/pool.asm', 'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm', 'game/ore.asm', 'game/ship.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm', 'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/waves.asm', 'game/stats.asm', 'game/state.asm', 'game/input.asm', 'game/game.asm'].filter((name) => !includes.includes(name));
+const GAME_MODULES = ['game/pool.asm', 'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm', 'game/ore.asm', 'game/ship.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm', 'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/waves.asm', 'game/stats.asm', 'game/state.asm', 'game/mothership.asm', 'game/input.asm', 'game/game.asm'].filter((name) => !includes.includes(name));
 const POOL = MAX_ASTEROIDS * s.AST_SIZE;
 
 // Spawns at each place in turn, then updates the pool `updates` times. `out` takes the carry

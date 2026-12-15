@@ -59,7 +59,7 @@ frame:
 ; the playfield is cleared whenever the screen changes.
 draw_screen:
         PROC
-        LOCAL same, words, over, play, done
+        LOCAL same, words, over, docked, play, done
         ld a, (screen_base)
         rlca
         and 1                           ; which buffer is being drawn: 0 or 1
@@ -79,12 +79,19 @@ draw_screen:
         jp render_title
 over:
         cp STATE_OVER
-        jr nz, same
+        jr nz, docked
         jp render_game_over
+docked:
+        cp STATE_MENU
+        jr nz, same
+        jp render_mothership
 same:
         ld a, (state + STATE_CURRENT)
         cp STATE_PLAYING
+        jr z, play
+        cp STATE_RETURNING
         ret nz
+play:
         ENDP
         call screen_erase
         call draw_stars                 ; again, as erasing may clear them
@@ -222,6 +229,7 @@ input:          DEFS INPUT_SIZE
 stats:          DEFS STATS_SIZE
 state:          DEFS STATE_SIZE
 cargo:          DEFS CARGO_SIZE
+visit:          DEFS 4                  ; at the mothership: the bonus paid, and what it paid
 drawn_state:    DEFS 2                  ; the state each buffer last drew
 stars:                                  ; x, y
         DEFB 12, 6, 200, 14, 90, 30, 150, 50, 30, 100, 230, 120, 110, 140, 60, 155
@@ -237,6 +245,7 @@ STAR_COUNT      EQU 8
         INCLUDE "game/level.asm"
         INCLUDE "game/waves.asm"
         INCLUDE "game/state.asm"
+        INCLUDE "game/mothership.asm"
         INCLUDE "game/pool.asm"
         INCLUDE "game/random.asm"
         INCLUDE "game/motion.asm"

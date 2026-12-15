@@ -13,3 +13,4 @@ explosions  EQU 0xF5DF
 ore         EQU 0xF5FF
 random      EQU 0xF67F
 input       EQU 0xF681
+visit       EQU 0xF683

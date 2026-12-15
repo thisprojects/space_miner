@@ -20,7 +20,10 @@ laser, and **Space** fires a rocket at its mark. A rocket goes off at the first 
 breaks what is within its blast, with a ring. Broken quarters drop ore that drifts and fades
 for 10 seconds, which you collect by flying into it, and blasts destroy it. Flying into an
 asteroid, or into your own blast, wears down the hull and costs one of each ore; a crash also
-flashes the ship and throws debris. Four crashes destroy the ship; after a moment GAME OVER appears, and Space brings back the
+flashes the ship and throws debris. **M** brings the ship home: after a countdown of 5 seconds, with the controls locked and the
+ship still vulnerable, the ore is delivered and paid for, a low tank is topped up, and Space
+launches the next level (there are no fuel or repair purchases yet). Four crashes destroy the
+ship; after a moment GAME OVER appears, and Space brings back the
 title and Space again starts a new game. There is no refuelling or mothership yet.
 
 **If A does nothing**, Fuse is using it for its keyboard joystick, whose "down" key is A and
@@ -451,13 +454,16 @@ to 25 a second (about 201 frames for 100 updates).
 | `game_start` | | ship, stats and cargo as a new game, and an empty sky with a wave |
 | `game_clear_space` | | empties every pool and the laser, then sends a wave |
 | `game_update` | `BC` seed | one update of whichever screen it is: the title or game over wait for Space, playing calls `game_play`, and a destroyed ship runs `game_wreck` |
-| `game_play` | | one update of flying and mining, in the order of `Game.play` |
+| `game_play` | `A` = 1 if locked | one update of flying and mining, in the order of `Game.play`; locked, the keys do nothing but the ship drifts and can be hurt |
+| `game_start_return` | | M: the countdown from `RETURN_SECONDS`, and the state `RETURNING` |
+| `game_count_down` | | one update of it; every `UPDATE_HZ` updates is a second, and at zero `game_dock` |
+| `game_dock` | | delivers the cargo, tops up the tank, shows the mothership screen; `visit` keeps whether the bonus was paid and what the delivery earned |
+| `game_launch` | | on to the next level if this one is done, the ship at rest in a fresh sky, and `PLAYING` |
 
 The title starts a game with `BC` as the seed: `main.asm` passes the frame count and the
 refresh register at that moment, so it differs each time. This is the one thing the browser
 does differently (it seeds from the page). A wreck is shown for `GAME_OVER_DELAY` updates, then
-the game is over. Returning to the mothership (`RETURNING` and `MENU`) is not ported: those
-states are never entered yet.
+the game is over. 
 
 `game.asm` names the records `main.asm` defines (`ship`, `stats`, `state` and so on) instead of
 taking them as parameters, so a test that includes it includes
@@ -469,6 +475,26 @@ against the layout it loads the records in.
 cleared the playfield, and the playfield with its objects while playing. Ore is drawn too: it
 was missing from the tape until now. Up to 4 pieces still keep 25 updates a second; 8 at once
 with the laser on do not (3 frames an update).
+
+## The mothership
+
+`z80/game/mothership.asm` behaves as `js/game/mothership.js`. Buying fuel and repairs
+(`buyFuel`, `buyRepair`) come with the menu.
+
+| Routine | Takes | Does |
+|---|---|---|
+| `mothership_deliver_cargo` | `HL` stats, `DE` cargo | one piece at a time: delivered up by one and `CREDITS_PER_ORE` paid, for every piece carried, needed or not; empties the cargo; the bonus if it was the first trip and the level is now done; returns carry set if it was paid |
+| `mothership_free_fuel` | `IX` ship | a tank below `FREE_FUEL` is topped up to it |
+
+There is no multiply, so a delivery takes as long as the number of pieces. Measured in Fuse:
+**999 pieces take about 0.2 seconds** (10 frames, a few updates that the screen holds) and
+**9999 pieces of one type about 2 seconds**. At most 9999 of each type can be carried, so the
+worst delivery is about 8 seconds with a frozen screen. It does not hang, and nobody carries
+that many.
+
+**Until the menu is ported,** the mothership screen shows only its name, and Space launches.
+The fuel and repair lines, the amount paid and the arrow come with `game-flow/menu`: `visit`
+already holds what that screen needs.
 
 ## Levels and waves
 
