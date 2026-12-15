@@ -1,6 +1,6 @@
 # Harm to the ship
 
-Status: draft
+Status: done
 Depends on: weapons (blast), ship (condition), display (dots), ore (collection)
 Estimated size: 300 lines
 
@@ -17,10 +17,10 @@ At most 8 box checks, then up to 4 points. Debris is 8 streaks of dots from the 
 `DEBRIS` table. The flash colours the cells around the ship.
 
 ## Acceptance criteria
-- [ ] The routine leaves the same record bytes as JavaScript.
-- [ ] One crash counts once.
-- [ ] Each hit takes one from every ore count above zero.
-- [ ] A collision, and not a blast, shows debris and the flash, as in JavaScript.
+- [x] The routine leaves the same record bytes as JavaScript.
+- [x] One crash counts once.
+- [x] Each hit takes one from every ore count above zero.
+- [x] A collision, and not a blast, shows debris and the flash, as in JavaScript.
 
 ## Tests
 Each hull point, blasts, the safe time, destruction, debris ages, flash timing.

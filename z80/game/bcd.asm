@@ -12,6 +12,18 @@ bcd_next:
         ld h, a
         ret
 
+; HL = up to 4 digits, not 0; returns HL one lower. Changes AF.
+bcd_previous:
+        ld a, l
+        sub 1                           ; not DEC, which leaves the carry alone
+        daa
+        ld l, a
+        ld a, h
+        sbc a, 0
+        daa
+        ld h, a
+        ret
+
 ; The number at HL becomes itself plus the number at DE, stopping at 999999. Each is 6
 ; digits in 3 bytes, the low digits first. HL and DE are kept. Changes AF, B.
 bcd_add:

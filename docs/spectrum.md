@@ -15,11 +15,13 @@ open -a Fuse build/space_miner.tap
 The build writes `build/space_miner.tap`, with a `.bin` and a symbol file beside it. In Fuse,
 choose the Spectrum 128K or +2 and load the tape (from the 128 menu, Tape Loader). You
 should see the ship among three drifting asteroids and a few stars, with the status panel
-below. **L** switches the targeting laser, and **Space** fires a rocket at its mark. A rocket goes off
-at the first asteroid and breaks what is within its blast, with a ring. Broken quarters drop ore that
-drifts and fades for 10 seconds, and blasts destroy it. You cannot collect it yet, and you pass
-through the asteroids. **A** and **D** turn it
-and **W** thrusts, which uses fuel. There is no refuelling yet: reload the tape.
+below. **A** and **D** turn it and **W** thrusts, which uses fuel. **L** switches the targeting
+laser, and **Space** fires a rocket at its mark. A rocket goes off at the first asteroid and
+breaks what is within its blast, with a ring. Broken quarters drop ore that drifts and fades
+for 10 seconds, which you collect by flying into it, and blasts destroy it. Flying into an
+asteroid, or into your own blast, wears down the hull and costs one of each ore; a crash also
+flashes the ship and throws debris. Four crashes destroy the ship. There is no refuelling or
+restart yet: reload the tape.
 
 **If A does nothing**, Fuse is using it for its keyboard joystick, whose "down" key is A and
 "fire" is Space by default. Set the keyboard joystick's output to None in Fuse's joystick
@@ -410,6 +412,33 @@ levels are ported `main.asm` asks for 10 of each, so you can see it happen.
 that went off it destroys loose ore first (so no blast destroys what another has just
 released), then breaks quarters and releases ore from them. Rockets already struck ore.
 The shared parts are `collision_quarter_centre` and `motion_sine_down`.
+
+## Harm to the ship
+
+`z80/game/damage.asm` and `z80/game/debris.asm` behave as `js/game/damage.js` and
+`js/game/debris.js`.
+
+| Routine | Takes | Does |
+|---|---|---|
+| `damage_collide_ship` | `IX` ship, `HL` asteroids, `DE` cargo | if the ship is alive and not in its safe time, the first quarter it touches (centre, nose or either tail corner) is broken off with no ore, the hull takes `COLLISION_DAMAGE`, one of each ore is lost and the safe time starts; carry set if it crashed |
+| `damage_blast_ship` | `IX` ship, `HL` rockets, `DE` cargo | the hull takes `BLAST_DAMAGE` and one of each ore is lost, once for each rocket that has just gone off in reach |
+| `damage_harm` | `IX` ship, `HL` cargo, `A` amount | one hit |
+| `cargo_lose_one` | `HL` cargo | one off each count above zero, in decimal (`bcd_previous`) |
+| `debris_start`, `debris_update` | `HL` debris, `B, C` x, y | the pieces thrown off, aged for `DEBRIS_UPDATES` |
+
+`render_ship` now also flashes the ship red (`render_flash`): 4 updates on, 4 off, for as
+long as its safe time lasts, by colouring every 8x8 cell it may be in. `render_debris` draws a
+streak of 8 dots from the `DEBRIS` table: this frame and the one before. A collision shows
+both; a blast shows neither, as in JavaScript. The loop checks a crash as `main.asm` does:
+`damage_collide_ship`, then `debris_start` if it returned carry.
+
+A destroyed ship disappears and nothing restarts the game: game over comes with
+`game-flow/states`. Until then, reload the tape.
+
+**Cost.** The crash itself is cheap. The worst moment is the flash and the debris on top of a
+laser that is on, two rockets in flight and two rings: that takes 3 frames an update for the
+few updates they overlap. With the laser off, or without the rockets and rings, it still keeps
+to 25 a second (about 201 frames for 100 updates).
 
 ## Hit tests
 

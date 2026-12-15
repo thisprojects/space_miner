@@ -176,6 +176,34 @@ full:
         ret
         ENDP
 
+; HL = a cargo record. A hit on the ship: one of each type aboard is lost. Changes AF, B, DE
+; and HL.
+cargo_lose_one:
+        PROC
+        LOCAL next, none
+        ld b, ORE_TYPES
+next:
+        ld e, (hl)
+        inc hl
+        ld d, (hl)
+        ld a, d
+        or e
+        jr z, none
+        push hl
+        ex de, hl
+        call bcd_previous
+        ex de, hl
+        pop hl
+        ld (hl), d
+        dec hl
+        ld (hl), e
+        inc hl
+none:
+        inc hl
+        djnz next
+        ret
+        ENDP
+
 ; HL = a cargo record: empties the hold, for a new game or after a delivery. Changes AF, B, HL.
 cargo_clear:
         PROC

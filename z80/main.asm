@@ -1,10 +1,11 @@
 ; Space Miner for the ZX Spectrum 128. Build with: node tools/build-spectrum.js
 ;
-; So far: fly the ship (W, A and D) among drifting asteroids, with the status panel below.
-; Thrust uses fuel. L switches the targeting laser, and W A S D then move its mark while the
-; ship drifts. Space fires a rocket at the mark. A rocket goes off at the first asteroid and breaks
-; what is within its blast. Broken quarters drop ore that drifts and fades; blasts destroy it. You cannot collect it
-; yet, and the asteroids cannot hurt you.
+; So far: fly the ship (W, A and D) among drifting asteroids, with the status panel below. Thrust
+; uses fuel. L switches the targeting laser, and W A S D then move its mark while the ship
+; drifts. Space fires a rocket at the mark. A rocket goes off at the first asteroid and breaks
+; what is within its blast. Broken quarters drop ore that drifts and fades, and you collect it
+; by flying into it. Flying into an asteroid, or into your own blast, wears down the hull, costs
+; one of each ore and flashes the ship. Four hits destroy it.
 
         INCLUDE "game/constants.asm"
         INCLUDE "game/structs.asm"
@@ -66,6 +67,21 @@ frame:
         ld a, (laser + LASER_FLAGS)
         and FLAG_LASER_ON               ; with the laser on, the ship only drifts
         call ship_update
+        ld hl, asteroids
+        call asteroid_update_all
+        ld hl, debris
+        call debris_update
+        ld ix, ship
+        ld hl, asteroids
+        ld de, cargo
+        call damage_collide_ship        ; flying into an asteroid breaks a quarter and hurts
+        jr nc, no_crash
+        ld hl, debris                   ; and throws pieces off the ship
+        ld ix, ship
+        ld b, (ix + SHIP_X + 1)
+        ld c, (ix + SHIP_Y + 1)
+        call debris_start
+no_crash:
         ld a, (input + INPUT_PRESSED)
         and ACTION_FIRE
         jr z, no_fire
@@ -91,14 +107,16 @@ no_fire:
         ld bc, ore
         ld ix, random
         call rocket_blast_all           ; breaks what each rocket that went off reaches
+        ld ix, ship
+        ld hl, rockets
+        ld de, cargo
+        call damage_blast_ship          ; and hurts the ship if it is in the blast
         ld hl, explosions
         ld de, rockets
         call explosion_start
         ld ix, ship
         ld hl, stats
         call game_show_ship
-        ld hl, asteroids
-        call asteroid_update_all
         call screen_erase
         call draw_stars                 ; again, as erasing may clear them
         call draw_asteroids
@@ -119,6 +137,8 @@ cross_only:
 target_done:
         call draw_rockets
         call draw_explosions
+        ld ix, debris
+        call render_debris
         ld hl, stats
         ld de, cargo
         call panel_update
@@ -206,6 +226,7 @@ asteroids:      DEFS MAX_ASTEROIDS * AST_SIZE
 random:         DEFS 2
 ship:           DEFS SHIP_SIZE
 laser:          DEFS LASER_SIZE
+debris:         DEFS DEBRIS_SIZE
 rockets:        DEFS MAX_ROCKETS * ROCKET_SIZE
 explosions:     DEFS MAX_EXPLOSIONS * EXPLOSION_SIZE
 ore:            DEFS MAX_ORE * ORE_SIZE
@@ -233,6 +254,8 @@ STAR_COUNT      EQU 8
         INCLUDE "game/laser.asm"
         INCLUDE "game/ore.asm"
         INCLUDE "game/rocket.asm"
+        INCLUDE "game/debris.asm"
+        INCLUDE "game/damage.asm"
         INCLUDE "game/explosion.asm"
         INCLUDE "game/stats.asm"
         INCLUDE "game/game.asm"

@@ -22,7 +22,94 @@ render_ship:
         call line_shape
         ld de, (render_centre)
         ld a, SHIP_RADIUS
-        jp screen_add_box
+        call screen_add_box
+        jp render_flash
+
+FLASH_BIT           EQU 4       ; after a collision the ship flashes red, 4 updates on, 4 off
+FLASH_REACH         EQU 9       ; the ship's outline is never further than this from its centre
+
+; IX = the ship. Until it can be hit again after a collision: colours red every colour cell it
+; may be in, for 4 updates in each 8. Changes AF, BC, DE and HL.
+render_flash:
+        PROC
+        LOCAL column, row, on_screen, row_ok
+        ld a, (ix + SHIP_SAFE)
+        or a
+        ret z
+        ld b, a
+        ld a, SAFE_UPDATES
+        sub b
+        and FLASH_BIT
+        ret nz
+        ld a, (ix + SHIP_X + 1)
+        call render_flash_span
+        ld a, b
+        ld (render_flash_left), a
+        ld a, c
+        ld (render_flash_columns), a
+        ld a, (ix + SHIP_Y + 1)
+        call render_flash_span          ; below the top comes round to the bottom
+        ld a, b
+        jr nc, row_ok
+        add a, PLAYFIELD_HEIGHT
+row_ok:
+        ld b, a                         ; B = the top of this row of cells, C = how many rows
+row:
+        push bc
+        ld a, (render_flash_left)
+        ld e, a
+        ld a, (render_flash_columns)
+        ld c, a
+column:
+        push bc
+        ld a, b
+        cp PLAYFIELD_HEIGHT
+        jr c, on_screen
+        sub PLAYFIELD_HEIGHT
+on_screen:
+        ld d, a
+        ld a, RED
+        push de
+        call screen_tint_cell
+        pop de
+        ld a, e
+        add a, 8
+        ld e, a
+        pop bc
+        dec c
+        jr nz, column
+        pop bc
+        ld a, b
+        add a, 8
+        ld b, a
+        dec c
+        jr nz, row
+        ret
+        ENDP
+
+; A = a coordinate of the ship's centre. Returns B = the start of the first 8-pixel cell that may
+; hold the outline, C = how many cells in a row it may reach, and the carry set if the start went
+; below 0. Changes AF, BC and D.
+render_flash_span:
+        sub FLASH_REACH
+        push af
+        ld d, a
+        and 7
+        add a, FLASH_REACH * 2
+        rrca
+        rrca
+        rrca
+        and 31
+        inc a
+        ld c, a
+        ld a, d
+        and 0xF8
+        ld b, a
+        pop af
+        ret
+
+render_flash_left:      DEFB 0
+render_flash_columns:   DEFB 0
 
 ; IX = an asteroid record. The jagged edge of each quarter present, and a straight cut edge
 ; from the centre wherever the neighbouring quarter is missing. Changes AF, BC, DE and HL.
@@ -280,3 +367,35 @@ render_angle:       DEFB 0              ; this quarter's angle
 render_outlines:    DEFB 0              ; this quarter's outline in bits 0-1
 render_ring:        DEFB 0              ; this quarter in bit 0 of the doubled mask
 render_left:        DEFB 0              ; quarters still to do
+
+; IX = the debris record. Each piece as a short streak: where it is now and where it was.
+render_debris:
+        PROC
+        LOCAL one
+        bit 0, (ix + DEBRIS_FLAGS)
+        ret z
+        ld e, (ix + DEBRIS_X)
+        ld d, (ix + DEBRIS_Y)
+        ld (render_centre), de
+        ld a, (ix + DEBRIS_AGE)
+        or a
+        jr z, one
+        dec a
+        call render_debris_frame        ; the frame before
+        ld a, (ix + DEBRIS_AGE)
+one:
+        ; falls into the frame for this age
+
+; A = a frame of the debris table: its DEBRIS_DOTS dots, around render_centre.
+render_debris_frame:
+        ld l, a
+        ld h, 0
+        add hl, hl
+        add hl, hl
+        add hl, hl
+        add hl, hl                      ; 16 bytes of dots for each frame
+        ld de, DEBRIS
+        add hl, de
+        ld b, DEBRIS_DOTS
+        jp render_dots
+        ENDP

@@ -5,12 +5,15 @@ import { runZ80, fuseMissing } from '../../tools/fuse/harness.js';
 import { screenPosition } from '../../tools/fuse/dump.js';
 import { Screen, MAX_DOTS, MAX_TINTS, RED, WHITE } from '../../js/platform/screen.js';
 import {
-  drawTarget, drawExplosion, drawRocket, drawOre,
+  drawTarget, drawExplosion, drawRocket, drawOre, drawShip, drawDebris,
 } from '../../js/platform/render.js';
 import { Laser } from '../../js/game/laser.js';
 import { Explosion } from '../../js/game/explosion.js';
 import { Rocket } from '../../js/game/rocket.js';
 import { Ore } from '../../js/game/ore.js';
+import { Ship } from '../../js/game/ship.js';
+import { Debris } from '../../js/game/debris.js';
+import { SAFE_UPDATES } from '../../js/game/constants.js';
 import * as s from '../../js/game/structs.js';
 
 const skip = fuseMissing;
@@ -33,6 +36,10 @@ const target = (x, y, on = true) => thing('target', Laser, s.LASER_SIZE, [
   [s.LASER_FLAGS, on ? 3 : 2], [s.LASER_X, x], [s.LASER_Y, y]]);
 const cross = (x, y) => thing('target_cross', Laser, s.LASER_SIZE, [
   [s.LASER_FLAGS, 3], [s.LASER_X, x], [s.LASER_Y, y]]);
+const craft = (x, y, angle, safe) => thing('ship', Ship, s.SHIP_SIZE, [
+  [s.SHIP_FLAGS, 1], [s.SHIP_X + 1, x], [s.SHIP_Y + 1, y], [s.SHIP_ANGLE, angle], [s.SHIP_SAFE, safe]]);
+const debris = (x, y, age) => thing('debris', Debris, s.DEBRIS_SIZE, [
+  [s.DEBRIS_FLAGS, 1], [s.DEBRIS_X, x], [s.DEBRIS_Y, y], [s.DEBRIS_AGE, age]]);
 const explosion = (x, y, age) => thing('explosion', Explosion, s.EXPLOSION_SIZE, [
   [s.EXPLOSION_X, x], [s.EXPLOSION_Y, y], [s.EXPLOSION_AGE, age]]);
 const rocket = (x, y) => thing('rocket', Rocket, s.ROCKET_SIZE, [
@@ -41,7 +48,7 @@ const ore = (x, y, type) => thing('ore', Ore, s.ORE_SIZE, [
   [s.ORE_X + 1, x], [s.ORE_Y + 1, y], [s.ORE_TYPE, type]]);
 
 const DRAW = {
-  target: drawTarget, target_cross: (screen, laser) => drawTarget(screen, laser, false), explosion: drawExplosion, rocket: drawRocket, ore: drawOre,
+  ship: drawShip, debris: drawDebris, target: drawTarget, target_cross: (screen, laser) => drawTarget(screen, laser, false), explosion: drawExplosion, rocket: drawRocket, ore: drawOre,
 };
 const draw = (screen, things) => things.forEach(
   ({ kind, Type, bytes }) => DRAW[kind](screen, new Type(bytes, 0)),
@@ -96,6 +103,21 @@ test('the target and rings match JavaScript, over the edges too', { skip }, asyn
     ['crosses only', [cross(60, 50), cross(0, 0), cross(255, 159), cross(128, 157)]],
     ['rings', [0, 1, 2, 3].map((age) => explosion(30 + age * 50, 50, age))],
     ['rings at the edges', EDGES.map(([x, y], i) => explosion(x, y, i & 3))],
+  ]);
+});
+
+test('the ship flashes red after a crash, and the debris flies, as in JavaScript', { skip }, async () => {
+  // Every flash phase, and positions in every phase of the 8x8 cells, across the edges.
+  const phases = [];
+  for (let safe = 0; safe <= SAFE_UPDATES; safe++) phases.push(craft(100 + safe, 70 + (safe % 5) * 9, safe & 31, safe));
+  await compare([
+    ['flash phases', phases.slice(0, 13)],
+    ['more flash phases', phases.slice(13)],
+    ['flashing at the edges', EDGES.map(([x, y], i) => craft(x, y, i * 4, SAFE_UPDATES - (i % 2)))],
+    ['flashing at every cell phase', [0, 1, 2, 3, 4, 5, 6, 7].map((k) => craft(40 + k, 33 + k, k, SAFE_UPDATES))],
+    ['debris ages', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((age) => debris(20 + age * 22, 50, age))],
+    ['debris at the edges', EDGES.map(([x, y], i) => debris(x, y, i))],
+    ['no debris', [thing('debris', Debris, s.DEBRIS_SIZE, [[s.DEBRIS_X, 50], [s.DEBRIS_Y, 50]])]],
   ]);
 });
 
