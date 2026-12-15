@@ -25,34 +25,18 @@ start:
         call ship_reset
         ld hl, stats
         call stats_reset
-        ld hl, stats + STATS_REQUIRED   ; 10 of each, until levels set it
-        ld b, ORE_TYPES
-set_required:
-        ld (hl), 0x10
-        inc hl
-        ld (hl), 0
-        inc hl
-        djnz set_required
         call panel_reset                ; colours and labels, into both screens
         ld hl, random
         ld de, 1234
         call random_seed
-        ld hl, start_places
-        ld a, 3
-spawn_next:
-        push af
-        ld b, (hl)
-        inc hl
-        ld c, (hl)
-        inc hl
-        push hl
-        ld hl, asteroids
+        ld hl, stats                    ; what the first level asks for
         ld de, random
-        call asteroid_spawn
-        pop hl
-        pop af
-        dec a
-        jr nz, spawn_next
+        call level_start
+        ld ix, ship
+        ld hl, asteroids                ; and the first wave
+        ld de, random
+        ld bc, stats
+        call waves_spawn
 
 ; One update: read, update, erase, draw, swap.
 frame:
@@ -111,6 +95,12 @@ no_fire:
         ld hl, rockets
         ld de, cargo
         call damage_blast_ship          ; and hurts the ship if it is in the blast
+        ld hl, state
+        ld de, asteroids
+        ld bc, stats
+        ld ix, ship
+        ld iy, random
+        call waves_update               ; a new wave once the sky has been clear a while
         ld hl, explosions
         ld de, rockets
         call explosion_start
@@ -221,7 +211,6 @@ no_rocket:
         djnz next_rocket
         ret
 
-start_places:   DEFB 30, 30, 220, 40, 60, 130      ; x, y of the first three
 asteroids:      DEFS MAX_ASTEROIDS * AST_SIZE
 random:         DEFS 2
 ship:           DEFS SHIP_SIZE
@@ -232,6 +221,7 @@ explosions:     DEFS MAX_EXPLOSIONS * EXPLOSION_SIZE
 ore:            DEFS MAX_ORE * ORE_SIZE
 input:          DEFS INPUT_SIZE
 stats:          DEFS STATS_SIZE
+state:          DEFS STATE_SIZE
 cargo:          DEFS CARGO_SIZE
 stars:                                  ; x, y
         DEFB 12, 6, 200, 14, 90, 30, 150, 50, 30, 100, 230, 120, 110, 140, 60, 155
@@ -245,6 +235,7 @@ STAR_COUNT      EQU 8
         INCLUDE "platform/font.asm"
         INCLUDE "platform/panel.asm"
         INCLUDE "game/level.asm"
+        INCLUDE "game/waves.asm"
         INCLUDE "game/pool.asm"
         INCLUDE "game/random.asm"
         INCLUDE "game/motion.asm"

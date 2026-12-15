@@ -1,6 +1,6 @@
 # Progress
 
-As of 2026-12-14, after harm to the ship on the Spectrum. The browser game is
+As of 2026-12-14, after levels and waves on the Spectrum. The browser game is
 playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
 `intent/port/overview.md` the plan for the port. Each intent file has its own `Status:` line.
 
@@ -9,10 +9,10 @@ playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the buil
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
 node --test                   # 209 tests passed
-npm run test:spectrum         # 86 tests passed, in Fuse
+npm run test:spectrum         # 94 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
-node tools/build-spectrum.js  # build/space_miner.tap (10769 of 15104 bytes)
+node tools/build-spectrum.js  # build/space_miner.tap (11264 of 15104 bytes)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -26,12 +26,12 @@ the ship (W, A, D), the targeting laser (L, then W A S D), rockets (Space), ore 
 the status panel, fuel and hull damage, returning to the mothership (M) and game over.
 P pauses, full stop steps one update, O adds asteroids to go over budget.
 
-**On the Spectrum:** fly the ship (A and D turn, W thrusts) among three
-drifting asteroids, with the status panel and fuel running down. L switches the targeting
+**On the Spectrum:** fly the ship (A and D turn, W thrusts) among drifting
+asteroids that arrive in waves of two or three, with the status panel and fuel running down. L switches the targeting
 laser; W A S D then move its red mark and the ship only drifts. Space fires a rocket at the
 mark; it goes off at the first asteroid, breaks what is in its blast and shows a ring. Broken
 quarters drop ore that drifts and fades; fly into it to collect it and the panel counts down
-(10 of each asked for, as levels are not ported). Flying into an asteroid breaks a quarter,
+(each level asks for 2 to 5 of each type; delivering is not ported). Flying into an asteroid breaks a quarter,
 costs 20 hull and one of each ore, and flashes the ship; four crashes destroy it and nothing
 restarts (game over is not ported). Ready and tested
 against JavaScript:
@@ -46,6 +46,8 @@ against JavaScript:
 - keyboard input
 - the ship's turning, thrust, drag, fuel, damage and relaunch
 - asteroids spawning, drifting, turning, breaking into quarters and splitting apart
+- levels and waves: random requirements per level, difficulty, a wave of 2-3 asteroids from the
+  edges (never near the ship) 25 updates after the sky clears
 - harm: crashes and your own blasts wear down the hull and cost ore; debris and the red flash
 - ore: released, drifting, fading, destroyed by blasts, collected into the cargo
 - the blast: quarters broken, splits, rings (a ring is 10,800 T-states to draw)
@@ -75,15 +77,15 @@ against JavaScript:
 | `game-flow/` | states, game over, level requirements, waves, mothership return, menu |
 | `port/foundation/` | all 3: record tests, pools and random numbers, maths |
 | `port/display/` | all 4: shapes, dots, text, panel |
-| `port/ship/` | input, movement, condition, harm |
+| `port/ship/` | all 4: input, movement, condition, harm |
 | `port/asteroids/` | movement, collision, damage |
 | `port/weapons/` | laser, rockets, blast |
 | `port/ore/` | pieces, collection |
 
 ## Next
 
-1. `port/game-flow/` begins with `levels-waves.md`, step 20 of 25. A destroyed ship still ends
-   with nothing: game over comes with `states`.
+1. `port/game-flow/states.md`, step 21 of 25: title, playing, game over. A destroyed ship still
+   ends with nothing until then.
 2. The rest of the port, in the order in `intent/port/overview.md`, with `ship/harm` after
    `ore/collection`. Check the timings at `asteroids/collision` and `weapons/rockets`.
 3. Not yet built anywhere: sound (`intent/sound/`), rocket types, modules, the shop, C64.
@@ -104,7 +106,7 @@ against JavaScript:
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Bank 2 space.** 10,769 of 15,104 bytes used after 19 of the 25 port features. It may not
+- **Bank 2 space.** 11,264 of 15,104 bytes used after 20 of the 25 port features. It may not
   fit: if not, plan other banks.
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.

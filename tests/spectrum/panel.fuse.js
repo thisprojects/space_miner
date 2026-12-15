@@ -14,7 +14,7 @@ import * as s from '../../js/game/structs.js';
 const skip = fuseMissing;
 const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/bcd.asm',
-  'game/level.asm', 'platform/screen.asm', 'platform/text.asm', 'platform/font.asm',
+  'game/level.asm', 'game/random.asm', 'platform/screen.asm', 'platform/text.asm', 'platform/font.asm',
   'platform/panel.asm',
 ];
 const FRAME_T_STATES = 70908;

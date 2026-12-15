@@ -440,6 +440,25 @@ laser that is on, two rockets in flight and two rings: that takes 3 frames an up
 few updates they overlap. With the laser off, or without the rockets and rings, it still keeps
 to 25 a second (about 201 frames for 100 updates).
 
+## Levels and waves
+
+`z80/game/level.asm` and `z80/game/waves.asm` behave as `js/game/level.js` and
+`js/game/waves.js`. Only adds, shifts and tables.
+
+| Routine | Takes | Does |
+|---|---|---|
+| `level_start` | `HL` stats, `DE` random | each type asks for `ORE_REQUIRED_MIN` + difficulty + a random 0-3, in decimal; delivered counts and trips cleared |
+| `level_next` | `HL` stats, `DE` random | level up (decimal, stops at 99), difficulty up (stops at `DIFFICULTY_MAX`), then `level_start` |
+| `level_deliver` | `HL` stats, `A` type | one more delivered, stopping at 9999 |
+| `level_complete` | `HL` stats | carry set if every type has been delivered as much as it asks for |
+| `level_wave_size`, `level_speed_steps` | `HL` stats | `A` = asteroids in a wave (2, then one more every second level, at most 3); quarters added to new asteroid speed (one every fourth level, at most 3) |
+| `waves_spawn` | `HL` asteroids, `DE` random, `BC` stats, `IX` ship | a wave: each asteroid enters at a random point on the left or top edge, half way round that edge if within `WAVE_SAFE_DISTANCE` of the ship, then sped up |
+| `waves_update` | `HL` state, `DE` asteroids, `BC` stats, `IX` ship, `IY` random | counts updates with no asteroid; at `WAVE_DELAY` sends a wave |
+
+`main.asm` starts level 1 and its first wave from seed 1234, and calls `waves_update` after the
+blasts, as `Game.play` does. Delivering ore and moving up a level wait for the mothership
+(`game-flow/mothership`): until then the requirements never change.
+
 ## Hit tests
 
 `z80/game/collision.asm` answers as `js/game/collision.js`, from box checks and tables. Across

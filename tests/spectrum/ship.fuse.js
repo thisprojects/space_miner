@@ -173,7 +173,7 @@ again:  push bc
   }], {
     includes: [...includes, 'platform/screen.asm', 'platform/line.asm', 'platform/render.asm',
       'platform/input.asm', 'platform/text.asm', 'platform/font.asm', 'platform/panel.asm',
-      'game/bcd.asm', 'game/level.asm', 'game/stats.asm', 'game/game.asm'],
+      'game/bcd.asm', 'game/level.asm', 'game/random.asm', 'game/stats.asm', 'game/game.asm'],
   });
   t.diagnostic(`100 updates took ${frames} frames`);
   assert.equal(frames, 200);
