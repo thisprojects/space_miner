@@ -11,7 +11,10 @@ import { FUEL_MAX, HULL_MAX } from '../../js/game/constants.js';
 const skip = fuseMissing;
 const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/input.asm', 'game/tables.asm',
-  'game/motion.asm', 'game/ship.asm', 'game/stats.asm', 'game/game.asm',
+  'game/motion.asm', 'game/ship.asm', 'game/stats.asm',
+  // game.asm, with everything it calls and the records it names
+  'game/pool.asm', 'game/bcd.asm', 'game/random.asm', 'game/collision.asm', 'game/asteroid.asm', 'game/ore.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm', 'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/waves.asm', 'game/state.asm',
+  'game/game.asm', '../tests/spectrum/game-records.asm',
 ];
 
 // A ship that has flown somewhere and used some of its tank and hull.
