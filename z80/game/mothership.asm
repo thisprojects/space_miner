@@ -1,6 +1,6 @@
-; Handing over the ore at the mothership, and what it pays, as js/game/mothership.js. Buying fuel
-; and repairs comes with the menu.
-; Needs constants.asm, structs.asm, tables.asm, bcd.asm, level.asm and ore.asm (the cargo).
+; Handing over the ore at the mothership, what it pays, and what it sells, as
+; js/game/mothership.js.
+; Needs constants.asm, structs.asm, tables.asm, bcd.asm, level.asm, ship.asm and ore.asm.
 
 ; HL = the stats, DE = the cargo. Delivers everything carried, paying for every piece, needed or
 ; not: a piece at a time, so there is no multiply. The bonus is for finishing the whole level on
@@ -99,6 +99,99 @@ below:
         ret
         ENDP
 
+; HL = the stats, DE = a price as 6 digits in 3 bytes. Takes the price off the credits if they
+; cover it, and returns carry set. Otherwise nothing changes. Changes AF, BC, DE and HL.
+mothership_pay:
+        PROC
+        LOCAL short
+        ld (mothership_price_at), de
+        ld bc, STATS_CREDITS
+        add hl, bc
+        ld (mothership_credits_at), hl
+        ld de, mothership_spare
+        ld bc, 3
+        ldir                            ; try it on a copy
+        ld hl, mothership_spare
+        ld de, (mothership_price_at)
+        call bcd_subtract               ; carry set: the price was more
+        jr c, short
+        ld hl, mothership_spare
+        ld de, (mothership_credits_at)
+        ld bc, 3
+        ldir
+        scf
+        ret
+short:
+        or a
+        ret
+        ENDP
+
+; IX = the ship, HL = the stats. Up to BUY_STEPS steps of the fuel bar, stopping when the tank
+; shows full or the money runs out. Changes AF, BC, DE and HL.
+mothership_buy_fuel:
+        PROC
+        LOCAL next, filled, done
+        ld (mothership_stats), hl
+        ld b, BUY_STEPS
+next:
+        push bc
+        call ship_fuel_bar
+        cp BAR_STEPS
+        jr nc, done
+        ld hl, (mothership_stats)
+        ld de, mothership_fuel_price
+        call mothership_pay
+        jr nc, done
+        ld l, (ix + SHIP_FUEL)
+        ld h, (ix + SHIP_FUEL + 1)
+        ld de, 1 << FUEL_BAR_SHIFT
+        add hl, de
+        ld de, 1 + FUEL_MAX - (1 << FUEL_BAR_SHIFT)
+        push hl
+        or a
+        sbc hl, de
+        pop hl
+        jr c, filled
+        ld hl, FUEL_MAX                 ; a step that makes the bar show full fills the tank
+filled:
+        ld (ix + SHIP_FUEL), l
+        ld (ix + SHIP_FUEL + 1), h
+        pop bc
+        djnz next
+        ret
+done:
+        pop bc
+        ret
+        ENDP
+
+; The same for the hull, a point at a time.
+mothership_buy_repair:
+        PROC
+        LOCAL next, done
+        ld (mothership_stats), hl
+        ld b, BUY_STEPS
+next:
+        ld a, (ix + SHIP_HULL)
+        cp HULL_MAX
+        ret nc
+        push bc
+        ld hl, (mothership_stats)
+        ld de, mothership_repair_price
+        call mothership_pay
+        pop bc
+        ret nc
+        inc (ix + SHIP_HULL)
+        djnz next
+        ret
+        ENDP
+
+mothership_fuel_price:   DEFW FUEL_PRICE
+                         DEFB 0
+mothership_repair_price: DEFW REPAIR_PRICE
+                         DEFB 0
+mothership_spare:        DEFS 3
+mothership_price_at:     DEFW 0
+mothership_credits_at:   DEFW 0
 mothership_price:   DEFW CREDITS_PER_ORE
                     DEFB 0
 mothership_bonus:   DEFW MISSION_BONUS

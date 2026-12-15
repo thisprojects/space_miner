@@ -23,7 +23,7 @@ const includes = [
   'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
   'game/ore.asm', 'game/ship.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
   'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/waves.asm', 'game/stats.asm',
-  'game/state.asm', 'game/mothership.asm', 'game/game.asm', '../tests/spectrum/game-records.asm',
+  'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/game.asm', '../tests/spectrum/game-records.asm',
 ];
 
 const STATES = [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER];
@@ -220,9 +220,10 @@ test('the countdown counts seconds and docks at zero, paying for the ore', { ski
 
 test('at the mothership Space launches: on to the next level if this one is done', { skip }, async () => {
   const cases = [];
-  for (const [pressed, done] of [[0, false], [ACTION_FIRE, false], [ACTION_FIRE, true], [0, true]]) {
+  for (const [pressed, done, cursor] of [[0, false, 2], [ACTION_FIRE, false, 2], [ACTION_FIRE, true, 2], [0, true, 2], [ACTION_FIRE, true, 0], [ACTION_UP | ACTION_FIRE, true, 2]]) {
     const records = setUp(STATE_MENU, { pressed, difficulty: 2 });
-    records.state[s.STATE_CURSOR] = 2;
+    records.state[s.STATE_CURSOR] = cursor;
+    records.stats[s.STATS_CREDITS] = 0x30;
     records.stats[s.STATS_TRIPS] = 1;
     for (let t = 0; t < 4; t++) {
       records.stats[s.STATS_REQUIRED + t * 2] = 3;

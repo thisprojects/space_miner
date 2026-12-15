@@ -22,7 +22,8 @@ for 10 seconds, which you collect by flying into it, and blasts destroy it. Flyi
 asteroid, or into your own blast, wears down the hull and costs one of each ore; a crash also
 flashes the ship and throws debris. **M** brings the ship home: after a countdown of 5 seconds, with the controls locked and the
 ship still vulnerable, the ore is delivered and paid for, a low tank is topped up, and Space
-launches the next level (there are no fuel or repair purchases yet). Four crashes destroy the
+shows the mothership screen: W and S move the arrow, Space on BUY FUEL or REPAIR HULL buys a
+tenth of a bar for a credit a step, and Space on LAUNCH starts the next level. Four crashes destroy the
 ship; after a moment GAME OVER appears, and Space brings back the
 title and Space again starts a new game. There is no refuelling or mothership yet.
 
@@ -492,9 +493,23 @@ There is no multiply, so a delivery takes as long as the number of pieces. Measu
 worst delivery is about 8 seconds with a frozen screen. It does not hang, and nobody carries
 that many.
 
-**Until the menu is ported,** the mothership screen shows only its name, and Space launches.
-The fuel and repair lines, the amount paid and the arrow come with `game-flow/menu`: `visit`
-already holds what that screen needs.
+
+## The mothership menu
+
+`z80/game/menu.asm` behaves as `js/game/menu.js`, and `mothership_buy_fuel`,
+`mothership_buy_repair` and `mothership_pay` as `buyFuel`, `buyRepair` and `pay`.
+
+| Routine | Takes | Does |
+|---|---|---|
+| `menu_update` | `HL` state, `DE` input, `BC` stats, `IX` ship | W and S move the arrow (`STATE_CURSOR`) and stop at the ends; Space buys fuel or repairs or picks launch; returns carry set to launch |
+| `mothership_buy_fuel`, `mothership_buy_repair` | `IX` ship, `HL` stats | up to `BUY_STEPS` steps of the bar or points of hull, each for its price, stopping when full or when the money runs out |
+| `mothership_pay` | `HL` stats, `DE` price | takes a price in decimal digits off the credits if they cover it (carry set); otherwise nothing changes |
+| `render_mothership` | `HL` visit, `A` level complete | the words of the screen: what was paid, LEVEL COMPLETE or MORE ORE NEEDED, BONUS PAID, the three lines and the keys |
+| `render_menu_cursor` | `A` cursor | the arrow beside the chosen line, drawn every update |
+
+The words are drawn once for each of the two buffers when the screen opens; only the arrow
+is redrawn. Payment is tried on a copy of the credits, so a price that is too high leaves
+them as they were.
 
 ## Levels and waves
 

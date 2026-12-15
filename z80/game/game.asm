@@ -1,9 +1,7 @@
 ; The whole game, as js/game/game.js. The records are the ones main.asm defines: ship, laser,
 ; stats, cargo, debris, state, input, random, visit and the pools of asteroids, rockets,
-; explosions and ore. The mothership screen's menu is not ported yet: it comes with the menu.
+; explosions and ore.
 ; Needs all the game modules, and constants.asm, structs.asm, input.asm.
-
-MENU_LAUNCH         EQU 2       ; the line the cursor starts on: from js/game/menu.js
 
 ; IX = the ship, HL = the stats: copies what the panel shows of the ship. Changes AF, BC,
 ; DE and HL.
@@ -119,11 +117,13 @@ returning:
         jp z, game_wreck
         jp game_count_down
 menu:
-        ; Until the menu is ported, Space launches: the fuel and repair lines come later.
-        ld a, (input + INPUT_PRESSED)
-        and ACTION_FIRE
-        jp nz, game_launch
+        ld hl, state
+        ld de, input
+        ld bc, stats
         ld ix, ship
+        call menu_update
+        jp c, game_launch               ; launch was picked
+        ld ix, ship                     ; what was bought shows in the panel
         ld hl, stats
         jp game_show_ship
         ENDP
@@ -191,7 +191,7 @@ game_dock:
         ld a, STATE_MENU
         call state_change
         ld a, MENU_LAUNCH
-        ld (state + STATE_CURSOR), a
+        ld (state + STATE_CURSOR), a    ; the arrow starts on launch
         ret
 
 ; Leaves the mothership, for the next level if this one is done. Changes AF, BC, DE, HL and IX.

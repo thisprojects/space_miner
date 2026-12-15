@@ -418,16 +418,91 @@ render_game_over:
         ld bc, 12 * 256 + 10
         jp text_draw
 
-; Until the menu is ported: the mothership screen is only a name and how to leave.
+; HL = the visit record (whether the bonus was paid, then what was paid as 6 digits), A = not 0
+; if the level is complete. The words on the mothership screen that stay put; the arrow is
+; drawn by render_menu_cursor. Changes AF, BC, DE and HL.
 render_mothership:
-        ld hl, mothership_name
+        PROC
+        LOCAL more, said, no_bonus
+        ld (render_visit), hl
+        ld (render_complete), a
+        ld hl, words_mothership
         ld bc, 2 * 256 + 11
         call text_draw
-        ld hl, title_press
+        ld hl, words_paid
+        ld bc, 4 * 256 + 10
+        call text_draw
+        ld hl, (render_visit)
+        inc hl
+        ld a, 6
+        ld bc, 4 * 256 + 15
+        call text_number
+        ld hl, words_more
+        ld a, (render_complete)
+        or a
+        jr z, more
+        ld hl, words_done
+more:
+        ld bc, 6 * 256 + 9
+        call text_draw
+        ld hl, (render_visit)
+        ld a, (hl)
+        or a
+        jr z, no_bonus
+        ld hl, words_bonus
+        ld bc, 8 * 256 + 11
+        call text_draw
+no_bonus:
+        ld hl, words_fuel
+        ld bc, 10 * 256 + 10
+        call text_draw
+        ld hl, words_repair
         ld bc, 12 * 256 + 10
+        call text_draw
+        ld hl, words_launch
+        ld bc, 14 * 256 + 10
+        call text_draw
+        ld hl, words_keys
+        ld bc, 17 * 256 + 4
         jp text_draw
+        ENDP
 
-mothership_name: DEFB "MOTHERSHIP", 0
+; A = the line chosen (0-2): an arrow beside it and a blank beside the others.
+render_menu_cursor:
+        PROC
+        LOCAL next, blank
+        ld e, a
+        ld d, 0                         ; D = the line being drawn
+        ld b, 10                        ; its row
+next:
+        ld a, e
+        cp d
+        ld a, ' '
+        jr nz, blank
+        ld a, '>'
+blank:
+        ld c, 8
+        call text_char
+        inc d
+        inc b
+        inc b
+        ld a, d
+        cp 3
+        jr nz, next
+        ret
+        ENDP
+
+render_visit:           DEFW 0
+render_complete:        DEFB 0
+words_mothership:        DEFB "MOTHERSHIP", 0
+words_paid:        DEFB "PAID", 0
+words_done:        DEFB "LEVEL COMPLETE", 0
+words_more:        DEFB "MORE ORE NEEDED", 0
+words_bonus:  DEFB "BONUS PAID", 0
+words_fuel:        DEFB "BUY FUEL", 0
+words_repair:      DEFB "REPAIR HULL", 0
+words_launch:      DEFB "LAUNCH", 0
+words_keys:        DEFB "W S CHOOSE  SPACE SELECT", 0
 title_name:     DEFB "SPACE MINER", 0
 title_press:    DEFB "PRESS SPACE", 0
 over_name:      DEFB "GAME OVER", 0

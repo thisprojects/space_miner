@@ -84,13 +84,22 @@ over:
 docked:
         cp STATE_MENU
         jr nz, same
+        ld hl, stats                    ; the words of the mothership screen
+        call level_complete
+        ld a, 0
+        rla                             ; 1 if the level is complete
+        ld hl, visit
         jp render_mothership
 same:
         ld a, (state + STATE_CURRENT)
         cp STATE_PLAYING
         jr z, play
         cp STATE_RETURNING
+        jr z, play
+        cp STATE_MENU
         ret nz
+        ld a, (state + STATE_CURSOR)    ; the arrow moves, so it is drawn every update
+        jp render_menu_cursor
 play:
         ENDP
         call screen_erase
@@ -246,6 +255,7 @@ STAR_COUNT      EQU 8
         INCLUDE "game/waves.asm"
         INCLUDE "game/state.asm"
         INCLUDE "game/mothership.asm"
+        INCLUDE "game/menu.asm"
         INCLUDE "game/pool.asm"
         INCLUDE "game/random.asm"
         INCLUDE "game/motion.asm"
