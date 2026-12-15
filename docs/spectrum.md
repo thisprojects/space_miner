@@ -296,14 +296,21 @@ for 100 updates, panel included, and finds they take 200 frames: 25 updates a se
 
 ## Asteroids
 
-`z80/game/asteroid.asm` spawns, moves and turns asteroids as `js/game/asteroid.js`. Breaking
-them up is not ported yet.
+`z80/game/asteroid.asm` spawns, moves, turns, breaks and splits asteroids as
+`js/game/asteroid.js`.
 
 | Routine | Takes | Does |
 |---|---|---|
 | `asteroid_spawn` | `HL` pool, `DE` random state, `B` x, `C` y | a whole asteroid; carry set if the pool is full, else `IX` the record |
 | `asteroid_update` | `IX` an asteroid | drift, and turn when it is time |
 | `asteroid_update_all` | `HL` the pool | `asteroid_update` for each in use |
+| `asteroid_damage` | `IX` asteroid, `HL` pool, `A` mask hit | breaks off those quarters; returns `A` the ones that were there |
+| `asteroid_separate` | `IX` asteroid, `HL` pool | two quarters touching only at the centre become two asteroids |
+| `asteroid_push` | `IX` asteroid, `A` position 0-3 | nudges the velocity towards that quarter |
+
+An asteroid with no quarters left is freed. A split needs a free record; with none, the two
+parts stay together. `IX` is kept. The test tries every mask against every hit, in an empty
+pool, a full one and one with a single gap.
 
 The same seed gives the same asteroids as JavaScript. A full pool uses no random numbers.
 

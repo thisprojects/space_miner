@@ -1,6 +1,6 @@
 # Breaking and splitting
 
-Status: draft
+Status: done
 Depends on: collision
 Estimated size: 200 lines
 
@@ -15,7 +15,7 @@ Quarters break off and diagonal pairs drift apart.
 Mask operations and `SPLIT_TABLE`.
 
 ## Acceptance criteria
-- [ ] The routine leaves the same record bytes as JavaScript.
+- [x] The routine leaves the same record bytes as JavaScript.
 
 ## Tests
 Every mask and hit, full pool.

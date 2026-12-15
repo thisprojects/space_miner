@@ -3,7 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runZ80, fuseMissing } from '../../tools/fuse/harness.js';
 import { compareRecords } from '../../tools/fuse/records.js';
-import { createAsteroids, spawnAsteroid, updateAsteroids } from '../../js/game/asteroid.js';
+import {
+  createAsteroids, spawnAsteroid, updateAsteroids, damageAsteroid,
+} from '../../js/game/asteroid.js';
 import { Random } from '../../js/game/random.js';
 import * as s from '../../js/game/structs.js';
 import { MAX_ASTEROIDS } from '../../js/game/constants.js';
@@ -201,4 +203,86 @@ none:   ld de, ${s.AST_SIZE}
   });
   t.diagnostic(`100 updates took ${frames} frames`);
   assert.equal(frames, 200);
+});
+
+// Every hit on an asteroid with each mask: 16 pools, one for each mask of quarters hit, so
+// every outcome is tried (nothing, a quarter off, a split, gone).
+function breaking(name, mask, angle, filler) {
+  const pools = new Uint8Array(16 * POOL);
+  for (let hit = 0; hit < 16; hit++) {
+    const pool = createAsteroids();
+    pool.bytes.set(filler(hit));
+    const one = pool.records[0];
+    one.set8(s.AST_FLAGS, 1);
+    one.set8(s.AST_MASK, mask);
+    one.set8(s.AST_ANGLE, angle);
+    one.set16(s.AST_DX, 0x0123 * (hit + 1));
+    one.set16(s.AST_DY, -0x0077 * (hit + 2));
+    one.set8(s.AST_SPIN_STEP, 31);
+    one.set8(s.AST_SPIN_PERIOD, 5);
+    pools.set(pool.bytes, hit * POOL);
+  }
+  return {
+    name,
+    records: { pools, out: new Uint8Array(16) },
+    code: (at) => `
+        LOCAL t_next, t_hit
+        ld ix, ${at.pools}
+        ld hl, ${at.pools}
+        ld de, ${at.out}
+        ld b, 16
+        ld a, 0
+        ld (t_hit), a
+        jr t_next
+t_hit:  DEFB 0
+t_next:
+        push bc
+        push de
+        push hl
+        push hl
+        pop ix
+        ld a, (t_hit)
+        call asteroid_damage
+        pop hl
+        pop de
+        ld (de), a
+        inc de
+        ld bc, ${POOL}
+        add hl, bc
+        ld a, (t_hit)
+        inc a
+        ld (t_hit), a
+        pop bc
+        djnz t_next`,
+    js: (records) => {
+      for (let hit = 0; hit < 16; hit++) {
+        const pool = createAsteroids();
+        pool.bytes.set(records.pools.subarray(hit * POOL, (hit + 1) * POOL));
+        records.out[hit] = damageAsteroid(pool, pool.records[0], hit);
+        records.pools.set(pool.bytes, hit * POOL);
+      }
+    },
+  };
+}
+
+const crowd = (gap) => (hit) => {
+  const pool = new Uint8Array(POOL);
+  for (let i = 1; i < MAX_ASTEROIDS; i++) {
+    if (i === gap) continue;
+    pool[i * s.AST_SIZE] = 1;
+    pool[i * s.AST_SIZE + s.AST_MASK] = 15;
+    pool[i * s.AST_SIZE + s.AST_DX] = hit;
+  }
+  return pool;
+};
+
+test('breaking and splitting match JavaScript for every mask and hit', { skip }, async () => {
+  const masks = Array.from({ length: 15 }, (_, i) => i + 1);
+  await compareRecords([
+    ...masks.flatMap((mask) => [5, 22].map(
+      (angle) => breaking(`mask ${mask}, angle ${angle}`, mask, angle, () => new Uint8Array(POOL)),
+    )),
+    ...masks.map((mask) => breaking(`mask ${mask}, a full pool`, mask, 5, crowd(-1))),
+    ...masks.map((mask) => breaking(`mask ${mask}, a gap at 5`, mask, 9, crowd(5))),
+  ], { includes });
 });

@@ -1,5 +1,5 @@
-; Asteroid records: spawning, drifting and slow rotation, as js/game/asteroid.js. Breaking
-; them up is not ported yet.
+; Asteroid records: spawning, drifting, slow rotation, breaking and splitting, as
+; js/game/asteroid.js.
 ; Needs constants.asm, structs.asm, tables.asm, pool.asm, random.asm and motion.asm.
 
 ALL_QUARTERS    EQU 0x0f
@@ -135,6 +135,126 @@ skip:
         ret
         ENDP
 
+; IX = an asteroid, A = a quarter position 0-3: adds half the sine and cosine of the direction
+; of that quarter's middle to its velocity. Changes AF, BC, DE, HL.
+asteroid_push:
+        rlca
+        rlca
+        rlca
+        add a, ANGLE_STEPS / 8
+        add a, (ix + AST_ANGLE)
+        and ANGLE_STEPS - 1
+        ld c, a                         ; C = the heading
+        call asteroid_half_sine
+        ld l, (ix + AST_DX)
+        ld h, (ix + AST_DX + 1)
+        add hl, de
+        ld (ix + AST_DX), l
+        ld (ix + AST_DX + 1), h
+        ld a, c
+        add a, ANGLE_STEPS / 4
+        and ANGLE_STEPS - 1
+        call asteroid_half_sine
+        ld l, (ix + AST_DY)
+        ld h, (ix + AST_DY + 1)
+        or a
+        sbc hl, de                      ; up is the other way
+        ld (ix + AST_DY), l
+        ld (ix + AST_DY + 1), h
+        ret
+
+; A = an angle: returns DE = the sine table value there, shifted down. Keeps C.
+asteroid_half_sine:
+        ld e, a
+        ld d, 0
+        ld hl, SIN_TABLE
+        add hl, de
+        ld e, (hl)
+        ld a, e
+        rla
+        sbc a, a
+        ld d, a
+        ld b, SPLIT_PUSH_SHIFT
+        jp motion_shift_down
+
+; IX = an asteroid, HL = the pool. Two quarters touching only at the centre become two
+; asteroids, drifting apart. With no free record they stay together. Changes AF, BC, DE, HL;
+; IX is kept.
+asteroid_separate:
+        PROC
+        LOCAL pos
+        ld a, (ix + AST_MASK)
+        ld e, a
+        ld d, 0
+        push hl
+        ld hl, SPLIT_TABLE
+        add hl, de
+        ld a, (hl)                      ; the quarter that moves
+        pop hl
+        or a
+        ret z
+        ld (asteroid_moved), a
+        ld b, MAX_ASTEROIDS
+        ld c, AST_SIZE
+        call pool_allocate
+        ret c
+        push ix
+        push hl                         ; the new record
+        ex de, hl
+        push ix
+        pop hl
+        ld bc, AST_SIZE
+        ldir
+        pop hl
+        push hl
+        ld bc, AST_MASK
+        add hl, bc
+        ld a, (asteroid_moved)
+        ld (hl), a                      ; it takes the quarter that moved
+        xor (ix + AST_MASK)
+        ld (ix + AST_MASK), a           ; this keeps the rest
+        dec a
+        ld a, 1
+        jr nz, pos
+        xor a                           ; kept is quarter 0, so the other is opposite
+pos:
+        ld (asteroid_position), a
+        call asteroid_push
+        pop ix
+        ld a, (asteroid_position)
+        add a, 2
+        call asteroid_push
+        pop ix
+        ret
+        ENDP
+
+; IX = an asteroid, HL = the pool, A = a mask of quarters to break off. Returns A = those that
+; were there. An asteroid with nothing left is freed; one in two parts splits in two. Changes
+; AF, BC, DE, HL; IX is kept.
+asteroid_damage:
+        PROC
+        LOCAL split, done
+        ld c, a
+        ld a, (ix + AST_MASK)
+        and c
+        ret z
+        ld c, a                         ; C = removed
+        xor (ix + AST_MASK)
+        ld (ix + AST_MASK), a
+        jr nz, split
+        ld (ix + AST_FLAGS), 0
+        jr done
+split:
+        push bc
+        call asteroid_separate
+        pop bc
+done:
+        ld a, c
+        ret
+        ENDP
+
 asteroid_place:     DEFW 0              ; the arguments, while the record is made: x, y
 asteroid_random:    DEFW 0
 asteroid_motion:    DEFW 0
+asteroid_moved:    DEFB 0
+asteroid_position: DEFB 0
