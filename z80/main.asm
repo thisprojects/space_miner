@@ -1,7 +1,8 @@
 ; Space Miner for the ZX Spectrum 128. Build with: node tools/build-spectrum.js
 ;
 ; So far: fly the ship (W, A and D) among drifting asteroids, with the status panel below.
-; Thrust uses fuel. The asteroids cannot yet be hit, and cannot hurt you.
+; Thrust uses fuel. L switches the targeting laser, and W A S D then move its mark while the
+; ship drifts. The asteroids cannot yet be hit, and cannot hurt you.
 
         INCLUDE "game/constants.asm"
         INCLUDE "game/structs.asm"
@@ -46,9 +47,14 @@ spawn_next:
 frame:
         ld hl, input
         call input_read
+        ld ix, laser
+        ld hl, input
+        ld de, ship
+        call laser_update
         ld ix, ship
         ld hl, input
-        xor a                           ; no laser yet
+        ld a, (laser + LASER_FLAGS)
+        and FLAG_LASER_ON               ; with the laser on, the ship only drifts
         call ship_update
         ld ix, ship
         ld hl, stats
@@ -61,6 +67,8 @@ frame:
         ld ix, ship
         bit 0, (ix + SHIP_FLAGS)
         call nz, render_ship
+        ld ix, laser
+        call render_target
         ld hl, stats
         ld de, cargo
         call panel_update
@@ -107,6 +115,7 @@ start_places:   DEFB 30, 30, 220, 40, 60, 130      ; x, y of the first three
 asteroids:      DEFS MAX_ASTEROIDS * AST_SIZE
 random:         DEFS 2
 ship:           DEFS SHIP_SIZE
+laser:          DEFS LASER_SIZE
 input:          DEFS INPUT_SIZE
 stats:          DEFS STATS_SIZE
 cargo:          DEFS CARGO_SIZE
@@ -128,6 +137,7 @@ STAR_COUNT      EQU 8
         INCLUDE "game/ship.asm"
         INCLUDE "game/asteroid.asm"
         INCLUDE "game/collision.asm"
+        INCLUDE "game/laser.asm"
         INCLUDE "game/stats.asm"
         INCLUDE "game/game.asm"
         INCLUDE "game/bcd.asm"

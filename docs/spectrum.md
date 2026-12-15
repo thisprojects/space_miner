@@ -15,7 +15,7 @@ open -a Fuse build/space_miner.tap
 The build writes `build/space_miner.tap`, with a `.bin` and a symbol file beside it. In Fuse,
 choose the Spectrum 128K or +2 and load the tape (from the 128 menu, Tape Loader). You
 should see the ship among three drifting asteroids and a few stars, with the status panel
-below. You pass through them for now. **A** and **D** turn it
+below. **L** switches the targeting laser. You pass through the asteroids for now. **A** and **D** turn it
 and **W** thrusts, which uses fuel. There is no refuelling yet: reload the tape.
 
 **If A does nothing**, Fuse is using it for its keyboard joystick, whose "down" key is A and
@@ -317,6 +317,21 @@ The same seed gives the same asteroids as JavaScript. A full pool uses no random
 `z80/main.asm` starts three asteroids from a fixed seed (1234). A test runs the whole loop
 with the ship, the panel and three whole asteroids for 100 updates and finds they take 200
 frames: still 25 updates a second.
+
+## The laser
+
+`z80/game/laser.asm` behaves as `js/game/laser.js`.
+
+| Routine | Takes | Does |
+|---|---|---|
+| `laser_update` | `IX` laser, `HL` input, `DE` ship | the laser key switches it; while on, W A S D move the cursor, wrapping at every edge |
+| `laser_toggle` | `IX` laser, `HL` ship | switches it; the first time the cursor appears ahead of the ship, after that it stays where it was |
+
+`main.asm` runs it before the ship and passes whether it is on to `ship_update`, so the ship
+only drifts while you aim. `render_target` draws the red cross and yellow ring while it is on.
+A test runs 100 updates of the whole loop with the laser on and finds they still take 200
+frames. To try it in Fuse, press **L**, then **W A S D** to move the cursor; **L** again hides
+it and the mark is kept.
 
 ## Hit tests
 

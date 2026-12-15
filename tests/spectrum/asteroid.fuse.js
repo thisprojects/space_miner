@@ -112,9 +112,9 @@ test('drifting and turning match JavaScript, both ways round', { skip }, async (
 });
 
 // The loop of main.asm with three whole asteroids and the ship: it must keep to 25 a second.
-test('flying among three asteroids runs at 25 updates a second', { skip }, async (t) => {
+test('flying among three asteroids with the laser on runs at 25 updates a second', { skip }, async (t) => {
   const [[frames]] = await runZ80([{
-    code: `        LOCAL again, over, craft, keys, shown, held, field, place, next_one, draw, none
+    code: `        LOCAL again, over, craft, keys, shown, held, field, place, next_one, draw, none, beam
         jp over
 craft:  DEFS ${s.SHIP_SIZE}
 keys:   DEFS 2
@@ -123,6 +123,7 @@ held:   DEFS ${s.CARGO_SIZE}
 field:  DEFS ${POOL}
 dice:   DEFS 2
 place:  DEFB 30, 30, 220, 40, 60, 130
+beam:   DEFB 3, 100, 60, 0
 over:
         call screen_init
         call input_init
@@ -158,9 +159,13 @@ again:  push bc
         call input_read
         ld a, 9
         ld (keys), a
+        ld ix, beam
+        ld hl, keys
+        ld de, craft
+        call laser_update
         ld ix, craft
         ld hl, keys
-        xor a
+        ld a, 1
         call ship_update
         ld hl, field
         call asteroid_update_all
@@ -184,6 +189,8 @@ none:   ld de, ${s.AST_SIZE}
         djnz draw
         ld ix, craft
         call render_ship
+        ld ix, beam
+        call render_target
         ld hl, shown
         ld de, held
         call panel_update
@@ -199,7 +206,7 @@ none:   ld de, ${s.AST_SIZE}
     includes: [...includes, 'game/input.asm', 'game/ship.asm', 'platform/screen.asm',
       'platform/line.asm', 'platform/render.asm', 'platform/input.asm', 'platform/text.asm',
       'platform/font.asm', 'platform/panel.asm', 'game/bcd.asm', 'game/level.asm',
-      'game/stats.asm', 'game/game.asm'],
+      'game/stats.asm', 'game/game.asm', 'game/laser.asm'],
   });
   t.diagnostic(`100 updates took ${frames} frames`);
   assert.equal(frames, 200);

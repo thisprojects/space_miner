@@ -1,6 +1,6 @@
 # The targeting laser
 
-Status: draft
+Status: done
 Depends on: ship (movement), display (dots)
 Estimated size: 200 lines
 
@@ -15,8 +15,8 @@ The cursor can be moved and leaves a mark.
 A few byte adds.
 
 ## Acceptance criteria
-- [ ] The routine leaves the same record bytes as JavaScript.
-- [ ] With the laser on the ship only drifts.
+- [x] The routine leaves the same record bytes as JavaScript.
+- [x] With the laser on the ship only drifts.
 
 ## Tests
 First placing, moving, wrapping.

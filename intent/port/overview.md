@@ -9,7 +9,7 @@ does.
   method, the result must still match.
 - Each routine's test runs it in Fuse against the JavaScript.
 - A logic routine that is called often has its T-states measured and recorded.
-- Code and records stay in bank 2 (`0x8000-0xBAFF`, 15,104 bytes, 8,467 used now). If it
+- Code and records stay in bank 2 (`0x8000-0xBAFF`, 15,104 bytes, 8,670 used now). If it
   will not fit, stop and plan the use of other banks before going on.
 - Sizes count added and removed lines of code, tests and documentation. A port that will
   pass about 400 is split first.
