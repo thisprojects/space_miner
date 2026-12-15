@@ -14,14 +14,14 @@ open -a Fuse build/space_miner.tap
 
 The build writes `build/space_miner.tap`, with a `.bin` and a symbol file beside it. In Fuse,
 choose the Spectrum 128K or +2 and load the tape (from the 128 menu, Tape Loader). You
-should see the ship among three drifting asteroids and a few stars, with the status panel
-below. **A** and **D** turn it and **W** thrusts, which uses fuel. **L** switches the targeting
+should see the title. **Space** starts a game: the ship among two or three drifting
+asteroids and a few stars, with the status panel below. **A** and **D** turn it and **W** thrusts, which uses fuel. **L** switches the targeting
 laser, and **Space** fires a rocket at its mark. A rocket goes off at the first asteroid and
 breaks what is within its blast, with a ring. Broken quarters drop ore that drifts and fades
 for 10 seconds, which you collect by flying into it, and blasts destroy it. Flying into an
 asteroid, or into your own blast, wears down the hull and costs one of each ore; a crash also
-flashes the ship and throws debris. Four crashes destroy the ship. There is no refuelling or
-restart yet: reload the tape.
+flashes the ship and throws debris. Four crashes destroy the ship; after a moment GAME OVER appears, and Space brings back the
+title and Space again starts a new game. There is no refuelling or mothership yet.
 
 **If A does nothing**, Fuse is using it for its keyboard joystick, whose "down" key is A and
 "fire" is Space by default. Set the keyboard joystick's output to None in Fuse's joystick
@@ -432,13 +432,43 @@ streak of 8 dots from the `DEBRIS` table: this frame and the one before. A colli
 both; a blast shows neither, as in JavaScript. The loop checks a crash as `main.asm` does:
 `damage_collide_ship`, then `debris_start` if it returned carry.
 
-A destroyed ship disappears and nothing restarts the game: game over comes with
-`game-flow/states`. Until then, reload the tape.
+A destroyed ship explodes and disappears, and the game ends after `GAME_OVER_DELAY` updates
+(see Game flow).
 
 **Cost.** The crash itself is cheap. The worst moment is the flash and the debris on top of a
 laser that is on, two rockets in flight and two rings: that takes 3 frames an update for the
 few updates they overlap. With the laser off, or without the rockets and rings, it still keeps
 to 25 a second (about 201 frames for 100 updates).
+
+## Game flow
+
+`z80/game/state.asm` and `z80/game/game.asm` behave as `js/game/state.js` and `js/game/game.js`.
+
+| Routine | Takes | Does |
+|---|---|---|
+| `state_change` | `HL` state, `A` new state | changes only as `ALLOWED` in `state.js` says (a mask for each state); carry set if it did; the timer restarts |
+| `state_wait` | `HL` state, `A` length | counts one update; carry set once that many have passed (8 bits, so it wraps) |
+| `game_start` | | ship, stats and cargo as a new game, and an empty sky with a wave |
+| `game_clear_space` | | empties every pool and the laser, then sends a wave |
+| `game_update` | `BC` seed | one update of whichever screen it is: the title or game over wait for Space, playing calls `game_play`, and a destroyed ship runs `game_wreck` |
+| `game_play` | | one update of flying and mining, in the order of `Game.play` |
+
+The title starts a game with `BC` as the seed: `main.asm` passes the frame count and the
+refresh register at that moment, so it differs each time. This is the one thing the browser
+does differently (it seeds from the page). A wreck is shown for `GAME_OVER_DELAY` updates, then
+the game is over. Returning to the mothership (`RETURNING` and `MENU`) is not ported: those
+states are never entered yet.
+
+`game.asm` names the records `main.asm` defines (`ship`, `stats`, `state` and so on) instead of
+taking them as parameters, so a test that includes it includes
+`tests/spectrum/game-records.asm` for the addresses, and `states.fuse.js` checks that file
+against the layout it loads the records in.
+
+`draw_screen` in `main.asm` draws what the state needs: a screen of words (`render_title`,
+`render_game_over`) once for each of the two buffers, after `screen_clear_playfield` has
+cleared the playfield, and the playfield with its objects while playing. Ore is drawn too: it
+was missing from the tape until now. Up to 4 pieces still keep 25 updates a second; 8 at once
+with the laser on do not (3 frames an update).
 
 ## Levels and waves
 

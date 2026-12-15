@@ -399,3 +399,25 @@ render_debris_frame:
         ld b, DEBRIS_DOTS
         jp render_dots
         ENDP
+
+; The screens that are only words. They do not move, so each buffer needs drawing once.
+; Changes AF, BC and HL.
+render_title:
+        ld hl, title_name
+        ld bc, 6 * 256 + 10             ; row 6, column 10
+        call text_draw
+        ld hl, title_press
+        ld bc, 12 * 256 + 10
+        jp text_draw
+
+render_game_over:
+        ld hl, over_name
+        ld bc, 8 * 256 + 11
+        call text_draw
+        ld hl, title_press
+        ld bc, 12 * 256 + 10
+        jp text_draw
+
+title_name:     DEFB "SPACE MINER", 0
+title_press:    DEFB "PRESS SPACE", 0
+over_name:      DEFB "GAME OVER", 0

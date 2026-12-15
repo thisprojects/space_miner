@@ -14,6 +14,8 @@ const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/input.asm', 'game/tables.asm',
   'game/motion.asm', 'game/ship.asm',
 ];
+// What game.asm needs, besides what `includes` has.
+const GAME_MODULES = ['game/pool.asm', 'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm', 'game/ore.asm', 'game/ship.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm', 'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/waves.asm', 'game/stats.asm', 'game/state.asm', 'game/input.asm', 'game/game.asm'].filter((name) => !includes.includes(name));
 
 // A ship record as reset, with some fields changed.
 function ship(fields = {}) {
@@ -173,7 +175,7 @@ again:  push bc
   }], {
     includes: [...includes, 'platform/screen.asm', 'platform/line.asm', 'platform/render.asm',
       'platform/input.asm', 'platform/text.asm', 'platform/font.asm', 'platform/panel.asm',
-      'game/bcd.asm', 'game/level.asm', 'game/random.asm', 'game/stats.asm', 'game/game.asm'],
+      ...GAME_MODULES, '../tests/spectrum/game-records.asm'],
   });
   t.diagnostic(`100 updates took ${frames} frames`);
   assert.equal(frames, 200);

@@ -402,6 +402,14 @@ tint_list:
         ld hl, tint_list_C0
         ret
 
+; Clear the whole playfield of the drawing screen, as when changing screens. Changes AF, BC, DE
+; and HL.
+screen_clear_playfield:
+        call box_list
+        inc hl
+        ld (hl), 1                      ; the overflow flag: clear everything
+        ; and on into screen_erase
+
 ; Clear what was last drawn into the drawing screen. Call before drawing anything.
 ; Changes AF, BC, DE and HL.
 screen_erase:

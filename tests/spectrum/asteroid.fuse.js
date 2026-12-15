@@ -16,6 +16,8 @@ const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/pool.asm',
   'game/random.asm', 'game/motion.asm', 'game/asteroid.asm',
 ];
+// What game.asm needs, besides what `includes` has.
+const GAME_MODULES = ['game/pool.asm', 'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm', 'game/ore.asm', 'game/ship.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm', 'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/waves.asm', 'game/stats.asm', 'game/state.asm', 'game/input.asm', 'game/game.asm'].filter((name) => !includes.includes(name));
 const POOL = MAX_ASTEROIDS * s.AST_SIZE;
 
 // Spawns at each place in turn, then updates the pool `updates` times. `out` takes the carry
@@ -115,14 +117,22 @@ test('drifting and turning match JavaScript, both ways round', { skip }, async (
 // The loop of main.asm with three whole asteroids and the ship: it must keep to 25 a second.
 // Frames taken by 100 updates of that loop with `count` rockets in flight, which never reach
 // anything: they are put back each update, so they always fly.
-async function hundredUpdates(count, ringCount = 0, laserOn = true, crash = false) {
+async function hundredUpdates(count, ringCount = 0, laserOn = true, crash = false, oreCount = 0) {
+  const lode = new Uint8Array(MAX_ORE * s.ORE_SIZE);
+  for (let i = 0; i < oreCount; i++) {
+    lode[i * s.ORE_SIZE + s.ORE_FLAGS] = 1;
+    lode[i * s.ORE_SIZE + s.ORE_X + 1] = 20 + i * 25;
+    lode[i * s.ORE_SIZE + s.ORE_Y + 1] = 30 + (i % 3) * 40;
+    lode[i * s.ORE_SIZE + s.ORE_TYPE] = i & 3;
+    lode[i * s.ORE_SIZE + s.ORE_TIMER] = 200;
+  }
   const flying = createRockets();
   for (let i = 0; i < MAX_ROCKETS; i++) {
     flying.records[i].set8(s.ROCKET_FLAGS, i < count ? 1 : 0);
     flying.records[i].aim(10, 10 + i * 8, 250, 14 + i * 8);
   }
   const [[frames]] = await runZ80([{
-    code: `        LOCAL again, over, craft, keys, shown, held, field, place, next_one, draw, none, beam, volley, stones, loose, dart, dart_none, rings, ring, ring_none, pieces, hold, pieces, hold
+    code: `        LOCAL again, over, craft, keys, shown, held, field, place, next_one, draw, none, beam, volley, stones, loose, dart, dart_none, rings, ring, ring_none, pieces, hold, lode, lode_none
         jp over
 craft:  DEFS ${s.SHIP_SIZE}
 keys:   DEFS 2
@@ -134,7 +144,7 @@ place:  DEFB 30, 30, 220, 40, 60, 130
 beam:   DEFB ${laserOn ? 3 : 2}, 100, 60, 0
 volley: DEFB ${[...flying.bytes].join(', ')}
 stones: DEFS ${s.ROCKET_SIZE * MAX_ROCKETS}
-loose:  DEFS ${MAX_ORE * s.ORE_SIZE}
+loose:  DEFB ${[...lode].join(', ')}
 rings:  DEFB ${ringCount > 0 ? 1 : 0}, 60, 40, 1, 0, 0, 0, 0, ${ringCount > 1 ? 1 : 0}, 190, 120, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 pieces: DEFB ${crash ? 1 : 0}, 128, 80, 5
 hold:   DEFS ${s.CARGO_SIZE}
@@ -215,6 +225,21 @@ draw:   bit 0, (hl)
 none:   ld de, ${s.AST_SIZE}
         add hl, de
         djnz draw
+        ld hl, loose
+        ld b, ${MAX_ORE}
+lode:   bit 0, (hl)
+        jr z, lode_none
+        push hl
+        push bc
+        push hl
+        pop ix
+        call render_ore
+        pop bc
+        pop hl
+lode_none:
+        ld de, ${s.ORE_SIZE}
+        add hl, de
+        djnz lode
         ld ix, craft
         call render_ship
         ld ix, pieces
@@ -264,11 +289,9 @@ dart_none:
         ld (hl), a`,
     result: ['H_SCRATCH', 1],
   }], {
-    includes: [...includes, 'game/input.asm', 'game/ship.asm', 'platform/screen.asm',
-      'platform/line.asm', 'platform/render.asm', 'platform/input.asm', 'platform/text.asm',
-      'platform/font.asm', 'platform/panel.asm', 'game/bcd.asm', 'game/level.asm',
-      'game/stats.asm', 'game/game.asm', 'game/laser.asm', 'game/rocket.asm', 'game/collision.asm', 'game/ore.asm',
-      'game/damage.asm', 'game/debris.asm'],
+    includes: [...includes, 'platform/screen.asm', 'platform/line.asm', 'platform/render.asm',
+      'platform/input.asm', 'platform/text.asm', 'platform/font.asm', 'platform/panel.asm',
+      ...GAME_MODULES, '../tests/spectrum/game-records.asm'],
   });
   return frames;
 }
@@ -293,6 +316,12 @@ test('a crash while firing, with the flash and the debris', { skip }, async (t) 
   const real = (frames) => (frames < 100 ? frames + 256 : frames);
   t.diagnostic(`laser on, 2 rockets, 2 rings, crash: ${real(await hundredUpdates(MAX_ROCKETS, 2, true, true))} frames`);
   t.diagnostic(`laser off, 2 rockets, 2 rings, crash: ${real(await hundredUpdates(MAX_ROCKETS, 2, false, true))} frames`);
+  t.diagnostic(`laser on, 2 rockets, 2 rings, crash, 8 pieces of ore: ${real(await hundredUpdates(MAX_ROCKETS, 2, true, true, MAX_ORE))} frames`);
+  for (const pieces of [1, 2, 4]) {
+    t.diagnostic(`laser on, no rockets, ${pieces} pieces of ore: ${real(await hundredUpdates(0, 0, true, false, pieces))} frames`);
+    t.diagnostic(`laser off, no rockets, ${pieces} pieces of ore: ${real(await hundredUpdates(0, 0, false, false, pieces))} frames`);
+  }
+  t.diagnostic(`laser on, no rockets, 8 pieces of ore: ${real(await hundredUpdates(0, 0, true, false, MAX_ORE))} frames`);
   t.diagnostic(`laser on, no rockets, crash: ${real(await hundredUpdates(0, 0, true, true))} frames`);
 });
 

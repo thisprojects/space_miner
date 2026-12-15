@@ -1,6 +1,6 @@
 # Progress
 
-As of 2026-12-14, after levels and waves on the Spectrum. The browser game is
+As of 2026-12-14, after game flow states on the Spectrum. The browser game is
 playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
 `intent/port/overview.md` the plan for the port. Each intent file has its own `Status:` line.
 
@@ -9,10 +9,10 @@ playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the buil
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
 node --test                   # 209 tests passed
-npm run test:spectrum         # 94 tests passed, in Fuse
+npm run test:spectrum         # 100 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
-node tools/build-spectrum.js  # build/space_miner.tap (11264 of 15104 bytes)
+node tools/build-spectrum.js  # build/space_miner.tap (11704 of 15104 bytes)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -26,14 +26,14 @@ the ship (W, A, D), the targeting laser (L, then W A S D), rockets (Space), ore 
 the status panel, fuel and hull damage, returning to the mothership (M) and game over.
 P pauses, full stop steps one update, O adds asteroids to go over budget.
 
-**On the Spectrum:** fly the ship (A and D turn, W thrusts) among drifting
+**On the Spectrum:** a title screen; Space starts a game. Fly the ship (A and D turn, W thrusts) among drifting
 asteroids that arrive in waves of two or three, with the status panel and fuel running down. L switches the targeting
 laser; W A S D then move its red mark and the ship only drifts. Space fires a rocket at the
 mark; it goes off at the first asteroid, breaks what is in its blast and shows a ring. Broken
 quarters drop ore that drifts and fades; fly into it to collect it and the panel counts down
 (each level asks for 2 to 5 of each type; delivering is not ported). Flying into an asteroid breaks a quarter,
-costs 20 hull and one of each ore, and flashes the ship; four crashes destroy it and nothing
-restarts (game over is not ported). Ready and tested
+costs 20 hull and one of each ore, and flashes the ship; four crashes destroy it, GAME OVER
+follows, and Space returns to the title for another game. Ready and tested
 against JavaScript:
 
 - screen, line drawing and box erasing
@@ -46,6 +46,8 @@ against JavaScript:
 - keyboard input
 - the ship's turning, thrust, drag, fuel, damage and relaunch
 - asteroids spawning, drifting, turning, breaking into quarters and splitting apart
+- game flow: title, playing and game over, the wreck and its explosion, a new game from the
+  frame count; ore is now drawn
 - levels and waves: random requirements per level, difficulty, a wave of 2-3 asteroids from the
   edges (never near the ship) 25 updates after the sky clears
 - harm: crashes and your own blasts wear down the hull and cost ore; debris and the red flash
@@ -84,8 +86,8 @@ against JavaScript:
 
 ## Next
 
-1. `port/game-flow/states.md`, step 21 of 25: title, playing, game over. A destroyed ship still
-   ends with nothing until then.
+1. `port/game-flow/mothership.md`, step 22 of 25: return, countdown, delivery. Nothing delivers
+   ore yet, so every level asks for the same.
 2. The rest of the port, in the order in `intent/port/overview.md`, with `ship/harm` after
    `ore/collection`. Check the timings at `asteroids/collision` and `weapons/rockets`.
 3. Not yet built anywhere: sound (`intent/sound/`), rocket types, modules, the shop, C64.
@@ -97,6 +99,9 @@ against JavaScript:
   Revisit if the target ring gets cheaper.
 - **A crash while firing on a loaded screen drops to 3 frames an update** for the few updates
   the flash, debris, rings, 2 rockets and the laser overlap. Everything else keeps 25 a second.
+- **Ore drawing was missing from the tape until game flow.** Up to 4 pieces still keep 25 a
+  second; 8 at once with the laser on take 3 frames an update. If that matters, draw ore with
+  fewer dots.
 - **Firing with the laser on is right at the limit.** While a ring shows, the target's yellow
   ring is left out (JavaScript too), and 2 rockets plus 2 rings then take about 201 frames for
   100 updates. Anything more in that moment (ore, debris, sound) will tip it over.
@@ -106,7 +111,7 @@ against JavaScript:
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Bank 2 space.** 11,264 of 15,104 bytes used after 20 of the 25 port features. It may not
+- **Bank 2 space.** 11,704 of 15,104 bytes used after 21 of the 25 port features. It may not
   fit: if not, plan other banks.
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.

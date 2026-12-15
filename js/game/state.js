@@ -36,7 +36,7 @@ export class State extends Struct {
 
   // Counts one update, and returns true once `length` of them have passed.
   wait(length) {
-    const passed = this.u8(STATE_TIMER) + 1;
+    const passed = (this.u8(STATE_TIMER) + 1) & 0xff; // 8 bits, as on the target
     this.set8(STATE_TIMER, passed);
     return passed >= length;
   }

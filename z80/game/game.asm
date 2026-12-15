@@ -1,5 +1,8 @@
-; The whole game, as js/game/game.js. Only game_show_ship is ported so far.
-; Needs structs.asm and ship.asm.
+; The whole game, as js/game/game.js. The records are the ones main.asm defines: ship, laser,
+; stats, cargo, debris, state, input, random and the pools of asteroids, rockets, explosions
+; and ore. Only the title, playing and game over screens are ported so far: returning to the
+; mothership comes later.
+; Needs all the game modules, and constants.asm, structs.asm, input.asm.
 
 ; IX = the ship, HL = the stats: copies what the panel shows of the ship. Changes AF, BC,
 ; DE and HL.
@@ -14,3 +17,193 @@ game_show_ship:
         ld a, (ix + SHIP_HULL)
         ld (hl), a
         ret
+
+; Puts everything back as it is at the start of a new game. Changes AF, BC, DE, HL and IX.
+game_start:
+        ld ix, ship
+        call ship_reset
+        ld hl, stats
+        call stats_reset
+        ld hl, cargo
+        call cargo_clear
+        ; and on into game_clear_space
+
+; A fresh sky with a wave in it, and nothing in flight. Changes AF, BC, DE, HL and IX.
+game_clear_space:
+        PROC
+        LOCAL zero
+        ld hl, laser
+        ld b, LASER_SIZE
+        xor a
+zero:
+        ld (hl), a
+        inc hl
+        djnz zero
+        ld hl, asteroids
+        ld b, MAX_ASTEROIDS
+        ld c, AST_SIZE
+        call pool_clear
+        ld hl, rockets
+        ld b, MAX_ROCKETS
+        ld c, ROCKET_SIZE
+        call pool_clear
+        ld hl, explosions
+        ld b, MAX_EXPLOSIONS
+        ld c, EXPLOSION_SIZE
+        call pool_clear
+        ld hl, ore
+        ld b, MAX_ORE
+        ld c, ORE_SIZE
+        call pool_clear
+        ld hl, debris
+        call pool_free
+        ld ix, ship
+        ld hl, asteroids
+        ld de, random
+        ld bc, stats
+        call waves_spawn
+        ld ix, ship
+        ld hl, stats
+        jp game_show_ship
+        ENDP
+
+; BC = a seed for a new game, from the frame count when the player starts. One update of
+; whichever screen the game is on. Changes AF, BC, DE, HL and IX.
+game_update:
+        PROC
+        LOCAL playing, begin
+        ld a, (state + STATE_CURRENT)
+        cp STATE_PLAYING
+        jr z, playing
+        cp STATE_TITLE
+        jr z, begin
+        cp STATE_OVER
+        ret nz                          ; the mothership screens are not ported yet
+        ld a, (input + INPUT_PRESSED)
+        and ACTION_FIRE
+        ret z
+        ld hl, state
+        ld a, STATE_TITLE
+        jp state_change
+begin:
+        ld a, (input + INPUT_PRESSED)
+        and ACTION_FIRE
+        ret z
+        ld hl, random                   ; the one thing the browser does differently
+        ld d, b
+        ld e, c
+        call random_seed
+        call game_start
+        ld hl, stats
+        ld de, random
+        call level_start
+        ld hl, state
+        ld a, STATE_PLAYING
+        jp state_change
+playing:
+        call game_play
+        bit 0, (ix + SHIP_FLAGS)
+        ret nz
+        ; and on into game_wreck
+        ENDP
+
+; The destroyed ship is shown for a while, then the game is over. Changes AF, BC, DE, HL.
+game_wreck:
+        xor a
+        ld (stats + STATS_COUNTDOWN), a
+        ld hl, state
+        ld a, GAME_OVER_DELAY
+        call state_wait
+        ret nc
+        ld hl, state
+        ld a, STATE_OVER
+        jp state_change
+
+; One update of flying and mining. Returns IX = the ship. Changes AF, BC, DE and HL.
+game_play:
+        PROC
+        LOCAL no_crash, no_fire, shown
+        ld a, (ship + SHIP_FLAGS)
+        and FLAG_ACTIVE
+        ld (game_alive), a
+        ld ix, laser
+        ld hl, input
+        ld de, ship
+        call laser_update
+        ld ix, ship
+        ld hl, input
+        ld a, (laser + LASER_FLAGS)
+        and FLAG_LASER_ON               ; with the laser on, the ship only drifts
+        call ship_update
+        ld hl, asteroids
+        call asteroid_update_all
+        ld hl, debris
+        call debris_update
+        ld ix, ship
+        ld hl, asteroids
+        ld de, cargo
+        call damage_collide_ship        ; flying into an asteroid breaks a quarter and hurts
+        jr nc, no_crash
+        ld hl, debris                   ; and throws pieces off the ship
+        ld ix, ship
+        ld b, (ix + SHIP_X + 1)
+        ld c, (ix + SHIP_Y + 1)
+        call debris_start
+no_crash:
+        ld a, (input + INPUT_PRESSED)
+        and ACTION_FIRE
+        jr z, no_fire
+        ld hl, rockets
+        ld ix, ship
+        ld de, laser
+        call rocket_launch
+no_fire:
+        ld hl, explosions
+        call explosion_update_all
+        ld hl, ore
+        call ore_update_all
+        ld hl, ore
+        ld ix, ship
+        ld de, cargo
+        call ore_collect                ; flying into ore picks it up
+        ld hl, rockets
+        ld de, asteroids
+        ld bc, ore
+        call rocket_update_all
+        ld hl, rockets
+        ld de, asteroids
+        ld bc, ore
+        ld ix, random
+        call rocket_blast_all           ; breaks what each rocket that went off reaches
+        ld ix, ship
+        ld hl, rockets
+        ld de, cargo
+        call damage_blast_ship          ; and hurts the ship if it is in the blast
+        ld hl, state
+        ld de, asteroids
+        ld bc, stats
+        ld ix, ship
+        ld iy, random
+        call waves_update               ; a new wave once the sky has been clear a while
+        ld hl, explosions
+        ld de, rockets
+        call explosion_start
+        ld ix, ship
+        ld a, (game_alive)
+        or a
+        jr z, shown
+        bit 0, (ix + SHIP_FLAGS)
+        jr nz, shown
+        ld hl, explosions               ; the ship was destroyed in this update
+        ld b, (ix + SHIP_X + 1)
+        ld c, (ix + SHIP_Y + 1)
+        call explosion_at
+shown:
+        ld ix, ship
+        ld hl, stats
+        call game_show_ship
+        ld ix, ship
+        ret
+        ENDP
+
+game_alive:     DEFB 0

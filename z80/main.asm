@@ -1,11 +1,12 @@
 ; Space Miner for the ZX Spectrum 128. Build with: node tools/build-spectrum.js
 ;
-; So far: fly the ship (W, A and D) among drifting asteroids, with the status panel below. Thrust
-; uses fuel. L switches the targeting laser, and W A S D then move its mark while the ship
-; drifts. Space fires a rocket at the mark. A rocket goes off at the first asteroid and breaks
-; what is within its blast. Broken quarters drop ore that drifts and fades, and you collect it
-; by flying into it. Flying into an asteroid, or into your own blast, wears down the hull, costs
-; one of each ore and flashes the ship. Four hits destroy it.
+; So far: a title screen; Space starts a game. Fly the ship (W, A and D) among drifting asteroids
+; that come in waves, with the status panel below. Thrust uses fuel. L switches the targeting
+; laser, and W A S D then move its mark while the ship drifts. Space fires a rocket at the mark.
+; A rocket goes off at the first asteroid and breaks what is within its blast. Broken quarters
+; drop ore that drifts and fades, and you collect it by flying into it. Flying into an asteroid,
+; or into your own blast, wears down the hull, costs one of each ore and flashes the ship. Four
+; hits destroy it, then GAME OVER shows, and Space returns to the title.
 
         INCLUDE "game/constants.asm"
         INCLUDE "game/structs.asm"
@@ -21,95 +22,74 @@ start:
         ld sp, STACK_TOP
         call screen_init
         call input_init
-        ld ix, ship
-        call ship_reset
         ld hl, stats
-        call stats_reset
+        call stats_reset                ; for the panel to start from
         call panel_reset                ; colours and labels, into both screens
         ld hl, random
         ld de, 1234
         call random_seed
-        ld hl, stats                    ; what the first level asks for
-        ld de, random
-        call level_start
-        ld ix, ship
-        ld hl, asteroids                ; and the first wave
-        ld de, random
-        ld bc, stats
-        call waves_spawn
+        call game_start                 ; a game waits behind the title
+        ld hl, state
+        ld b, STATE_SIZE
+clear_state:
+        ld (hl), 0                      ; STATE_TITLE
+        inc hl
+        djnz clear_state
+        ld a, 0xFF
+        ld (drawn_state), a             ; so that the first update draws its screen
+        ld (drawn_state + 1), a
 
 ; One update: read, update, erase, draw, swap.
 frame:
         ld hl, input
         call input_read
-        ld ix, laser
-        ld hl, input
-        ld de, ship
-        call laser_update
-        ld ix, ship
-        ld hl, input
-        ld a, (laser + LASER_FLAGS)
-        and FLAG_LASER_ON               ; with the laser on, the ship only drifts
-        call ship_update
-        ld hl, asteroids
-        call asteroid_update_all
-        ld hl, debris
-        call debris_update
-        ld ix, ship
-        ld hl, asteroids
-        ld de, cargo
-        call damage_collide_ship        ; flying into an asteroid breaks a quarter and hurts
-        jr nc, no_crash
-        ld hl, debris                   ; and throws pieces off the ship
-        ld ix, ship
-        ld b, (ix + SHIP_X + 1)
-        ld c, (ix + SHIP_Y + 1)
-        call debris_start
-no_crash:
-        ld a, (input + INPUT_PRESSED)
-        and ACTION_FIRE
-        jr z, no_fire
-        ld hl, rockets
-        ld ix, ship
-        ld de, laser
-        call rocket_launch
-no_fire:
-        ld hl, explosions
-        call explosion_update_all
-        ld hl, ore
-        call ore_update_all
-        ld hl, ore
-        ld ix, ship
-        ld de, cargo
-        call ore_collect                ; flying into ore picks it up
-        ld hl, rockets
-        ld de, asteroids
-        ld bc, ore
-        call rocket_update_all
-        ld hl, rockets
-        ld de, asteroids
-        ld bc, ore
-        ld ix, random
-        call rocket_blast_all           ; breaks what each rocket that went off reaches
-        ld ix, ship
-        ld hl, rockets
-        ld de, cargo
-        call damage_blast_ship          ; and hurts the ship if it is in the blast
-        ld hl, state
-        ld de, asteroids
-        ld bc, stats
-        ld ix, ship
-        ld iy, random
-        call waves_update               ; a new wave once the sky has been clear a while
-        ld hl, explosions
-        ld de, rockets
-        call explosion_start
-        ld ix, ship
+        ld a, (screen_ticks)            ; the seed for a new game: when Space was pressed
+        ld c, a
+        ld a, r
+        ld b, a
+        call game_update
+        call draw_screen
         ld hl, stats
-        call game_show_ship
+        ld de, cargo
+        call panel_update
+        call screen_swap                ; waits for the end of the update
+        jp frame
+
+; Draws the screen the game is on. A screen of words is drawn once for each of the two buffers;
+; the playfield is cleared whenever the screen changes.
+draw_screen:
+        PROC
+        LOCAL same, words, over, play, done
+        ld a, (screen_base)
+        rlca
+        and 1                           ; which buffer is being drawn: 0 or 1
+        ld e, a
+        ld d, 0
+        ld hl, drawn_state
+        add hl, de
+        ld a, (state + STATE_CURRENT)
+        cp (hl)
+        jr z, same
+        ld (hl), a
+        call screen_clear_playfield
+        call draw_stars
+        ld a, (state + STATE_CURRENT)
+        cp STATE_TITLE
+        jr nz, over
+        jp render_title
+over:
+        cp STATE_OVER
+        jr nz, same
+        jp render_game_over
+same:
+        ld a, (state + STATE_CURRENT)
+        cp STATE_PLAYING
+        ret nz
+        ENDP
         call screen_erase
         call draw_stars                 ; again, as erasing may clear them
         call draw_asteroids
+        call draw_ore
         ld ix, ship
         bit 0, (ix + SHIP_FLAGS)
         call nz, render_ship
@@ -120,20 +100,39 @@ no_fire:
         ld ix, laser
         or a
         jr nz, cross_only
-        call render_target
+        ld a, (ship + SHIP_FLAGS)
+        and FLAG_ACTIVE
+        call nz, render_target
         jr target_done
 cross_only:
-        call render_target_cross
+        ld a, (ship + SHIP_FLAGS)
+        and FLAG_ACTIVE
+        call nz, render_target_cross
 target_done:
         call draw_rockets
         call draw_explosions
         ld ix, debris
-        call render_debris
-        ld hl, stats
-        ld de, cargo
-        call panel_update
-        call screen_swap                ; waits for the end of the update
-        jp frame
+        jp render_debris
+
+; Each piece of ore in use.
+draw_ore:
+        ld hl, ore
+        ld b, MAX_ORE
+next_ore:
+        bit 0, (hl)
+        jr z, no_ore
+        push hl
+        push bc
+        push hl
+        pop ix
+        call render_ore
+        pop bc
+        pop hl
+no_ore:
+        ld de, ORE_SIZE
+        add hl, de
+        djnz next_ore
+        ret
 
 draw_stars:
         ld hl, stars
@@ -223,6 +222,7 @@ input:          DEFS INPUT_SIZE
 stats:          DEFS STATS_SIZE
 state:          DEFS STATE_SIZE
 cargo:          DEFS CARGO_SIZE
+drawn_state:    DEFS 2                  ; the state each buffer last drew
 stars:                                  ; x, y
         DEFB 12, 6, 200, 14, 90, 30, 150, 50, 30, 100, 230, 120, 110, 140, 60, 155
 STAR_COUNT      EQU 8
@@ -236,6 +236,7 @@ STAR_COUNT      EQU 8
         INCLUDE "platform/panel.asm"
         INCLUDE "game/level.asm"
         INCLUDE "game/waves.asm"
+        INCLUDE "game/state.asm"
         INCLUDE "game/pool.asm"
         INCLUDE "game/random.asm"
         INCLUDE "game/motion.asm"

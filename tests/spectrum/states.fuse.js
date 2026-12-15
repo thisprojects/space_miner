@@ -1,0 +1,179 @@
+// Runs in Fuse: npm run test:spectrum
+import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { fuseMissing } from '../../tools/fuse/harness.js';
+import { compareRecords, layout } from '../../tools/fuse/records.js';
+import {
+  State, STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_COUNT,
+} from '../../js/game/state.js';
+import { Game } from '../../js/game/game.js';
+import { Random } from '../../js/game/random.js';
+import { Input, ACTION_FIRE, ACTION_UP, ACTION_LEFT, ACTION_LASER } from '../../js/game/input.js';
+import * as s from '../../js/game/structs.js';
+import { GAME_OVER_DELAY, WAVE_DELAY } from '../../js/game/constants.js';
+
+const skip = fuseMissing;
+const includes = [
+  'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/input.asm', 'game/pool.asm',
+  'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
+  'game/ore.asm', 'game/ship.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
+  'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/waves.asm', 'game/stats.asm',
+  'game/state.asm', 'game/game.asm', '../tests/spectrum/game-records.asm',
+];
+
+const STATES = [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER];
+let seed = 3131;
+const random = (n) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >> 8) % n; };
+
+test('a change of state happens only where JavaScript allows it', { skip }, async () => {
+  const cases = [];
+  for (const from of STATES) {
+    for (let to = 0; to < STATE_COUNT; to++) {
+      cases.push({
+        name: `${from} to ${to}`,
+        records: { state: Uint8Array.of(from, 7, 3, 4, 1), out: new Uint8Array(1) },
+        code: (a) => `        ld hl, ${a.state}
+        ld a, ${to}
+        call state_change
+        ld a, 0
+        rla
+        ld (${a.out}), a`,
+        js: (records) => { records.out[0] = new State(records.state, 0).change(to) ? 1 : 0; },
+      });
+    }
+  }
+  await compareRecords(cases, { includes });
+});
+
+test('waiting counts updates and says when the time is up', { skip }, async () => {
+  const cases = [];
+  for (const [timer, length] of [[0, 1], [0, 50], [48, 50], [49, 50], [50, 50], [254, 50], [255, 50], [3, 4]]) {
+    cases.push({
+      name: `${timer} of ${length}`,
+      records: { state: Uint8Array.of(1, timer, 0, 0, 0), out: new Uint8Array(1) },
+      code: (a) => `        ld hl, ${a.state}
+        ld a, ${length}
+        call state_wait
+        ld a, 0
+        rla
+        ld (${a.out}), a`,
+      js: (records) => { records.out[0] = new State(records.state, 0).wait(length) ? 1 : 0; },
+    });
+  }
+  await compareRecords(cases, { includes });
+});
+
+// The game as main.asm lays it out, in the records the test is given.
+const NAMES = ['state', 'ship', 'laser', 'stats', 'cargo', 'debris', 'asteroids', 'rockets',
+  'explosions', 'ore', 'random', 'input'];
+
+function parts(game) {
+  return {
+    state: game.state, ship: game.ship, laser: game.laser, stats: game.stats, cargo: game.cargo,
+    debris: game.debris, asteroids: game.asteroids, rockets: game.rockets,
+    explosions: game.explosions, ore: game.ore,
+  };
+}
+
+// A game in some state, as bytes.
+function setUp(current, options = {}) {
+  const generator = new Random();
+  generator.seed(options.seed ?? 1 + random(60000));
+  const game = new Game(generator);
+  game.stats.set8(s.STATS_DIFFICULTY, options.difficulty ?? 0);
+  game.state.set8(s.STATE_CURRENT, current);
+  game.state.set8(s.STATE_TIMER, options.timer ?? 0);
+  game.state.set8(s.STATE_WAVE, options.wave ?? 0);
+  if (options.hull !== undefined) game.ship.set8(s.SHIP_HULL, options.hull);
+  if (options.dead) game.ship.set8(s.SHIP_FLAGS, 0);
+  if (options.empty) game.asteroids.clear();
+  const input = new Input();
+  input.set8(s.INPUT_HELD, options.held ?? 0);
+  input.set8(s.INPUT_PRESSED, options.pressed ?? 0);
+  const all = { ...parts(game), random: generator, input };
+  // In the order game-records.asm lays them out.
+  return Object.fromEntries(NAMES.map((name) => [name, Uint8Array.from(all[name].bytes)]));
+}
+
+function oneUpdate(name, records, seedValue) {
+  return {
+    name,
+    records,
+    code: (a) => `
+        ld bc, ${seedValue}
+        call game_update`,
+    js: (r) => {
+      const state = r.random[0] | (r.random[1] << 8);
+      const generator = new Random(r.random, 0); // which resets the state
+      generator.seed(state);
+      const game = new Game(new Random());
+      game.random = generator;
+      for (const [part, value] of Object.entries(parts(game))) value.bytes.set(r[part]);
+      const title = game.state.current === STATE_TITLE;
+      if (title && new Input(r.input, 0).wasPressed(ACTION_FIRE)) generator.seed(seedValue);
+      game.update(new Input(r.input, 0));
+      for (const [part, value] of Object.entries(parts(game))) r[part].set(value.bytes);
+    },
+  };
+}
+
+test('the title waits for Space, then starts a whole new game', { skip }, async () => {
+  const cases = [];
+  for (let c = 0; c < 8; c++) {
+    const pressed = c % 2 ? ACTION_FIRE : ACTION_UP;
+    const records = setUp(STATE_TITLE, { pressed, difficulty: c });
+    records.stats[s.STATS_CREDITS] = 0x45; // what a new game must put back
+    records.cargo[0] = 9;
+    records.ship[s.SHIP_HULL] = 20;
+    cases.push(oneUpdate(`title ${c}`, records, [0x0102, 0x7f55, 0, 0xffff][c >> 1]));
+  }
+  await compareRecords(cases, { includes });
+});
+
+test('game over waits for Space and goes back to the title', { skip }, async () => {
+  const cases = [];
+  for (const pressed of [0, ACTION_UP, ACTION_FIRE, ACTION_FIRE | ACTION_LEFT]) {
+    cases.push(oneUpdate(`over, pressed ${pressed}`, setUp(STATE_OVER, { pressed }), 1));
+  }
+  await compareRecords(cases, { includes });
+});
+
+test('playing: an update of flying, and a destroyed ship lasts a while then ends the game', { skip }, async () => {
+  const cases = [];
+  const keys = [0, ACTION_UP, ACTION_LEFT, ACTION_FIRE, ACTION_LASER, ACTION_UP | ACTION_LEFT];
+  for (let c = 0; c < 12; c++) {
+    const records = setUp(STATE_PLAYING, {
+      held: keys[c % keys.length], pressed: keys[c % keys.length] & (ACTION_FIRE | ACTION_LASER),
+      difficulty: c, empty: c % 4 === 3, wave: c % 4 === 3 ? WAVE_DELAY - 1 : 0,
+    });
+    cases.push(oneUpdate(`flying ${c}`, records, 1));
+  }
+  // The wreck: shown for GAME_OVER_DELAY updates, with its explosion on the first.
+  for (const [timer, hull] of [[0, 0], [1, 0], [GAME_OVER_DELAY - 2, 0], [GAME_OVER_DELAY - 1, 0]]) {
+    const records = setUp(STATE_PLAYING, { timer, dead: timer > 0, hull });
+    cases.push(oneUpdate(`wreck ${timer}`, records, 1));
+  }
+  // Destroyed in this update: an asteroid on the ship, and only a little hull left. The
+  // ship's explosion starts, the debris flies and the wreck begins.
+  for (const hull of [5, 20, 21]) {
+    const crash = setUp(STATE_PLAYING, { hull });
+    crash.asteroids[s.AST_FLAGS] = 1;
+    crash.asteroids[s.AST_X + 1] = crash.ship[s.SHIP_X + 1];
+    crash.asteroids[s.AST_Y + 1] = crash.ship[s.SHIP_Y + 1];
+    crash.asteroids[s.AST_MASK] = 15;
+    cases.push(oneUpdate(`crash with ${hull} hull left`, crash, 1));
+  }
+  await compareRecords(cases, { includes });
+});
+
+test('the records are where game-records.asm says', () => {
+  const game = new Game(new Random());
+  const records = Object.fromEntries(NAMES.map((name) => [name, parts(game)[name]?.bytes ?? new Uint8Array(2)]));
+  const { at } = layout(records);
+  const file = readFileSync(new URL('./game-records.asm', import.meta.url), 'utf8');
+  for (const name of NAMES) {
+    const match = file.match(new RegExp(`^${name}\\s+EQU 0x([0-9A-F]+)`, 'm'));
+    assert.equal(Number.parseInt(match[1], 16), at[name], name);
+  }
+});

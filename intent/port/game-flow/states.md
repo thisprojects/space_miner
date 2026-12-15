@@ -1,6 +1,6 @@
 # Title, play and game over
 
-Status: draft
+Status: done
 Depends on: levels-waves, ship (harm), display (text)
 Estimated size: 350 lines
 
@@ -15,8 +15,8 @@ A whole game can be started, lost and started again.
 A state byte and a table of routines. The seed comes from the frame count when Space is pressed.
 
 ## Acceptance criteria
-- [ ] Only the changes JavaScript allows can happen.
-- [ ] A new game resets everything.
+- [x] Only the changes JavaScript allows can happen.
+- [x] A new game resets everything.
 
 ## Tests
 Every change of state, reset.
