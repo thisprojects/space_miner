@@ -31,6 +31,8 @@ function thing(kind, Type, size, fields) {
 }
 const target = (x, y, on = true) => thing('target', Laser, s.LASER_SIZE, [
   [s.LASER_FLAGS, on ? 3 : 2], [s.LASER_X, x], [s.LASER_Y, y]]);
+const cross = (x, y) => thing('target_cross', Laser, s.LASER_SIZE, [
+  [s.LASER_FLAGS, 3], [s.LASER_X, x], [s.LASER_Y, y]]);
 const explosion = (x, y, age) => thing('explosion', Explosion, s.EXPLOSION_SIZE, [
   [s.EXPLOSION_X, x], [s.EXPLOSION_Y, y], [s.EXPLOSION_AGE, age]]);
 const rocket = (x, y) => thing('rocket', Rocket, s.ROCKET_SIZE, [
@@ -39,7 +41,7 @@ const ore = (x, y, type) => thing('ore', Ore, s.ORE_SIZE, [
   [s.ORE_X + 1, x], [s.ORE_Y + 1, y], [s.ORE_TYPE, type]]);
 
 const DRAW = {
-  target: drawTarget, explosion: drawExplosion, rocket: drawRocket, ore: drawOre,
+  target: drawTarget, target_cross: (screen, laser) => drawTarget(screen, laser, false), explosion: drawExplosion, rocket: drawRocket, ore: drawOre,
 };
 const draw = (screen, things) => things.forEach(
   ({ kind, Type, bytes }) => DRAW[kind](screen, new Type(bytes, 0)),
@@ -91,6 +93,7 @@ test('the target and rings match JavaScript, over the edges too', { skip }, asyn
   await compare([
     ['targets', [target(60, 50), target(130, 90), target(203, 33), target(90, 120, false)]],
     ['targets at the edges', [target(0, 0), target(255, 159), target(128, 157)]],
+    ['crosses only', [cross(60, 50), cross(0, 0), cross(255, 159), cross(128, 157)]],
     ['rings', [0, 1, 2, 3].map((age) => explosion(30 + age * 50, 50, age))],
     ['rings at the edges', EDGES.map(([x, y], i) => explosion(x, y, i & 3))],
   ]);

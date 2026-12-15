@@ -1,7 +1,7 @@
 ; Rockets fly in a straight line to the mark and go off at the first thing in the way, as
 ; js/game/rocket.js. The blast itself comes later: a rocket that has gone off is only marked
 ; (FLAG_EXPLODED), and freed by the next update.
-; Needs constants.asm, structs.asm, pool.asm, collision.asm, tables.asm and asteroid.asm.
+; Needs constants.asm, structs.asm, pool.asm, collision.asm, tables.asm, asteroid.asm and ore.asm.
 
 ; IX = a new rocket, B, C = x, y of the ship, D, E = x, y of the mark. Sets the path to the
 ; mark, the shorter way round, across an edge if need be. Changes AF, BC, DE and HL.
@@ -353,14 +353,40 @@ none:
         ret
         ENDP
 
-; HL = the pool of rockets, DE = the pool of asteroids. For each rocket that has just gone off
-; (call it once after rocket_update_all: an exploded rocket lasts one update), breaks every
-; quarter within its blast. Asteroids are visited in order, including any that a split has just
-; made further along. Changes AF, BC, DE, HL and IX.
+; HL = the pool of rockets, DE = the pool of asteroids, BC = the pool of ore, IX = the random
+; generator. For each rocket that has just gone off (call it once after rocket_update_all: an
+; exploded rocket lasts one update): destroys the loose ore within its blast, then breaks every
+; quarter within reach, releasing ore from each. All the loose ore goes first, so that no blast
+; destroys what another has just released. Asteroids are visited in order, including any that a
+; split has just made further along. Changes AF, BC, DE, HL and IX.
 rocket_blast_all:
         PROC
-        LOCAL next_rocket, next_rock, skip_rock, skip
+        LOCAL ore_rocket, ore_skip, next_rocket, next_rock, skip_rock, skip, nothing
+        ld (rocket_list), hl
         ld (rocket_asteroids), de
+        ld (rocket_ore), bc
+        ld (rocket_random), ix
+        ld b, MAX_ROCKETS
+ore_rocket:
+        push bc
+        push hl
+        ld a, (hl)
+        and FLAG_ACTIVE | FLAG_EXPLODED
+        cp FLAG_ACTIVE | FLAG_EXPLODED
+        jr nz, ore_skip
+        inc hl
+        ld b, (hl)                      ; ROCKET_X
+        inc hl
+        ld c, (hl)                      ; ROCKET_Y
+        ld hl, (rocket_ore)
+        call ore_blast
+ore_skip:
+        pop hl
+        ld de, ROCKET_SIZE
+        add hl, de
+        pop bc
+        djnz ore_rocket
+        ld hl, (rocket_list)
         ld b, MAX_ROCKETS
 next_rocket:
         push bc
@@ -388,7 +414,12 @@ next_rock:
         or a
         jr z, skip_rock
         ld hl, (rocket_asteroids)
-        call asteroid_damage
+        call asteroid_damage            ; A = the quarters that were there
+        or a
+        jr z, skip_rock
+        ld hl, (rocket_ore)
+        ld de, (rocket_random)
+        call ore_release
 skip_rock:
         pop hl
         ld de, AST_SIZE
@@ -406,6 +437,8 @@ skip:
 
 rocket_point:       DEFW 0              ; B, C = x, y kept while other things are checked
 rocket_mark:        DEFW 0
+rocket_list:        DEFW 0
+rocket_random:      DEFW 0
 rocket_asteroids:   DEFW 0              ; the pools a rocket can strike
 rocket_ore:         DEFW 0
 rocket_cursor:      DEFW 0              ; where rocket_gather writes next

@@ -129,6 +129,17 @@ render_target:
         ld hl, BLAST_RING
         ld b, BLAST_RING_DOTS
         call render_tinted
+        jr render_cross
+
+; IX = the laser record. As render_target, but only the cross: used while an explosion ring is
+; showing, which takes the place of the yellow one and saves its drawing time.
+render_target_cross:
+        bit 0, (ix + LASER_FLAGS)
+        ret z
+        ld e, (ix + LASER_X)
+        ld d, (ix + LASER_Y)
+        ld (render_centre), de
+render_cross:
         ld a, RED                       ; last, so that a shared cell is red
         ld (render_ink), a
         ld hl, target_cross

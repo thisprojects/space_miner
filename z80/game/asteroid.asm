@@ -165,17 +165,8 @@ asteroid_push:
 
 ; A = an angle: returns DE = the sine table value there, shifted down. Keeps C.
 asteroid_half_sine:
-        ld e, a
-        ld d, 0
-        ld hl, SIN_TABLE
-        add hl, de
-        ld e, (hl)
-        ld a, e
-        rla
-        sbc a, a
-        ld d, a
         ld b, SPLIT_PUSH_SHIFT
-        jp motion_shift_down
+        jp motion_sine_down
 
 ; IX = an asteroid, HL = the pool. Two quarters touching only at the centre become two
 ; asteroids, drifting apart. With no free record they stay together. Changes AF, BC, DE, HL;

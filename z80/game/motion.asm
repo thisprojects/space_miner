@@ -79,3 +79,18 @@ shift:
         djnz shift
         ret
         ENDP
+
+; A = an angle (0-31), B = a shift (1-15): returns DE = the sine table value for it, as a signed
+; 16-bit number shifted down, rounding towards zero. Changes AF, B, HL; DE has the result.
+; Needs tables.asm.
+motion_sine_down:
+        ld e, a
+        ld d, 0
+        ld hl, SIN_TABLE
+        add hl, de
+        ld e, (hl)
+        ld a, e
+        rla
+        sbc a, a
+        ld d, a
+        jp motion_shift_down

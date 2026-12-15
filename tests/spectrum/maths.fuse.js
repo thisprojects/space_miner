@@ -10,7 +10,8 @@ import * as s from '../../js/game/structs.js';
 
 const skip = fuseMissing;
 const includes = [
-  'game/constants.asm', 'game/structs.asm', 'game/motion.asm', 'game/bcd.asm',
+  'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/motion.asm',
+  'game/bcd.asm',
 ];
 
 // Z80 which runs `body` `count` times, with IX stepping `step` bytes from `address`.

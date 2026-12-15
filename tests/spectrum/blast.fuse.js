@@ -10,17 +10,32 @@ import {
 } from '../../js/game/explosion.js';
 import { Random } from '../../js/game/random.js';
 import * as s from '../../js/game/structs.js';
-import { MAX_ROCKETS, MAX_EXPLOSIONS, MAX_ASTEROIDS } from '../../js/game/constants.js';
+import { MAX_ROCKETS, MAX_EXPLOSIONS, MAX_ASTEROIDS, MAX_ORE } from '../../js/game/constants.js';
 
 const skip = fuseMissing;
 const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/pool.asm',
   'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm', 'game/rocket.asm',
-  'game/explosion.asm',
+  'game/explosion.asm', 'game/ore.asm',
 ];
 
 let seed = 4242;
 const random = (n) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >> 8) % n; };
+
+// Some loose ore near the asteroids, so that blasts destroy some; the last few cases a full pool.
+function loose(c, centres) {
+  const ore = createOre();
+  const count = c < 30 ? random(5) : MAX_ORE;
+  for (let i = 0; i < count; i++) {
+    const [x, y] = centres[random(centres.length)];
+    const piece = ore.records[i];
+    piece.set8(s.ORE_FLAGS, 1);
+    piece.set8(s.ORE_X + 1, (x + random(30) - 15) & 255);
+    piece.set8(s.ORE_Y + 1, (y + random(30) - 15 + 160) % 160);
+    piece.set8(s.ORE_TIMER, 100);
+  }
+  return ore.bytes;
+}
 
 function rocketsAt(spots, exploded = true) {
   const rockets = createRockets();
@@ -33,7 +48,7 @@ function rocketsAt(spots, exploded = true) {
   return rockets.bytes;
 }
 
-test('a blast breaks the same quarters as in JavaScript, and splits what it must', { skip }, async () => {
+test('a blast breaks quarters, splits and releases ore as in JavaScript', { skip }, async () => {
   const cases = [];
   for (let c = 0; c < 36; c++) {
     const asteroids = createAsteroids();
@@ -58,18 +73,30 @@ test('a blast breaks the same quarters as in JavaScript, and splits what it must
     if (c % 7 === 0) spots[0] = [random(2) * 255, random(2) * 159];
     cases.push({
       name: `blast ${c}`,
-      records: { rockets: rocketsAt(spots, c % 5 !== 4), asteroids: asteroids.bytes },
+      records: {
+        rockets: rocketsAt(spots, c % 5 !== 4),
+        asteroids: asteroids.bytes,
+        ore: loose(c, centres),
+        random: Uint8Array.of(0x34, 0x12),
+      },
       code: (a) => `
         ld hl, ${a.rockets}
         ld de, ${a.asteroids}
+        ld bc, ${a.ore}
+        ld ix, ${a.random}
         call rocket_blast_all`,
       js: (records) => {
         const r = createRockets();
         const a = createAsteroids();
         r.bytes.set(records.rockets);
         a.bytes.set(records.asteroids);
-        blastRockets(r, a, createOre(), new Random(new Uint8Array(2), 0));
+        const o = createOre();
+        o.bytes.set(records.ore);
+        const generator = new Random(records.random, 0); // which resets the state,
+        generator.seed(0x1234); // so set it again
+        blastRockets(r, a, o, generator);
         records.asteroids.set(a.bytes);
+        records.ore.set(o.bytes);
       },
     });
   }

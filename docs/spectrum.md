@@ -16,8 +16,9 @@ The build writes `build/space_miner.tap`, with a `.bin` and a symbol file beside
 choose the Spectrum 128K or +2 and load the tape (from the 128 menu, Tape Loader). You
 should see the ship among three drifting asteroids and a few stars, with the status panel
 below. **L** switches the targeting laser, and **Space** fires a rocket at its mark. A rocket goes off
-at the first asteroid and breaks what is within its blast, with a ring. No ore comes out yet, and
-you pass through the asteroids. **A** and **D** turn it
+at the first asteroid and breaks what is within its blast, with a ring. Broken quarters drop ore that
+drifts and fades for 10 seconds, and blasts destroy it. You cannot collect it yet, and you pass
+through the asteroids. **A** and **D** turn it
 and **W** thrusts, which uses fuel. There is no refuelling yet: reload the tape.
 
 **If A does nothing**, Fuse is using it for its keyboard joystick, whose "down" key is A and
@@ -378,15 +379,30 @@ update: see "Budget" in `progress.md`.
 | `explosion_at` | `HL` explosions, `B, C` x, y | one ring |
 
 Asteroids are visited in order, so a piece that a split makes further along the pool is
-blasted too, as in JavaScript. The ore a blast destroys or releases comes with `ore/pieces`;
-`rocket_blast_all` does not touch ore yet.
+blasted too, as in JavaScript. The ore a blast destroys or releases is described under Ore below.
 
-**Cost of the rings.** A ring takes about 10,800 T-states to draw. In the loop with the laser
-on, 3 whole asteroids and the panel, one ring or two rockets still fit in 2 frames, but two
-rockets in flight and two rings together take 3 frames an update, for the 4 updates the rings
-last. With the laser off (no target ring) two rings and two rockets fit. If that hitch is
-unwelcome: skip the target's yellow ring while a ring is showing, or give rockets fewer
-frames of ring.
+**Cost of the rings.** A ring takes about 10,800 T-states to draw. With the laser on, two
+rockets in flight and two rings showing took 3 frames an update, so while any ring is showing
+the target is drawn as its red cross alone (`render_target_cross`, and `drawTarget(screen,
+laser, false)` in JavaScript): the ring takes its place. The same loop then takes about 201
+frames for 100 updates: right at the limit, with perhaps one late update in a hundred.
+
+## Ore
+
+`z80/game/ore.asm` behaves as the ore routines of `js/game/ore.js`. Collecting it comes with
+`ore/collection`.
+
+| Routine | Takes | Does |
+|---|---|---|
+| `ore_spawn` | `HL` pool, `DE` random state, `B, C` x, y | one piece of a random type, drifting slowly; carry set, and no random numbers used, if the pool is full; else `IX` the record |
+| `ore_release` | `IX` asteroid, `A` mask, `HL` pool, `DE` random state | a piece from the middle of each broken quarter |
+| `ore_update_all` | `HL` pool | drifts each piece and frees those out of time (`ORE_LIFETIME` updates) |
+| `ore_blast` | `HL` pool, `B, C` x, y | destroys every piece within a blast |
+
+`rocket_blast_all` now takes the ore pool in `BC` and the random state in `IX`: for each rocket
+that went off it destroys loose ore first (so no blast destroys what another has just
+released), then breaks quarters and releases ore from them. Rockets already struck ore.
+The shared parts are `collision_quarter_centre` and `motion_sine_down`.
 
 ## Hit tests
 

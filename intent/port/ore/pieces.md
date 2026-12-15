@@ -1,6 +1,6 @@
 # Ore pieces
 
-Status: draft
+Status: done
 Depends on: weapons (blast), display (dots)
 Estimated size: 300 lines
 
@@ -15,8 +15,8 @@ Broken quarters drop ore that drifts and fades.
 At most 8 records.
 
 ## Acceptance criteria
-- [ ] The routine leaves the same record bytes as JavaScript.
-- [ ] The same seed gives the same types.
+- [x] The routine leaves the same record bytes as JavaScript.
+- [x] The same seed gives the same types.
 
 ## Tests
 Release, lifetime, full pool, rocket strikes.

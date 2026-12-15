@@ -210,7 +210,7 @@ none:   ld de, ${s.AST_SIZE}
         ld ix, craft
         call render_ship
         ld ix, beam
-        call render_target
+        call render_target${ringCount > 0 ? '_cross' : ''}
         ld hl, rings                    ; two rings at once, which two rockets can make
         ld b, ${MAX_EXPLOSIONS}
 ring:   bit 0, (hl)
@@ -257,7 +257,7 @@ dart_none:
     includes: [...includes, 'game/input.asm', 'game/ship.asm', 'platform/screen.asm',
       'platform/line.asm', 'platform/render.asm', 'platform/input.asm', 'platform/text.asm',
       'platform/font.asm', 'platform/panel.asm', 'game/bcd.asm', 'game/level.asm',
-      'game/stats.asm', 'game/game.asm', 'game/laser.asm', 'game/rocket.asm', 'game/collision.asm'],
+      'game/stats.asm', 'game/game.asm', 'game/laser.asm', 'game/rocket.asm', 'game/collision.asm', 'game/ore.asm'],
   });
   return frames;
 }
@@ -268,18 +268,12 @@ test('flying with the laser on and every rocket in flight runs at 25 updates a s
   assert.equal(frames, 200);
 });
 
-// How the update grows as things are added to the same scene (frames for 100 updates, which is
-// 200 at 25 a second; over 255 it wraps, so 300 shows as 44).
-test('the same scene with rings, and with the laser off', { skip }, async (t) => {
-  const real = (frames) => (frames < 100 ? frames + 256 : frames);
-  for (const [name, rockets, rings, laser] of [
-    ['laser on, 2 rockets, 1 ring', 2, 1, true],
-    ['laser on, 0 rockets, 2 rings', 0, 2, true],
-    ['laser off, 2 rockets, 2 rings', 2, 2, false],
-    ['laser off, 0 rockets, 2 rings', 0, 2, false],
-  ]) {
-    t.diagnostic(`${name}: ${real(await hundredUpdates(rockets, rings, laser))} frames`);
-  }
+// The target's ring is left out while a ring shows, which is what makes this nearly fit: it
+// is right at the limit (about 201 frames: one late update in a hundred).
+test('with the laser on, both rockets in flight and two rings runs at 25 updates a second', { skip }, async (t) => {
+  const frames = await hundredUpdates(MAX_ROCKETS, 2, true);
+  t.diagnostic(`100 updates took ${frames} frames`);
+  assert.ok(frames >= 200 && frames <= 205, `${frames}: right at the limit, a late update or so`);
 });
 
 // Every hit on an asteroid with each mask: 16 pools, one for each mask of quarters hit, so

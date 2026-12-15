@@ -3,7 +3,8 @@
 ; So far: fly the ship (W, A and D) among drifting asteroids, with the status panel below.
 ; Thrust uses fuel. L switches the targeting laser, and W A S D then move its mark while the
 ; ship drifts. Space fires a rocket at the mark. A rocket goes off at the first asteroid and breaks
-; what is within its blast. The asteroids cannot hurt you, and no ore comes out yet.
+; what is within its blast. Broken quarters drop ore that drifts and fades; blasts destroy it. You cannot collect it
+; yet, and the asteroids cannot hurt you.
 
         INCLUDE "game/constants.asm"
         INCLUDE "game/structs.asm"
@@ -67,12 +68,16 @@ frame:
 no_fire:
         ld hl, explosions
         call explosion_update_all
+        ld hl, ore
+        call ore_update_all
         ld hl, rockets
         ld de, asteroids
         ld bc, ore
         call rocket_update_all
         ld hl, rockets
         ld de, asteroids
+        ld bc, ore
+        ld ix, random
         call rocket_blast_all           ; breaks what each rocket that went off reaches
         ld hl, explosions
         ld de, rockets
@@ -88,8 +93,18 @@ no_fire:
         ld ix, ship
         bit 0, (ix + SHIP_FLAGS)
         call nz, render_ship
+        ld hl, explosions               ; a ring showing takes the place of the target's ring
+        ld b, MAX_EXPLOSIONS
+        ld c, EXPLOSION_SIZE
+        call pool_active_count
         ld ix, laser
+        or a
+        jr nz, cross_only
         call render_target
+        jr target_done
+cross_only:
+        call render_target_cross
+target_done:
         call draw_rockets
         call draw_explosions
         ld hl, stats
@@ -181,7 +196,7 @@ ship:           DEFS SHIP_SIZE
 laser:          DEFS LASER_SIZE
 rockets:        DEFS MAX_ROCKETS * ROCKET_SIZE
 explosions:     DEFS MAX_EXPLOSIONS * EXPLOSION_SIZE
-ore:            DEFS MAX_ORE * ORE_SIZE        ; none yet
+ore:            DEFS MAX_ORE * ORE_SIZE
 input:          DEFS INPUT_SIZE
 stats:          DEFS STATS_SIZE
 cargo:          DEFS CARGO_SIZE
@@ -204,6 +219,7 @@ STAR_COUNT      EQU 8
         INCLUDE "game/asteroid.asm"
         INCLUDE "game/collision.asm"
         INCLUDE "game/laser.asm"
+        INCLUDE "game/ore.asm"
         INCLUDE "game/rocket.asm"
         INCLUDE "game/explosion.asm"
         INCLUDE "game/stats.asm"

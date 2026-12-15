@@ -159,3 +159,15 @@ test('colour wraps with the target, stays out of the panel and leaves neither sc
     }
   }
 });
+
+test('the target can be drawn as a cross alone, for while an explosion ring shows', () => {
+  const { ship, laser } = setUp();
+  laser.update(L, ship);
+  laser.set8(s.LASER_X, 100);
+  laser.set8(s.LASER_Y, 84);
+  const screen = new Screen();
+  drawTarget(screen, laser, false);
+  assert.equal(ink(screen, 101, 84), RED);
+  assert.equal(ink(screen, 100 + BLAST_RADIUS, 84), WHITE);
+  assert.ok(!screen.drawing.attributes.includes(YELLOW));
+});

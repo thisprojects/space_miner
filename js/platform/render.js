@@ -65,13 +65,17 @@ function drawCut(screen, x, y, vertex) {
 const TARGET_ARM = 3; // pixels of each arm of the cross
 
 // While the laser is on: the mark as a red cross, with the blast radius dotted around it in
-// yellow. With it off nothing shows, though the mark is kept and can still be fired at.
-export function drawTarget(screen, laser) {
+// yellow. With it off nothing shows, though the mark is kept and can still be fired at. The
+// ring is left out (`ring` false) while an explosion ring is showing, which takes its place
+// and saves the drawing time.
+export function drawTarget(screen, laser, ring = true) {
   if (!laser.on) return;
   const { x, y } = laser;
-  drawRing(screen, x, y, BLAST_RING, 0);
-  for (let i = 0; i < BLAST_RING_DOTS << 1; i += 2) {
-    screen.tintCell(x + BLAST_RING[i], y + BLAST_RING[i + 1], YELLOW);
+  if (ring) {
+    drawRing(screen, x, y, BLAST_RING, 0);
+    for (let i = 0; i < BLAST_RING_DOTS << 1; i += 2) {
+      screen.tintCell(x + BLAST_RING[i], y + BLAST_RING[i + 1], YELLOW);
+    }
   }
   // The cross last, so that a cell shared with the ring is red.
   for (let step = 1; step <= TARGET_ARM; step++) {

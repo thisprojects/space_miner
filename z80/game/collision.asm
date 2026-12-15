@@ -152,26 +152,11 @@ miss:
         ret
         ENDP
 
-; IX = an asteroid, B, C = x, y of a blast. Returns A = a mask of the quarters whose middle
-; is within it. Changes AF, BC, DE, HL.
-collision_quarters_within:
+; IX = an asteroid, A = a quarter position 0-3. Returns D, E = x, y of the middle of that
+; quarter, wrapped onto the playfield. Changes AF, B, DE and HL.
+collision_quarter_centre:
         PROC
-        LOCAL next, bit_loop, bit_done, negative, placed, skip, shift_up
-        ld (collision_blast), bc
-        xor a
-        ld (collision_hit), a
-        ld (collision_position), a
-next:
-        ld a, (collision_position)
-        ld c, a
-        ld b, a
-        inc b
-        ld a, (ix + AST_MASK)
-bit_loop:
-        rrca
-        djnz bit_loop
-        jr nc, skip                     ; that quarter has gone
-        ld a, c
+        LOCAL negative, placed
         rlca
         rlca
         rlca
@@ -185,7 +170,7 @@ bit_loop:
         add hl, de
         ld a, (ix + AST_X + 1)
         add a, (hl)
-        ld d, a                         ; the middle of the quarter, across
+        ld d, a                         ; across
         inc hl
         ld b, (hl)
         ld a, (ix + AST_Y + 1)
@@ -202,6 +187,30 @@ negative:
         add a, PLAYFIELD_HEIGHT
 placed:
         ld e, a
+        ret
+        ENDP
+
+; IX = an asteroid, B, C = x, y of a blast. Returns A = a mask of the quarters whose middle
+; is within it. Changes AF, BC, DE, HL.
+collision_quarters_within:
+        PROC
+        LOCAL next, bit_loop, bit_done, skip, shift_up
+        ld (collision_blast), bc
+        xor a
+        ld (collision_hit), a
+        ld (collision_position), a
+next:
+        ld a, (collision_position)
+        ld c, a
+        ld b, a
+        inc b
+        ld a, (ix + AST_MASK)
+bit_loop:
+        rrca
+        djnz bit_loop
+        jr nc, skip                     ; that quarter has gone
+        ld a, c
+        call collision_quarter_centre
         ld bc, (collision_blast)
         call collision_in_blast
         jr nc, skip
