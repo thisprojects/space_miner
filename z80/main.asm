@@ -24,6 +24,14 @@ start:
         call ship_reset
         ld hl, stats
         call stats_reset
+        ld hl, stats + STATS_REQUIRED   ; 10 of each, until levels set it
+        ld b, ORE_TYPES
+set_required:
+        ld (hl), 0x10
+        inc hl
+        ld (hl), 0
+        inc hl
+        djnz set_required
         call panel_reset                ; colours and labels, into both screens
         ld hl, random
         ld de, 1234
@@ -70,6 +78,10 @@ no_fire:
         call explosion_update_all
         ld hl, ore
         call ore_update_all
+        ld hl, ore
+        ld ix, ship
+        ld de, cargo
+        call ore_collect                ; flying into ore picks it up
         ld hl, rockets
         ld de, asteroids
         ld bc, ore

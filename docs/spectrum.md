@@ -398,6 +398,13 @@ frames for 100 updates: right at the limit, with perhaps one late update in a hu
 | `ore_release` | `IX` asteroid, `A` mask, `HL` pool, `DE` random state | a piece from the middle of each broken quarter |
 | `ore_update_all` | `HL` pool | drifts each piece and frees those out of time (`ORE_LIFETIME` updates) |
 | `ore_blast` | `HL` pool, `B, C` x, y | destroys every piece within a blast |
+| `ore_collect` | `HL` pool, `IX` ship, `DE` cargo | picks up every piece within `ORE_COLLECT_RADIUS` (7) of the ship's centre |
+| `cargo_add` | `HL` cargo, `A` type | one more, in decimal digits, stopping at 9999 |
+| `cargo_clear` | `HL` cargo | empties the hold |
+
+The cargo record holds a 4-digit count for each of the 4 types, two bytes each, low digits
+first. The panel's ore row shows what is still needed, so it counts down as you collect. Until
+levels are ported `main.asm` asks for 10 of each, so you can see it happen.
 
 `rocket_blast_all` now takes the ore pool in `BC` and the random state in `IX`: for each rocket
 that went off it destroys loose ore first (so no blast destroys what another has just

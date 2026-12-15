@@ -1,7 +1,7 @@
-; Loose ore: released from broken quarters, drifting until it is destroyed or times out, as
-; js/game/ore.js. Collecting it comes later.
-; Needs constants.asm, structs.asm, tables.asm, pool.asm, random.asm, motion.asm and
-; collision.asm.
+; Loose ore: released from broken quarters, drifting until it is destroyed or times out, and
+; collected into the cargo, as js/game/ore.js.
+; Needs constants.asm, structs.asm, tables.asm, pool.asm, random.asm, motion.asm, collision.asm
+; and bcd.asm.
 
 ; HL = the pool of ore, DE = the random generator, B, C = x, y in pixels. One piece of a random
 ; type, drifting slowly. Returns carry set, and uses no random numbers, if the pool is full;
@@ -143,7 +143,101 @@ skip:
         ret
         ENDP
 
+; HL = a cargo record, A = an ore type (0-3). One more of that type, as decimal digits, stopping
+; at 9999. Changes AF, DE and HL.
+cargo_add:
+        PROC
+        LOCAL counted, full
+        add a, a
+        ld e, a
+        ld d, 0
+        add hl, de                      ; CARGO_COUNTS is 0
+        push hl
+        ld e, (hl)
+        inc hl
+        ld d, (hl)
+        ex de, hl                       ; HL = the count
+        ld a, h
+        cp 0x99
+        jr nz, counted
+        ld a, l
+        cp 0x99
+        jr z, full
+counted:
+        call bcd_next
+        ex de, hl
+        pop hl
+        ld (hl), e
+        inc hl
+        ld (hl), d
+        ret
+full:
+        pop hl
+        ret
+        ENDP
+
+; HL = a cargo record: empties the hold, for a new game or after a delivery. Changes AF, B, HL.
+cargo_clear:
+        PROC
+        LOCAL next
+        ld b, CARGO_SIZE
+next:
+        ld (hl), 0
+        inc hl
+        djnz next
+        ret
+        ENDP
+
+; HL = the pool of ore, IX = the ship, DE = the cargo. Picks up every piece the ship is
+; touching: one more of its type, and the piece is gone. Changes AF, BC, DE and HL.
+ore_collect:
+        PROC
+        LOCAL next, skip
+        bit 0, (ix + SHIP_FLAGS)        ; FLAG_ACTIVE
+        ret z
+        ld (ore_cargo), de
+        ld b, (ix + SHIP_X + 1)
+        ld c, (ix + SHIP_Y + 1)
+        ld (ore_place), bc
+        ld b, MAX_ORE
+next:
+        bit 0, (hl)
+        jr z, skip
+        push bc
+        push hl
+        ld de, ORE_X + 1                ; whole pixels
+        add hl, de
+        ld d, (hl)
+        inc hl
+        inc hl
+        ld e, (hl)                      ; D, E = x, y of the piece
+        ld bc, (ore_place)
+        ld h, ORE_COLLECT_RADIUS
+        call collision_near
+        pop hl
+        pop bc
+        jr nc, skip
+        push bc
+        push hl
+        ld de, ORE_TYPE
+        add hl, de
+        ld a, (hl)
+        pop hl
+        ld (hl), 0                      ; ORE_FLAGS: gone
+        push hl
+        ld hl, (ore_cargo)
+        call cargo_add
+        pop hl
+        pop bc
+skip:
+        ld de, ORE_SIZE
+        add hl, de
+        djnz next
+        ret
+        ENDP
+
 ore_place:          DEFW 0              ; arguments, while a record is made
 ore_random:         DEFW 0
 ore_pool:           DEFW 0
 ore_position:       DEFB 0
+ore_cargo:          DEFW 0

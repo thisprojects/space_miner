@@ -1,6 +1,6 @@
 # Progress
 
-As of 2026-12-14, after ore pieces on the Spectrum. The browser game is
+As of 2026-12-14, after ore collection on the Spectrum. The browser game is
 playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
 `intent/port/overview.md` the plan for the port. Each intent file has its own `Status:` line.
 
@@ -9,10 +9,10 @@ playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the buil
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
 node --test                   # 209 tests passed
-npm run test:spectrum         # 79 tests passed, in Fuse
+npm run test:spectrum         # 81 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
-node tools/build-spectrum.js  # build/space_miner.tap (10057 of 15104 bytes)
+node tools/build-spectrum.js  # build/space_miner.tap (10198 of 15104 bytes)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -30,7 +30,8 @@ P pauses, full stop steps one update, O adds asteroids to go over budget.
 drifting asteroids, with the status panel and fuel running down. L switches the targeting
 laser; W A S D then move its red mark and the ship only drifts. Space fires a rocket at the
 mark; it goes off at the first asteroid, breaks what is in its blast and shows a ring. Broken
-quarters drop ore that drifts and fades (you cannot collect it yet). You pass through asteroids. Ready and tested
+quarters drop ore that drifts and fades; fly into it to collect it and the panel counts down
+(10 of each asked for, as levels are not ported). You pass through asteroids. Ready and tested
 against JavaScript:
 
 - screen, line drawing and box erasing
@@ -43,7 +44,7 @@ against JavaScript:
 - keyboard input
 - the ship's turning, thrust, drag, fuel, damage and relaunch
 - asteroids spawning, drifting, turning, breaking into quarters and splitting apart
-- ore: released, drifting, fading, destroyed by blasts
+- ore: released, drifting, fading, destroyed by blasts, collected into the cargo
 - the blast: quarters broken, splits, rings (a ring is 10,800 T-states to draw)
 - rockets: aim, fly, strike, launch (about 4,000 T-states each in flight; at most 2)
 - hit tests: near, in a blast, the quarter at a point, the quarters in a blast (not yet used
@@ -74,11 +75,12 @@ against JavaScript:
 | `port/ship/` | input, movement, condition |
 | `port/asteroids/` | movement, collision, damage |
 | `port/weapons/` | laser, rockets, blast |
-| `port/ore/` | pieces |
+| `port/ore/` | pieces, collection |
 
 ## Next
 
-1. `port/ore/collection.md`: the ship picks up ore into the cargo, step 18 of 25.
+1. `port/ship/harm.md`: asteroids and blasts damage the ship, with debris and the red flash,
+   step 19 of 25.
 2. The rest of the port, in the order in `intent/port/overview.md`, with `ship/harm` after
    `ore/collection`. Check the timings at `asteroids/collision` and `weapons/rockets`.
 3. Not yet built anywhere: sound (`intent/sound/`), rocket types, modules, the shop, C64.
@@ -97,7 +99,7 @@ against JavaScript:
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Bank 2 space.** 10,057 of 15,104 bytes used after 17 of the 25 port features. It may not
+- **Bank 2 space.** 10,198 of 15,104 bytes used after 18 of the 25 port features. It may not
   fit: if not, plan other banks.
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.

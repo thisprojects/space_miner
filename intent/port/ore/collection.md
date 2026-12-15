@@ -1,6 +1,6 @@
 # Collecting ore
 
-Status: draft
+Status: done
 Depends on: pieces, display (panel)
 Estimated size: 150 lines
 
@@ -15,7 +15,7 @@ Flying into ore counts down the panel's ore row.
 Decimal counts with `DAA`.
 
 ## Acceptance criteria
-- [ ] The routine leaves the same record bytes as JavaScript.
+- [x] The routine leaves the same record bytes as JavaScript.
 
 ## Tests
 Hits and near misses, across edges.
