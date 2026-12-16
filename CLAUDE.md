@@ -73,8 +73,9 @@ routines, with the same algorithms the assembly will use.
 ## Performance budget
 
 Drawing, erasing and game logic are measured on the Spectrum port, over whole games
-(`docs/spectrum.md`, "Whole-game timing"). The sound effects player adds about 2,100 T-states an
-update (2,800 with the register write, `docs/sound.md`); the effects and music are still to add.
+(`docs/spectrum.md`, "Whole-game timing"). Sound effects (the events, the effects
+player and the register write) take about 3,500 T-states an update when nothing happens and 7,300 in a
+busy moment (`docs/sound.md`). The title music runs only on the title screen.
 
 - Spectrum 128: about 141,800 T-states per update (2 x 70,908), less memory contention.
 - Measured, contention included: a whole update (logic, drawing and panel) takes about
@@ -127,6 +128,7 @@ js/
   game/              portable logic: no DOM, no canvas
     constants.js  structs.js  pool.js  tables.js  random.js  input.js
     ship.js  module.js  motion.js  asteroid.js  rocket.js  explosion.js  laser.js  ore.js  collision.js  damage.js  debris.js  stats.js  level.js  waves.js  mothership.js  menu.js  bcd.js  state.js  game.js
+    effects.js  events.js  music.js  tune.js
   platform/          machine-specific: the only code that touches the browser
     screen.js  line.js  text.js  input.js  clock.js  seed.js  pixels.js  render.js  panel.js  sound.js
 z80/

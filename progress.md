@@ -8,11 +8,11 @@ playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the buil
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 228 tests passed
+node --test                   # 263 tests passed
 npm run test:spectrum         # 117 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
-node tools/build-spectrum.js  # build/space_miner.tap (13077 of 15104 bytes)
+node tools/build-spectrum.js  # build/space_miner.tap (14312 of 15104 bytes)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -65,11 +65,11 @@ against JavaScript:
 
 ## Sound
 
-The AY chip is emulated in the browser (`js/platform/ay.js`, `sound.js`; X mutes; `sound-test.html`
-to listen). The effects player is built in both versions (`js/game/effects.js`,
-`z80/game/effects.asm`): 432 bytes, about 2,100 T-states an update with three channels busy (2,800
-with the register write). Nothing plays in the game yet, as there are no effects. Next in
-`intent/sound/`: the effects, then the title music. See `docs/sound.md`.
+All four sound features are built, in both versions: the AY chip in the browser, the effects
+player, 11 sound effects, and title music (`docs/sound.md`). The tune is a placeholder: export
+yours from the zx-editor Music Editor to `music/title.asm` and run `node tools/music.js`. X mutes
+in the browser; `sound-test.html` plays the chip. Still to do by ear: listen on both, and tune
+the effects.
 
 ## Recent changes to the game
 
@@ -102,10 +102,9 @@ with the register write). Nothing plays in the game yet, as there are no effects
 
 ## Next
 
-1. The port is finished. Choose between: making the busiest sky fit (ore with fewer dots or
-   capped at 4, a cheaper target), then sound (`intent/sound/`), or rocket types, modules and the
-   shop, or the C64.
-2. Not yet built anywhere: sound (`intent/sound/`), rocket types, modules, the shop, C64.
+1. Make room: bank 2 is nearly full (see below).
+2. Then choose between: zones (`intent/zones/`), enemies (`intent/enemies/`, after making the
+   busiest sky fit), ship modules and rocket types, the shop, or the C64.
 
 ## Things to know first
 
@@ -125,13 +124,16 @@ with the register write). Nothing plays in the game yet, as there are no effects
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Bank 2 space.** 13,077 of 15,104 bytes used (12,645 after the 25 port features, plus the sound effects
-  player), so 2,027 are left (`docs/memory.md`). The rest of sound may need 1,500-3,500: if so,
-  plan other banks.
+- **Bank 2 space.** 14,312 of 15,104 bytes used with all of sound, so **792 are left**
+  (`docs/memory.md`). Plan other banks, or move the tune to slower memory, before the next
+  feature of any size.
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.
-- **If Fuse tests say "did not finish",** the screen may have been misread from the Fuse
-  window rather than the Z80 failing. See `tools/fuse/harness.js`.
+- **Fuse tests need the Mac awake and unlocked.** "Did not finish" failures on 2026-12-16 came
+  from the Mac sleeping mid-run; the harness now runs `caffeinate` and does not count sleep.
+  Keep the lid open. The message says how many looks saw the Fuse window: none means a window or
+  display problem, and all of them means a stuck routine or a misread screen
+  (`tools/fuse/harness.js`).
 - **Budget.** At most 500 line pixels per update and 3 asteroids to a wave. Measured over whole
   games (`docs/spectrum.md`, Whole-game timing): a typical update takes 82,000-87,000 of 141,800
   T-states, game logic about 10,000 (45,000 at the worst). The busiest sky the rules allow

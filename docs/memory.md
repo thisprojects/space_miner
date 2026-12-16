@@ -3,7 +3,7 @@
 This is a guide for someone new to the machine. It explains what memory the Spectrum 128K has,
 why some of it is slower than the rest, how our game is laid out in it, and how much fast
 memory is left. Figures are from the build of `build/space_miner.tap` at the end of the port
-(13,077 bytes of code and data).
+(14,312 bytes of code and data).
 
 ## 1. The basics
 
@@ -73,12 +73,12 @@ other bank (see section 7).
        │ free, contended      │  9,472 bytes
 0x8000 ├──────────────────────┤  <- everything below is bank 2, not contended
        │ Game records         │  about 390 bytes   (ship, asteroids, rockets, ore ...)
-       │ Code                 │  about 8,500 bytes (with the sound effects player)
+       │ Code                 │  about 9,400 bytes (with sound)
        │ Erase lists, panel   │  about 1,500 bytes (what to wipe on each screen)
        │ Font                 │  about 770 bytes   (96 characters of 8 bytes)
-       │ Lookup tables        │  1,853 bytes       (sine, shapes, hit tables ...)
-0xB315 ├──────────────────────┤  <- end of our program: 13,077 bytes
-       │ FREE for code        │  2,027 bytes
+       │ Lookup tables        │  1,941 bytes       (sine, shapes, hit tables, sound effects ...)
+0xB7E8 ├──────────────────────┤  <- end of our program: 14,312 bytes
+       │ FREE for code        │  792 bytes
 0xBB00 ├──────────────────────┤
        │ Interrupt jump       │  3 bytes at 0xBBBB
        │ Free                 │  space between
@@ -104,7 +104,7 @@ written on every update.
 
 **Tables.** Rather than calculate, we look things up. The sine table, the rotated ship and
 asteroid outlines for all 32 angles, the blast rings and the hit tests are all precalculated by
-`tools/tables.js` and are 1,853 bytes in all. A table read costs a few T-states; the sum it
+`tools/tables.js` and are 1,941 bytes in all. A table read costs a few T-states; the sum it
 replaces would cost hundreds.
 
 **Interrupt area.** The 128K machine ticks 50 times a second. We use this tick to time
@@ -144,20 +144,22 @@ half of the interrupt area above `0xBB00`.
 | Use | Bytes | Left over |
 |---|---|---|
 | Bank 2, total | 16,384 | |
-| Program: records, code, erase lists, font, tables | 13,077 | |
-| **Free for code and tables, `0xB315-0xBAFF`** | | **2,027** |
+| Program: records, code, erase lists, font, tables, tune | 14,312 | |
+| **Free for code and tables, `0xB7E8-0xBAFF`** | | **792** |
 | Interrupt jump, table and stack, `0xBB00-0xBFFF` | 1,280 | about 900 unused, but the stack needs some |
 
-**The answer is 2,027 bytes** of free fast RAM for code and tables, which is **13% of the
+**The answer is 792 bytes** of free fast RAM for code and tables, which is **5% of the
 space we gave ourselves** (15,104 bytes, `0x8000-0xBAFF`). Another 900 or so bytes of
 `0xBB00-0xBFFF` are unused between the jump, the table and the stack, but the stack grows
 into them, so we do not count them.
 
-The growth so far: 12,176 bytes before the mothership menu, 12,645 after the port, and 13,077
-with the sound effects player (**432 bytes**, with the register write and the chip's record).
-The port as a whole averaged about 500 bytes a feature. **Sound and a few more features will
-use up most of 2,027.** The effects table, the music player, its instrument tables and the song
-itself are still to come, and may well be 1,500 to 3,500 bytes between them.
+The growth so far: 12,176 bytes before the mothership menu, 12,645 after the port, 13,077
+with the sound effects player (**432 bytes**) and 13,579 with the sound effects themselves
+(**502 bytes**: the 11 effects are 88 bytes, and the events that start them about 400). The
+title music took the total to 14,312 (**733 bytes**: a placeholder tune of 237, and the player).
+The port as a whole averaged about 500 bytes a feature. **All of sound is now in, and one or two
+more small features will fill what is left.** A longer tune needs more: the music runs only on
+the title, so its tune is the first thing to move into slower memory.
 
 There is a lot of *slow* RAM free, but we cannot run fast code from it:
 

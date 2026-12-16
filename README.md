@@ -17,7 +17,8 @@ Space starts the game. M returns to the mothership to deliver ore, buy fuel and 
 L switches on the targeting laser, and W A S D then move its mark. Space fires a rocket at it.
 Broken asteroids drop ore: fly into it to pick it up.
 
-`sound-test.html` plays the emulated AY chip. X mutes.
+`sound-test.html` plays the emulated AY chip. X mutes. The title tune is `music/title.asm`: after
+changing it, run `node tools/music.js`.
 
 ## Test
 

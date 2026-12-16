@@ -19,8 +19,6 @@ const PERIOD_MASK = 0x0fff; // a tone period has 12 bits
 // A byte of the effect `id` in `table`. An effect is 8 bytes (FX_SIZE), so no multiply.
 const entry = (id) => id << 3;
 
-// The effects themselves come with intent/sound/effects.md.
-export const EFFECT_TABLE = new Uint8Array(0);
 
 export class Effects extends Struct {
   constructor(bytes = new Uint8Array(SND_SIZE), base = 0) {

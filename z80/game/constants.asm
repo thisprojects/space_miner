@@ -91,3 +91,33 @@ MAX_ASTEROIDS       EQU 8
 MAX_ROCKETS         EQU 2
 MAX_ORE             EQU 8
 MAX_EXPLOSIONS      EQU 4
+
+; Sound effects, by number in EFFECT_TABLE (z80/game/tables.asm).
+EFFECT_ENGINE       EQU 0
+EFFECT_CURSOR       EQU 1
+EFFECT_PICKUP       EQU 2
+EFFECT_LAUNCH       EQU 3
+EFFECT_BUY          EQU 4
+EFFECT_EXPLOSION    EQU 5
+EFFECT_HIT          EQU 6
+EFFECT_LEVEL_COMPLETE EQU 7
+EFFECT_COUNTDOWN    EQU 8
+EFFECT_LOW_FUEL     EQU 9
+EFFECT_LOW_HULL     EQU 10
+EFFECT_COUNT        EQU 11
+FUEL_LOW_BAR        EQU 16      ; below this many steps of the fuel bar, a warning sounds
+HULL_LOW_BAR        EQU 24      ; and below this many of the hull
+
+; The title tune, packed by tools/music.js. It starts with a header: ticks in a row, the
+; length of the order, then the offsets (2 bytes each) of the order, the instruments, the
+; note periods and the patterns.
+TUNE_HEADER_SIZE    EQU 10
+TUNE_ORDER          EQU 2
+TUNE_INSTRUMENTS    EQU 4       ; each a loop step and 16 volumes
+TUNE_PERIODS        EQU 6
+TUNE_PATTERNS       EQU 8       ; each the rows, then 3 offsets to the channels' bytes
+; The bytes of a channel: below TUNE_NOTE_OFF a note, then these.
+TUNE_NOTE_OFF       EQU 0x60
+TUNE_WAIT           EQU 0x80    ; + 1-63 rows with nothing new
+TUNE_INSTRUMENT     EQU 0xC0    ; + 0-15, for the notes from here on
+TUNE_VOLUME         EQU 0xD0    ; + 0-15, a fixed volume for the next note

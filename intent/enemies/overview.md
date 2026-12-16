@@ -14,7 +14,7 @@ needs (`docs/spectrum.md`, Whole-game timing). So: at most 2 turrets and 2 enemy
 once, smaller waves where turrets are present, and every feature is measured at its own step
 with a `contested` recorded game before it counts as done.
 
-RAM: about 600 to 1,200 bytes of bank 2 for all three features (an estimate), against 2,027
+RAM: about 600 to 1,200 bytes of bank 2 for all three features (an estimate), against 792 free with all of sound in, so another bank is likely needed first
 free (`docs/memory.md`). If sound is wanted too, some tables need a paged bank.
 
 ## Build order

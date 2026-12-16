@@ -66,6 +66,35 @@ FX_FADE             EQU 6       ; updates between drops of 1 in volume (0: it do
 FX_NOISE            EQU 7       ; the noise period, 1-31 (0: no noise)
 FX_SIZE             EQU 8
 
+; What the events module saw at the last update, to tell what has just happened.
+HEARD_STATE         EQU 0
+HEARD_HULL          EQU 1       ; the ship's
+HEARD_ROCKETS       EQU 2       ; how many were in flight
+HEARD_EXPLOSIONS    EQU 3       ; how many were showing
+HEARD_COUNTDOWN     EQU 4
+HEARD_LASER_X       EQU 5
+HEARD_LASER_Y       EQU 6
+HEARD_CREDITS       EQU 7       ; 3 bytes
+HEARD_CARGO         EQU 10      ; 8 bytes
+HEARD_SIZE          EQU 18
+
+; The music player: where it is, three channels, then the AY registers 0-10.
+MUS_ON              EQU 0       ; 0: the next tick starts the tune from the beginning
+MUS_TICK            EQU 1       ; ticks left in this row
+MUS_ORDER           EQU 2       ; the place in the order
+MUS_ROWS            EQU 3       ; rows left in the pattern
+MUS_CHANNELS        EQU 4
+MUS_REGS            EQU 28
+MUS_SIZE            EQU 39
+MUSC_AT             EQU 0       ; 16 bits: the offset in the tune of the channel's next byte
+MUSC_WAIT           EQU 2       ; rows still to wait
+MUSC_INSTRUMENT     EQU 3
+MUSC_VOLUME         EQU 4       ; of the note playing: 0-15, or 255 to follow the envelope
+MUSC_STEP           EQU 5       ; the envelope step, 0-15
+MUSC_ACTIVE         EQU 6
+MUSC_NEXT_VOLUME    EQU 7       ; for the note to come, 255 if none was given
+MUSC_SIZE           EQU 8
+
 ; A rocket
 ROCKET_FLAGS        EQU REC_FLAGS
 ROCKET_X            EQU 1       ; whole pixels

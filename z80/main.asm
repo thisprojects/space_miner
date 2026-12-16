@@ -24,6 +24,7 @@ start:
         call input_init
         ld hl, sound
         call effects_reset
+        call events_reset
         ld hl, stats
         call stats_reset                ; for the panel to start from
         call panel_reset                ; colours and labels, into both screens
@@ -50,17 +51,38 @@ frame:
         ld a, r
         ld b, a
         call game_update
+        call events_update
         ld hl, sound
-        ld de, effect_table
+        ld de, EFFECT_TABLE
         call effects_update
+        ld a, (state + STATE_CURRENT)
+        or a                            ; STATE_TITLE: the music has the chip
+        jr z, sounded
+        xor a
+        ld (music + MUS_ON), a          ; so that the tune starts again next time
         ld hl, sound + SND_REGS
         call sound_flush
+sounded:
         call draw_screen
         ld hl, stats
         ld de, cargo
         call panel_update
+        ld a, (state + STATE_CURRENT)
+        or a
+        call z, music_frames
         call screen_swap                ; waits for the end of the update
         jp frame
+
+; The title music's two frames of one update: now, and after the next frame interrupt.
+music_frames:
+        call music_frame
+        halt
+music_frame:
+        ld hl, music
+        ld de, TITLE_TUNE
+        call music_tick
+        ld hl, music + MUS_REGS
+        jp sound_flush
 
 asteroids:      DEFS MAX_ASTEROIDS * AST_SIZE
 random:         DEFS 2
@@ -75,7 +97,9 @@ stats:          DEFS STATS_SIZE
 state:          DEFS STATE_SIZE
 cargo:          DEFS CARGO_SIZE
 visit:          DEFS 4                  ; at the mothership: the bonus paid, and what it paid
+heard:          DEFS HEARD_SIZE         ; what the sound events saw at the last update
 sound:          DEFS SND_SIZE           ; the effects now playing, and the AY registers they set
+music:          DEFS MUS_SIZE           ; the title tune: where it is, and its AY registers
         INCLUDE "platform/screen.asm"
         INCLUDE "platform/draw.asm"
         INCLUDE "platform/line.asm"
@@ -103,10 +127,12 @@ sound:          DEFS SND_SIZE           ; the effects now playing, and the AY re
         INCLUDE "game/damage.asm"
         INCLUDE "game/explosion.asm"
         INCLUDE "game/effects.asm"
+        INCLUDE "game/events.asm"
+        INCLUDE "game/music.asm"
+        INCLUDE "game/tune.asm"
         INCLUDE "game/stats.asm"
         INCLUDE "game/game.asm"
         INCLUDE "game/bcd.asm"
         INCLUDE "game/tables.asm"
-effect_table:                                   ; the effects come with intent/sound/effects.md
 
         END start

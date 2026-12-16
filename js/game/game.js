@@ -22,6 +22,8 @@ import { updateMenu, MENU_LAUNCH } from './menu.js';
 import { subtractDigits } from './bcd.js';
 import { spawnWave, updateWaves } from './waves.js';
 import { Effects } from './effects.js';
+import { Heard } from './events.js';
+import { Music } from './music.js';
 
 export class Game {
   // Everything is made here, once.
@@ -41,6 +43,8 @@ export class Game {
     this.ore = createOre();
     this.effects = new Effects(); // the sound effects now playing
     this.effects.reset();
+    this.heard = new Heard(); // what the sound events saw at the last update
+    this.music = new Music(); // the title tune
     this.start();
   }
 

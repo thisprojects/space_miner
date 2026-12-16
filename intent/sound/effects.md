@@ -1,6 +1,6 @@
 # Sound effects
 
-Status: draft
+Status: done
 Depends on: effects-player, and the features that trigger each sound
 Estimated size: 300 lines
 
@@ -20,8 +20,8 @@ Tables only. The engine sound repeats while thrusting and has the lowest priorit
 Warnings have the highest.
 
 ## Acceptance criteria
-- [ ] Each event plays its effect.
-- [ ] Warnings can be heard over engine and explosion noise.
+- [x] Each event plays its effect.
+- [x] Warnings can be heard over engine and explosion noise.
 
 ## Tests
 Each game event requests the right effect.

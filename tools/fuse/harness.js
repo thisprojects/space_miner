@@ -15,6 +15,33 @@ const z80Folder = fileURLToPath(new URL('../../z80/', import.meta.url));
 export const fuseMissing = existsSync(FUSE) ? false : 'Fuse is not installed';
 export { SCRATCH };
 
+// A Mac left alone sleeps, and turns its display off, in the middle of a test run: Fuse stops,
+// or its window cannot be read. `caffeinate` holds both off until this process ends. It cannot
+// stop the sleep from a closed lid, which `waitClock` allows for.
+let keptAwake = false;
+function keepAwake() {
+  if (keptAwake || process.platform !== 'darwin') return;
+  keptAwake = true;
+  const caffeinate = spawn('caffeinate', ['-d', '-i', '-w', String(process.pid)], { stdio: 'ignore' });
+  caffeinate.on('error', () => {}); // without it the tests still run
+  caffeinate.unref();
+}
+
+const LONGEST_STEP = 3000; // ms: a longer gap between two looks means the machine was asleep
+const CAPTURE_TIMEOUT = 10000; // ms: a screenshot that hangs is given up
+
+// How long has been spent waiting, not counting sleep: call the result at each look.
+export function waitClock(now = Date.now) {
+  let last = now();
+  let waited = 0;
+  return () => {
+    const time = now();
+    waited += Math.min(time - last, LONGEST_STEP);
+    last = time;
+    return waited;
+  };
+}
+
 // Ink is black and paper light grey. Fuse smooths the picture when the window is not a whole
 // multiple of 320x240, and how much differs between displays, so no one sample position (in
 // screenshot pixels) or darkness reads every picture. All of these are tried: the checksum
@@ -43,12 +70,13 @@ function screensFrom(path) {
 }
 
 async function capture(windowFinder, pid, folder) {
-  const window = (await run(windowFinder, [String(pid)])).stdout.trim();
+  const limit = { timeout: CAPTURE_TIMEOUT };
+  const window = (await run(windowFinder, [String(pid)], limit)).stdout.trim();
   if (!window) return null;
   const png = join(folder, 'shot.png');
   const bmp = join(folder, 'shot.bmp');
-  await run('screencapture', ['-x', '-o', '-l', window, png]);
-  await run('sips', ['-s', 'format', 'bmp', png, '--out', bmp]);
+  await run('screencapture', ['-x', '-o', '-l', window, png], limit);
+  await run('sips', ['-s', 'format', 'bmp', png, '--out', bmp], limit);
   return screensFrom(bmp);
 }
 
@@ -59,17 +87,22 @@ async function attempt(tape, cases, windowFinder, folder, timeout) {
   });
   const exited = () => fuse.exitCode !== null || fuse.signalCode !== null;
   try {
-    const started = Date.now();
-    while (Date.now() - started < timeout) {
+    const waited = waitClock();
+    let looks = 0;
+    let seen = 0; // screenshots taken
+    while (waited() < timeout) {
       await sleep(500);
       if (exited()) return { reason: 'crashed' };
       const screens = await capture(windowFinder, fuse.pid, folder).catch(() => null);
+      looks++;
+      if (screens) seen++;
       for (const ink of screens ?? []) {
         const results = readResults(ink, cases);
         if (results) return { results };
       }
     }
-    return { reason: 'did not finish' };
+    // No screenshots at all points at the window or the display, not at the Z80.
+    return { reason: `did not finish (${seen} of ${looks} looks saw the window)` };
   } finally {
     if (!exited()) {
       fuse.kill('SIGKILL'); // only the Fuse started here
@@ -99,6 +132,7 @@ async function runBatch(cases, includes, windowFinder, folder, timeout) {
 // to read afterwards. The screen bitmap is cleared before each case. `includes` are files
 // under z80/. Resolves to one Uint8Array per case.
 export async function runZ80(cases, { includes = [], timeout = 30000 } = {}) {
+  keepAwake();
   const folder = mkdtempSync(join(tmpdir(), 'space-miner-fuse-'));
   try {
     const windowFinder = join(folder, 'winid');

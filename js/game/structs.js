@@ -65,6 +65,35 @@ export const FX_FADE = 6; // updates between drops of 1 in volume (0: it does no
 export const FX_NOISE = 7; // the noise period, 1-31 (0: no noise)
 export const FX_SIZE = 8;
 
+// What the events module saw at the last update, to tell what has just happened.
+export const HEARD_STATE = 0;
+export const HEARD_HULL = 1; // the ship's
+export const HEARD_ROCKETS = 2; // how many were in flight
+export const HEARD_EXPLOSIONS = 3; // how many were showing
+export const HEARD_COUNTDOWN = 4;
+export const HEARD_LASER_X = 5;
+export const HEARD_LASER_Y = 6;
+export const HEARD_CREDITS = 7; // 3 bytes
+export const HEARD_CARGO = 10; // 8 bytes
+export const HEARD_SIZE = 18;
+
+// The music player: where it is, three channels, then the AY registers 0-10.
+export const MUS_ON = 0; // 0: the next tick starts the tune from the beginning
+export const MUS_TICK = 1; // ticks left in this row
+export const MUS_ORDER = 2; // the place in the order
+export const MUS_ROWS = 3; // rows left in the pattern
+export const MUS_CHANNELS = 4;
+export const MUS_REGS = 28;
+export const MUS_SIZE = 39;
+export const MUSC_AT = 0; // 16 bits: the offset in the tune of the channel's next byte
+export const MUSC_WAIT = 2; // rows still to wait
+export const MUSC_INSTRUMENT = 3;
+export const MUSC_VOLUME = 4; // of the note playing: 0-15, or 255 to follow the envelope
+export const MUSC_STEP = 5; // the envelope step, 0-15
+export const MUSC_ACTIVE = 6;
+export const MUSC_NEXT_VOLUME = 7; // for the note to come, 255 if none was given
+export const MUSC_SIZE = 8;
+
 // A rocket. It follows a Bresenham line from where it was launched to the mark.
 export const ROCKET_FLAGS = REC_FLAGS;
 export const ROCKET_X = 1; // whole pixels

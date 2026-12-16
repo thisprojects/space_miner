@@ -91,3 +91,33 @@ export const MAX_ASTEROIDS = 8;
 export const MAX_ROCKETS = 2; // four did not fit the update with the laser on (docs/spectrum.md)
 export const MAX_ORE = 8;
 export const MAX_EXPLOSIONS = 4;
+
+// Sound effects, by number in EFFECT_TABLE (js/game/tables.js).
+export const EFFECT_ENGINE = 0;
+export const EFFECT_CURSOR = 1;
+export const EFFECT_PICKUP = 2;
+export const EFFECT_LAUNCH = 3;
+export const EFFECT_BUY = 4;
+export const EFFECT_EXPLOSION = 5;
+export const EFFECT_HIT = 6;
+export const EFFECT_LEVEL_COMPLETE = 7;
+export const EFFECT_COUNTDOWN = 8;
+export const EFFECT_LOW_FUEL = 9;
+export const EFFECT_LOW_HULL = 10;
+export const EFFECT_COUNT = 11;
+export const FUEL_LOW_BAR = 16; // below this many steps of the fuel bar, a warning sounds
+export const HULL_LOW_BAR = 24; // and below this many of the hull
+
+// The title tune, packed by tools/music.js. It starts with a header: ticks in a row, the
+// length of the order, then the offsets (2 bytes each) of the order, the instruments, the
+// note periods and the patterns.
+export const TUNE_HEADER_SIZE = 10;
+export const TUNE_ORDER = 2;
+export const TUNE_INSTRUMENTS = 4; // each a loop step and 16 volumes
+export const TUNE_PERIODS = 6;
+export const TUNE_PATTERNS = 8; // each the rows, then 3 offsets to the channels' bytes
+// The bytes of a channel: below TUNE_NOTE_OFF a note, then these.
+export const TUNE_NOTE_OFF = 0x60;
+export const TUNE_WAIT = 0x80; // + 1-63 rows with nothing new
+export const TUNE_INSTRUMENT = 0xc0; // + 0-15, for the notes from here on
+export const TUNE_VOLUME = 0xd0; // + 0-15, a fixed volume for the next note

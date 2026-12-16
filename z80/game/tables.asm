@@ -237,6 +237,20 @@ DEBRIS:
         DEFB 6, -29, 17, -11, 25, 5, 10, 15
         DEFB -11, 25, -16, 11, -22, -9, -12, -18
 
+; the sound effects, 8 bytes each: priority, length, period (2), slope, volume, fade, noise
+EFFECT_TABLE:
+        DEFB 1, 3, 132, 3, 0, 6, 0, 24
+        DEFB 2, 2, 200, 0, 0, 8, 1, 0
+        DEFB 3, 6, 44, 1, 236, 12, 2, 0
+        DEFB 4, 8, 120, 0, 10, 13, 2, 6
+        DEFB 4, 4, 160, 0, 0, 11, 2, 0
+        DEFB 5, 20, 0, 0, 0, 15, 1, 12
+        DEFB 6, 10, 188, 2, 30, 14, 1, 10
+        DEFB 6, 24, 144, 1, 244, 12, 3, 0
+        DEFB 8, 3, 250, 0, 0, 12, 1, 0
+        DEFB 9, 12, 74, 1, 0, 12, 1, 0
+        DEFB 10, 8, 180, 0, 251, 14, 1, 0
+
 ; by |dy| * 16 + |dx| from an asteroid: -1 if outside it, else the angle 0-8 from vertical
 HIT_TABLE:
         DEFB 0, 8, 8, 8, 8, 8, 8, 8

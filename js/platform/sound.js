@@ -48,6 +48,7 @@ export class Sound {
 
   // Sends the registers that have changed since the last call. `regs` holds registers 0 up.
   sendRegisters(regs) {
+    if (!this.node) return; // not started: the first call once it has will send them all
     for (let reg = 0; reg < regs.length; reg++) {
       if (this.sent[reg] === regs[reg]) continue;
       this.sent[reg] = regs[reg];

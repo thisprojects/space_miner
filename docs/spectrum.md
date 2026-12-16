@@ -43,7 +43,7 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 | Address | Contents |
 |---|---|
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
-| `0x8000-0xBAFF` | Records, code, erase lists, font and tables (bank 2, not contended): 13,077 of 15,104 bytes used |
+| `0x8000-0xBAFF` | Records, code, erase lists, font and tables (bank 2, not contended): 14,312 of 15,104 bytes used |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
 | up to `0xBFFF` | Stack, growing down |
@@ -86,6 +86,11 @@ harness decodes a screenshot of the Fuse window. A run that reports "did not fin
 have finished and been misread: if the window is not a whole multiple of 320x240, Fuse
 smooths the picture, and the harness tries several ways of reading it until the checksum
 agrees.
+
+The Mac must stay awake and unlocked: a sleeping machine stops Fuse, and a display that is off
+may not be read. So the harness runs `caffeinate` while tests run, and the 30 second timeout
+does not count time asleep. A closed lid still sleeps. The "did not finish" message says how
+many of its looks saw the Fuse window.
 
 ### Comparing with JavaScript
 

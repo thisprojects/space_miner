@@ -92,6 +92,83 @@ and about 5% of the 55,000 T-states left in typical play. The effects table is e
 effect. The Fuse tests cannot read the chip, so `sound_flush` is tested only to leave the
 records alone; the register values are checked, and the port numbers and order are not.
 
-## Still to come
+## The sound effects
 
-The effects themselves, and the title music (`intent/sound/`).
+`js/game/events.js` and `z80/game/events.asm` decide when a sound plays. They do not touch the
+game: after the game's own update they compare its records with how they were at the last update
+(kept in a `Heard` record) and ask the effects player for a sound. No game code knows about
+sound, and nothing here changes a game or its replay. The effects are rows of `EFFECT_TABLE`,
+which `tools/tables.js` writes for both versions (88 bytes), numbered `EFFECT_*` in the constants.
+
+| Effect | When | Priority |
+|---|---|---|
+| `LOW_HULL` | the ship is flying with less than `HULL_LOW_BAR` (24) of its hull left | 10 |
+| `LOW_FUEL` | less than `FUEL_LOW_BAR` (16) of the fuel bar is left | 9 |
+| `COUNTDOWN` | each second of the return countdown | 8 |
+| `HIT` | the hull dropped (a crash or your own blast) | 6 |
+| `LEVEL_COMPLETE` | the mothership screen opens with the level done | 6 |
+| `EXPLOSION` | a blast starts (and the ship's wreck) | 5 |
+| `LAUNCH` | a rocket leaves the ship | 4 |
+| `BUY` | the credits change on the mothership screen | 4 |
+| `PICKUP` | ore is picked up | 3 |
+| `CURSOR` | the laser is on and its mark moves | 2 |
+| `ENGINE` | the ship is thrusting. Asked for on every update, it plays on without a gap | 1 |
+
+- Warnings have the highest priorities, so they are heard over the engine and explosions. The
+  warnings repeat as they run out: each fades to silence, then begins again.
+- The title and game over screens make no sound. Nor does the update on which the screen changes,
+  so reaching the mothership screen does not sound as a purchase, and the new game does not sound
+  as a pickup.
+- Ore lost to a crash or a blast is not a pickup: when the hull drops, only `HIT` sounds.
+- To add an effect: add a number in `constants.js` and `constants.asm`, a row in `tools/tables.js`,
+  and a check in both `events` files. `tests/events.test.js` and `tests/spectrum/events.fuse.js`
+  then show whether the two versions agree.
+
+**Cost on the Spectrum** (Fuse, contention included): the effects, events and `sound_flush` take
+**934 bytes** of bank 2 with their records and table, and **about 3,500 T-states** an update when
+nothing is happening and **about 7,300** with the engine and both warnings sounding (5% of an
+update; about 13% of the 55,000 T-states left in typical play). A request for an effect that is
+already playing is a short scan, so the engine and warnings cost little after their first update.
+
+## The title music
+
+`js/game/music.js` and `z80/game/music.asm` (`Music`) play a tune on the title screen. It stops
+when the game starts, because the effects then write all the registers, and it begins again
+from the start the next time the title shows. Nothing plays it during the game.
+
+**Making the tune.** Write it in the Music Editor of `zx-editor`, use its "Export ASM" button,
+save the file as `music/title.asm` and run:
+
+```sh
+node tools/music.js   # writes js/game/tune.js and z80/game/tune.asm
+node --test           # checks that packing kept every row
+node tools/build-spectrum.js
+```
+
+The file there now is a short placeholder. The player plays notes, instruments (their volume
+envelopes) and fixed volumes. Like the editor's own exported player, it ignores the effect columns
+and noise. It takes at most 16 instruments.
+
+**Timing.** The tune is ticked once a PAL frame (50 Hz), twice in each update: on the Spectrum
+before and after a `halt`, in the browser with a 20 ms timer. A row lasts exactly "ticks per row"
+frames. The editor's exported assembly player waits one frame more than that, so its tunes play a
+little slower than here. Browsers allow no sound until a key is pressed, so on the first visit the
+title is silent until then (any key but Space, which starts the game).
+
+**Packed form.** The export uses 5 bytes for every row of every channel. The packed tune is one
+run of bytes holding only what happens, with offsets from its start (the same in both versions):
+a 10-byte header (`TUNE_*`), the order, 17 bytes an instrument, a period for each note the tune
+uses, 7 bytes a pattern, and each channel's bytes:
+
+| Byte | Meaning |
+|---|---|
+| `0x00-0x5F` | a note: its place in the tune's periods. It ends the row |
+| `0x60` | note off. It ends the row |
+| `0x80` + 1-63 | that many rows with nothing new |
+| `0xC0` + 0-15 | the instrument, for the notes from here on |
+| `0xD0` + 0-15 | a fixed volume, for the next note only |
+
+**Size.** The placeholder (2 patterns of 32 rows, 3 channels) is **237 bytes**; its export holds
+960 bytes of rows and 192 of periods. A note costs 1 byte, plus 1 for the wait after it, so a
+longer tune of 500 notes would be about 1.2 KB. With the player and its record, the music takes
+**733 bytes** of bank 2. Its time is not measured: it runs only on the title, where little else does.

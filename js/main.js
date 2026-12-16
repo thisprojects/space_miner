@@ -22,7 +22,9 @@ import {
 } from './platform/render.js';
 import { Panel } from './platform/panel.js';
 import { Sound } from './platform/sound.js';
-import { EFFECT_TABLE } from './game/effects.js';
+import { EFFECT_TABLE } from './game/tables.js';
+import { updateEvents } from './game/events.js';
+import { TITLE_TUNE } from './game/tune.js';
 
 const canvas = document.getElementById('screen');
 canvas.width = SCREEN_WIDTH;
@@ -117,13 +119,28 @@ const keyboard = new Keyboard();
 const input = new Input();
 let updates = 0;
 
+const FRAME_MS = 20; // a PAL frame
+
+function musicFrame() {
+  if (game.state.current !== STATE_TITLE) return; // the game has started since
+  game.music.tick(TITLE_TUNE);
+  sound.sendRegisters(game.music.regs);
+}
+
 // One game update. Returns true if it went over budget.
 function update() {
   updates++;
   keyboard.read(input);
   game.update(input);
+  updateEvents(game.heard, game.effects, EFFECT_TABLE, game);
   game.effects.update(EFFECT_TABLE);
-  sound.sendRegisters(game.effects.regs);
+  if (game.state.current === STATE_TITLE) {
+    musicFrame(); // the tune runs at 50 Hz: two frames to an update
+    setTimeout(musicFrame, FRAME_MS);
+  } else {
+    game.music.stop();
+    sound.sendRegisters(game.effects.regs);
+  }
   screen.resetCounts();
   draw();
   screen.swap();
