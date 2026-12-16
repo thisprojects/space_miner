@@ -48,8 +48,10 @@ function records() {
     heard: new Uint8Array(HEARD_SIZE),
     sound: new Uint8Array(SND_SIZE),
     tally: new Uint8Array(s.TALLY_SIZE),
+    buildings: new Uint8Array(s.BUILD_SIZE),
   };
-  r.state[0] = random(6);
+  r.state[0] = random(7);
+  r.buildings[s.BUILD_BUILT] = random(2);
   r.tally[s.TALLY_LOT] = random(2);
   r.ship[s.SHIP_FLAGS] = pick([0, 1, 3]);
   r.ship[s.SHIP_HULL] = random(81);
@@ -81,6 +83,7 @@ function gameOf(r) {
     stats: new Stats(r.stats, 0),
     cargo: new Cargo(r.cargo, 0),
     tally: new Struct(r.tally, 0),
+    buildings: new Struct(r.buildings, 0),
     rockets: pool(r.rockets, 2, s.ROCKET_SIZE),
     explosions: pool(r.explosions, 4, s.EXPLOSION_SIZE),
   };
@@ -89,7 +92,8 @@ function gameOf(r) {
 // Changes a game might make between updates: [record, offset, value].
 function change() {
   return pick([
-    ['state', 0, random(6)],
+    ['state', 0, random(7)],
+    ['buildings', s.BUILD_BUILT, random(2)],
     ['tally', s.TALLY_LOT, random(2)],
     ['ship', s.SHIP_FLAGS, pick([0, 1, 3])],
     ['ship', s.SHIP_HULL, random(81)],

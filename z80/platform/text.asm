@@ -10,7 +10,7 @@ TEXT_UNKNOWN    EQU 63                  ; '?'
 ; Changes AF only.
 text_char:
         PROC
-        LOCAL unknown, known, line, done
+        LOCAL unknown, known, done
         push bc
         push de
         push hl
@@ -37,6 +37,19 @@ known:
         add hl, hl
         ld de, FONT
         add hl, de
+        call text_glyph
+done:
+        pop hl
+        pop de
+        pop bc
+        ret
+        ENDP
+
+; HL = 8 bytes: copy them into the cell at column C, row B, which is on the screen. Changes AF,
+; B, DE and HL.
+text_glyph:
+        PROC
+        LOCAL line
         ld a, b                         ; the cell's top byte: base + third, then row, column
         and 0x18
         ld d, a
@@ -57,10 +70,6 @@ line:
         inc hl
         inc d                           ; the next pixel row of the same cell
         djnz line
-done:
-        pop hl
-        pop de
-        pop bc
         ret
         ENDP
 

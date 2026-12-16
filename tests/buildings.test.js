@@ -48,7 +48,7 @@ const levels = (buildings, building, count) => {
 // A game at the mothership with the building line on.
 function atMothership() {
   const game = new Game(new Random());
-  game.showZones = true;
+  game.showMap = true;
   game.update(SPACE);
   game.update(SPACE); // the first zone
   game.state.set8(s.STATE_CURRENT, STATE_MENU);
@@ -157,11 +157,12 @@ test('BUILD is under LAUNCH, opens the screen, and BACK returns to it', () => {
   assert.equal(game.state.current, STATE_PLAYING);
 });
 
-test('without the switch there is no line under LAUNCH', () => {
+test('without the map there is no TRAVEL line under BUILD', () => {
   const game = atMothership();
-  game.showZones = false;
+  game.showMap = false;
   game.update(DOWN);
-  assert.equal(game.state.u8(s.STATE_CURSOR), MENU_LAUNCH);
+  game.update(DOWN);
+  assert.equal(game.state.u8(s.STATE_CURSOR), MENU_BUILD);
 });
 
 test('building on the screen sounds once, and a new game has nothing built', () => {
@@ -218,7 +219,7 @@ test('the screens show levels, costs, stock and prices', () => {
   assert.equal(read(screen, 4, 8, 8), 'COMPLETE');
   assert.equal(read(screen, 5, 16, 4), '0012');
   const menu = new Screen();
-  drawMothership(menu, new Game(new Random()).stats, 0, false, buildings);
+  drawMothership(menu, new Game(new Random()).stats, 0, false, buildings, true);
   drawMenuCursor(menu, MENU_BUILD, true);
   assert.equal(read(menu, 8, 15, 7), '> BUILD');
   assert.equal(read(menu, 10, 17, 6), 'TRAVEL');

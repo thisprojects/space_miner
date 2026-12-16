@@ -6,7 +6,7 @@
 ; the playfield is cleared whenever the screen changes.
 draw_screen:
         PROC
-        LOCAL same, words, over, docked, play, done
+        LOCAL same, words, starry, over, docked, play, done
         ld a, (screen_base)
         rlca
         and 1                           ; which buffer is being drawn: 0 or 1
@@ -14,7 +14,7 @@ draw_screen:
         ld d, 0
         ld hl, drawn_state
         add hl, de
-        ld a, (state + STATE_CURRENT)
+        call build_key                  ; the state, and what else makes it draw again
         cp (hl)
         jr z, same
         ld e, (hl)                      ; E = what this buffer showed
@@ -23,6 +23,7 @@ draw_screen:
         call screen_clear_playfield
         pop de
         ld a, e
+        and 15                          ; its state
         cp STATE_TALLY
         call z, tally_leave             ; it covered the panel
         ld a, (state + STATE_CURRENT)
@@ -31,6 +32,12 @@ draw_screen:
         call tally_enter
         jr same
 words:
+        ld a, (state + STATE_CURRENT)
+        cp STATE_BUILD
+        jr nz, starry                   ; stars would be read as dots among its numbers
+        call build_enter
+        jr same
+starry:
         call draw_stars
         ld a, (state + STATE_CURRENT)
         cp STATE_TITLE
@@ -43,12 +50,7 @@ over:
 docked:
         cp STATE_MENU
         jr nz, same
-        ld hl, stats                    ; the words of the mothership screen
-        call level_complete
-        ld a, 0
-        rla                             ; 1 if the level is complete
-        ld hl, visit
-        jp render_mothership
+        jp mothership_screen
 same:
         ld a, (state + STATE_CURRENT)
         cp STATE_PLAYING
@@ -57,6 +59,8 @@ same:
         jr z, play
         cp STATE_TALLY
         jp z, tally_numbers
+        cp STATE_BUILD
+        jp z, build_values
         cp STATE_MENU
         ret nz
         ld a, (state + STATE_CURSOR)    ; the arrow moves, so it is drawn every update

@@ -142,8 +142,8 @@ export async function runTape(tape, read, { timeout = 30000 } = {}) {
   return inFolder((folder, windowFinder) => launch(tape, read, windowFinder, folder, timeout));
 }
 
-async function runBatch(cases, includes, windowFinder, folder, timeout) {
-  writeFileSync(join(folder, 'test.asm'), loaderSource(cases, includes));
+async function runBatch(cases, includes, windowFinder, folder, timeout, slowBlock) {
+  writeFileSync(join(folder, 'test.asm'), loaderSource(cases, includes, { slowBlock }));
   execFileSync('pasmo', ['--tapbas', '-I', z80Folder, 'test.asm', 'test'], {
     cwd: folder,
     stdio: 'pipe',
@@ -154,13 +154,13 @@ async function runBatch(cases, includes, windowFinder, folder, timeout) {
 
 // Each case is { code, result: [address, length] }: Z80 instructions to run, and the memory
 // to read afterwards. The screen bitmap is cleared before each case. `includes` are files
-// under z80/. Resolves to one Uint8Array per case.
-export async function runZ80(cases, { includes = [], timeout = 30000 } = {}) {
+// under z80/. `slowBlock` is as for loaderSource. Resolves to one Uint8Array per case.
+export async function runZ80(cases, { includes = [], timeout = 30000, slowBlock = false } = {}) {
   keepAwake();
   return inFolder(async (folder, windowFinder) => {
     const results = [];
     for (const batch of batches(cases)) {
-      results.push(...await runBatch(batch, includes, windowFinder, folder, timeout));
+      results.push(...await runBatch(batch, includes, windowFinder, folder, timeout, slowBlock));
     }
     return results;
   });

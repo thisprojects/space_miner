@@ -37,8 +37,10 @@ export function batches(cases) {
   return groups;
 }
 
-// One program that runs every case, then shows all the results as pixels.
-export function loaderSource(cases, includes) {
+// One program that runs every case, then shows all the results as pixels. With `slowBlock`, code
+// marked IN_SLOW_RAM goes at 0x6000 as in the game, for a program too big for bank 2 or whose
+// timing should include that memory's contention. Otherwise everything stays together.
+export function loaderSource(cases, includes, { slowBlock = false } = {}) {
   const runs = cases.map(({ code, result: [address, length] }) => `
         call h_clear
         PROC
@@ -53,12 +55,12 @@ ${code}
         ldir
         ld (h_next), de`).join('\n');
   const total = cases.reduce((sum, { result }) => sum + result[1], 0);
-  // The game's slow block is not used here: everything goes in bank 2 (z80/memory.asm).
-  return `H_SCRATCH       EQU ${SCRATCH}
-IN_SLOW_RAM     MACRO
+  const sections = slowBlock ? '        INCLUDE "memory.asm"' : `IN_SLOW_RAM     MACRO
         ENDM
 IN_FAST_RAM     MACRO
-        ENDM
+        ENDM`;
+  return `H_SCRATCH       EQU ${SCRATCH}
+${sections}
 
         ORG 0x8000
 h_start:

@@ -25,7 +25,7 @@ const includes = [
   'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
   'game/ore.asm', 'game/ship.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
   'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/waves.asm', 'game/stats.asm',
-  'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/tally.asm', 'game/game.asm', '../tests/spectrum/game-records.asm',
+  'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/tally.asm', 'game/game.asm', '../tests/spectrum/game-records.asm',
 ];
 
 const STATES = [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY, STATE_BUILD, STATE_MAP];
@@ -82,6 +82,7 @@ function setUp(current, options = {}) {
   if (options.hull !== undefined) game.ship.set8(s.SHIP_HULL, options.hull);
   if (options.dead) game.ship.set8(s.SHIP_FLAGS, 0);
   if (options.empty) game.asteroids.clear();
+  for (const [offset, value] of options.built ?? []) game.buildings.set8(offset, value);
   const input = new Input();
   input.set8(INPUT_HELD, options.held ?? 0);
   input.set8(INPUT_PRESSED, options.pressed ?? 0);
@@ -223,6 +224,25 @@ test('at the mothership Space launches: on to the next level if this one is done
     records.ship[s.SHIP_HULL] = 33;
     cases.push(oneUpdate(`menu, ${pressed}, ${done ? 'level done' : 'more needed'}`, records, 1));
   }
+  await compareRecords(cases, { includes });
+});
+
+test('BUILD on the menu opens the building screen, which builds and goes back', { skip }, async () => {
+  const stocked = [0, 2, 4, 6].map((offset) => [s.BUILD_STOCK + offset, 0x20]);
+  const cases = [];
+  for (const [pressed, cursor] of [[ACTION_FIRE, 3], [ACTION_FIRE, 0], [0, 3], [ACTION_UP, 3]]) {
+    const records = setUp(STATE_MENU, { pressed });
+    records.state[s.STATE_CURSOR] = cursor;
+    cases.push(oneUpdate(`menu ${cursor}, ${pressed}`, records, 1));
+  }
+  for (const [pressed, cursor] of [[ACTION_FIRE, 0], [ACTION_FIRE, 2], [ACTION_FIRE, 3], [ACTION_UP, 1], [0, 1]]) {
+    const records = setUp(STATE_BUILD, { pressed, built: stocked });
+    records.state[s.STATE_CURSOR] = cursor;
+    cases.push(oneUpdate(`building ${cursor}, ${pressed}`, records, 1));
+  }
+  // A new game empties what was built.
+  const old = setUp(STATE_TITLE, { pressed: ACTION_FIRE, built: [[s.BUILD_LEVELS, 3], ...stocked] });
+  cases.push(oneUpdate('a new game has nothing built', old, 1));
   await compareRecords(cases, { includes });
 });
 

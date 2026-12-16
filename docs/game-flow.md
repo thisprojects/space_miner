@@ -25,7 +25,7 @@ the current state.
 | Returning | The game, with the controls locked and a countdown |
 | Tally | The ore countdown (below) |
 | Menu | The mothership screen: buy fuel and repairs, then launch |
-| Build | The building screen (below). In the browser only, for now |
+| Build | The building screen (below) |
 | Map | The zone map (below). In the browser only, for now |
 | Game over | "GAME OVER" and "PRESS SPACE". Space goes to the title |
 
@@ -109,6 +109,10 @@ W and S move the arrow and Space picks the line. It starts on launch.
 | Buy fuel | Up to 8 steps of the fuel bar at 1 credit each | `FUEL_PRICE`, `BUY_STEPS` |
 | Repair hull | Up to 8 points of hull at 1 credit each | `REPAIR_PRICE` |
 | Launch | Back out | |
+| Build | The building screen (below) | |
+
+The price of a press is shown after each line, and falls as buildings go up (below). In the
+browser a TRAVEL line follows (the zone map, below).
 
 An empty bar costs 80 credits to fill, the price of 8 pieces of ore. Buying stops when the
 bar is full or the credits run out. On docking, a tank below `FREE_FUEL` (a quarter) is
@@ -119,8 +123,8 @@ New ships, and later rocket ammunition, will be sold here (`intent/game-flow/mot
 
 ## Buildings
 
-In the browser only, for now (`intent/port/game-flow/buildings.md`, which the map's port joins). The logic is
-`js/game/buildings.js` and the screen `js/platform/build.js`. BUILD is the line under LAUNCH.
+The logic is `game/buildings` and the screen `platform/build`, in both trees; on the Spectrum they
+are in the slow block. BUILD is the line under LAUNCH.
 
 A zone has 3 buildings of 3 levels. There are 6 zones, chosen on the map (below). A zone with all three at level 3 is complete.
 

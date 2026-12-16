@@ -126,8 +126,7 @@ export function drawOre(screen, ore) {
   screen.addBox(x, y, ORE_RADIUS);
 }
 
-const MENU_ROWS = [10, 12, 14]; // fuel, repair, launch
-const ZONE_MENU_ROWS = [9, 11, 13, 15, 17]; // with build and travel, everything sits higher
+const MENU_ROWS = [9, 11, 13, 15, 17]; // fuel, repair, launch, build, travel
 
 // The screens that are only words. They do not move, so each buffer needs drawing once.
 export function drawTitle(screen) {
@@ -141,26 +140,22 @@ export function drawGameOver(screen) {
 }
 
 // The words that stay put. The arrow is drawn by drawMenuCursor.
-// `buildings` is given once they can be built: it adds the BUILD and TRAVEL lines and the prices.
-export function drawMothership(screen, stats, paid, bonusPaid, buildings = null) {
-  const rows = buildings ? ZONE_MENU_ROWS : MENU_ROWS;
-  const up = buildings ? 1 : 0;
-  drawText(screen, 11, 2 - up, 'MOTHERSHIP');
-  drawText(screen, 10, 4 - up, 'PAID');
-  drawNumber(screen, 15, 4 - up, paid, 6);
+// `travel` adds the TRAVEL line.
+export function drawMothership(screen, stats, paid, bonusPaid, buildings, travel = false) {
+  drawText(screen, 11, 1, 'MOTHERSHIP');
+  drawText(screen, 10, 3, 'PAID');
+  drawNumber(screen, 15, 3, paid, 6);
   const complete = levelComplete(stats);
-  drawText(screen, 9, 6 - up, complete ? 'LEVEL COMPLETE' : 'MORE ORE NEEDED');
-  if (bonusPaid) drawText(screen, 11, 8 - up, 'BONUS PAID');
-  drawText(screen, 10, rows[0], 'BUY FUEL');
-  drawText(screen, 10, rows[1], 'REPAIR HULL');
-  drawText(screen, 10, rows[2], 'LAUNCH');
-  if (buildings) {
-    drawText(screen, 10, rows[3], 'BUILD');
-    drawText(screen, 10, rows[4], 'TRAVEL');
-    drawPrice(screen, rows[0], buildings.paidPoints(BUILD_REFINERY));
-    drawPrice(screen, rows[1], buildings.paidPoints(BUILD_SHIPYARD));
-  }
-  drawText(screen, 4, buildings ? 19 : 17, 'W S CHOOSE  SPACE SELECT');
+  drawText(screen, 9, 5, complete ? 'LEVEL COMPLETE' : 'MORE ORE NEEDED');
+  if (bonusPaid) drawText(screen, 11, 7, 'BONUS PAID');
+  drawText(screen, 10, MENU_ROWS[0], 'BUY FUEL');
+  drawText(screen, 10, MENU_ROWS[1], 'REPAIR HULL');
+  drawText(screen, 10, MENU_ROWS[2], 'LAUNCH');
+  drawText(screen, 10, MENU_ROWS[3], 'BUILD');
+  if (travel) drawText(screen, 10, MENU_ROWS[4], 'TRAVEL');
+  drawPrice(screen, MENU_ROWS[0], buildings.paidPoints(BUILD_REFINERY));
+  drawPrice(screen, MENU_ROWS[1], buildings.paidPoints(BUILD_SHIPYARD));
+  drawText(screen, 4, 19, 'W S CHOOSE  SPACE SELECT');
 }
 
 // The credits one press costs, after its line.
@@ -169,10 +164,10 @@ function drawPrice(screen, row, credits) {
   drawText(screen, 24, row, 'CR');
 }
 
-export function drawMenuCursor(screen, cursor, zones = false) {
-  const rows = zones ? ZONE_MENU_ROWS : MENU_ROWS;
-  for (let line = 0; line < rows.length; line++) {
-    drawText(screen, 8, rows[line], line === cursor ? '>' : ' ');
+export function drawMenuCursor(screen, cursor, travel = false) {
+  const lines = travel ? MENU_ROWS.length : MENU_ROWS.length - 1;
+  for (let line = 0; line < lines; line++) {
+    drawText(screen, 8, MENU_ROWS[line], line === cursor ? '>' : ' ');
   }
 }
 

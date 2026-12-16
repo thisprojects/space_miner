@@ -4,7 +4,10 @@ import assert from 'node:assert/strict';
 import { fuseMissing, runZ80 } from '../../tools/fuse/harness.js';
 import { compareRecords } from '../../tools/fuse/records.js';
 import { screenPosition } from '../../tools/fuse/dump.js';
-import { updateMenu, MENU_FUEL, MENU_REPAIR, MENU_LAUNCH } from '../../js/game/menu.js';
+import {
+  updateMenu, MENU_FUEL, MENU_REPAIR, MENU_LAUNCH, MENU_BUILD,
+} from '../../js/game/menu.js';
+import { Buildings } from '../../js/game/buildings.js';
 import { State } from '../../js/game/state.js';
 import { Stats } from '../../js/game/stats.js';
 import { Ship } from '../../js/game/ship.js';
@@ -20,7 +23,7 @@ const skip = fuseMissing;
 const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/input.asm', 'game/bcd.asm',
   'game/motion.asm', 'game/ship.asm', 'game/random.asm', 'game/level.asm', 'game/ore.asm',
-  'game/pool.asm', 'game/collision.asm', 'game/asteroid.asm', 'game/mothership.asm', 'game/menu.asm',
+  'game/pool.asm', 'game/collision.asm', 'game/asteroid.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm',
 ];
 
 let seed = 5150;
@@ -41,7 +44,18 @@ function purse(credits) {
   return stats.bytes;
 }
 
-function menuCase(name, cursor, pressed, credits, fuel, hull) {
+// Buildings with this many levels of the shipyard and of the refinery, over the zones.
+function built(levels) {
+  const buildings = new Buildings();
+  for (let i = 0; i < levels; i++) {
+    const zone = Math.floor(i / 3);
+    buildings.set8(s.BUILD_LEVELS + zone * 3, i % 3 + 1);
+    buildings.set8(s.BUILD_LEVELS + zone * 3 + 1, i % 3 + 1);
+  }
+  return buildings.bytes;
+}
+
+function menuCase(name, cursor, pressed, credits, fuel, hull, levels = 0) {
   const input = new Input();
   input.set8(INPUT_PRESSED, pressed);
   return {
@@ -51,6 +65,7 @@ function menuCase(name, cursor, pressed, credits, fuel, hull) {
       input: input.bytes,
       stats: purse(credits),
       craft: craft(fuel, hull),
+      built: built(levels),
       out: new Uint8Array(1),
     },
     code: (a) => `
@@ -58,13 +73,14 @@ function menuCase(name, cursor, pressed, credits, fuel, hull) {
         ld de, ${a.input}
         ld bc, ${a.stats}
         ld ix, ${a.craft}
+        ld iy, ${a.built}
         call menu_update
         ld a, 0
         rla
         ld (${a.out}), a`,
     js: (r) => {
       r.out[0] = updateMenu(new State(r.state, 0), new Input(r.input, 0), new Stats(r.stats, 0),
-        new Ship(r.craft, 0)) ? 1 : 0;
+        new Ship(r.craft, 0), new Buildings(r.built, 0)) ? 1 : 0;
     },
   };
 }
@@ -73,7 +89,7 @@ test('the arrow moves with W and S and stops at the ends; Space buys or launches
   const cases = [];
   const keys = [0, ACTION_UP, ACTION_DOWN, ACTION_FIRE, ACTION_UP | ACTION_FIRE, ACTION_DOWN | ACTION_FIRE,
     ACTION_UP | ACTION_DOWN];
-  for (const cursor of [MENU_FUEL, MENU_REPAIR, MENU_LAUNCH]) {
+  for (const cursor of [MENU_FUEL, MENU_REPAIR, MENU_LAUNCH, MENU_BUILD]) {
     for (const pressed of keys) {
       cases.push(menuCase(`cursor ${cursor}, keys ${pressed}`, cursor, pressed, 0x000100, 320, 40));
     }
@@ -99,6 +115,15 @@ test('buying: exact, short and surplus credits, and nothing charged beyond full'
   for (let c = 0; c < 12; c++) {
     cases.push(menuCase(`random ${c}`, random(2), ACTION_FIRE, Number.parseInt(String(random(1000)), 16), random(FUEL_MAX + 1), random(HULL_MAX + 1)));
   }
+  // Each step of the discount, with money enough and short.
+  for (const cursor of [MENU_FUEL, MENU_REPAIR]) {
+    for (const levels of [1, 3, 6, 11, 16, 18]) {
+      for (const credits of [0, 2, 5, 0x20]) {
+        cases.push(menuCase(`cursor ${cursor}, ${levels} levels, ${credits} credits`, cursor, ACTION_FIRE,
+          credits, 100, 40, levels));
+      }
+    }
+  }
   await compareRecords(cases, { includes });
 });
 
@@ -116,7 +141,7 @@ function expectedScreen(paid, bonus, complete, cursor) {
     stats.set16(s.STATS_REQUIRED + t * 2, 3);
     stats.set16(s.STATS_DELIVERED + t * 2, complete ? 3 : 1);
   }
-  drawMothership(screen, stats, paid, bonus);
+  drawMothership(screen, stats, paid, bonus, new Buildings());
   drawMenuCursor(screen, cursor);
   return screen;
 }
@@ -133,6 +158,7 @@ over:
         call screen_init
         ld hl, visit
         ld a, ${complete ? 1 : 0}
+        ld de, 0x0808                   ; full price for both
         call render_mothership
         ld a, ${cursor}
         call render_menu_cursor`,

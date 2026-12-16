@@ -54,7 +54,7 @@ const stars = Array.from({ length: 40 }, () => [random.next16() & 0xff, random.n
 const panel = new Panel();
 panel.reset(screen);
 const game = new Game(random);
-game.showZones = true; // until the Spectrum has the map and building screens too
+game.showMap = true; // until the Spectrum has the zone map too
 
 // Temporary: O adds five more asteroids, which goes over budget, and O again removes them.
 const EXTRA_POSITIONS = [[216, 130], [128, 20], [128, 140], [20, 80], [236, 80]];
@@ -135,14 +135,14 @@ function draw() {
     }
     if (state === STATE_TITLE) drawTitle(screen);
     if (state === STATE_MENU) {
-      drawMothership(screen, game.stats, game.paid, game.bonusPaid, game.buildings);
+      drawMothership(screen, game.stats, game.paid, game.bonusPaid, game.buildings, game.showMap);
     }
     if (state === STATE_BUILD) drawBuildScreen(screen, game.buildings);
     if (state === STATE_MAP) drawMap(screen, game.buildings);
     if (state === STATE_OVER) drawGameOver(screen);
   }
   if (state === STATE_PLAYING || state === STATE_RETURNING) drawPlay();
-  if (state === STATE_MENU) drawMenuCursor(screen, game.state.u8(STATE_CURSOR), game.showZones);
+  if (state === STATE_MENU) drawMenuCursor(screen, game.state.u8(STATE_CURSOR), game.showMap);
   if (state === STATE_BUILD) drawBuildValues(screen, game.buildings, game.state.u8(STATE_CURSOR));
   if (state === STATE_TALLY) drawTallyNumbers(screen, game.tally);
   else panel.update(screen, game.stats, game.cargo, game.heard.u8(HEARD_FLASH));

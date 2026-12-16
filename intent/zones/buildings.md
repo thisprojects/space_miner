@@ -1,6 +1,6 @@
 # Buildings and discounts
 
-Status: done, in the browser
+Status: done
 Depends on: game-flow (mothership menu), ore (collection)
 Estimated size: 500 lines, in the browser. The Spectrum is a port intent of its own.
 

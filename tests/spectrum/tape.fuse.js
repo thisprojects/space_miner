@@ -104,8 +104,27 @@ test('the mothership shows what was paid for the ore', { skip }, async () => {
     ld hl, state
     ld a, STATE_MENU
     call state_change`, (ink) => (
-    shows(ink, 11, 2, 'MOTHERSHIP') && shows(ink, 10, 4, 'PAID 000050')
-      && shows(ink, 9, 6, 'MORE ORE NEEDED') && shows(ink, 10, 14, 'LAUNCH')));
+    shows(ink, 11, 1, 'MOTHERSHIP') && shows(ink, 10, 3, 'PAID 000050')
+      && shows(ink, 9, 5, 'MORE ORE NEEDED') && shows(ink, 10, 15, 'BUILD')));
+});
+
+// The screen, its words, tables and routines are all in the slow block.
+test('the building screen shows the delivered ore in stock', { skip }, async () => {
+  await played(`
+    ld a, STATE_RETURNING
+    ld (state), a
+    ${fiveAboard}
+    call game_dock
+    ld hl, state
+    ld a, STATE_MENU
+    call state_change
+    ld hl, state
+    ld a, STATE_BUILD
+    call state_change
+    xor a
+    ld (state + STATE_CURSOR), a`, (ink) => (
+    shows(ink, 10, 1, 'BUILD  ZONE 1') && shows(ink, 6, 4, 'SHIPYARD')
+      && shows(ink, 5, 16, '0005')));
 });
 
 test('launching after a finished level starts the next one', { skip }, async () => {

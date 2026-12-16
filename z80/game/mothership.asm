@@ -128,22 +128,32 @@ short:
         ret
         ENDP
 
-; IX = the ship, HL = the stats. Up to BUY_STEPS steps of the fuel bar, stopping when the tank
-; shows full or the money runs out. Changes AF, BC, DE and HL.
+; IX = the ship, HL = the stats, A = how many of the steps are charged for (the buildings'
+; discount). Up to BUY_STEPS steps of the fuel bar, stopping when the tank shows full or the
+; money runs out. Changes AF, BC, DE and HL.
 mothership_buy_fuel:
         PROC
-        LOCAL next, filled, done
+        LOCAL next, gratis, filled, done
         ld (mothership_stats), hl
+        neg
+        add a, BUY_STEPS
+        ld (mothership_gratis), a       ; the last steps, which are not charged for
         ld b, BUY_STEPS
 next:
         push bc
         call ship_fuel_bar
         cp BAR_STEPS
         jr nc, done
+        pop bc
+        push bc                         ; B = the steps left, this one included
+        ld a, (mothership_gratis)
+        cp b
+        jr nc, gratis
         ld hl, (mothership_stats)
         ld de, mothership_fuel_price
         call mothership_pay
         jr nc, done
+gratis:
         ld l, (ix + SHIP_FUEL)
         ld h, (ix + SHIP_FUEL + 1)
         ld de, 1 << FUEL_BAR_SHIFT
@@ -169,19 +179,26 @@ done:
 ; The same for the hull, a point at a time.
 mothership_buy_repair:
         PROC
-        LOCAL next, done
+        LOCAL next, gratis, done
         ld (mothership_stats), hl
+        neg
+        add a, BUY_STEPS
+        ld (mothership_gratis), a
         ld b, BUY_STEPS
 next:
         ld a, (ix + SHIP_HULL)
         cp HULL_MAX
         ret nc
+        ld a, (mothership_gratis)
+        cp b
+        jr nc, gratis
         push bc
         ld hl, (mothership_stats)
         ld de, mothership_repair_price
         call mothership_pay
         pop bc
         ret nc
+gratis:
         inc (ix + SHIP_HULL)
         djnz next
         ret
@@ -192,6 +209,7 @@ mothership_fuel_price:   DEFW FUEL_PRICE
 mothership_repair_price: DEFW REPAIR_PRICE
                          DEFB 0
 mothership_spare:        DEFS 3
+mothership_gratis:       DEFB 0
 mothership_price_at:     DEFW 0
 mothership_credits_at:   DEFW 0
 mothership_price:   DEFW CREDITS_PER_ORE

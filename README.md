@@ -20,8 +20,8 @@ L switches on the targeting laser, and W A S D then move its mark. Space fires a
 Broken asteroids drop ore: fly into it to pick it up. M returns to the mothership to deliver ore,
 buy fuel and repair. After a return with ore, a screen counts it into credits: Space skips, and
 Space again goes on. At the mothership, BUILD spends delivered ore on buildings, which make fuel
-and repairs cheaper, and TRAVEL moves to another zone. The map and building are in the browser
-only, so far.
+and repairs cheaper, and TRAVEL moves to another zone. The zone map is in the browser only, so
+far.
 
 `sound-test.html` plays the emulated AY chip. X mutes. The title tune is `music/title.asm`: after
 changing it, run `node tools/music.js`.

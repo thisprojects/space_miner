@@ -1,13 +1,13 @@
 // The game's records as main.asm lays them out, and as tests/spectrum/game-records.asm gives
 // their addresses: the names in order, and a JavaScript game's records by name.
 export const NAMES = ['state', 'ship', 'laser', 'stats', 'cargo', 'debris', 'asteroids', 'rockets',
-  'explosions', 'ore', 'random', 'input', 'visit', 'tally'];
+  'explosions', 'ore', 'random', 'input', 'visit', 'tally', 'buildings'];
 
 export function parts(game) {
   return {
     state: game.state, ship: game.ship, laser: game.laser, stats: game.stats, cargo: game.cargo,
     debris: game.debris, asteroids: game.asteroids, rockets: game.rockets,
-    explosions: game.explosions, ore: game.ore, tally: game.tally,
+    explosions: game.explosions, ore: game.ore, tally: game.tally, buildings: game.buildings,
   };
 }
 

@@ -112,6 +112,7 @@ state:          DEFS STATE_SIZE
 cargo:          DEFS CARGO_SIZE
 visit:          DEFS 4                  ; at the mothership: the bonus paid, and what it paid
 tally:          DEFS TALLY_SIZE         ; the ore countdown
+buildings:      DEFS BUILD_SIZE         ; what is built in each zone, and the ore stock
 heard:          DEFS HEARD_SIZE         ; what the sound events saw at the last update
 sound:          DEFS SND_SIZE           ; the effects now playing, and the AY registers they set
         INCLUDE "platform/screen.asm"
@@ -124,6 +125,9 @@ sound:          DEFS SND_SIZE           ; the effects now playing, and the AY re
         INCLUDE "platform/font.asm"
         INCLUDE "platform/panel.asm"
         INCLUDE "platform/tally.asm"
+        INCLUDE "platform/map.asm"
+        INCLUDE "platform/build.asm"
+        INCLUDE "game/buildings.asm"
         INCLUDE "game/tally.asm"
         INCLUDE "game/level.asm"
         INCLUDE "game/waves.asm"

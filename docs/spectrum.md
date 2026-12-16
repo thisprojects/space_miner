@@ -47,8 +47,8 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 |---|---|
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
-| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, ore countdown, new games and levels. 2,740 of 8,192 bytes used |
-| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 12,519 of 15,104 bytes used |
+| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, ore countdown, new games and levels. 3,785 of 8,192 bytes used |
+| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 12,589 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
@@ -112,6 +112,10 @@ The Mac must stay awake and unlocked: a sleeping machine stops Fuse, and a displ
 may not be read. So the harness runs `caffeinate` while tests run, and the 30 second timeout
 does not count time asleep. A closed lid still sleeps. The "did not finish" message says how
 many of its looks saw the Fuse window.
+
+The test program normally keeps everything together in bank 2. The timing test is too big for
+that, so it passes `slowBlock: true`, which puts `IN_SLOW_RAM` code at `0x6000` as in the game,
+contention included.
 
 ### Comparing with JavaScript
 
@@ -538,15 +542,35 @@ that many.
 
 | Routine | Takes | Does |
 |---|---|---|
-| `menu_update` | `HL` state, `DE` input, `BC` stats, `IX` ship | W and S move the arrow (`STATE_CURSOR`) and stop at the ends; Space buys fuel or repairs or picks launch; returns carry set to launch |
-| `mothership_buy_fuel`, `mothership_buy_repair` | `IX` ship, `HL` stats | up to `BUY_STEPS` steps of the bar or points of hull, each for its price, stopping when full or when the money runs out |
+| `menu_update` | `HL` state, `DE` input, `BC` stats, `IX` ship, `IY` buildings | W and S move the arrow (`STATE_CURSOR`) and stop at the ends; Space buys fuel or repairs, at the buildings' price, or picks launch; returns carry set to launch. BUILD is the caller's |
+| `mothership_buy_fuel`, `mothership_buy_repair` | `IX` ship, `HL` stats, `A` steps charged for | up to `BUY_STEPS` steps of the bar or points of hull, the first `A` for their price, stopping when full or when the money runs out |
 | `mothership_pay` | `HL` stats, `DE` price | takes a price in decimal digits off the credits if they cover it (carry set); otherwise nothing changes |
-| `render_mothership` | `HL` visit, `A` level complete | the words of the screen: what was paid, LEVEL COMPLETE or MORE ORE NEEDED, BONUS PAID, the three lines and the keys |
+| `render_mothership` | `HL` visit, `A` level complete, `D` and `E` the prices | the words of the screen: what was paid, LEVEL COMPLETE or MORE ORE NEEDED, BONUS PAID, the four lines, the price of fuel and repair, and the keys |
 | `render_menu_cursor` | `A` cursor | the arrow beside the chosen line, drawn every update |
 
 The words are drawn once for each of the two buffers when the screen opens; only the arrow
 is redrawn. Payment is tried on a copy of the credits, so a price that is too high leaves
 them as they were.
+
+## Buildings
+
+`z80/game/buildings.asm` behaves as `js/game/buildings.js`, and `z80/platform/build.asm` draws as
+`js/platform/build.js`. All of it, the words, graphics and the generated
+`z80/game/build-tables.asm` included, is in the slow block. `IY` points at the building record.
+
+| Routine | Takes | Does |
+|---|---|---|
+| `buildings_reset` | `IY` | nothing built and no stock |
+| `buildings_add_stock` | `DE` cargo | each count joins the stock, in decimal digits, stopping at 9999 |
+| `buildings_paid_points` | `A` building | returns how many of the 8 points a press buys are charged for |
+| `buildings_build` | `A` building | builds its next level in this zone if the stock covers it (carry set) |
+| `buildings_update` | `HL` state, `DE` input | one update of the screen; carry set on BACK |
+| `map_building` | `E` building, `A` level, `C`, `B` cell | its outline, or filled in and coloured (`platform/map.asm`) |
+| `mothership_screen` | | the mothership's words with the prices, by `render_mothership` |
+| `build_enter`, `build_values` | | the building screen: what stays put, and what building changes |
+| `build_key` | | what the screen should show: the state, and the levels on the building screen, so that building draws it again |
+
+The zone map is not yet ported, so on the Spectrum everything is built in zone 1.
 
 ## Levels and waves
 

@@ -25,7 +25,7 @@ events_update:
         PROC
         LOCAL moved, no_engine, no_fuel, levels, no_launch, no_boom
         LOCAL no_hit, no_pickup, no_tick, laser_off, ask_laser, no_laser, not_steady
-        LOCAL finish, not_playing, mothership, docked
+        LOCAL finish, not_playing, not_build, mothership, docked
         ld a, (state + STATE_CURRENT)
         ld (ev_now), a
         ld hl, heard + HEARD_STATE
@@ -139,6 +139,15 @@ no_laser:
         jr finish
 not_playing:
         ld a, (ev_now)
+        cp STATE_BUILD
+        jr nz, not_build
+        ld a, (buildings + BUILD_BUILT)
+        or a
+        jr z, finish
+        ld a, EFFECT_BUY
+        call events_ask
+        jr finish
+not_build:
         cp STATE_TALLY
         jr nz, mothership
         ld a, (tally + TALLY_LOT)

@@ -1,15 +1,17 @@
 ; The choices on the mothership screen: W and S move between them and Space picks one, as
 ; js/game/menu.js.
-; Needs constants.asm, structs.asm, input.asm and mothership.asm.
+; Needs constants.asm, structs.asm, input.asm, mothership.asm and buildings.asm.
 
         IN_SLOW_RAM
 
 MENU_FUEL           EQU 0
 MENU_REPAIR         EQU 1
 MENU_LAUNCH         EQU 2
+MENU_BUILD          EQU 3               ; under launch
 
-; HL = the state, DE = the input, BC = the stats, IX = the ship. One update of the menu. Returns
-; carry set when launch is picked. Changes AF, BC, DE and HL.
+; HL = the state, DE = the input, BC = the stats, IX = the ship, IY = the buildings. One update
+; of the menu. Returns carry set when launch is picked; picking BUILD is left to the caller.
+; Changes AF, BC, DE and HL.
 menu_update:
         PROC
         LOCAL not_up, not_down, stay, fuel, repair, launch
@@ -31,7 +33,7 @@ menu_update:
 not_up:
         bit 1, c                        ; ACTION_DOWN
         jr z, not_down
-        cp MENU_LAUNCH
+        cp MENU_BUILD
         jr z, not_down
         inc a
 not_down:
@@ -42,14 +44,20 @@ not_down:
         jr z, fuel
         cp MENU_REPAIR
         jr z, repair
-        scf                             ; launch
+        cp MENU_LAUNCH
+        jr nz, stay
+        scf
         ret
 fuel:
+        ld a, BUILD_REFINERY
+        call buildings_paid_points
         ld hl, (menu_stats)
         call mothership_buy_fuel
         or a
         ret
 repair:
+        ld a, BUILD_SHIPYARD
+        call buildings_paid_points
         ld hl, (menu_stats)
         call mothership_buy_repair
 stay:

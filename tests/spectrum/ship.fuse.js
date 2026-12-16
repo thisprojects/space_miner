@@ -15,7 +15,7 @@ const includes = [
   'game/motion.asm', 'game/ship.asm',
 ];
 // What game.asm needs, besides what `includes` has.
-const GAME_MODULES = ['game/pool.asm', 'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm', 'game/ore.asm', 'game/ship.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm', 'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/waves.asm', 'game/stats.asm', 'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/input.asm', 'game/tally.asm', 'game/game.asm'].filter((name) => !includes.includes(name));
+const GAME_MODULES = ['game/pool.asm', 'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm', 'game/ore.asm', 'game/ship.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm', 'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/waves.asm', 'game/stats.asm', 'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/input.asm', 'game/tally.asm', 'game/game.asm'].filter((name) => !includes.includes(name));
 
 // A ship record as reset, with some fields changed.
 function ship(fields = {}) {

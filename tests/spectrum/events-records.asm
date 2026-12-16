@@ -9,4 +9,5 @@ explosions  EQU 0xF55B
 heard       EQU 0xF57B
 sound       EQU 0xF58F
 tally       EQU 0xF5AC
-effect_log  EQU 0xF5CB
+buildings   EQU 0xF5CB
+effect_log  EQU 0xF5E9

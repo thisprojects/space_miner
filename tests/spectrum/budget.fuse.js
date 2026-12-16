@@ -2,7 +2,8 @@
 //
 // How long each update of a whole game takes on the 128K, contention included: the game's own
 // update, drawing and panel, as the main loop does them, over the recorded games. An update must
-// fit 141,800 T-states (two frames), or the game runs late.
+// fit 141,800 T-states (two frames), or the game runs late. The slow code is at 0x6000, as in
+// the game: it does not all fit in bank 2.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fuseMissing, runZ80 } from '../../tools/fuse/harness.js';
@@ -16,9 +17,9 @@ const includes = [
   'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
   'game/ore.asm', 'game/ship.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
   'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/waves.asm', 'game/stats.asm',
-  'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/tally.asm', 'game/game.asm',
+  'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/tally.asm', 'game/game.asm',
   'platform/screen.asm', 'platform/line.asm', 'platform/render.asm', 'platform/text.asm',
-  'platform/font.asm', 'platform/panel.asm', 'platform/tally.asm', 'platform/draw.asm',
+  'platform/font.asm', 'platform/panel.asm', 'platform/tally.asm', 'platform/draw.asm', 'platform/map.asm', 'platform/build.asm',
   '../tests/spectrum/game-records.asm',
 ];
 
@@ -109,7 +110,7 @@ r_spin: inc hl
         or l
         jr nz, r_again`,
   });
-  const [bytes] = await runZ80([{ ...case_, result: [SUMS, keys.length * 3] }], { includes, timeout: 900000 });
+  const [bytes] = await runZ80([{ ...case_, result: [SUMS, keys.length * 3] }], { includes, timeout: 900000, slowBlock: true });
   // The update began at a frame and ended at the next one after the counting: (frames + 1)
   // frames, less what the counting loop used.
   return Array.from({ length: keys.length }, (_, i) => {
@@ -167,9 +168,10 @@ for (const scenario of [...scenarios, busiest, everyPool]) {
       t.diagnostic(`  ${key}: ${group.updates} updates, average ${Math.round(group.total / group.updates)}, ${group.over} over`);
     }
     // A new screen is drawn from scratch into each of the two buffers, so the update that opens
-    // it and the next are slow, once: the first two updates, and each change of state.
-    const opening = (i) => i < 2 || js.context[i][7] !== js.context[i - 1][7]
-      || js.context[i - 1][7] !== js.context[i - 2][7];
+    // it and the next are slow, once: the first two updates, each change of state, and a building
+    // going up, which draws its screen again.
+    const drawn = (i) => `${js.context[i][7]} ${js.context[i][8]}`;
+    const opening = (i) => i < 2 || drawn(i) !== drawn(i - 1) || drawn(i - 1) !== drawn(i - 2);
     const others = over.filter(([i]) => !opening(i));
     t.diagnostic(`  ${over.length - others.length} of the ${over.length} over budget open a screen`
       + `${others.length ? `; ${others.length} do not` : ''}`);

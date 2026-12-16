@@ -533,23 +533,28 @@ render_game_over:
         jp text_draw
 
 ; HL = the visit record (whether the bonus was paid, then what was paid as 6 digits), A = not 0
-; if the level is complete. The words on the mothership screen that stay put; the arrow is
-; drawn by render_menu_cursor. Changes AF, BC, DE and HL.
+; if the level is complete, D and E = the credits a press of fuel and of repair costs. The words
+; on the mothership screen that stay put; the arrow is drawn by render_menu_cursor. Changes AF,
+; BC, DE and HL.
 render_mothership:
         PROC
         LOCAL more, said, no_bonus
         ld (render_visit), hl
         ld (render_complete), a
+        ld a, d
+        ld (render_prices), a
+        ld a, e
+        ld (render_prices + 1), a
         ld hl, words_mothership
-        ld bc, 2 * 256 + 11
+        ld bc, 1 * 256 + 11
         call text_draw
         ld hl, words_paid
-        ld bc, 4 * 256 + 10
+        ld bc, 3 * 256 + 10
         call text_draw
         ld hl, (render_visit)
         inc hl
         ld a, 6
-        ld bc, 4 * 256 + 15
+        ld bc, 3 * 256 + 15
         call text_number
         ld hl, words_more
         ld a, (render_complete)
@@ -557,37 +562,54 @@ render_mothership:
         jr z, more
         ld hl, words_done
 more:
-        ld bc, 6 * 256 + 9
+        ld bc, 5 * 256 + 9
         call text_draw
         ld hl, (render_visit)
         ld a, (hl)
         or a
         jr z, no_bonus
         ld hl, words_bonus
-        ld bc, 8 * 256 + 11
+        ld bc, 7 * 256 + 11
         call text_draw
 no_bonus:
         ld hl, words_fuel
-        ld bc, 10 * 256 + 10
+        ld bc, 9 * 256 + 10
         call text_draw
         ld hl, words_repair
-        ld bc, 12 * 256 + 10
+        ld bc, 11 * 256 + 10
         call text_draw
         ld hl, words_launch
-        ld bc, 14 * 256 + 10
+        ld bc, 13 * 256 + 10
         call text_draw
+        ld hl, words_build_line
+        ld bc, 15 * 256 + 10
+        call text_draw
+        ld hl, render_prices
+        ld b, 9
+        call render_price
+        ld hl, render_prices + 1
+        ld b, 11
+        call render_price
         ld hl, words_keys
-        ld bc, 17 * 256 + 4
+        ld bc, 19 * 256 + 4
         jp text_draw
         ENDP
 
-; A = the line chosen (0-2): an arrow beside it and a blank beside the others.
+; HL = the credits one press costs, one digit, B = the row. Changes AF, C, E and HL.
+render_price:
+        ld c, 23
+        ld a, 1
+        call text_number
+        ld hl, words_credit
+        jp text_draw
+
+; A = the line chosen (0-3): an arrow beside it and a blank beside the others.
 render_menu_cursor:
         PROC
         LOCAL next, blank
         ld e, a
         ld d, 0                         ; D = the line being drawn
-        ld b, 10                        ; its row
+        ld b, 9                         ; its row
 next:
         ld a, e
         cp d
@@ -601,11 +623,14 @@ blank:
         inc b
         inc b
         ld a, d
-        cp 3
+        cp 4
         jr nz, next
         ret
         ENDP
 
+render_prices:          DEFS 2
+words_build_line:       DEFB "BUILD", 0
+words_credit:           DEFB "CR", 0
 render_visit:           DEFW 0
 render_complete:        DEFB 0
 words_mothership:        DEFB "MOTHERSHIP", 0

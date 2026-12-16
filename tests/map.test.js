@@ -30,7 +30,7 @@ const RIGHT = press(keys.ACTION_RIGHT);
 
 function newGame() {
   const game = new Game(new Random());
-  game.showZones = true;
+  game.showMap = true;
   return game;
 }
 const cursor = (game) => game.buildings.u8(s.BUILD_CURSOR);

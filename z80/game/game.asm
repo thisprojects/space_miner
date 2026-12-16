@@ -26,6 +26,8 @@ game_start:
         call stats_reset
         ld hl, cargo
         call cargo_clear
+        ld iy, buildings
+        call buildings_reset
         jp game_clear_space
         IN_FAST_RAM
 
@@ -82,6 +84,8 @@ game_update:
         jp z, menu
         cp STATE_TALLY
         jp z, tallying
+        cp STATE_BUILD
+        jp z, game_building
         cp STATE_TITLE
         jr z, begin
         ld a, (input + INPUT_PRESSED)   ; game over
@@ -125,8 +129,10 @@ menu:
         ld de, input
         ld bc, stats
         ld ix, ship
+        ld iy, buildings
         call menu_update
         jp c, game_launch               ; launch was picked
+        call game_menu_picked
         ld ix, ship                     ; what was bought shows in the panel
         ld hl, stats
         jp game_show_ship
@@ -139,6 +145,38 @@ tallying:
         ld a, STATE_MENU
         jp state_change
         ENDP
+
+        IN_SLOW_RAM
+; Space on the menu's BUILD line opens the building screen. Changes AF, BC, DE and HL.
+game_menu_picked:
+        ld a, (input + INPUT_PRESSED)
+        and ACTION_FIRE
+        ret z
+        ld a, (state + STATE_CURSOR)
+        cp MENU_BUILD
+        ret nz
+        ld hl, state
+        ld a, STATE_BUILD
+        call state_change
+        xor a
+        ld (state + STATE_CURSOR), a
+        ret
+
+; One update of the building screen, and back to the mothership from it. Changes AF, BC, DE,
+; HL and IY.
+game_building:
+        ld hl, state
+        ld de, input
+        ld iy, buildings
+        call buildings_update
+        ret nc
+        ld hl, state
+        ld a, STATE_MENU
+        call state_change
+        ld a, MENU_BUILD
+        ld (state + STATE_CURSOR), a
+        ret
+        IN_FAST_RAM
 
 ; M was pressed: the countdown to the mothership begins. Changes AF, BC, DE and HL.
 game_start_return:
@@ -190,6 +228,9 @@ game_dock:
         ld de, game_before
         ld bc, 3
         ldir
+        ld iy, buildings
+        ld de, cargo
+        call buildings_add_stock
         ld hl, stats
         ld de, cargo
         call mothership_deliver_cargo

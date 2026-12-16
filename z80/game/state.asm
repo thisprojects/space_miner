@@ -7,7 +7,7 @@ STATE_RETURNING     EQU 2       ; counting down to the mothership
 STATE_MENU          EQU 3       ; at the mothership
 STATE_OVER          EQU 4
 STATE_TALLY         EQU 5       ; the ore countdown
-STATE_BUILD         EQU 6       ; the building screen: browser only, until it is ported
+STATE_BUILD         EQU 6       ; the building screen
 STATE_MAP           EQU 7       ; the zone map: browser only, until it is ported
 STATE_COUNT         EQU 8       ; a mask is a byte: a ninth state would need 16 bits
 
