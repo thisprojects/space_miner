@@ -11,8 +11,10 @@ import {
 import * as keys from '../js/game/input.js';
 import * as s from '../js/game/structs.js';
 import { BUILDINGS } from '../js/game/constants.js';
-import { Screen } from '../js/platform/screen.js';
-import { drawMap, ZONE_ICONS } from '../js/platform/map.js';
+import { Screen, WHITE, attribute } from '../js/platform/screen.js';
+import {
+  drawMap, ZONE_ICONS, ZONE_OUTLINES, BUILDING_INKS,
+} from '../js/platform/map.js';
 
 const press = (action) => {
   const input = new keys.Input();
@@ -95,6 +97,15 @@ function holds(screen, column, row, bytes) {
 }
 const lit = (screen, x, y) => (screen.drawing.bitmap[y * 32 + (x >> 3)] & (0x80 >> (x & 7))) !== 0;
 
+test('leaving the map leaves no colour behind', () => {
+  const buildings = new Buildings();
+  build(buildings, 0, 0, 1);
+  const screen = new Screen();
+  drawMap(screen, buildings);
+  screen.clearPlayfield();
+  assert.ok(screen.drawing.attributes.every((value) => value === attribute(WHITE)));
+});
+
 test('the map shows each zone\'s buildings, the lines and the frame', () => {
   const buildings = new Buildings();
   build(buildings, 0, 0, 2);
@@ -103,6 +114,8 @@ test('the map shows each zone\'s buildings, the lines and the frame', () => {
   const screen = new Screen();
   drawMap(screen, buildings);
   const icon = (building) => [...ZONE_ICONS.subarray(building * 8, building * 8 + 8)];
+  const outline = (building) => [...ZONE_OUTLINES.subarray(building * 8, building * 8 + 8)];
+  const colour = (column, row) => screen.drawing.attributes[row * 32 + column];
   assert.ok(holds(screen, 3, 5, icon(0)), 'the shipyard of zone 1');
   assert.ok(holds(screen, 6, 4, [0, 0, 0, 0, 0, 0, 0, 0]), 'no arrow before a game');
   buildings.set8(s.BUILD_TRAVEL, 1);
@@ -110,7 +123,11 @@ test('the map shows each zone\'s buildings, the lines and the frame', () => {
   drawMap(travel, buildings);
   assert.ok(holds(travel, 6, 4, icon(3)), 'the arrow by the zone the player is in');
   assert.ok(holds(screen, 27, 12, icon(2)), 'the factory of zone 6');
-  assert.ok(holds(screen, 5, 5, [0, 0, 0, 0, 0, 0, 0, 0]), 'nothing where nothing is built');
+  assert.ok(holds(screen, 5, 5, outline(1)), 'an outline where nothing is built');
+  assert.equal(colour(5, 5), attribute(WHITE), 'in the dim white');
+  assert.equal(colour(3, 5), BUILDING_INKS[0], 'and a colour where it is');
+  assert.equal(colour(27, 12), BUILDING_INKS[2]);
+  assert.ok(holds(screen, 5, 6, [0, 0, 0, 0, 0, 0, 0, 0]), 'with no level under it');
   assert.ok(lit(screen, 80, 35), 'the line from 1 to 2');
   assert.ok(lit(screen, 43, 70), 'the line from 1 to 4');
   assert.ok(lit(screen, 101, 40) && !lit(screen, 21, 40), 'the frame is on zone 2');

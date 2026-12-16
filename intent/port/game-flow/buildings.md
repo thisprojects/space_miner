@@ -11,7 +11,8 @@ The building screen and discounts on the Spectrum, matching the prototype.
 - In: `z80/game/buildings.asm`, `z80/platform/build.asm`, the BUILD line and prices on the
   mothership screen, the discount in the buying routines, the ore stock at delivery, and the
   build sound. It removes the game's `showZones` switch.
-- In, as a second part: `z80/game/map.asm`, `z80/platform/map.asm` with its graphics, the TRAVEL
+- In, as a second part: `z80/game/map.asm`, `z80/platform/map.asm` with its graphics and
+  their colours, the TRAVEL
   line and the state.
 - Out: contested zones and winning.
 

@@ -73,7 +73,17 @@ function toggleExtras() {
 
 // The state each buffer last drew, so that a new screen starts from a clear playfield.
 const drawnState = [-1, -1];
-const drawnZone = [-1, -1]; // the zone each buffer's map has its frame on
+const drawnDetail = [-1, -1]; // what else each buffer last drew: see screenDetail
+
+// What makes a screen need drawing whole again while it stays open: the map's frame moving, or
+// a building going up, which changes its graphic.
+function screenDetail(state) {
+  const { buildings } = game;
+  if (state === STATE_MAP) return buildings.u8(BUILD_CURSOR);
+  if (state !== STATE_BUILD) return 0;
+  const { zone } = buildings;
+  return buildings.level(zone, 0) + buildings.level(zone, 1) + buildings.level(zone, 2);
+}
 
 function drawStars() {
   for (const [x, y] of stars) screen.plot(x, y);
@@ -106,11 +116,10 @@ function drawPlay() {
 function draw() {
   const state = game.state.current;
   const was = drawnState[screen.drawing.index];
-  const zone = game.buildings.u8(BUILD_CURSOR);
-  // The map is drawn whole again when its frame moves.
-  const changed = was !== state || (state === STATE_MAP && drawnZone[screen.drawing.index] !== zone);
+  const detail = screenDetail(state);
+  const changed = was !== state || drawnDetail[screen.drawing.index] !== detail;
   drawnState[screen.drawing.index] = state;
-  drawnZone[screen.drawing.index] = zone;
+  drawnDetail[screen.drawing.index] = detail;
   if (changed) {
     screen.clearPlayfield();
     extras = []; // a new game reuses their records

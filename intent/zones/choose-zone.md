@@ -29,7 +29,8 @@ The zones are boxes joined by lines, in two rows of three:
 ```
 
 - `S`, `F` and `M` stand for our own 8x8 graphics (UDGs): a shipyard, a fuel refinery and a
-  munitions factory. Under each is its level, 1 to 3. A building not yet built is left out.
+  munitions factory. Under each is its level, 1 to 3. A building not yet built is an outline in the dim white; built, it is filled and
+  coloured.
 - The chosen zone has a frame round it. The zone the player is in is marked with an arrow.
 - A complete zone is marked as such.
 - The lines are drawn with the line routine.

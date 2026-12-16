@@ -2,6 +2,7 @@
 // and the ore in stock. It is drawn above the status panel.
 import { drawText, drawNumber } from './text.js';
 import { drawIcon } from './panel.js';
+import { drawBuilding } from './map.js';
 import { ORE_TYPES } from '../game/tables.js';
 import { BUILDINGS, BUILDING_LEVELS } from '../game/constants.js';
 import { BUILD_BACK } from '../game/buildings.js';
@@ -12,12 +13,15 @@ const STOCK_ROW = 16;
 const ORE_COLUMN = 4; // the first ore's icon; each takes 7 cells
 const ORE_CELLS = 7;
 
-// What stays put while the screen is open.
+// What stays put until something is built: each building's graphic changes then.
 export function drawBuildScreen(screen, buildings) {
   drawText(screen, 10, 1, 'BUILD  ZONE');
   drawNumber(screen, 22, 1, buildings.zone + 1, 1);
-  for (let i = 0; i < BUILDINGS; i++) drawText(screen, 4, ROWS[i], NAMES[i]);
-  drawText(screen, 4, ROWS[BUILD_BACK], 'BACK');
+  for (let i = 0; i < BUILDINGS; i++) {
+    drawBuilding(screen, 4, ROWS[i], i, buildings.level(buildings.zone, i));
+    drawText(screen, 6, ROWS[i], NAMES[i]);
+  }
+  drawText(screen, 6, ROWS[BUILD_BACK], 'BACK');
   drawText(screen, 4, STOCK_ROW - 1, 'ORE IN STOCK');
   for (let type = 0; type < ORE_TYPES; type++) {
     drawIcon(screen, ORE_COLUMN + type * ORE_CELLS, STOCK_ROW, type);

@@ -8,7 +8,7 @@ playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the buil
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 303 tests passed
+node --test                   # 304 tests passed
 npm run test:spectrum         # 136 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font

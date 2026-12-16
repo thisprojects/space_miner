@@ -1,24 +1,41 @@
-// The zone map: six zones joined by lines, in two rows of three, each with the buildings it has
-// and their levels. It is drawn whole: when it opens and when the frame moves.
+// The zone map: six zones joined by lines, in two rows of three, each with its buildings and
+// their levels. It is drawn whole: when it opens and when the frame moves.
 import { drawText, drawNumber, drawGlyph } from './text.js';
 import { drawLine } from './line.js';
+import { CYAN, YELLOW, MAGENTA, BRIGHT } from './screen.js';
 import { BUILD_CURSOR, BUILD_TRAVEL } from '../game/structs.js';
 import { ZONES, BUILDINGS, MAP_ACROSS } from '../game/constants.js';
 
-// Our own 8x8 graphics: shipyard (a ship in its cradle), fuel refinery, munitions factory, and
-// the arrow for the zone the player is in.
+// Our own 8x8 graphics. Each building (shipyard, fuel refinery, munitions factory) is an
+// outline until it is built and filled in after. The last is the arrow for the player's zone.
+export const ZONE_OUTLINES = new Uint8Array([
+  0x18, 0x24, 0x24, 0x42, 0x42, 0x81, 0x99, 0xe7, // a ship
+  0x08, 0x14, 0x08, 0x7e, 0x81, 0x81, 0x81, 0x7e, // a tank under a flame
+  0x03, 0x03, 0x13, 0x2b, 0x4b, 0x85, 0x81, 0xff, // a works with a chimney
+]);
 export const ZONE_ICONS = new Uint8Array([
-  0x18, 0x3c, 0x7e, 0x18, 0x18, 0x81, 0xc3, 0xff,
-  0x08, 0x1c, 0x08, 0x3e, 0x22, 0x3e, 0x22, 0x7f,
-  0x03, 0x03, 0x13, 0x33, 0x73, 0xff, 0xdb, 0xff,
+  0x18, 0x3c, 0x3c, 0x7e, 0x7e, 0xff, 0xff, 0xe7,
+  0x08, 0x1c, 0x08, 0x7e, 0xff, 0xff, 0xff, 0x7e,
+  0x03, 0x03, 0x13, 0x33, 0x73, 0xff, 0xff, 0xff,
   0x00, 0x10, 0x30, 0x7e, 0x7e, 0x30, 0x10, 0x00,
 ]);
-
+// The colour of each building once built. Outlines stay the dim white of the playfield.
+export const BUILDING_INKS = [CYAN | BRIGHT, YELLOW | BRIGHT, MAGENTA | BRIGHT];
 const HERE_ICON = BUILDINGS << 3;
 
 // The cell of each zone's number. Its buildings are below, 2 cells apart, then their levels.
 const ZONE_COLUMNS = [5, 15, 25, 5, 15, 25];
 const ZONE_ROWS = [4, 4, 4, 11, 11, 11];
+
+// A building's graphic: its outline, or filled in and coloured once built.
+export function drawBuilding(screen, column, row, building, level) {
+  if (level === 0) {
+    drawGlyph(screen, column, row, ZONE_OUTLINES, building << 3);
+    return;
+  }
+  drawGlyph(screen, column, row, ZONE_ICONS, building << 3);
+  screen.tintCell(column << 3, row << 3, BUILDING_INKS[building]);
+}
 
 function drawZone(screen, buildings, zone) {
   const column = ZONE_COLUMNS[zone];
@@ -29,10 +46,9 @@ function drawZone(screen, buildings, zone) {
   }
   for (let building = 0; building < BUILDINGS; building++) {
     const level = buildings.level(zone, building);
-    if (level === 0) continue;
     const at = column - 2 + (building << 1);
-    drawGlyph(screen, at, row + 1, ZONE_ICONS, building << 3);
-    drawNumber(screen, at, row + 2, level, 1);
+    drawBuilding(screen, at, row + 1, building, level);
+    if (level !== 0) drawNumber(screen, at, row + 2, level, 1);
   }
   if (buildings.complete(zone)) drawText(screen, column - 2, row + 2, 'DONE ');
 }

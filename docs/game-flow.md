@@ -147,10 +147,13 @@ refinery and repair the shipyard. The paid points come first.
 The munitions factory and the shipyard's ships do nothing until rocket types and ship types
 exist. A new game has nothing built and an empty stock.
 
+The building screen shows each building's graphic beside its name, as on the map.
+
 ## The zone map
 
-Six zones in two rows of three, joined by lines. Under each number are its buildings, each a
-graphic of our own (`ZONE_ICONS`) with its level, left out until built. A zone with all three at
+Six zones in two rows of three, joined by lines. Under each number are its three buildings, graphics
+of our own. One not yet built is an outline in the dim white (`ZONE_OUTLINES`); once built it is
+filled in (`ZONE_ICONS`), coloured cyan, yellow or magenta, with its level below. A zone with all three at
 level 3 shows DONE, and an arrow marks the zone the player is in.
 
 W, A, S and D move the frame along the lines, and Space picks. Every zone can be reached and

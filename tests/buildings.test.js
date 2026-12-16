@@ -17,6 +17,7 @@ import {
 } from '../js/game/constants.js';
 import { Screen } from '../js/platform/screen.js';
 import { drawBuildScreen, drawBuildValues } from '../js/platform/build.js';
+import { ZONE_ICONS, ZONE_OUTLINES, BUILDING_INKS } from '../js/platform/map.js';
 import { drawMothership, drawMenuCursor } from '../js/platform/render.js';
 import { FONT, FONT_FIRST } from '../js/platform/font.js';
 
@@ -205,7 +206,13 @@ test('the screens show levels, costs, stock and prices', () => {
   const screen = new Screen();
   drawBuildScreen(screen, buildings);
   drawBuildValues(screen, buildings, 0);
-  assert.equal(read(screen, 4, 4, 8), 'SHIPYARD');
+  assert.equal(read(screen, 6, 4, 8), 'SHIPYARD');
+  const glyph = (column, row) => Array.from({ length: 8 }, (_, line) => (
+    screen.drawing.bitmap[(row * 8 + line) * 32 + column]));
+  const colour = (column, row) => screen.drawing.attributes[row * 32 + column];
+  assert.deepEqual(glyph(4, 4), [...ZONE_OUTLINES.subarray(0, 8)], 'no shipyard yet');
+  assert.deepEqual(glyph(4, 7), [...ZONE_ICONS.subarray(8, 16)], 'the refinery is built');
+  assert.equal(colour(4, 7), BUILDING_INKS[1]);
   assert.equal(read(screen, 21, 4, 7), 'LEVEL 0');
   assert.equal(read(screen, 5, 5, 2), '06');
   assert.equal(read(screen, 4, 8, 8), 'COMPLETE');
