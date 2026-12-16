@@ -1,6 +1,6 @@
 # AY chip in the browser
 
-Status: draft
+Status: done
 Depends on: foundation (project setup)
 Estimated size: 350 lines
 
@@ -16,9 +16,9 @@ Browser only, in `platform/`; the real chip does this on the Spectrum. It may us
 point for audio output. The Web Audio API is built in, so no libraries are needed.
 
 ## Acceptance criteria
-- [ ] All sound registers behave as on the chip, at the Spectrum 128 clock rate.
-- [ ] Audio starts after the first key press, as browsers require.
-- [ ] Sound does not affect game timing or results.
+- [x] All sound registers behave as on the chip, at the Spectrum 128 clock rate.
+- [x] Audio starts after the first key press, as browsers require.
+- [x] Sound does not affect game timing or results.
 
 ## Tests
 Samples for known register values: pitch, noise sequence, volume and envelope shapes.

@@ -8,11 +8,11 @@ playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the buil
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 209 tests passed
+node --test                   # 228 tests passed
 npm run test:spectrum         # 117 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
-node tools/build-spectrum.js  # build/space_miner.tap (12645 of 15104 bytes)
+node tools/build-spectrum.js  # build/space_miner.tap (13077 of 15104 bytes)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -62,6 +62,14 @@ against JavaScript:
 - rockets: aim, fly, strike, launch (about 4,000 T-states each in flight; at most 2)
 - hit tests: near, in a blast, the quarter at a point, the quarters in a blast (170 to 520
   T-states each, 2,300 to 3,000 for a blast on one asteroid)
+
+## Sound
+
+The AY chip is emulated in the browser (`js/platform/ay.js`, `sound.js`; X mutes; `sound-test.html`
+to listen). The effects player is built in both versions (`js/game/effects.js`,
+`z80/game/effects.asm`): 432 bytes, about 2,100 T-states an update with three channels busy (2,800
+with the register write). Nothing plays in the game yet, as there are no effects. Next in
+`intent/sound/`: the effects, then the title music. See `docs/sound.md`.
 
 ## Recent changes to the game
 
@@ -117,8 +125,9 @@ against JavaScript:
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Bank 2 space.** 12,645 of 15,104 bytes used after all 25 port features, so 2,459 are left
-  (`docs/memory.md`). Sound may need 2,000-4,000: if so, plan other banks.
+- **Bank 2 space.** 13,077 of 15,104 bytes used (12,645 after the 25 port features, plus the sound effects
+  player), so 2,027 are left (`docs/memory.md`). The rest of sound may need 1,500-3,500: if so,
+  plan other banks.
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.
 - **If Fuse tests say "did not finish",** the screen may have been misread from the Fuse

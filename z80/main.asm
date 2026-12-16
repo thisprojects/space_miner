@@ -22,6 +22,8 @@ start:
         ld sp, STACK_TOP
         call screen_init
         call input_init
+        ld hl, sound
+        call effects_reset
         ld hl, stats
         call stats_reset                ; for the panel to start from
         call panel_reset                ; colours and labels, into both screens
@@ -48,6 +50,11 @@ frame:
         ld a, r
         ld b, a
         call game_update
+        ld hl, sound
+        ld de, effect_table
+        call effects_update
+        ld hl, sound + SND_REGS
+        call sound_flush
         call draw_screen
         ld hl, stats
         ld de, cargo
@@ -68,10 +75,12 @@ stats:          DEFS STATS_SIZE
 state:          DEFS STATE_SIZE
 cargo:          DEFS CARGO_SIZE
 visit:          DEFS 4                  ; at the mothership: the bonus paid, and what it paid
+sound:          DEFS SND_SIZE           ; the effects now playing, and the AY registers they set
         INCLUDE "platform/screen.asm"
         INCLUDE "platform/draw.asm"
         INCLUDE "platform/line.asm"
         INCLUDE "platform/render.asm"
+        INCLUDE "platform/sound.asm"
         INCLUDE "platform/input.asm"
         INCLUDE "platform/text.asm"
         INCLUDE "platform/font.asm"
@@ -93,9 +102,11 @@ visit:          DEFS 4                  ; at the mothership: the bonus paid, and
         INCLUDE "game/debris.asm"
         INCLUDE "game/damage.asm"
         INCLUDE "game/explosion.asm"
+        INCLUDE "game/effects.asm"
         INCLUDE "game/stats.asm"
         INCLUDE "game/game.asm"
         INCLUDE "game/bcd.asm"
         INCLUDE "game/tables.asm"
+effect_table:                                   ; the effects come with intent/sound/effects.md
 
         END start

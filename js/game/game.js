@@ -21,6 +21,7 @@ import { deliverCargo, giveFreeFuel } from './mothership.js';
 import { updateMenu, MENU_LAUNCH } from './menu.js';
 import { subtractDigits } from './bcd.js';
 import { spawnWave, updateWaves } from './waves.js';
+import { Effects } from './effects.js';
 
 export class Game {
   // Everything is made here, once.
@@ -38,6 +39,8 @@ export class Game {
     this.rockets = createRockets();
     this.explosions = createExplosions();
     this.ore = createOre();
+    this.effects = new Effects(); // the sound effects now playing
+    this.effects.reset();
     this.start();
   }
 

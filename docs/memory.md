@@ -3,7 +3,7 @@
 This is a guide for someone new to the machine. It explains what memory the Spectrum 128K has,
 why some of it is slower than the rest, how our game is laid out in it, and how much fast
 memory is left. Figures are from the build of `build/space_miner.tap` at the end of the port
-(12,645 bytes of code and data).
+(13,077 bytes of code and data).
 
 ## 1. The basics
 
@@ -73,12 +73,12 @@ other bank (see section 7).
        │ free, contended      │  9,472 bytes
 0x8000 ├──────────────────────┤  <- everything below is bank 2, not contended
        │ Game records         │  about 390 bytes   (ship, asteroids, rockets, ore ...)
-       │ Code                 │  about 8,100 bytes
+       │ Code                 │  about 8,500 bytes (with the sound effects player)
        │ Erase lists, panel   │  about 1,500 bytes (what to wipe on each screen)
        │ Font                 │  about 770 bytes   (96 characters of 8 bytes)
        │ Lookup tables        │  1,853 bytes       (sine, shapes, hit tables ...)
-0xB165 ├──────────────────────┤  <- end of our program: 12,645 bytes
-       │ FREE for code        │  2,459 bytes
+0xB315 ├──────────────────────┤  <- end of our program: 13,077 bytes
+       │ FREE for code        │  2,027 bytes
 0xBB00 ├──────────────────────┤
        │ Interrupt jump       │  3 bytes at 0xBBBB
        │ Free                 │  space between
@@ -144,19 +144,20 @@ half of the interrupt area above `0xBB00`.
 | Use | Bytes | Left over |
 |---|---|---|
 | Bank 2, total | 16,384 | |
-| Program: records, code, erase lists, font, tables | 12,645 | |
-| **Free for code and tables, `0xB165-0xBAFF`** | | **2,459** |
+| Program: records, code, erase lists, font, tables | 13,077 | |
+| **Free for code and tables, `0xB315-0xBAFF`** | | **2,027** |
 | Interrupt jump, table and stack, `0xBB00-0xBFFF` | 1,280 | about 900 unused, but the stack needs some |
 
-**The answer is 2,459 bytes** of free fast RAM for code and tables, which is **16% of the
+**The answer is 2,027 bytes** of free fast RAM for code and tables, which is **13% of the
 space we gave ourselves** (15,104 bytes, `0x8000-0xBAFF`). Another 900 or so bytes of
 `0xBB00-0xBFFF` are unused between the jump, the table and the stack, but the stack grows
 into them, so we do not count them.
 
-The growth so far: 12,176 bytes before the mothership menu, 12,645 now, so the last feature
-cost **469 bytes**. The port as a whole averaged about 500 bytes a feature. **Sound and a few
-more features will use up most of 2,459.** Sound needs a music routine, instrument tables and
-the song data itself, which may well be 2,000 to 4,000 bytes alone.
+The growth so far: 12,176 bytes before the mothership menu, 12,645 after the port, and 13,077
+with the sound effects player (**432 bytes**, with the register write and the chip's record).
+The port as a whole averaged about 500 bytes a feature. **Sound and a few more features will
+use up most of 2,027.** The effects table, the music player, its instrument tables and the song
+itself are still to come, and may well be 1,500 to 3,500 bytes between them.
 
 There is a lot of *slow* RAM free, but we cannot run fast code from it:
 

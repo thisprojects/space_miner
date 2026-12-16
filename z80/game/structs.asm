@@ -46,6 +46,26 @@ LASER_SIZE          EQU 4
 FLAG_LASER_ON       EQU 0x01
 FLAG_LASER_MARKED   EQU 0x02
 
+; The effects player: three channels, then the AY registers 0-10 as they should be written.
+SND_CHANNELS        EQU 0
+SND_REGS            EQU 18
+SND_SIZE            EQU 29
+CHAN_EFFECT         EQU 0       ; the effect's number + 1, or 0 when the channel is free
+CHAN_LEFT           EQU 1       ; updates left to play
+CHAN_PERIOD         EQU 2       ; 16 bits: the tone period now
+CHAN_VOLUME         EQU 4       ; 0-15
+CHAN_FADE           EQU 5       ; updates until the volume next drops
+CHAN_SIZE           EQU 6
+; One effect in a table
+FX_PRIORITY         EQU 0       ; 1-255; higher takes a channel from lower
+FX_LENGTH           EQU 1       ; updates, 1-255
+FX_PERIOD           EQU 2       ; 16 bits: where the tone starts (0: no tone)
+FX_SLOPE            EQU 4       ; signed: added to the period every update
+FX_VOLUME           EQU 5       ; where the volume starts, 0-15
+FX_FADE             EQU 6       ; updates between drops of 1 in volume (0: it does not fade)
+FX_NOISE            EQU 7       ; the noise period, 1-31 (0: no noise)
+FX_SIZE             EQU 8
+
 ; A rocket
 ROCKET_FLAGS        EQU REC_FLAGS
 ROCKET_X            EQU 1       ; whole pixels

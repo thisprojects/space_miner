@@ -21,6 +21,8 @@ import {
   drawMenuCursor, drawDebris,
 } from './platform/render.js';
 import { Panel } from './platform/panel.js';
+import { Sound } from './platform/sound.js';
+import { EFFECT_TABLE } from './game/effects.js';
 
 const canvas = document.getElementById('screen');
 canvas.width = SCREEN_WIDTH;
@@ -120,6 +122,8 @@ function update() {
   updates++;
   keyboard.read(input);
   game.update(input);
+  game.effects.update(EFFECT_TABLE);
+  sound.sendRegisters(game.effects.regs);
   screen.resetCounts();
   draw();
   screen.swap();
@@ -128,11 +132,13 @@ function update() {
 }
 
 const clock = new Clock(update);
+const sound = new Sound(); // nothing plays yet: effects and music come later
 const status = document.getElementById('status');
 
 // Game keys go to the keyboard. P, full stop and O are development keys.
 addEventListener('keydown', (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey) return; // leave browser shortcuts alone
+  sound.resume(); // browsers start audio only after a key press
   if (keyboard.keyDown(event.code)) {
     event.preventDefault(); // Space would scroll the page
     return;
@@ -141,6 +147,7 @@ addEventListener('keydown', (event) => {
   if (event.code === 'KeyP') clock.togglePause();
   if (event.code === 'Period') clock.step();
   if (event.code === 'KeyO') toggleExtras();
+  if (event.code === 'KeyX') sound.toggleMute();
 });
 
 addEventListener('keyup', (event) => keyboard.keyUp(event.code));

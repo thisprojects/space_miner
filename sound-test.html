@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Space Miner: AY chip test</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body { background: #222; color: #ccc; font-family: monospace; margin: 24px; }
+    button, select { font: inherit; margin: 4px; }
+  </style>
+</head>
+<body>
+  <h1>AY chip</h1>
+  <p>Plays register values on the emulated AY-3-8912 (<code>js/platform/ay.js</code>).</p>
+  <p>
+    <button id="tone">Tone A, 440 Hz</button>
+    <button id="chord">C major chord</button>
+    <button id="noise">Noise</button>
+    <button id="stop">Stop</button>
+    <button id="mute">Mute</button>
+  </p>
+  <p>Envelope shape: <select id="shape"></select> <button id="env">Play</button></p>
+  <script type="module">
+    import { Sound } from './js/platform/sound.js';
+    const sound = new Sound();
+    const $ = (id) => document.getElementById(id);
+    const tone = (ch, period) => { sound.write(ch * 2, period & 255); sound.write(ch * 2 + 1, period >> 8); };
+    const go = (fn) => async () => { await sound.resume(); sound.silence(); fn(); };
+    $('tone').onclick = go(() => { tone(0, 252); sound.write(7, 0b111110); sound.write(8, 12); });
+    $('chord').onclick = go(() => {
+      tone(0, 424); tone(1, 337); tone(2, 283); // C4, E4, G4
+      sound.write(7, 0b111000);
+      sound.write(8, 11); sound.write(9, 11); sound.write(10, 11);
+    });
+    $('noise').onclick = go(() => { sound.write(6, 12); sound.write(7, 0b110111); sound.write(8, 12); });
+    $('stop').onclick = () => sound.silence();
+    $('mute').onclick = () => { $('mute').textContent = sound.toggleMute() ? 'Unmute' : 'Mute'; };
+    for (let i = 0; i < 16; i++) $('shape').add(new Option(`shape ${i}`, i));
+    $('env').onclick = go(() => {
+      tone(0, 252); sound.write(7, 0b111110);
+      sound.write(11, 0); sound.write(12, 12); // a slow envelope, so it can be heard
+      sound.write(8, 0x10);
+      sound.write(13, Number($('shape').value));
+    });
+  </script>
+</body>
+</html>

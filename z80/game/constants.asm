@@ -23,6 +23,8 @@ ASTEROID_RADIUS     EQU 16      ; matches the shape tables
 
 ; Targeting laser
 BLAST_RADIUS        EQU 12      ; of the basic rocket
+SOUND_CHANNELS      EQU 3       ; effects playing at once, one on each AY channel
+AY_REG_COUNT        EQU 11      ; the AY registers the effects set: tone, noise, mixer, volume
 LASER_SPEED         EQU 3       ; pixels the cursor moves in each update
 LASER_START_SHIFT   EQU 1
 

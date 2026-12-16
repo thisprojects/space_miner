@@ -45,6 +45,26 @@ export const LASER_SIZE = 4;
 export const FLAG_LASER_ON = 0x01;
 export const FLAG_LASER_MARKED = 0x02; // a mark has been placed
 
+// The effects player: three channels, then the AY registers 0-10 as they should be written.
+export const SND_CHANNELS = 0;
+export const SND_REGS = 18;
+export const SND_SIZE = 29;
+export const CHAN_EFFECT = 0; // the effect's number + 1, or 0 when the channel is free
+export const CHAN_LEFT = 1; // updates left to play
+export const CHAN_PERIOD = 2; // 16 bits: the tone period now
+export const CHAN_VOLUME = 4; // 0-15
+export const CHAN_FADE = 5; // updates until the volume next drops
+export const CHAN_SIZE = 6;
+// One effect in a table
+export const FX_PRIORITY = 0; // 1-255; higher takes a channel from lower
+export const FX_LENGTH = 1; // updates, 1-255
+export const FX_PERIOD = 2; // 16 bits: where the tone starts (0: no tone)
+export const FX_SLOPE = 4; // signed: added to the period every update
+export const FX_VOLUME = 5; // where the volume starts, 0-15
+export const FX_FADE = 6; // updates between drops of 1 in volume (0: it does not fade)
+export const FX_NOISE = 7; // the noise period, 1-31 (0: no noise)
+export const FX_SIZE = 8;
+
 // A rocket. It follows a Bresenham line from where it was launched to the mark.
 export const ROCKET_FLAGS = REC_FLAGS;
 export const ROCKET_X = 1; // whole pixels

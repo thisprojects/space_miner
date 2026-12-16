@@ -43,7 +43,7 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 | Address | Contents |
 |---|---|
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
-| `0x8000-0xBAFF` | Records, code, erase lists, font and tables (bank 2, not contended): 12,645 of 15,104 bytes used |
+| `0x8000-0xBAFF` | Records, code, erase lists, font and tables (bank 2, not contended): 13,077 of 15,104 bytes used |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
 | up to `0xBFFF` | Stack, growing down |

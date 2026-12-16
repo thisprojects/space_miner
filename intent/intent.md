@@ -34,6 +34,8 @@ order.
 | `ore/` | Ore release, drift and collection |
 | `game-flow/` | Game states, levels, waves, mothership, credits, game over |
 | `sound/` | Effects, within the AY budget |
+| `zones/` | Six zones, buildings built with ore for discounts and unlocks, passwords |
+| `enemies/` | Turrets and heat-seeking rockets in contested zones |
 | `spectrum/` | Z80 port and timing measurements |
 | `c64/` | 6502 port, after the Spectrum version |
 
