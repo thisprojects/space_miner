@@ -4,7 +4,7 @@ import {
 } from '../game/constants.js';
 import {
   SHIP_SHAPE, SHIP_SHAPE_VERTICES, ASTEROID_SHAPE, ASTEROID_VERTICES,
-  BLAST_RING, BLAST_RING_DOTS, EXPLOSION_RINGS, ORE_SHAPE, ORE_DOTS,
+  TARGET_RING, TARGET_RING_DOTS, BLAST_RING_DOTS, EXPLOSION_RINGS, ORE_SHAPE, ORE_DOTS,
   DEBRIS, DEBRIS_DOTS,
 } from '../game/tables.js';
 import { drawLine, drawShape } from './line.js';
@@ -72,23 +72,23 @@ export function drawTarget(screen, laser, ring = true) {
   if (!laser.on) return;
   const { x, y } = laser;
   if (ring) {
-    drawRing(screen, x, y, BLAST_RING, 0);
-    for (let i = 0; i < BLAST_RING_DOTS << 1; i += 2) {
-      screen.tintCell(x + BLAST_RING[i], y + BLAST_RING[i + 1], YELLOW);
+    for (let i = 0; i < TARGET_RING_DOTS << 1; i += 2) {
+      screen.plotDot(x + TARGET_RING[i], y + TARGET_RING[i + 1]);
+      screen.tintCell(x + TARGET_RING[i], y + TARGET_RING[i + 1], YELLOW);
     }
   }
   // The cross last, so that a cell shared with the ring is red.
   for (let step = 1; step <= TARGET_ARM; step++) {
-    drawMark(screen, x - step, y);
-    drawMark(screen, x + step, y);
-    drawMark(screen, x, y - step);
-    drawMark(screen, x, y + step);
+    screen.plotDot(x - step, y);
+    screen.plotDot(x + step, y);
+    screen.plotDot(x, y - step);
+    screen.plotDot(x, y + step);
   }
-}
-
-function drawMark(screen, x, y) {
-  screen.plotDot(x, y);
-  screen.tintCell(x, y, RED);
+  // The ends of the arms are in every cell the cross touches.
+  screen.tintCell(x - TARGET_ARM, y, RED);
+  screen.tintCell(x + TARGET_ARM, y, RED);
+  screen.tintCell(x, y - TARGET_ARM, RED);
+  screen.tintCell(x, y + TARGET_ARM, RED);
 }
 
 // One ring of dots from a table, starting at `first`.

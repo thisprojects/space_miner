@@ -152,13 +152,11 @@ ASTEROID_SHAPE:
         DEFB -2, -14, 13, -9, -6, -15, 1, -14
         DEFB 15, -6, -3, -16, 3, -14, 16, -3
 
-; dots marking the blast radius, as x, y pairs around the centre
-BLAST_RING_DOTS EQU 16
-BLAST_RING:
-        DEFB 0, -12, 5, -11, 8, -8, 11, -5
-        DEFB 12, 0, 11, 5, 8, 8, 5, 11
-        DEFB 0, 12, -5, 11, -8, 8, -11, 5
-        DEFB -12, 0, -11, -5, -8, -8, -5, -11
+; the target's ring: dots marking the blast radius, as x, y pairs around the mark
+TARGET_RING_DOTS EQU 8
+TARGET_RING:
+        DEFB 0, -12, 8, -8, 12, 0, 8, 8
+        DEFB 0, 12, -8, 8, -12, 0, -8, -8
 
 ; by |dy| from a blast: the largest |dx| that is inside it
 BLAST_WIDTH:
@@ -181,7 +179,8 @@ SPLIT_TABLE:
         DEFB 0, 0, 0, 0, 0, 4, 0, 0
         DEFB 0, 0, 8, 0, 0, 0, 0, 0
 
-; one ring for each age, growing to the blast radius: x, y pairs as BLAST_RING
+; one ring for each age, growing to the blast radius: x, y pairs around the centre
+BLAST_RING_DOTS EQU 16
 EXPLOSION_RINGS:
         DEFB 0, -3, 1, -3, 2, -2, 3, -1
         DEFB 3, 0, 3, 1, 2, 2, 1, 3
@@ -212,6 +211,66 @@ ORE_SHAPE:
         DEFB -1, 1, 1, 1, -2, 2, 2, 2
         DEFB 0, -2, -1, 0, 1, 0, -2, 2
         DEFB -1, 2, 0, 2, 1, 2, 2, 2
+
+; ore as rows of 2 bytes, left first, shifted: by type, then shift (0-7), then row
+ORE_SPRITE:
+        DEFB 32, 0, 80, 0, 136, 0, 80, 0
+        DEFB 32, 0, 16, 0, 40, 0, 68, 0
+        DEFB 40, 0, 16, 0, 8, 0, 20, 0
+        DEFB 34, 0, 20, 0, 8, 0, 4, 0
+        DEFB 10, 0, 17, 0, 10, 0, 4, 0
+        DEFB 2, 0, 5, 0, 8, 128, 5, 0
+        DEFB 2, 0, 1, 0, 2, 128, 4, 64
+        DEFB 2, 128, 1, 0, 0, 128, 1, 64
+        DEFB 2, 32, 1, 64, 0, 128, 0, 64
+        DEFB 0, 160, 1, 16, 0, 160, 0, 64
+        DEFB 0, 0, 112, 0, 80, 0, 112, 0
+        DEFB 0, 0, 0, 0, 56, 0, 40, 0
+        DEFB 56, 0, 0, 0, 0, 0, 28, 0
+        DEFB 20, 0, 28, 0, 0, 0, 0, 0
+        DEFB 14, 0, 10, 0, 14, 0, 0, 0
+        DEFB 0, 0, 7, 0, 5, 0, 7, 0
+        DEFB 0, 0, 0, 0, 3, 128, 2, 128
+        DEFB 3, 128, 0, 0, 0, 0, 1, 192
+        DEFB 1, 64, 1, 192, 0, 0, 0, 0
+        DEFB 0, 224, 0, 160, 0, 224, 0, 0
+        DEFB 136, 0, 80, 0, 0, 0, 80, 0
+        DEFB 136, 0, 68, 0, 40, 0, 0, 0
+        DEFB 40, 0, 68, 0, 34, 0, 20, 0
+        DEFB 0, 0, 20, 0, 34, 0, 17, 0
+        DEFB 10, 0, 0, 0, 10, 0, 17, 0
+        DEFB 8, 128, 5, 0, 0, 0, 5, 0
+        DEFB 8, 128, 4, 64, 2, 128, 0, 0
+        DEFB 2, 128, 4, 64, 2, 32, 1, 64
+        DEFB 0, 0, 1, 64, 2, 32, 1, 16
+        DEFB 0, 160, 0, 0, 0, 160, 1, 16
+        DEFB 32, 0, 0, 0, 80, 0, 0, 0
+        DEFB 248, 0, 16, 0, 0, 0, 40, 0
+        DEFB 0, 0, 124, 0, 8, 0, 0, 0
+        DEFB 20, 0, 0, 0, 62, 0, 4, 0
+        DEFB 0, 0, 10, 0, 0, 0, 31, 0
+        DEFB 2, 0, 0, 0, 5, 0, 0, 0
+        DEFB 15, 128, 1, 0, 0, 0, 2, 128
+        DEFB 0, 0, 7, 192, 0, 128, 0, 0
+        DEFB 1, 64, 0, 0, 3, 224, 0, 64
+        DEFB 0, 0, 0, 160, 0, 0, 1, 240
+
+; the target's cross as rows of 2 bytes, left first, shifted: by shift (0-7), then row
+CROSS_SPRITE:
+        DEFB 16, 0, 16, 0, 16, 0, 238, 0
+        DEFB 16, 0, 16, 0, 16, 0, 8, 0
+        DEFB 8, 0, 8, 0, 119, 0, 8, 0
+        DEFB 8, 0, 8, 0, 4, 0, 4, 0
+        DEFB 4, 0, 59, 128, 4, 0, 4, 0
+        DEFB 4, 0, 2, 0, 2, 0, 2, 0
+        DEFB 29, 192, 2, 0, 2, 0, 2, 0
+        DEFB 1, 0, 1, 0, 1, 0, 14, 224
+        DEFB 1, 0, 1, 0, 1, 0, 0, 128
+        DEFB 0, 128, 0, 128, 7, 112, 0, 128
+        DEFB 0, 128, 0, 128, 0, 64, 0, 64
+        DEFB 0, 64, 3, 184, 0, 64, 0, 64
+        DEFB 0, 64, 0, 32, 0, 32, 0, 32
+        DEFB 1, 220, 0, 32, 0, 32, 0, 32
 
 ; where each piece of debris is at each age, as x, y pairs from the collision
 DEBRIS_DOTS EQU 8

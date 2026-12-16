@@ -11,8 +11,8 @@
 - The cursor is the mark. It stays where it is left, and using L again resumes from there.
 - The cursor wraps at the edges of the playfield.
 - With the laser on the ship cannot turn or thrust. It goes on drifting.
-- While the laser is on, the mark is shown as a cross, with 16 dots around it for the blast
-  radius (`BLAST_RADIUS`, 12 pixels, from the generated `BLAST_RING` table).
+- While the laser is on, the mark is shown as a cross, with 8 dots around it for the blast
+  radius (`BLAST_RADIUS`, 12 pixels, from the generated `TARGET_RING` table).
 - The cross is red and the ring yellow. Colour is per 8x8 cell, so anything else in those
   cells takes the same colour while the target is over it.
 - With the laser off both are hidden. The mark is still kept, and Space fires at it.

@@ -101,6 +101,11 @@ test('the target and rings match JavaScript, over the edges too', { skip }, asyn
     ['targets', [target(60, 50), target(130, 90), target(203, 33), target(90, 120, false)]],
     ['targets at the edges', [target(0, 0), target(255, 159), target(128, 157)]],
     ['crosses only', [cross(60, 50), cross(0, 0), cross(255, 159), cross(128, 157)]],
+    // Every place in a cell, both ways, and each side of where the bitmap gives way to dots.
+    ['crosses in every column of a cell', [0, 1, 2, 3, 4, 5, 6, 7].map((k) => cross(20 + k * 25, 20 + k * 17))],
+    ['crosses across the thirds', [58, 61, 63, 64, 66, 125, 128, 131].map((y, k) => cross(12 + k * 31, y))],
+    ['crosses just inside and outside', [[3, 3], [250, 156], [251, 70], [2, 40], [100, 2], [140, 157]]
+      .map(([x, y]) => cross(x, y))],
     ['rings', [0, 1, 2, 3].map((age) => explosion(30 + age * 50, 50, age))],
     ['rings at the edges', EDGES.map(([x, y], i) => explosion(x, y, i & 3))],
   ]);
@@ -126,6 +131,12 @@ test('rockets and ore match JavaScript, over the edges too', { skip }, async () 
     ['rockets', [...EDGES, [255, 0], [0, 159], [77, 77]].map(([x, y]) => rocket(x, y))],
     ['ore', [0, 1, 2, 3].map((type) => ore(20 + type * 40, 60, type))],
     ['ore at the edges', EDGES.map(([x, y], i) => ore(x, y, i & 3))],
+    // Every shift of each type, rows that cross character rows and thirds of the screen.
+    ...[0, 1, 2, 3].map((type) => [`ore ${type} at every shift`,
+      [0, 1, 2, 3, 4, 5, 6, 7].map((k) => ore(18 + k * 25, 6 + k, type))]),
+    ['ore across the thirds', [60, 61, 62, 63, 64, 65, 66, 127].map((y, k) => ore(11 + k * 29, y, k & 3))],
+    ['ore just inside and outside', [[2, 2], [249, 157], [250, 80], [1, 40], [100, 1], [140, 158]]
+      .map(([x, y], i) => ore(x, y, i & 3))],
   ]);
 });
 

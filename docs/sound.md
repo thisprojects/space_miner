@@ -94,7 +94,7 @@ cannot make an effect whose pitch jumps about freely; those would need more fiel
 **Size and cost on the Spectrum** (measured in Fuse, contention included): the code, the
 record and the register write take **432 bytes** of bank 2. An update takes about **2,100
 T-states** with all three channels busy, and about **3,100** with `sound_flush`: 2% of an update
-and about 5% of the 55,000 T-states left in typical play. The effects table is extra, at 8 bytes an
+and about 5% of the 57,000 T-states left in typical play. The effects table is extra, at 8 bytes an
 effect. The Fuse tests cannot read the chip, so `sound_flush` is tested only to leave the
 records alone; the register values are checked, and the port numbers and order are not.
 
@@ -141,7 +141,7 @@ which `tools/tables.js` writes for both versions (88 bytes), numbered `EFFECT_*`
 **Cost on the Spectrum** (Fuse, contention included): the effects, events and `sound_flush` take
 about **1,100 bytes** of bank 2 with their records, table and the flashing bars, and **about
 3,800 T-states** an update when nothing is happening and **about 5,000** in a busy one (3.5% of
-an update; about 9% of the 55,000 T-states left in typical play). A request for an effect that is
+an update; about 9% of the 57,000 T-states left in typical play). A request for an effect that is
 already playing is a short scan, so the engine costs little after its first update.
 
 ## The title music

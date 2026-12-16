@@ -211,11 +211,9 @@ render_target:
         ld e, (ix + LASER_X)
         ld d, (ix + LASER_Y)
         ld (render_centre), de
-        ld a, YELLOW
-        ld (render_ink), a
-        ld hl, BLAST_RING
-        ld b, BLAST_RING_DOTS
-        call render_tinted
+        ld hl, TARGET_RING
+        ld b, TARGET_RING_DOTS
+        call render_yellow_dots
         jr render_cross
 
 ; IX = the laser record. As render_target, but only the cross: used while an explosion ring is
@@ -226,12 +224,56 @@ render_target_cross:
         ld e, (ix + LASER_X)
         ld d, (ix + LASER_Y)
         ld (render_centre), de
-render_cross:
-        ld a, RED                       ; last, so that a shared cell is red
-        ld (render_ink), a
+render_cross:                           ; last, so that a shared cell is red
+        PROC
+        LOCAL dots, colour, one
+        ld de, (render_centre)
+        ld a, e
+        sub CROSS_REACH
+        cp 248                          ; the 2 bytes would pass the right edge
+        jr nc, dots
+        ld e, a                         ; E = the left edge
+        ld a, d
+        sub CROSS_REACH
+        cp PLAYFIELD_HEIGHT - 2 * CROSS_REACH
+        jr nc, dots                     ; it crosses the top or bottom
+        ld d, a
+        ld a, e                         ; 14 bytes of bitmap for each shift
+        and 7
+        add a, a
+        ld c, a
+        add a, a
+        add a, a
+        add a, a
+        sub c
+        ld c, a
+        ld b, 0
+        ld hl, CROSS_SPRITE
+        add hl, bc
+        ld b, 2 * CROSS_REACH + 1
+        call render_sprite
+        ld de, (render_centre)
+        ld a, CROSS_REACH
+        call screen_add_box             ; erased with one small box
+        jr colour
+dots:
         ld hl, target_cross
-        ld b, TARGET_DOTS
-        jp render_tinted
+        ld b, CROSS_POINTS
+        call render_dots
+colour:                                 ; the ends of the arms are in every cell it touches
+        ld hl, target_ends
+        ld b, 4
+one:
+        push bc
+        call render_point
+        push hl
+        ld a, RED
+        call screen_tint_cell
+        pop hl
+        pop bc
+        djnz one
+        ret
+        ENDP
 
 ; IX = an explosion record: the ring for its age.
 render_explosion:
@@ -260,13 +302,47 @@ render_rocket:
         ld b, 4
         jp render_dots
 
-; IX = an ore record: the dots of its type, erased with one small box.
+; IX = an ore record: its type's bitmap, ready shifted (ORE_SPRITE), erased with one small
+; box. The same pixels as the dots of ORE_SHAPE, which are drawn one by one only where it
+; crosses an edge. Changes AF, BC, DE and HL.
 render_ore:
         PROC
-        LOCAL next
+        LOCAL dots, next, box
         ld e, (ix + ORE_X + 1)
         ld d, (ix + ORE_Y + 1)
         ld (render_centre), de
+        ld a, e
+        sub ORE_RADIUS
+        cp 248                          ; the 2 bytes would pass the right edge
+        jr nc, dots
+        ld e, a                         ; E = the left edge
+        ld a, d
+        sub ORE_RADIUS
+        cp PLAYFIELD_HEIGHT - 2 * ORE_RADIUS
+        jr nc, dots                     ; it crosses the top or bottom
+        ld d, a
+        ld a, (ix + ORE_TYPE)           ; 10 bytes for each of 8 shifts of each type
+        add a, a
+        add a, a
+        add a, a
+        ld c, a
+        ld a, e
+        and 7
+        add a, c
+        ld l, a
+        ld h, 0
+        add hl, hl
+        ld c, l
+        ld b, h
+        add hl, hl
+        add hl, hl
+        add hl, bc                      ; 10 times
+        ld bc, ORE_SPRITE
+        add hl, bc
+        ld b, 2 * ORE_RADIUS + 1
+        call render_sprite
+        jr box
+dots:
         ld a, (ix + ORE_TYPE)           ; 16 bytes of dots for each type
         add a, a
         add a, a
@@ -285,9 +361,48 @@ next:
         pop hl
         pop bc
         djnz next
+box:
         ld de, (render_centre)
         ld a, ORE_RADIUS
         jp screen_add_box
+        ENDP
+
+; OR B rows of 2 bytes at HL into the drawing screen, the first row's left byte holding x = E,
+; y = D. The rows must all be in the playfield, and x below 248. Changes AF, BC, DE and HL.
+render_sprite:
+        PROC
+        LOCAL row, next
+        push bc
+        push hl
+        call screen_locate              ; HL = the byte
+        ex de, hl                       ; DE = the byte
+        pop hl
+        pop bc
+row:
+        ld a, (de)
+        or (hl)
+        ld (de), a
+        inc hl
+        inc e                           ; cannot leave the row: x is below 248
+        ld a, (de)
+        or (hl)
+        ld (de), a
+        inc hl
+        dec e
+        inc d                           ; one pixel row down
+        ld a, d
+        and 7
+        jr nz, next
+        ld a, e                         ; on to the next character row
+        add a, 32
+        ld e, a
+        jr c, next                      ; which is in the next third
+        ld a, d
+        sub 8
+        ld d, a
+next:
+        djnz row
+        ret
         ENDP
 
 ; Plot B dots from the table of x, y offsets at HL, around the centre.
@@ -305,19 +420,15 @@ next:
         ret
         ENDP
 
-; The same, colouring the cell of each with render_ink.
-render_tinted:
+; The same in yellow, with the cell of each coloured too.
+render_yellow_dots:
         PROC
         LOCAL next
 next:
         push bc
         call render_point
         push hl
-        push de
-        call screen_plot_dot
-        pop de
-        ld a, (render_ink)
-        call screen_tint_cell
+        call screen_plot_yellow
         pop hl
         pop bc
         djnz next
@@ -354,13 +465,15 @@ done:
         ret
         ENDP
 
-TARGET_DOTS     EQU 12
+CROSS_REACH     EQU 3                   ; pixels of each arm
+CROSS_POINTS    EQU 4 * CROSS_REACH
 target_cross:                           ; 3 pixels on each arm
-        DEFB -1, 0, 1, 0, 0, -1, 0, 1, -2, 0, 2, 0, 0, -2, 0, 2, -3, 0, 3, 0, 0, -3, 0, 3
+        DEFB -1, 0, 1, 0, 0, -1, 0, 1, -2, 0, 2, 0, 0, -2, 0, 2
+target_ends:                            ; the last of each arm
+        DEFB -3, 0, 3, 0, 0, -3, 0, 3
 rocket_block:
         DEFB 0, 0, 1, 0, 0, 1, 1, 1
 
-render_ink:         DEFB 0
 render_centre:      DEFW 0              ; x, y
 render_vertex:      DEFW 0              ; this quarter's first vertex in ASTEROID_SHAPE
 render_angle:       DEFB 0              ; this quarter's angle

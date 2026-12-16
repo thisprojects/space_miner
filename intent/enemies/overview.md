@@ -9,12 +9,12 @@
 - Homing rockets must be cheap to draw and to update.
 
 ## Budget
-Time is the limit, not RAM. A typical update leaves about 55,000 T-states, which sound also
+Time is the limit, not RAM. A typical update leaves about 57,000 T-states, which sound also
 needs (`docs/spectrum.md`, Whole-game timing). So: at most 2 turrets and 2 enemy rockets at
 once, smaller waves where turrets are present, and every feature is measured at its own step
 with a `contested` recorded game before it counts as done.
 
-RAM: about 600 to 1,200 bytes of bank 2 for all three features (an estimate), against 3,172 free
+RAM: about 600 to 1,200 bytes of bank 2 for all three features (an estimate), against 2,587 free
 free (`docs/memory.md`). If sound is wanted too, some tables need a paged bank.
 
 ## Build order

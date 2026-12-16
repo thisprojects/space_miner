@@ -155,13 +155,11 @@ export const ASTEROID_SHAPE = new Int8Array([
   15, -6, -3, -16, 3, -14, 16, -3,
 ]);
 
-// dots marking the blast radius, as x, y pairs around the centre
-export const BLAST_RING_DOTS = 16;
-export const BLAST_RING = new Int8Array([
-  0, -12, 5, -11, 8, -8, 11, -5,
-  12, 0, 11, 5, 8, 8, 5, 11,
-  0, 12, -5, 11, -8, 8, -11, 5,
-  -12, 0, -11, -5, -8, -8, -5, -11,
+// the target's ring: dots marking the blast radius, as x, y pairs around the mark
+export const TARGET_RING_DOTS = 8;
+export const TARGET_RING = new Int8Array([
+  0, -12, 8, -8, 12, 0, 8, 8,
+  0, 12, -8, 8, -12, 0, -8, -8,
 ]);
 
 // by |dy| from a blast: the largest |dx| that is inside it
@@ -188,7 +186,8 @@ export const SPLIT_TABLE = new Int8Array([
   0, 0, 8, 0, 0, 0, 0, 0,
 ]);
 
-// one ring for each age, growing to the blast radius: x, y pairs as BLAST_RING
+// one ring for each age, growing to the blast radius: x, y pairs around the centre
+export const BLAST_RING_DOTS = 16;
 export const EXPLOSION_RINGS = new Int8Array([
   0, -3, 1, -3, 2, -2, 3, -1,
   3, 0, 3, 1, 2, 2, 1, 3,
@@ -220,6 +219,68 @@ export const ORE_SHAPE = new Int8Array([
   -1, 1, 1, 1, -2, 2, 2, 2,
   0, -2, -1, 0, 1, 0, -2, 2,
   -1, 2, 0, 2, 1, 2, 2, 2,
+]);
+
+// ore as rows of 2 bytes, left first, shifted: by type, then shift (0-7), then row
+export const ORE_SPRITE = new Uint8Array([
+  32, 0, 80, 0, 136, 0, 80, 0,
+  32, 0, 16, 0, 40, 0, 68, 0,
+  40, 0, 16, 0, 8, 0, 20, 0,
+  34, 0, 20, 0, 8, 0, 4, 0,
+  10, 0, 17, 0, 10, 0, 4, 0,
+  2, 0, 5, 0, 8, 128, 5, 0,
+  2, 0, 1, 0, 2, 128, 4, 64,
+  2, 128, 1, 0, 0, 128, 1, 64,
+  2, 32, 1, 64, 0, 128, 0, 64,
+  0, 160, 1, 16, 0, 160, 0, 64,
+  0, 0, 112, 0, 80, 0, 112, 0,
+  0, 0, 0, 0, 56, 0, 40, 0,
+  56, 0, 0, 0, 0, 0, 28, 0,
+  20, 0, 28, 0, 0, 0, 0, 0,
+  14, 0, 10, 0, 14, 0, 0, 0,
+  0, 0, 7, 0, 5, 0, 7, 0,
+  0, 0, 0, 0, 3, 128, 2, 128,
+  3, 128, 0, 0, 0, 0, 1, 192,
+  1, 64, 1, 192, 0, 0, 0, 0,
+  0, 224, 0, 160, 0, 224, 0, 0,
+  136, 0, 80, 0, 0, 0, 80, 0,
+  136, 0, 68, 0, 40, 0, 0, 0,
+  40, 0, 68, 0, 34, 0, 20, 0,
+  0, 0, 20, 0, 34, 0, 17, 0,
+  10, 0, 0, 0, 10, 0, 17, 0,
+  8, 128, 5, 0, 0, 0, 5, 0,
+  8, 128, 4, 64, 2, 128, 0, 0,
+  2, 128, 4, 64, 2, 32, 1, 64,
+  0, 0, 1, 64, 2, 32, 1, 16,
+  0, 160, 0, 0, 0, 160, 1, 16,
+  32, 0, 0, 0, 80, 0, 0, 0,
+  248, 0, 16, 0, 0, 0, 40, 0,
+  0, 0, 124, 0, 8, 0, 0, 0,
+  20, 0, 0, 0, 62, 0, 4, 0,
+  0, 0, 10, 0, 0, 0, 31, 0,
+  2, 0, 0, 0, 5, 0, 0, 0,
+  15, 128, 1, 0, 0, 0, 2, 128,
+  0, 0, 7, 192, 0, 128, 0, 0,
+  1, 64, 0, 0, 3, 224, 0, 64,
+  0, 0, 0, 160, 0, 0, 1, 240,
+]);
+
+// the target's cross as rows of 2 bytes, left first, shifted: by shift (0-7), then row
+export const CROSS_SPRITE = new Uint8Array([
+  16, 0, 16, 0, 16, 0, 238, 0,
+  16, 0, 16, 0, 16, 0, 8, 0,
+  8, 0, 8, 0, 119, 0, 8, 0,
+  8, 0, 8, 0, 4, 0, 4, 0,
+  4, 0, 59, 128, 4, 0, 4, 0,
+  4, 0, 2, 0, 2, 0, 2, 0,
+  29, 192, 2, 0, 2, 0, 2, 0,
+  1, 0, 1, 0, 1, 0, 14, 224,
+  1, 0, 1, 0, 1, 0, 0, 128,
+  0, 128, 0, 128, 7, 112, 0, 128,
+  0, 128, 0, 128, 0, 64, 0, 64,
+  0, 64, 3, 184, 0, 64, 0, 64,
+  0, 64, 0, 32, 0, 32, 0, 32,
+  1, 220, 0, 32, 0, 32, 0, 32,
 ]);
 
 // where each piece of debris is at each age, as x, y pairs from the collision

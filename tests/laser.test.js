@@ -5,7 +5,7 @@ import { Ship } from '../js/game/ship.js';
 import * as keys from '../js/game/input.js';
 import * as s from '../js/game/structs.js';
 import { BLAST_RADIUS, LASER_SPEED } from '../js/game/constants.js';
-import { BLAST_RING } from '../js/game/tables.js';
+import { TARGET_RING } from '../js/game/tables.js';
 import {
   Screen, MAX_DOTS, RED, YELLOW, WHITE,
 } from '../js/platform/screen.js';
@@ -79,9 +79,9 @@ test('with the laser on the ship cannot turn or thrust, but still drifts', () =>
 });
 
 test('the ring marks the blast radius', () => {
-  assert.equal(BLAST_RING.length, 32);
-  for (let i = 0; i < BLAST_RING.length; i += 2) {
-    const distance = Math.hypot(BLAST_RING[i], BLAST_RING[i + 1]);
+  assert.equal(TARGET_RING.length, 16);
+  for (let i = 0; i < TARGET_RING.length; i += 2) {
+    const distance = Math.hypot(TARGET_RING[i], TARGET_RING[i + 1]);
     assert.ok(Math.abs(distance - BLAST_RADIUS) < 1, `dot ${i / 2}`);
   }
 });

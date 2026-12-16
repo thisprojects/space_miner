@@ -48,7 +48,7 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
 | `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, ore countdown, new games and levels. 2,740 of 8,192 bytes used |
-| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 11,932 of 15,104 bytes used |
+| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 12,517 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
@@ -233,10 +233,11 @@ box for each object.
 
 | Routine | Takes | Draws |
 |---|---|---|
-| `render_target` | `IX` the laser record | with the laser on, a yellow ring and a red cross |
+| `render_target` | `IX` the laser record | with the laser on, a yellow ring of 8 dots and a red cross |
 | `render_explosion` | `IX` an explosion record | the ring for its age |
 | `render_rocket` | `IX` a rocket record | a 2x2 block of dots |
-| `render_ore` | `IX` an ore record | its type's dots, with one box |
+| `render_ore` | `IX` an ore record | its type's bitmap, with one box |
+| `render_sprite` | `HL` bitmap, `B` rows, `E, D` left and top | ORs rows of 2 bytes into the screen |
 
 The red flash and debris after a collision are drawn too (see "Harm to the ship").
 
@@ -250,19 +251,26 @@ object drawn and noted, at one angle; erasing is extra.
 | Asteroid, three quarters | 16,100 |
 | Asteroid, one quarter | 8,900 |
 
-### Cost of dots
+### Cost of dots and bitmaps
 
-Timed over 16 dots, 256 times:
+A single dot costs about 600 T-states to draw and 70 to erase, most of it finding its place on
+the screen. So the two shapes that are drawn over and over are ready-shifted bitmaps instead:
+`ORE_SPRITE` (each type at each of 8 shifts, 320 bytes) and `CROSS_SPRITE` (112 bytes), generated
+by `tools/tables.js` from the same dots the prototype plots. The address is found once, rows of 2
+bytes are ORed in, and one box erases them. A shape that crosses an edge is drawn dot by dot.
 
-| | T-states |
-|---|---|
-| Drawing a dot | about 600 |
-| Erasing a dot | about 70 |
-| An explosion ring, drawn and erased | 10,800 |
-| The target (28 coloured dots), drawn and erased | 29,600 |
+Measured in Fuse, drawn and erased:
 
-The target takes about a fifth of an update. It shows only while the laser is on, when the
-ship cannot thrust, but asteroids are still moving and drawn. It has not been optimised.
+| | T-states | Before |
+|---|---|---|
+| One ore piece | 2,500 | 5,300 |
+| The target's red cross | 5,300 | 13,000 |
+| The target's yellow ring (8 dots, was 16) | 7,800 | 16,600 |
+| The whole target | 13,000 | 29,600 |
+| An explosion ring (16 dots) | 10,800 | 10,800 |
+
+The cross is coloured at the four ends of its arms, which are in every cell it touches.
+`screen_plot_yellow` plots a ring dot and works its cell out from the same address.
 
 ## Text
 
@@ -660,41 +668,38 @@ was left. That is accurate to about 35 T-states. The first column below is T-sta
 
 | Game | Updates | Typical | 95% | Worst | Over 141,800 | Logic: typical, worst |
 |---|---|---|---|---|---|---|
-| From the title | 953 | 81,800 | 109,400 | 156,000 | 4 | 10,600, 31,100 |
-| Ore picked up, delivered, spent | 778 | 82,400 | 108,800 | 164,100 | 4 | 9,800, 27,400 |
-| Delivery finishing the level, wreck | 1,134 | 87,500 | 117,600 | 190,800 | 10 | 10,700, 35,600 |
-| The busiest sky (3 whole asteroids, 8 ore) | 700 | 127,500 | 171,200 | 217,400 | 189 | 15,300, 45,400 |
-| Every asteroid record in use (8 whole) | 700 | 239,600 | 285,200 | 319,900 | 581 | 18,900, 66,400 |
+| From the title | 953 | 76,900 | 95,200 | 157,800 | 4 | 10,600, 31,100 |
+| Ore picked up, delivered, spent | 807 | 81,300 | 94,700 | 239,400 | 6 | 9,700, 27,400 |
+| Delivery finishing the level, wreck | 1,163 | 85,100 | 102,300 | 245,900 | 12 | 10,600, 35,600 |
+| The busiest sky (3 whole asteroids, 8 ore) | 700 | 111,800 | 142,700 | 196,700 | 37 | 15,300, 45,400 |
+| Every asteroid record in use (8 whole) | 700 | 221,300 | 254,200 | 291,700 | 581 | 18,900, 66,400 |
 
 **Findings**
 
-- **Typical play fits with room to spare:** about 82,000-87,000 of 141,800, so about 55,000
+- **Typical play fits with room to spare:** about 77,000-85,000 of 141,800, so about 57,000
   T-states are free for sound. Drawing is most of it; game logic is 10,000.
 - **Every update over budget in the three recorded games opens a screen.** A new screen is drawn
   from scratch into each of the two buffers, so the update that opens it and the next are slow
-  once, at 143,000-190,000: the first two updates, M, reaching the mothership, launching,
-  and starting a game. The test asserts this: nothing else goes over.
-- **The busiest sky does not fit.** With the rules at their limits (a wave of 3 whole asteroids,
-  every piece of ore, laser and rockets) it takes 127,500 typically and 27% of updates run
-  late. Which ones depends on the ore:
+  once. The dearest, about 240,000, is leaving the ore countdown, which draws the panel again as
+  well as the mothership screen. The test asserts this: nothing else goes over.
+- **The busiest sky fits typically, not always.** With the rules at their limits (a wave of 3
+  whole asteroids, every piece of ore, laser and rockets) it takes 111,800 typically and 5% of
+  updates run late. Nearly all have 5-8 pieces of ore on screen, most with the laser and 2
+  rockets, which average 145,200. Sound does not fit in those updates.
 
   | Ore on screen | Laser off, no rockets | Laser on, 2 rockets |
   |---|---|---|
-  | 0-1 | 94,000 | 126,000 |
-  | 2-4 | 103,000 | 146,000 (37 of 44 over) |
-  | 5-8 | 141,000 (13 of 106 over) | 178,000 (all over) |
+  | 2-4 | | 125,700 (4 of 44 over) |
+  | 5-8 | 121,400 (3 of 106 over) | 145,200 (22 of 38 over) |
 
-  Five or more pieces of ore on screen are what push a sky over, then the laser's target
-  (about 29,600 T-states) with rockets and rings.
 - **Game logic is cheap but not 30,000 at the worst:** 45,000 in the busiest sky (8 asteroids:
   66,000, which the rules do not allow). The 30,000 held for typical play.
-- **Eight whole asteroids** at once, which a wave of 3 cannot make, take 240,000: nearly 4
+- **Eight whole asteroids** at once, which a wave of 3 cannot make, take 221,000: more than 3
   frames an update.
 
-**Cheaper ways to make the busiest sky fit** (not done: optimising is out of this step). In
-order of what they save: draw ore as fewer dots (it has 8 each) or cap it at 4 pieces on screen;
-make the target's ring cheaper; keep the ring off while rockets fly. Any one of them gives sound
-its room back in the busiest sky.
+Ore and the target were made cheaper after these were first measured
+(`intent/spectrum/cheaper-drawing.md`): the busiest sky then took 127,500 typically, with 27% of
+updates late.
 
 ## Whole scenes
 

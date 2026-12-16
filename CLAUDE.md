@@ -79,13 +79,13 @@ busy moment (`docs/sound.md`). The title music runs only on the title screen.
 
 - Spectrum 128: about 141,800 T-states per update (2 x 70,908), less memory contention.
 - Measured, contention included: a whole update (logic, drawing and panel) takes about
-  82,000-87,000 T-states in typical play and 109,000-118,000 at the busy end (95th percentile);
+  77,000-85,000 T-states in typical play and 95,000-102,000 at the busy end (95th percentile);
   game logic alone takes about 10,000, and 45,000 at the worst. Only the update that opens a new
-  screen goes over (150,000-190,000, twice for each change).
+  screen goes over (145,000-246,000, twice for each change).
 - The busiest sky the rules allow (3 whole asteroids, 8 ore, the laser, rockets) takes about
-  127,000 and goes over in a quarter of its updates, mostly with 5 or more pieces of ore. Sound
-  fits in typical play (about 55,000 spare) but not in that sky until ore or the target is
-  cheaper.
+  112,000 and goes over in 5% of its updates, nearly all with 5 or more pieces of ore. Sound
+  fits in typical play (about 57,000 spare) and in that sky typically, but not in its worst
+  updates (about 145,000 with ore, laser and 2 rockets).
 - C64 PAL: under 39,300 cycles per update. It is the tighter machine for drawing, so the
   port may need sprites for small objects or a lower update rate.
 - Limit: **500 line pixels drawn per update**, from timing the Z80 routines in Fuse

@@ -373,6 +373,32 @@ room:
         jp list_store
         ENDP
 
+; A dot at x = E, y = D (0-159), as screen_plot_dot, with its cell coloured yellow. The cell
+; is worked out from the byte the dot went in, so is not found twice: the target's ring is
+; drawn in every update while aiming. Changes AF, BC, DE and HL.
+screen_plot_yellow:
+        call screen_plot_dot            ; leaves DE = the byte
+        call tint_list
+        ld a, (hl)
+        cp MAX_TINTS
+        ret nc                          ; full: left white
+        ld a, d                         ; 0x40 or 0xC0, the third in bits 3-4, the pixel row
+        rrca                            ; the attribute: base + 0x1800 + third * 256, and the
+        rrca                            ; same low byte
+        rrca
+        and 3
+        or 0x18
+        ld b, a
+        ld a, d
+        and 0xC0
+        or b
+        ld d, a                         ; DE = the attribute
+        ld a, YELLOW
+        ld (de), a
+        ld a, (hl)
+        inc (hl)
+        jp list_store
+
 ; Colour the ink of the cell holding x = E, y = D (0-159) with A, until the next erase.
 ; Changes AF, BC, DE and HL.
 screen_tint_cell:

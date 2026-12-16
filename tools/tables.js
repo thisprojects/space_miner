@@ -74,6 +74,7 @@ const QUARTER_OUTLINES = [
 ];
 
 const BLAST_DOTS = 16;
+const TARGET_DOTS = 8; // fewer for the target's ring, which is drawn in every update while aiming
 
 // The four ore types: a diamond, a small square, a cross and a triangle, 8 dots each.
 const ORE_SHAPES = [
@@ -82,6 +83,20 @@ const ORE_SHAPES = [
   [[-2, -2], [2, -2], [-1, -1], [1, -1], [-1, 1], [1, 1], [-2, 2], [2, 2]],
   [[0, -2], [-1, 0], [1, 0], [-2, 2], [-1, 2], [0, 2], [1, 2], [2, 2]],
 ];
+
+const ORE_REACH = 2; // no dot of an ore shape is further than this from its centre
+const CROSS_REACH = 3; // pixels of each arm of the target's cross, around a clear centre
+const CROSS_DOTS = [1, 2, 3].flatMap((step) => [[-step, 0], [step, 0], [0, -step], [0, step]]);
+
+// The dots as a bitmap, (2 * reach + 1) rows of 2 bytes, for each shift of its left edge.
+function sprite(dots, reach) {
+  return Array.from({ length: 8 }, (_, shift) => (
+    Array.from({ length: 2 * reach + 1 }, (__, row) => {
+      const bits = dots.filter(([, dy]) => dy === row - reach)
+        .reduce((word, [dx]) => word | (0x8000 >> (shift + dx + reach)), 0);
+      return [bits >> 8, bits & 0xff];
+    }).flat())).flat();
+}
 
 // Debris from a collision: an angle step and a speed in pixels per update for each piece,
 // uneven so that it does not look like a ring.
@@ -117,11 +132,11 @@ export const TABLES = [
         outline.flatMap((point) => rotate(point, angle))).flat()),
   },
   {
-    name: 'BLAST_RING',
-    comment: 'dots marking the blast radius, as x, y pairs around the centre',
-    scalars: { BLAST_RING_DOTS: BLAST_DOTS },
-    values: Array.from({ length: BLAST_DOTS }, (_, i) =>
-      rotate([0, -BLAST_RADIUS], (i * ANGLE_STEPS) / BLAST_DOTS)).flat(),
+    name: 'TARGET_RING',
+    comment: "the target's ring: dots marking the blast radius, as x, y pairs around the mark",
+    scalars: { TARGET_RING_DOTS: TARGET_DOTS },
+    values: Array.from({ length: TARGET_DOTS }, (_, i) =>
+      rotate([0, -BLAST_RADIUS], (i * ANGLE_STEPS) / TARGET_DOTS)).flat(),
   },
   {
     name: 'BLAST_WIDTH',
@@ -146,7 +161,8 @@ export const TABLES = [
   },
   {
     name: 'EXPLOSION_RINGS',
-    comment: 'one ring for each age, growing to the blast radius: x, y pairs as BLAST_RING',
+    comment: 'one ring for each age, growing to the blast radius: x, y pairs around the centre',
+    scalars: { BLAST_RING_DOTS: BLAST_DOTS },
     values: Array.from({ length: EXPLOSION_UPDATES }, (_, age) => {
       const radius = Math.round((BLAST_RADIUS * (age + 1)) / EXPLOSION_UPDATES);
       return Array.from({ length: BLAST_DOTS }, (__, i) =>
@@ -158,6 +174,18 @@ export const TABLES = [
     comment: 'the dots of each ore type, as x, y pairs',
     scalars: { ORE_TYPES: ORE_SHAPES.length, ORE_DOTS: ORE_SHAPES[0].length },
     values: ORE_SHAPES.flat(2),
+  },
+  {
+    name: 'ORE_SPRITE',
+    comment: 'ore as rows of 2 bytes, left first, shifted: by type, then shift (0-7), then row',
+    unsigned: true,
+    values: ORE_SHAPES.flatMap((shape) => sprite(shape, ORE_REACH)),
+  },
+  {
+    name: 'CROSS_SPRITE',
+    comment: "the target's cross as rows of 2 bytes, left first, shifted: by shift (0-7), then row",
+    unsigned: true,
+    values: sprite(CROSS_DOTS, CROSS_REACH),
   },
   {
     name: 'DEBRIS',
