@@ -70,7 +70,7 @@ cannot make an effect whose pitch jumps about freely; those would need more fiel
 `FX_NOISE` give the two shapes the game needs:
 
 - `FX_OCTAVE` (`0x80`): the period is halved, an octave up, while bit 2 of (updates left - 1) is
-  set. With a length of 12 that is low, high, low, 4 updates each.
+  set. With a length of 12 that is low, high, low, 4 updates each; with 8, high then low.
 - `FX_GAPS` (`0x40`): silent on the updates where the number left is even. With a length of 5
   that is three beeps.
 
@@ -115,7 +115,7 @@ which `tools/tables.js` writes for both versions (88 bytes), numbered `EFFECT_*`
 | `EXPLOSION` | a blast starts (and the ship's wreck) | 5 |
 | `LAUNCH` | a rocket leaves the ship | 4 |
 | `LASER_ON` | the targeting laser goes on: three quick high beeps | 4 |
-| `LASER_OFF` | the laser goes off, by L or by thrusting: one lower beep | 4 |
+| `LASER_OFF` | the laser goes off, by L or by thrusting: two tones, the beeps' pitch then an octave lower | 4 |
 | `BUY` | the credits change on the mothership screen | 4 |
 | `PICKUP` | ore is picked up | 3 |
 | `ENGINE` | the ship is thrusting. Asked for on every update, it plays on without a gap | 1 |
@@ -184,4 +184,5 @@ uses, 7 bytes a pattern, and each channel's bytes:
 **Size.** The placeholder (2 patterns of 32 rows, 3 channels) is **237 bytes**; its export holds
 960 bytes of rows and 192 of periods. A note costs 1 byte, plus 1 for the wait after it, so a
 longer tune of 500 notes would be about 1.2 KB. With the player and its record, the music takes
-**733 bytes** of bank 2. Its time is not measured: it runs only on the title, where little else does.
+**733 bytes**, all in the slow block at `0x6000` (`docs/memory.md`), which has room for a much
+longer tune. Its time is not measured: it runs only on the title, where little else does.

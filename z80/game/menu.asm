@@ -2,6 +2,8 @@
 ; js/game/menu.js.
 ; Needs constants.asm, structs.asm, input.asm and mothership.asm.
 
+        IN_SLOW_RAM
+
 MENU_FUEL           EQU 0
 MENU_REPAIR         EQU 1
 MENU_LAUNCH         EQU 2
@@ -57,3 +59,4 @@ stay:
 
 menu_cursor_at: DEFW 0
 menu_stats:     DEFW 0
+        IN_FAST_RAM

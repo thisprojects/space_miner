@@ -1,0 +1,117 @@
+// Runs in Fuse: npm run test:spectrum
+// Loads the real tape, which the other Fuse tests do not: they build their own programs.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import {
+  build, tape, SLOW_START, CODE_START,
+} from '../../tools/build-spectrum.js';
+import { runTape, fuseMissing } from '../../tools/fuse/harness.js';
+import { FONT, FONT_FIRST } from '../../js/platform/font.js';
+
+const skip = fuseMissing;
+
+// The countdown, one update from its end.
+const lastUpdateOfReturn = `ld a, STATE_RETURNING
+    ld (state), a
+    ld a, 1
+    ld (stats + STATS_COUNTDOWN), a
+    ld a, UPDATE_HZ - 1
+    ld (state + STATE_TICKS), a`;
+
+// Builds the tape, with `code` added to run once after start-up.
+function patched(folder, code) {
+  const { slow } = build(folder);
+  const image = readFileSync(join(folder, 'space_miner.bin'));
+  const symbols = readFileSync(join(folder, 'space_miner.sym'), 'utf8');
+  const symbol = (name) => parseInt(symbols.match(new RegExp(`^${name}\\s+EQU\\s+([0-9A-F]+)H`, 'm'))[1], 16);
+  const blocks = {
+    slow: image.subarray(0, slow),
+    fast: image.subarray(CODE_START - SLOW_START, symbol('FAST_END') - SLOW_START),
+  };
+  // Assembled where it will run: at the end of the slow block, with the game's symbols.
+  const at = SLOW_START + slow;
+  const equs = symbols.split('\n').filter((line) => /^[A-Za-z_]\w*\s+EQU/.test(line));
+  writeFileSync(join(folder, 'patch.asm'),
+    `${equs.join('\n')}\n        ORG ${at}\n${code}\n        jp frame\n`);
+  execFileSync('pasmo', ['--bin', 'patch.asm', 'patch.bin'], { cwd: folder, stdio: 'pipe' });
+  const added = Buffer.concat([blocks.slow, readFileSync(join(folder, 'patch.bin'))]);
+  // Start-up ends with `jp frame`: send it to the added code instead.
+  const jump = added.indexOf(Buffer.from([0xc3, CODE_START & 0xff, CODE_START >> 8]));
+  assert.ok(jump >= 0 && jump < 64, 'the jump at the end of start-up');
+  added.writeUInt16LE(at, jump + 1);
+  const path = join(folder, 'patched.tap');
+  writeFileSync(path, tape(added, blocks.fast, symbol('start')));
+  return path;
+}
+
+// Loads the tape with `code` added, and waits for `seen(ink)` to be true of the screen.
+async function played(code, seen) {
+  const folder = mkdtempSync(join(tmpdir(), 'space-miner-tape-'));
+  try {
+    assert.ok(await runTape(patched(folder, code), (ink) => (seen(ink) ? true : null)));
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+
+// Whether `text` is on the screen at a cell, in white on black: lit where the font is set.
+function shows(ink, column, row, text) {
+  return [...text].every((char, i) => {
+    for (let line = 0; line < 8; line++) {
+      const want = FONT[(char.charCodeAt(0) - FONT_FIRST) * 8 + line];
+      for (let bit = 0; bit < 8; bit++) {
+        const lit = !ink((column + i) * 8 + bit, row * 8 + line);
+        if (lit !== ((want & (0x80 >> bit)) !== 0)) return false;
+      }
+    }
+    return true;
+  });
+}
+
+// The words and the code that draws them are in the slow block, and the drawing routines in
+// the fast one, so the title shows only if both loaded where they should.
+test('the tape loads both blocks and shows the title', { skip }, async () => {
+  await played('', (ink) => (
+    shows(ink, 10, 6, 'SPACE MINER') && shows(ink, 10, 12, 'PRESS SPACE')));
+});
+
+// No keys can be pressed, so these add a few instructions to the tape, run once after
+// start-up, which put the game where the screen under test is about to happen.
+test('the countdown ends at the mothership, which pays for the ore', { skip }, async () => {
+  await played(`
+    ${lastUpdateOfReturn}
+    ld a, 5
+    ld (cargo), a                   ; five of the first type aboard
+    ld a, 9
+    ld (stats + STATS_REQUIRED), a  ; where the level asks for nine`, (ink) => (
+    shows(ink, 11, 2, 'MOTHERSHIP') && shows(ink, 10, 4, 'PAID 000050')
+      && shows(ink, 9, 6, 'MORE ORE NEEDED') && shows(ink, 10, 14, 'LAUNCH')));
+});
+
+test('launching after a finished level starts the next one', { skip }, async () => {
+  await played(`
+    ld hl, stats + STATS_REQUIRED
+    ld b, ORE_TYPES * 2
+    xor a
+none:
+    ld (hl), a
+    inc hl
+    djnz none
+    ld a, STATE_RETURNING
+    ld (state), a
+    call game_dock
+    call game_launch`, (ink) => shows(ink, 23, 20, 'LEVEL 02'));
+});
+
+test('a wrecked ship ends at the game over screen', { skip }, async () => {
+  await played(`
+    ld a, STATE_PLAYING
+    ld (state), a
+    xor a
+    ld (ship + SHIP_FLAGS), a`, (ink) => (
+    shows(ink, 11, 8, 'GAME OVER') && shows(ink, 10, 12, 'PRESS SPACE')));
+});

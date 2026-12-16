@@ -1,6 +1,7 @@
 ; The values the status panel shows, as js/game/stats.js.
 ; Needs constants.asm and structs.asm.
 
+        IN_SLOW_RAM
 ; HL = a stats record, set for a new game: level 1, full tank and hull, nothing earned.
 ; Changes AF, BC, DE and HL.
 stats_reset:
@@ -20,3 +21,4 @@ stats_reset:
         inc hl
         ld (hl), BAR_STEPS              ; STATS_HULL
         ret
+        IN_FAST_RAM

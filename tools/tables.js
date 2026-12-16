@@ -15,9 +15,10 @@ import { FX_OCTAVE, FX_GAPS } from '../js/game/structs.js';
 // one: warnings beat everything, and the engine, which is asked for all the time, loses to all.
 const EFFECTS = [];
 EFFECTS[EFFECT_ENGINE] = { priority: 1, length: 3, period: 900, volume: 6, noise: 24 };
-// The laser: three quick high beeps going on, one lower beep going off.
+// The laser: three quick high beeps going on. Going off, two tones: the same high pitch, then
+// an octave lower.
 EFFECTS[EFFECT_LASER_ON] = { priority: 4, length: 5, period: 63, volume: 11, flags: FX_GAPS };
-EFFECTS[EFFECT_LASER_OFF] = { priority: 4, length: 3, period: 126, volume: 11 };
+EFFECTS[EFFECT_LASER_OFF] = { priority: 4, length: 8, period: 126, volume: 11, flags: FX_OCTAVE };
 EFFECTS[EFFECT_PICKUP] = { priority: 3, length: 6, period: 300, slope: -20, volume: 12, fade: 2 };
 EFFECTS[EFFECT_LAUNCH] = {
   priority: 4, length: 8, period: 120, slope: 10, volume: 13, fade: 2, noise: 6,

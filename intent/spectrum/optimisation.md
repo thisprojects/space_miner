@@ -1,11 +1,11 @@
 # Optimisation: making room in fast memory
 
-Status: draft
+Status: done
 Depends on: slow-ram
 Estimated size: 500 lines
 
 ## Intent
-Free bank 2 for the features still to come, without slowing play. 608 of 15,104 bytes are free.
+Free bank 2 for the features still to come, without slowing play. 608 of 15,104 bytes were free.
 `slow-ram` adds the second block and moves the title tune (237 bytes). This moves the rest.
 
 Sizes below are read from the build's symbol file (14,496 bytes in all), rounded.
@@ -50,10 +50,10 @@ made only where part of a module moves, in both trees.
 Stage 1 and stage 2 should leave **about 2,700 bytes** free.
 
 ## Acceptance criteria
-- [ ] At least 2,500 bytes of bank 2 are free.
-- [ ] The timing tests give the same frame counts and whole-game figures as before.
-- [ ] Title, play, mothership and game over behave as before on a Spectrum 128 in Fuse.
-- [ ] The build reports the room left in each region, and stops if one overflows.
+- [x] At least 2,500 bytes of bank 2 are free.
+- [x] The timing tests give the same frame counts and whole-game figures as before.
+- [x] Title, play, mothership and game over behave as before on a Spectrum 128 in Fuse.
+- [x] The build reports the room left in each region, and stops if one overflows.
 
 ## Tests
 The existing Fuse tests and timings; a build test for the address of each moved routine and
@@ -62,5 +62,14 @@ buffer.
 ## Documentation
 The memory map in `docs/memory.md` and `docs/spectrum.md`.
 
-## Open questions
-- Should this be done before the ore countdown, or after? The countdown needs only `slow-ram`.
+## Results
+Stages 1 and 2 are built. Bank 2 went from 14,496 to 11,813 bytes (**3,291 free**), and the slow
+block holds 2,221 of 8,192. That is more than estimated, as the rare routines of `level.asm` and
+`game.asm` moved too: sections can sit inside a module, so none was split.
+
+The measurements for the last table have not been made: nothing needs that room yet.
+
+The first build broke docking: the countdown ran straight on into `game_dock`, which had moved.
+The other Fuse tests keep everything in fast memory, so none saw it. It now jumps there,
+`tests/slow-sections.test.js` checks every section's edges, and the tape test plays the end of
+the countdown, a launch and game over from the real tape.

@@ -2,6 +2,8 @@
 ; its record the values for AY registers 0-10, which sound_flush writes to the chip.
 ; Needs constants.asm and structs.asm. The tune is packed by tools/music.js.
 
+        IN_SLOW_RAM
+
 ; HL = the music record, DE = a tune. One frame. Changes AF, BC, DE, HL, IX and IY.
 music_tick:
         PROC
@@ -280,3 +282,4 @@ output:
         ENDP
 
 mu_tune:    DEFW 0                      ; scratch for music_tick
+        IN_FAST_RAM

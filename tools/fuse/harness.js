@@ -80,8 +80,9 @@ async function capture(windowFinder, pid, folder) {
   return screensFrom(bmp);
 }
 
-// One launch of Fuse. Returns the results, or a reason for having none.
-async function attempt(tape, cases, windowFinder, folder, timeout) {
+// One launch of Fuse with a tape. `read(ink)` is tried on each look at the screen until it
+// returns something. Returns that as `results`, or a reason for having none.
+async function attempt(tape, read, windowFinder, folder, timeout) {
   const fuse = spawn(FUSE, ['--machine', '128', '--no-sound', '--speed=1000', '--tape', tape], {
     stdio: 'ignore',
   });
@@ -97,7 +98,7 @@ async function attempt(tape, cases, windowFinder, folder, timeout) {
       looks++;
       if (screens) seen++;
       for (const ink of screens ?? []) {
-        const results = readResults(ink, cases);
+        const results = read(ink);
         if (results) return { results };
       }
     }
@@ -111,21 +112,44 @@ async function attempt(tape, cases, windowFinder, folder, timeout) {
   }
 }
 
+// Fuse 1.5.6 sometimes crashes while opening its window, so a crash is tried again. Four
+// tries were not always enough.
+async function launch(tape, read, windowFinder, folder, timeout) {
+  for (let tries = 1; ; tries++) {
+    const { results, reason } = await attempt(tape, read, windowFinder, folder, timeout);
+    if (results) return results;
+    if (reason !== 'crashed' || tries === 8) throw new Error(`Fuse run ${reason}`);
+  }
+}
+
+// A folder to work in, with the window finder built in it, removed afterwards.
+async function inFolder(work) {
+  const folder = mkdtempSync(join(tmpdir(), 'space-miner-fuse-'));
+  try {
+    const windowFinder = join(folder, 'winid');
+    const source = fileURLToPath(new URL('winid.swift', import.meta.url));
+    execFileSync('swiftc', ['-O', source, '-o', windowFinder], { stdio: 'pipe' });
+    return await work(folder, windowFinder);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+
+// Loads a whole tape, and waits until `read(ink)` returns something: `ink(x, y)` is whether
+// that pixel of the 256x192 screen is dark.
+export async function runTape(tape, read, { timeout = 30000 } = {}) {
+  keepAwake();
+  return inFolder((folder, windowFinder) => launch(tape, read, windowFinder, folder, timeout));
+}
+
 async function runBatch(cases, includes, windowFinder, folder, timeout) {
   writeFileSync(join(folder, 'test.asm'), loaderSource(cases, includes));
   execFileSync('pasmo', ['--tapbas', '-I', z80Folder, 'test.asm', 'test'], {
     cwd: folder,
     stdio: 'pipe',
   });
-  // Fuse 1.5.6 sometimes crashes while opening its window, so a crash is tried again. Four
-  // tries were not always enough.
-  for (let tries = 1; ; tries++) {
-    const { results, reason } = await attempt(
-      join(folder, 'test'), cases, windowFinder, folder, timeout,
-    );
-    if (results) return results;
-    if (reason !== 'crashed' || tries === 8) throw new Error(`Fuse run ${reason}`);
-  }
+  return launch(join(folder, 'test'), (ink) => readResults(ink, cases), windowFinder, folder,
+    timeout);
 }
 
 // Each case is { code, result: [address, length] }: Z80 instructions to run, and the memory
@@ -133,17 +157,11 @@ async function runBatch(cases, includes, windowFinder, folder, timeout) {
 // under z80/. Resolves to one Uint8Array per case.
 export async function runZ80(cases, { includes = [], timeout = 30000 } = {}) {
   keepAwake();
-  const folder = mkdtempSync(join(tmpdir(), 'space-miner-fuse-'));
-  try {
-    const windowFinder = join(folder, 'winid');
-    const source = fileURLToPath(new URL('winid.swift', import.meta.url));
-    execFileSync('swiftc', ['-O', source, '-o', windowFinder], { stdio: 'pipe' });
+  return inFolder(async (folder, windowFinder) => {
     const results = [];
     for (const batch of batches(cases)) {
       results.push(...await runBatch(batch, includes, windowFinder, folder, timeout));
     }
     return results;
-  } finally {
-    rmSync(folder, { recursive: true, force: true });
-  }
+  });
 }

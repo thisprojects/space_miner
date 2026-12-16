@@ -17,6 +17,7 @@ game_show_ship:
         ld (hl), a
         ret
 
+        IN_SLOW_RAM
 ; Puts everything back as it is at the start of a new game. Changes AF, BC, DE, HL and IX.
 game_start:
         ld ix, ship
@@ -25,7 +26,8 @@ game_start:
         call stats_reset
         ld hl, cargo
         call cargo_clear
-        ; and on into game_clear_space
+        jp game_clear_space
+        IN_FAST_RAM
 
 ; A fresh sky with a wave in it, and nothing in flight. Changes AF, BC, DE, HL and IX.
 game_clear_space:
@@ -159,9 +161,10 @@ store:
         dec a
         ld (stats + STATS_COUNTDOWN), a
         ret nz
-        ; and on into game_dock
+        jp game_dock                    ; which is in the slow block, so cannot just follow
         ENDP
 
+        IN_SLOW_RAM
 ; Delivers, and opens the mothership screen. visit keeps what the screen shows: whether the
 ; bonus was paid, then what the delivery earned as 6 digits. Changes AF, BC, DE, HL and IX.
 game_dock:
@@ -193,7 +196,9 @@ game_dock:
         ld a, MENU_LAUNCH
         ld (state + STATE_CURSOR), a    ; the arrow starts on launch
         ret
+        IN_FAST_RAM
 
+        IN_SLOW_RAM
 ; Leaves the mothership, for the next level if this one is done. Changes AF, BC, DE, HL and IX.
 game_launch:
         PROC
@@ -212,6 +217,7 @@ same:
         ld a, STATE_PLAYING
         jp state_change
         ENDP
+        IN_FAST_RAM
 
 ; The destroyed ship is shown for a while, then the game is over. Changes AF, BC, DE, HL.
 game_wreck:

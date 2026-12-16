@@ -62,6 +62,7 @@ STEP_DOWN       MACRO
 done:
         ENDM
 
+        IN_SLOW_RAM
 ; Show screen 5, draw into screen 7, clear both and start the frame interrupt.
 screen_init:
         PROC
@@ -144,6 +145,7 @@ row:
         ei
         ret
         ENDP
+        IN_FAST_RAM
 
 screen_isr:
         push af
@@ -544,10 +546,16 @@ screen_port:    DEFB 0                  ; last value written to PAGE_PORT
 screen_base:    DEFB 0                  ; high byte of the drawing screen: 0x40 or 0xC0
 screen_ticks:   DEFB 0                  ; frames since start, wraps
 screen_swapped: DEFB 0                  ; screen_ticks at the last swap
-screen_rows:    DEFS PLAYFIELD_HEIGHT * 2
 box_list_40:    DEFS BOX_LIST_SIZE      ; for the screen at 0x4000
 box_list_C0:    DEFS BOX_LIST_SIZE      ; for the screen at 0xC000
 dot_list_40:    DEFS DOT_LIST_SIZE
 dot_list_C0:    DEFS DOT_LIST_SIZE
-tint_list_40:   DEFS TINT_LIST_SIZE
 tint_list_C0:   DEFS TINT_LIST_SIZE
+
+; Fast memory around the interrupt jump, which nothing else uses: 0xBB00 to 0xBBBA, and 0xBBBE
+; up to the interrupt table. What goes there starts empty, so it needs no place in the tape.
+TOP_FREE        EQU 0xBB00
+screen_rows     EQU IM2_JUMP + 3        ; PLAYFIELD_HEIGHT * 2 bytes, built by screen_init
+tint_list_40    EQU TOP_FREE            ; TINT_LIST_SIZE bytes
+TOP_PANEL       EQU TOP_FREE + TINT_LIST_SIZE   ; what each screen's panel shows
+

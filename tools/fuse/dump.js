@@ -53,7 +53,12 @@ ${code}
         ldir
         ld (h_next), de`).join('\n');
   const total = cases.reduce((sum, { result }) => sum + result[1], 0);
+  // The game's slow block is not used here: everything goes in bank 2 (z80/memory.asm).
   return `H_SCRATCH       EQU ${SCRATCH}
+IN_SLOW_RAM     MACRO
+        ENDM
+IN_FAST_RAM     MACRO
+        ENDM
 
         ORG 0x8000
 h_start:

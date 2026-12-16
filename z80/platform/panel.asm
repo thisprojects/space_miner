@@ -17,6 +17,7 @@ PANEL_NEEDED    EQU 2                   ; an ore type still to be collected
 PANEL_CREDITS   EQU 3                   ; 6 digits, from 3 bytes
 PANEL_DOCKING   EQU 4                   ; "DOCK" and the seconds left, or nothing
 
+        IN_SLOW_RAM
 ; Draws the colours and labels into both screens and forgets the values. Call once.
 ; Changes AF, BC, DE, HL and IX.
 panel_reset:
@@ -90,6 +91,7 @@ icon:
         jp nz, buffer
         ret
         ENDP
+        IN_FAST_RAM
 
 ; HL = a stats record, DE = a cargo record, C = the bars to show red (FLASH_*). Redraws what
 ; has changed in the drawing screen and returns A = how many fields that was. Changes AF, BC,
@@ -301,6 +303,7 @@ line:
         ret
         ENDP
 
+        IN_SLOW_RAM
 ; The dots of ore type E in the cell at column C, row B. Keeps BC and DE.
 panel_icon:
         PROC
@@ -345,6 +348,7 @@ shift:
         pop bc
         ret
         ENDP
+        IN_FAST_RAM
 
 ; HL = the top byte of the cell at column C, row B in the drawing screen. Changes AF.
 panel_address:
@@ -382,6 +386,7 @@ panel_fields:                           ; column, row, kind, offset
         DEFB 12, PANEL_ROW + 2, PANEL_NEEDED, 1
         DEFB 20, PANEL_ROW + 2, PANEL_NEEDED, 2
         DEFB 28, PANEL_ROW + 2, PANEL_NEEDED, 3
+        IN_SLOW_RAM
 panel_colours:                          ; column, panel row, width, attribute
         DEFB 0, 0, 16, YELLOW
         DEFB 16, 0, 16, WHITE
@@ -393,6 +398,7 @@ panel_labels:
         DEFB 23, PANEL_ROW, "LEVEL", 0
         DEFB 1, PANEL_ROW + 1, "FUEL", 0
         DEFB 17, PANEL_ROW + 1, "HULL", 0
+        IN_FAST_RAM
 panel_dock:     DEFB "DOCK ", 0
 panel_blank:    DEFB "      ", 0
 
@@ -405,5 +411,6 @@ panel_count:    DEFB 0
 panel_flash:    DEFB 0
 panel_red_40:   DEFB 0
 panel_red_C0:   DEFB 0
-panel_shown_40: DEFS PANEL_FIELDS * 3
-panel_shown_C0: DEFS PANEL_FIELDS * 3
+; In the free memory at the top of bank 2 (screen.asm): panel_reset fills them.
+panel_shown_40  EQU TOP_PANEL
+panel_shown_C0  EQU TOP_PANEL + PANEL_FIELDS * 3

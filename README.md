@@ -32,7 +32,8 @@ node --test
 node tools/build-spectrum.js
 ```
 
-This needs pasmo. Z80 tests run in Fuse with `npm run test:spectrum`. See
+This needs pasmo, and writes a tape with two blocks: play's code at `0x8000`, and what only runs
+with time to spare at `0x6000` (`z80/memory.asm`). Z80 tests run in Fuse with `npm run test:spectrum`. See
 `docs/spectrum.md`.
 
 ## Layout
@@ -44,5 +45,6 @@ This needs pasmo. Z80 tests run in Fuse with `npm run test:spectrum`. See
 | `js/platform/` | Browser-specific code |
 | `tools/` | Development scripts, such as the table generator |
 | `z80/` | The Spectrum game: `main.asm`, `game/` and `platform/`, built by `tools/build-spectrum.js` |
+| `music/` | The title tune, as exported by the zx-editor Music Editor |
 | `tests/` | Tests, named `*.test.js` |
 | `docs/` | How each part works |

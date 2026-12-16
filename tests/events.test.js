@@ -247,7 +247,7 @@ test('the alarm goes low, high, low, an octave apart', () => {
   assert.deepEqual(tones(EFFECT_WARNING), [126, 126, 126, 126, 63, 63, 63, 63, 126, 126, 126, 126]);
 });
 
-test('the laser beeps three times going on, and once, lower, going off', () => {
+test('the laser beeps three times going on, and falls an octave going off', () => {
   assert.deepEqual(tones(EFFECT_LASER_ON), [63, 0, 63, 0, 63]);
-  assert.deepEqual(tones(EFFECT_LASER_OFF), [126, 126, 126]);
+  assert.deepEqual(tones(EFFECT_LASER_OFF), [63, 63, 63, 63, 126, 126, 126, 126]);
 });

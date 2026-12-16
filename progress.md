@@ -8,11 +8,11 @@ playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the buil
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 271 tests passed
-npm run test:spectrum         # 129 tests passed, in Fuse
+node --test                   # 275 tests passed
+npm run test:spectrum         # 133 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
-node tools/build-spectrum.js  # build/space_miner.tap (14496 of 15104 bytes)
+node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 11813 of 15104; slow: 2221 of 8192)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -87,7 +87,8 @@ the effects.
 |---|---|
 | `foundation/` | all |
 | `display/` | all |
-| `spectrum/` | build, test harness, screen, lines, erasing, timing |
+| `spectrum/` | build, test harness, screen, lines, erasing, timing, slow memory, optimisation |
+| `sound/` | AY chip, effects player, effects, title music |
 | `ship/` | input, movement, fuel, damage |
 | `asteroids/` | shapes, movement, drawing, damage |
 | `weapons/` | targeting, rockets, blast, explosions |
@@ -104,8 +105,10 @@ the effects.
 
 ## Next
 
-1. Make room: bank 2 is nearly full (see below).
-2. Then choose between: zones (`intent/zones/`), enemies (`intent/enemies/`, after making the
+1. Play the Spectrum build through: title, a level, the mothership (buy, launch), game over.
+   Much of this code is in slow memory.
+2. The ore countdown screen (`intent/game-flow/ore-countdown.md`), browser first.
+3. Then choose between: zones (`intent/zones/`), enemies (`intent/enemies/`, after making the
    busiest sky fit), ship modules and rocket types, the shop, or the C64.
 
 ## Things to know first
@@ -126,9 +129,8 @@ the effects.
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Bank 2 space.** 14,496 of 15,104 bytes used with all of sound, so **608 are left**
-  (`docs/memory.md`). Plan other banks, or move the tune to slower memory, before the next
-  feature of any size.
+- **Space.** 11,813 of 15,104 bytes used in bank 2, so **3,291 are free**, and the slow block
+  at `0x6000` has about 5,900 more for what does not run in play (`docs/memory.md`).
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.
 - **Fuse tests need the Mac awake and unlocked.** "Did not finish" failures on 2026-12-16 came

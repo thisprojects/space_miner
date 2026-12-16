@@ -4,6 +4,7 @@
 ; Needs constants.asm, structs.asm, effects.asm, level.asm, and the records that game.asm
 ; names, with `sound` (the effects record), `heard` and EFFECT_TABLE as well.
 
+        IN_SLOW_RAM
 ; Every record as at the start: nothing has happened yet. Changes AF, BC and HL.
 events_reset:
         PROC
@@ -17,6 +18,7 @@ clear:
         djnz clear
         ret
         ENDP
+        IN_FAST_RAM
 
 ; One update, after the game's own. Changes AF, BC, DE, HL and IX.
 events_update:

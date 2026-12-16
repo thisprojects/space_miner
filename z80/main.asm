@@ -8,6 +8,7 @@
 ; or into your own blast, wears down the hull, costs one of each ore and flashes the ship. Four
 ; hits destroy it, then GAME OVER shows, and Space returns to the title.
 
+        INCLUDE "memory.asm"
         INCLUDE "game/constants.asm"
         INCLUDE "game/structs.asm"
         INCLUDE "game/input.asm"
@@ -17,6 +18,8 @@ STACK_TOP       EQU 0xC000              ; grows down, below the paged area
 
         ORG CODE_START
 
+; Start-up, once: in the slow block, where the loader enters.
+        IN_SLOW_RAM
 start:
         di
         ld sp, STACK_TOP
@@ -41,6 +44,8 @@ clear_state:
         ld a, 0xFF
         ld (drawn_state), a             ; so that the first update draws its screen
         ld (drawn_state + 1), a
+        jp frame
+        IN_FAST_RAM
 
 ; One update: read, update, erase, draw, swap.
 frame:
@@ -75,6 +80,7 @@ sounded:
         call screen_swap                ; waits for the end of the update
         jp frame
 
+        IN_SLOW_RAM
 ; The title music's two frames of one update: now, and after the next frame interrupt.
 music_frames:
         call music_frame
@@ -85,6 +91,8 @@ music_frame:
         call music_tick
         ld hl, music + MUS_REGS
         jp sound_flush
+music:          DEFS MUS_SIZE           ; the title tune: where it is, and its AY registers
+        IN_FAST_RAM
 
 asteroids:      DEFS MAX_ASTEROIDS * AST_SIZE
 random:         DEFS 2
@@ -101,7 +109,6 @@ cargo:          DEFS CARGO_SIZE
 visit:          DEFS 4                  ; at the mothership: the bonus paid, and what it paid
 heard:          DEFS HEARD_SIZE         ; what the sound events saw at the last update
 sound:          DEFS SND_SIZE           ; the effects now playing, and the AY registers they set
-music:          DEFS MUS_SIZE           ; the title tune: where it is, and its AY registers
         INCLUDE "platform/screen.asm"
         INCLUDE "platform/draw.asm"
         INCLUDE "platform/line.asm"
@@ -136,5 +143,11 @@ music:          DEFS MUS_SIZE           ; the title tune: where it is, and its A
         INCLUDE "game/game.asm"
         INCLUDE "game/bcd.asm"
         INCLUDE "game/tables.asm"
+
+        IF in_slow
+        .ERROR a slow section was left open
+        ENDIF
+SLOW_END        EQU slow_at
+FAST_END        EQU $
 
         END start

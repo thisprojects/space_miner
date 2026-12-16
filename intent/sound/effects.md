@@ -18,7 +18,7 @@ The player hears what is happening.
 ## Decisions
 - Low fuel and low hull share one alarm (low, high, low, an octave apart), repeated every 10 seconds, with the low bar flashing
   red for about 2 seconds. A warning that never stopped was too annoying.
-- The laser sounds as it goes on (three quick high beeps) and off (one lower beep), not as its
+- The laser sounds as it goes on (three quick high beeps) and off (that pitch, then an octave lower), not as its
   mark moves.
 
 ## Target hardware

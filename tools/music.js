@@ -130,7 +130,8 @@ export const OUTPUTS = [
   },
   {
     path: '../z80/game/tune.asm',
-    render: (tune) => `; ${NOTICE}\n\nTITLE_TUNE:\n${lines(tune).map((l) => `        DEFB ${l}`).join('\n')}\n`,
+    // Only the title reads it, so it goes in the slow block (z80/memory.asm).
+    render: (tune) => `; ${NOTICE}\n\n        IN_SLOW_RAM\nTITLE_TUNE:\n${lines(tune).map((l) => `        DEFB ${l}`).join('\n')}\n        IN_FAST_RAM\n`,
   },
 ];
 

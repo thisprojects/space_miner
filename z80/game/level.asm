@@ -44,6 +44,7 @@ level_still_needed:
         ld hl, (level_need)
         ret
 
+        IN_SLOW_RAM
 ; HL = a stats record, DE = the random generator. Chooses a random amount of each ore type, with
 ; nothing yet delivered. Changes AF, BC, DE, HL and IX.
 level_start:
@@ -95,7 +96,9 @@ count:
         jr nz, kind
         ret
         ENDP
+        IN_FAST_RAM
 
+        IN_SLOW_RAM
 ; HL = a stats record, A = an ore type. One piece delivered, whether or not the level still
 ; needs it. Changes AF, DE and HL.
 level_deliver:
@@ -127,7 +130,9 @@ add_one:
         ld (hl), e
         ret
         ENDP
+        IN_FAST_RAM
 
+        IN_SLOW_RAM
 ; HL = a stats record. Returns carry set if every type has been delivered as much as it asks
 ; for. Decimal digits compare in the same order as the numbers. Changes AF, B and IX.
 level_complete:
@@ -154,7 +159,9 @@ short:
         or a
         ret
         ENDP
+        IN_FAST_RAM
 
+        IN_SLOW_RAM
 ; HL = a stats record, DE = the random generator. On to the next level, a little harder, with
 ; new requirements. Changes AF, BC, DE, HL and IX.
 level_next:
@@ -182,6 +189,7 @@ hardest:
         pop hl
         jp level_start
         ENDP
+        IN_FAST_RAM
 
 ; HL = a stats record. Returns A = the asteroids in each wave: one more every second level.
 ; Changes AF and DE.

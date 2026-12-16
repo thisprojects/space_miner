@@ -2,6 +2,8 @@
 ; js/game/mothership.js.
 ; Needs constants.asm, structs.asm, tables.asm, bcd.asm, level.asm, ship.asm and ore.asm.
 
+        IN_SLOW_RAM
+
 ; HL = the stats, DE = the cargo. Delivers everything carried, paying for every piece, needed or
 ; not: a piece at a time, so there is no multiply. The bonus is for finishing the whole level on
 ; the first trip back. Returns carry set if the bonus was paid. A big load takes a while: see
@@ -202,3 +204,4 @@ mothership_target:  DEFW 0
 mothership_paid:    DEFW 0
 mothership_type:    DEFB 0
 mothership_first:   DEFB 0
+        IN_FAST_RAM

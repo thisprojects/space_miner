@@ -400,6 +400,7 @@ render_debris_frame:
         jp render_dots
         ENDP
 
+        IN_SLOW_RAM
 ; The screens that are only words. They do not move, so each buffer needs drawing once.
 ; Changes AF, BC and HL.
 render_title:
@@ -506,3 +507,4 @@ words_keys:        DEFB "W S CHOOSE  SPACE SELECT", 0
 title_name:     DEFB "SPACE MINER", 0
 title_press:    DEFB "PRESS SPACE", 0
 over_name:      DEFB "GAME OVER", 0
+        IN_FAST_RAM

@@ -2,8 +2,8 @@
 
 This is a guide for someone new to the machine. It explains what memory the Spectrum 128K has,
 why some of it is slower than the rest, how our game is laid out in it, and how much fast
-memory is left. Figures are from the build of `build/space_miner.tap` at the end of the port
-(14,496 bytes of code and data).
+memory is left. Figures are from the build of `build/space_miner.tap`: 11,813 bytes in bank 2
+and 2,221 in the slow block.
 
 ## 1. The basics
 
@@ -70,18 +70,22 @@ other bank (see section 7).
 0x4000 ┌──────────────────────┐
        │ Screen A  (bank 5)   │  6,912 bytes, contended
 0x5B00 ├──────────────────────┤
-       │ free, contended      │  9,472 bytes
-0x8000 ├──────────────────────┤  <- everything below is bank 2, not contended
-       │ Game records         │  about 390 bytes   (ship, asteroids, rockets, ore ...)
-       │ Code                 │  about 9,400 bytes (with sound)
-       │ Erase lists, panel   │  about 1,500 bytes (what to wipe on each screen)
-       │ Font                 │  about 770 bytes   (96 characters of 8 bytes)
-       │ Lookup tables        │  1,941 bytes       (sine, shapes, hit tables, sound effects ...)
-0xB8A0 ├──────────────────────┤  <- end of our program: 14,496 bytes
-       │ FREE for code        │  608 bytes
+       │ system variables and │  1,280 bytes (used while loading)
+       │ the BASIC loader     │
+0x6000 ├──────────────────────┤  <- the slow block: contended
+       │ Start-up, menus,     │  2,221 bytes
+       │ title and its music  │
+       │ FREE                 │  5,971 bytes
+0x8000 ├──────────────────────┤  <- everything below here is bank 2, not contended
+       │ Game records         │  about 350 bytes   (ship, asteroids, rockets, ore ...)
+       │ Code                 │  about 7,800 bytes (all that runs in play)
+       │ Erase lists          │  about 900 bytes   (what to wipe on each screen)
+       │ Font                 │  472 bytes
+       │ Lookup tables        │  1,949 bytes       (sine, shapes, hit tables, sound effects ...)
+0xAE25 ├──────────────────────┤  <- end of the block: 11,813 bytes
+       │ FREE for code        │  3,291 bytes
 0xBB00 ├──────────────────────┤
-       │ Interrupt jump       │  3 bytes at 0xBBBB
-       │ Free                 │  space between
+       │ Empty buffers        │  471 bytes, either side of the interrupt jump at 0xBBBB
 0xBD00 │ Interrupt table      │  257 bytes
 0xBE01 │ Stack, growing down  │  from 0xC000 towards the table
 0xC000 ├──────────────────────┤
@@ -92,19 +96,29 @@ other bank (see section 7).
 ```
 
 **Records.** All game objects live in fixed-size arrays ("pools") of small records: one ship,
-8 asteroids, 2 rockets, 4 explosions, 8 pieces of ore, plus counters. They add up to about 390
-bytes and sit at the very start of the program, where one 16-bit register walks through them.
+8 asteroids, 2 rockets, 4 explosions, 8 pieces of ore, plus counters. They add up to about 350
+bytes and sit at the very start of bank 2, where one 16-bit register walks through them.
 No memory is ever allocated while the game runs, so there is nothing to run out of or fragment.
 
 **Code.** Each module of the game (ship, asteroid, laser, line drawing and so on) is a block
-of Z80 instructions. Together they are the largest part, about 8,100 bytes. Beside them sit the **erase lists**
-(about 1,500 bytes): for each of the two screens, the boxes, dots and coloured cells drawn last
-time, so they can be cleared next time. They are in bank 2 too, because they are read and
-written on every update.
+of Z80 instructions. Together they are the largest part. Beside them sit the **erase lists**:
+for each of the two screens, the boxes, dots and coloured cells drawn last time, so they can
+be cleared next time. They are in fast memory too, because they are read and written on every
+update.
+
+**The slow block.** What runs only when there is time to spare is assembled at `0x6000`:
+start-up, the title screen and its music, the mothership's payment, menu and words, and what
+sets up a new game or level. Contention makes it run a little slower, which nobody can see.
+In the source it sits between `IN_SLOW_RAM` and `IN_FAST_RAM` (`z80/memory.asm`), in the same
+files as before. The assembler stops if two such sections are nested or one is left open.
+
+**Empty buffers.** Some memory only has to exist, not be loaded: the table of row addresses,
+one screen's colour list and what each panel shows. They are just addresses, in the free
+space either side of the interrupt jump.
 
 **Tables.** Rather than calculate, we look things up. The sine table, the rotated ship and
 asteroid outlines for all 32 angles, the blast rings and the hit tests are all precalculated by
-`tools/tables.js` and are 1,941 bytes in all. A table read costs a few T-states; the sum it
+`tools/tables.js` and are 1,949 bytes in all. A table read costs a few T-states; the sum it
 replaces would cost hundreds.
 
 **Interrupt area.** The 128K machine ticks 50 times a second. We use this tick to time
@@ -119,7 +133,8 @@ it is small.
 
 ## 5. How this gives good performance
 
-1. **Hot code and tables are in bank 2.** The drawing loops, the line routine, the sine table
+1. **Hot code and tables are in bank 2.** (What runs only with time to spare is in the slow
+   block.) The drawing loops, the line routine, the sine table
    and the shapes are read many thousands of times an update. They run at full speed, with
    no waiting for the ULA.
 2. **We touch the contended screens as little as we can.** Erasing and drawing are the one
@@ -138,45 +153,36 @@ of those; drawing is most of the rest, and drawing is where contention hurts.
 
 ## 6. How much fast RAM is left
 
-All fast memory (not contended) that the game can use is **bank 2**, 16,384 bytes, and the
-half of the interrupt area above `0xBB00`.
+All fast memory (not contended) that the game can use is **bank 2**, 16,384 bytes.
 
 | Use | Bytes | Left over |
 |---|---|---|
 | Bank 2, total | 16,384 | |
-| Program: records, code, erase lists, font, tables, tune | 14,496 | |
-| **Free for code and tables, `0xB8A0-0xBAFF`** | | **608** |
-| Interrupt jump, table and stack, `0xBB00-0xBFFF` | 1,280 | about 900 unused, but the stack needs some |
+| The fast block: records, code, erase lists, font, tables | 11,813 | |
+| **Free for code and tables, `0xAE25-0xBAFF`** | | **3,291** |
+| `0xBB00-0xBFFF`: interrupt jump and table, empty buffers, stack | 1,280 | the stack needs its part |
 
-**The answer is 608 bytes** of free fast RAM for code and tables, which is **4% of the
-space we gave ourselves** (15,104 bytes, `0x8000-0xBAFF`). Another 900 or so bytes of
-`0xBB00-0xBFFF` are unused between the jump, the table and the stack, but the stack grows
-into them, so we do not count them.
+**The answer is 3,291 bytes** of free fast RAM for code and tables, **22% of the space we
+gave ourselves** (15,104 bytes, `0x8000-0xBAFF`). There are also **5,971 bytes** free in the
+slow block, for anything that does not run in play.
 
-The growth so far: 12,176 bytes before the mothership menu, 12,645 after the port, 13,077
-with the sound effects player (**432 bytes**) and 13,579 with the sound effects themselves
-(**502 bytes**: the 11 effects are 88 bytes, and the events that start them about 400). The
-title music took the total to 14,312 (**733 bytes**: a placeholder tune of 237, and the player).
-The 10-second warning, flashing bars and laser notes then made it 14,496 (**184 bytes**).
-The port as a whole averaged about 500 bytes a feature. **All of sound is now in, and one or two
-more small features will fill what is left.** A longer tune needs more: the music runs only on
-the title, so its tune is the first thing to move into slower memory.
-
-There is a lot of *slow* RAM free, but we cannot run fast code from it:
+The growth: 12,176 bytes before the mothership menu, 12,645 after the port, 13,077 with the
+sound effects player, 14,312 with all of sound and 14,496 with the alarm and beeps, which left
+608 bytes. Moving 2,221 bytes to the slow block and 471 bytes of buffers to the top of the bank
+gave the 3,291. The port averaged about 500 bytes a feature.
 
 | Where | Bytes free | Contended | Use |
 |---|---|---|---|
-| `0x5B00-0x7FFF` (bank 5) | 9,472 | yes | Song data, fonts, anything read rarely |
-| `0xDB00-0xFFFF` (bank 7) | 9,472 | yes | Same. The tests use `0xDC00` and above |
+| `0x6893-0x7FFF` (the rest of the slow block) | about 5,900 | yes | Menus, screens, music, anything with time to spare |
+| `0xDB00-0xFFFF` (bank 7) | 9,472 | yes | Data read rarely. The tests use `0xDC00` and above |
 | Banks 0, 1, 3, 4, 6 | 80K | 0, 4, 6 no; 1, 3 yes | Not used at all yet. Reachable only by paging into `0xC000` |
 
 ## 7. What happens when we run out
 
 In order of cost:
 
-1. **Put rarely used data in contended RAM.** Music, text strings and the title picture are
-   read a few times a second, not thousands of times. Putting them in `0x5B00-0x7FFF` gives
-   9,472 bytes. Contention costs nothing when the code runs rarely.
+1. **Put more that is rarely used in the slow block.** Wrap it in `IN_SLOW_RAM` and
+   `IN_FAST_RAM`. The font could go too (472 bytes): text would draw a little slower.
 2. **Shrink tables.** The 32-angle shape tables are the biggest block (about 1,100 bytes); the
    asteroid outlines could be rotated at run time from fewer entries if bank 2 gets tight, at
    a cost in speed.

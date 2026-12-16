@@ -4,11 +4,13 @@
 ; A half row is read from port 0xFE with its select byte on the high address lines. Its bits
 ; 0-4 are the five keys, outermost first, and a pressed key reads as 0.
 
+        IN_SLOW_RAM
 ; Forgets what was down. Call once. Changes AF.
 input_init:
         xor a
         ld (input_down), a
         ret
+        IN_FAST_RAM
 
 ; HL = an input record to fill for one update. Changes AF, B, DE and HL.
 input_read:

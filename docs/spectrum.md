@@ -46,14 +46,32 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 | Address | Contents |
 |---|---|
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
-| `0x8000-0xBAFF` | Records, code, erase lists, font and tables (bank 2, not contended): 14,496 of 15,104 bytes used |
+| `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
+| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, new games and levels. 2,221 of 8,192 bytes used |
+| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 11,813 of 15,104 bytes used |
+| `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
 | up to `0xBFFF` | Stack, growing down |
 | `0xC000-0xFFFF` | Paged area: the second screen (bank 7), no code |
 
-The build fails if the code would reach `0xBB00`. Loading extra 128K banks is not handled
-yet. `docs/memory.md` explains this layout for a beginner, and how much room is left.
+The build fails if the slow block would reach `0x8000`, or the fast one `0xBB00`. Loading extra
+128K banks is not handled yet. `docs/memory.md` explains this layout for a beginner, and how much
+room is left.
+
+## The tape
+
+`tools/build-spectrum.js` assembles `z80/main.asm` once, cuts the image into the two blocks, and
+writes the `.tap` itself: pasmo's own loader takes only one block. The tape is a BASIC line,
+`CLEAR 24575: LOAD ""CODE : LOAD ""CODE : RANDOMIZE USR <start>`, then the slow block and the fast
+one. `tests/spectrum/tape.fuse.js` loads it in Fuse and reads the screen: the title, and, with a few
+instructions added to run after start-up, the end of the countdown, a launch and game over.
+
+To put a routine or data in the slow block, set it between `IN_SLOW_RAM` and `IN_FAST_RAM`
+(`z80/memory.asm`). Only do this with what never runs in play. A routine that ran on into the
+next one needs a `jp` before it can move, and so does one that the code before it runs into;
+`tests/slow-sections.test.js` checks both. The Fuse test programs define both macros as nothing,
+so their timings are of fast memory: do not time a moved routine with them.
 
 ## Testing Z80 code
 

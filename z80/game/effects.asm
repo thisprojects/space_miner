@@ -3,6 +3,7 @@
 ; sound_flush (platform/sound.asm) writes to the chip.
 ; Needs constants.asm and structs.asm.
 
+        IN_SLOW_RAM
 ; HL = the effects record. Every channel free and the chip silent. Changes AF, BC and HL.
 effects_reset:
         PROC
@@ -18,6 +19,7 @@ clear:
         ld (hl), 0xFF                   ; all tone and noise off
         ret
         ENDP
+        IN_FAST_RAM
 
 ; HL = the effects record, DE = an effect table, A = the effect's number. Starts it unless it
 ; is already playing. It takes a free channel, or the channel playing the lowest priority if

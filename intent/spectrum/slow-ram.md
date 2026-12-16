@@ -1,11 +1,11 @@
 # Code and data in slow memory
 
-Status: draft
+Status: done
 Depends on: build, test-harness
 Estimated size: 200 lines
 
 ## Intent
-Room for screens and data that are not needed in play. Bank 2 has 608 bytes free.
+Room for screens and data that are not needed in play. Bank 2 had 608 bytes free.
 
 ## Scope
 - In: a second block in the tape at `0x6000-0x7FFF` (8,192 bytes, contended), a loader that loads
@@ -23,9 +23,9 @@ Nothing that draws or moves objects in play.
 Moving the tune frees 237 bytes of bank 2. It is read only on the title.
 
 ## Acceptance criteria
-- [ ] The tape loads on a Spectrum 128 in Fuse and the game plays as before.
-- [ ] The title tune plays from slow memory.
-- [ ] The build reports both sizes, and stops if either block is too big.
+- [x] The tape loads on a Spectrum 128 in Fuse and the game plays as before.
+- [x] The title tune plays from slow memory.
+- [x] The build reports both sizes, and stops if either block is too big.
 
 ## Tests
 The tape's blocks, their addresses and checksums; the size limits. Loading it is checked in Fuse.

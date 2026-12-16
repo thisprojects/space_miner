@@ -122,7 +122,7 @@ Planned layout (partly built; see `README.md`):
 index.html
 intent/              intent.md, then one folder per section
 tests/               node --test files
-tools/               development scripts (table generator)
+tools/               development scripts (tables, font, title tune, Spectrum tape)
 js/
   main.js            25 Hz loop
   game/              portable logic: no DOM, no canvas
@@ -133,6 +133,7 @@ js/
     screen.js  line.js  text.js  input.js  clock.js  seed.js  pixels.js  render.js  panel.js  sound.js
 z80/
   main.asm
+  memory.asm         which code goes in the slow block (below)
   game/              same module names as js/game
   platform/          same module names as js/platform (plus draw.asm, which holds the
                      drawing JavaScript keeps in render.js and main.js)
@@ -200,6 +201,10 @@ AST_SIZE    EQU 16
 - Double buffer with the two screens (banks 5 and 7), switched through port `0x7FFD`.
 - Banks 1, 3, 5 and 7 are contended. Keep hot code and tables in uncontended memory
   (bank 2, `0x8000-0xBFFF`), and keep code out of the paged area at `0xC000`.
+- Code and data that never run in play (start-up, title, mothership, new game and level) go in the
+  slow block at `0x6000`, between `IN_SLOW_RAM` and `IN_FAST_RAM` (`z80/memory.asm`).
+  Nothing may run on into or out of a section: end each way in with a `jp`. The Fuse routine tests
+  keep everything in fast memory, so only `tests/slow-sections.test.js` and the tape test see it.
 - Sound is the AY chip. Its cost counts against the update budget.
 
 ## Running the prototype

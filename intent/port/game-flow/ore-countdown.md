@@ -18,7 +18,7 @@ call the text and screen routines in bank 2. Contention slows them, but the scre
 nothing else to do.
 
 Bank 2 gets only what reaches the screen from the game: the state change, the calls, the effect's
-8-byte row and its check. That is an estimate of about 120 of the 608 bytes free.
+8-byte row and its check. That is an estimate of about 120 of the 3,291 bytes free.
 
 The screen is cleared and drawn in both buffers on the way in, and the panel reset on the way out.
 Each may take more than one update, as other screen changes do.
