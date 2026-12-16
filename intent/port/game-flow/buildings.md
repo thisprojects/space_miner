@@ -8,12 +8,12 @@ Estimated size: 800 lines, in two parts
 The building screen and discounts on the Spectrum, matching the prototype.
 
 ## Scope
-- In: `z80/game/buildings.asm`, `z80/platform/build.asm`, the BUILD line and prices on the
+- In: `z80/game/buildings.asm`, `z80/platform/build.asm` (which needs the building graphics, so
+  they come in this first part), the BUILD line and prices on the
   mothership screen, the discount in the buying routines, the ore stock at delivery, and the
   build sound. It removes the game's `showZones` switch.
-- In, as a second part: `z80/game/map.asm`, `z80/platform/map.asm` with its graphics and
-  their colours, the TRAVEL
-  line and the state.
+- In, as a second part: `z80/game/map.asm`, `z80/platform/map.asm`, the TRAVEL line and
+  the state.
 - Out: contested zones and winning.
 
 ## Target hardware
@@ -23,7 +23,7 @@ an estimate of 80 bytes of 2,585 free.
 
 ## Acceptance criteria
 - [ ] The building record matches JavaScript after every update.
-- [ ] The screens match the prototype's pictures.
+- [ ] The screens match the prototype's pictures, the building graphics on both included.
 - [ ] The routines and tables are between `0x6000` and `0x8000`.
 
 ## Tests

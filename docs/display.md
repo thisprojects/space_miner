@@ -85,8 +85,9 @@ the panel).
 | `drawText(screen, column, row, text)` | A run of characters |
 | `drawNumber(screen, column, row, digits, places)` | 1 to 6 decimal digits of a BCD number, with leading zeros |
 
-A cell is copied over what was there, and costs no line pixels. It draws into the drawing
-buffer only, so panel text must be drawn into both.
+`drawGlyph(screen, column, row, bytes, at)` draws any 8 bytes into a cell the same way; the zone
+map's graphics use it. A cell is copied over what was there, and costs no line pixels. It goes
+into the drawing buffer only, so panel text must be drawn into both.
 
 Characters: `A-Z`, `0-9`, space and `! % ( ) + , - . / : < = > ?`. There is no lower case.
 Other codes between space and `Z` are blank, and codes outside that range show `?`.
@@ -125,4 +126,5 @@ The Z80 version is `z80/platform/panel.asm` (`docs/spectrum.md`, "Status panel")
 
 The playfield is white on black. `tintCell(x, y, ink)` colours the 8x8 cell holding a point,
 and the next `erase()` makes it white again. Each buffer remembers up to 48 cells. The
-targeting mark and the ship after a collision use it. The Z80 version is in `docs/spectrum.md`, "Drawing objects".
+targeting mark, the ship after a collision and the built buildings on the zone map and building
+screen use it. The Z80 version is in `docs/spectrum.md`, "Drawing objects".

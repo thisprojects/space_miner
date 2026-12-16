@@ -12,7 +12,7 @@ puts ships on sale.
 - In: 3 buildings of 3 levels in each of 6 zones, the ore stock, a building screen reached from a
   new BUILD line of the mothership menu, and the discounts.
 - Out: moving between zones (`choose-zone.md`; until then everything is zone 1), what the ships
-  and rocket types do, the pictures (`zone-screen.md`), the Spectrum.
+  and rocket types do, the Spectrum.
 
 ## The buildings
 | Building | Each level | Effect |
@@ -50,7 +50,8 @@ points charges for them first, so small top-ups are not free.
 
 ## The screen
 Each building on a line with its level and the ore its next level needs, and the stock below.
-W and S choose, Space builds, and a BACK line returns to the mothership menu.
+W and S choose, Space builds, and a BACK line returns to the mothership menu. Each building has
+its graphic beside its name, outlined until built and coloured after (`choose-zone.md`).
 
 ## Target hardware
 No multiply or divide: costs and prices are generated tables. State is 18 bytes of levels and 8 of

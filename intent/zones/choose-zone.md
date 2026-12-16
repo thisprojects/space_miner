@@ -63,6 +63,4 @@ The screen and states, in `docs/game-flow.md`.
 ## Decided
 - The level (ore asked, asteroid speed) carries on when moving.
 - Completing all 6 zones wins the game, with a short victory screen.
-
-## Open question
-Does this map replace the picture of each zone (`zone-screen.md`)? Proposed: yes.
+- The map is the only picture of the zones: there is no separate screen for each.

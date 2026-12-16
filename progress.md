@@ -1,7 +1,7 @@
 # Progress
 
-As of 2026-12-16, after the whole-game timing on the Spectrum: all 25 port features are built. The browser game is
-playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
+As of 2026-12-16: all 25 port features are built, and the browser is ahead of the Spectrum by
+buildings and the zone map. The browser game is playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
 `intent/port/overview.md` the plan for the port. Each intent file has its own `Status:` line.
 
 ## Picking up
@@ -26,6 +26,8 @@ the ship (W, A, D), the targeting laser (L, then W A S D), rockets (Space), ore 
 the status panel, fuel and hull damage, returning to the mothership (M) and game over, with
 sound effects and title music. A return with ore
 shows a countdown of it into credits.
+A new game starts in a zone picked on the map. At the mothership, BUILD spends delivered ore on
+three buildings for cheaper fuel and repairs, and TRAVEL moves between the six zones.
 P pauses, full stop steps one update, O adds asteroids to go over budget.
 
 **On the Spectrum:** a title screen; Space starts a game. Fly the ship (A and D turn, W thrusts) among drifting
@@ -103,6 +105,7 @@ the effects.
 | `port/ore/` | pieces, collection |
 | `port/game-flow/` | states, mothership, menu, levels and waves |
 | `port/proof/` | replay, budget |
+| `zones/` | buildings, choose-zone (in the browser) |
 
 ## Next
 
@@ -110,7 +113,7 @@ the effects.
    Much of this code is in slow memory.
 2. ~~The ore countdown screen~~ Done, in the browser and on the Spectrum. Buildings, discounts and the
    zone map are done in the browser; their port is `intent/port/game-flow/buildings.md`.
-3. Then choose between: zones (`intent/zones/`), enemies (`intent/enemies/`, after making the
+3. Then choose between: passwords (`intent/zones/passwords.md`), enemies (`intent/enemies/`, after making the
    busiest sky fit), ship types with their shop (`intent/ship/types.md`, intents written), rocket types, or
    the C64.
 

@@ -11,13 +11,17 @@ The prototype needs only Python 3 (to serve the page) and Node.js (to test).
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000>. The title screen comes up first; Space starts a game. P pauses, and full stop
-steps one update. W thrusts, and A and D turn the ship.
-Space starts the game. M returns to the mothership to deliver ore, buy fuel and repair.
+Then open <http://localhost:8000>. If the page is black after an update, reload it without the
+cache (Cmd+Shift+R).
+
+The title screen comes up first; Space opens the zone map, where W A S D choose and Space starts
+the game. W thrusts, and A and D turn the ship. P pauses, and full stop steps one update.
 L switches on the targeting laser, and W A S D then move its mark. Space fires a rocket at it.
-Broken asteroids drop ore: fly into it to pick it up. After a return with ore, a screen counts it
-into credits: Space skips, and Space again goes on. Choose a zone on the map after the title. At the mothership, TRAVEL changes zone and BUILD spends
-delivered ore on buildings, which make fuel and repairs cheaper (browser only so far).
+Broken asteroids drop ore: fly into it to pick it up. M returns to the mothership to deliver ore,
+buy fuel and repair. After a return with ore, a screen counts it into credits: Space skips, and
+Space again goes on. At the mothership, BUILD spends delivered ore on buildings, which make fuel
+and repairs cheaper, and TRAVEL moves to another zone. The map and building are in the browser
+only, so far.
 
 `sound-test.html` plays the emulated AY chip. X mutes. The title tune is `music/title.asm`: after
 changing it, run `node tools/music.js`.
