@@ -7,7 +7,7 @@
 import {
   Struct, SND_CHANNELS, SND_REGS, SND_SIZE, CHAN_EFFECT, CHAN_LEFT, CHAN_PERIOD, CHAN_VOLUME,
   CHAN_FADE, CHAN_SIZE, FX_PRIORITY, FX_LENGTH, FX_PERIOD, FX_SLOPE, FX_VOLUME, FX_FADE,
-  FX_NOISE,
+  FX_NOISE, FX_OCTAVE, FX_GAPS, FX_NOISE_PERIOD,
 } from './structs.js';
 import { SOUND_CHANNELS } from './constants.js';
 
@@ -82,17 +82,22 @@ export class Effects extends Struct {
         this.set8(volumeReg, 0);
       } else {
         const at = entry(playing - 1);
-        this.set8(toneReg, this.u8(base + CHAN_PERIOD));
-        this.set8(toneReg + 1, this.u8(base + CHAN_PERIOD + 1));
-        this.set8(volumeReg, this.u8(base + CHAN_VOLUME));
+        const shape = table[at + FX_NOISE];
+        const noisePeriod = shape & FX_NOISE_PERIOD;
+        const updatesLeft = this.u8(base + CHAN_LEFT);
+        const high = (shape & FX_OCTAVE) !== 0 && ((updatesLeft - 1) & 4) !== 0;
+        const gap = (shape & FX_GAPS) !== 0 && (updatesLeft & 1) === 0;
+        const period = this.u16(base + CHAN_PERIOD);
+        this.set16(toneReg, high ? period >> 1 : period);
+        this.set8(volumeReg, gap ? 0 : this.u8(base + CHAN_VOLUME));
         if ((table[at + FX_PERIOD] | table[at + FX_PERIOD + 1]) !== 0) {
           flags &= ~TONE_OFF;
           const slope = (table[at + FX_SLOPE] << 24) >> 24;
-          this.set16(base + CHAN_PERIOD, (this.u16(base + CHAN_PERIOD) + slope) & PERIOD_MASK);
+          this.set16(base + CHAN_PERIOD, (period + slope) & PERIOD_MASK);
         }
-        if (table[at + FX_NOISE] !== 0) {
+        if (noisePeriod !== 0) {
           flags &= ~NOISE_OFF;
-          noise = table[at + FX_NOISE];
+          noise = noisePeriod;
         }
         const fade = table[at + FX_FADE];
         if (fade !== 0) {

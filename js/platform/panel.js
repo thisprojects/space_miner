@@ -1,10 +1,13 @@
 // The status panel: 4 rows of 32 cells below the playfield. It is never erased. Each field
 // is redrawn only when its value differs from what that screen buffer last showed.
-import { PANEL_ROW, attribute, BLACK, WHITE, CYAN, GREEN, YELLOW, BRIGHT } from './screen.js';
+import {
+  PANEL_ROW, attribute, BLACK, WHITE, CYAN, GREEN, YELLOW, RED, BRIGHT,
+} from './screen.js';
 import { drawText, drawNumber } from './text.js';
 import {
   STATS_CREDITS, STATS_LEVEL, STATS_FUEL, STATS_HULL, STATS_COUNTDOWN,
 } from '../game/structs.js';
+import { FLASH_FUEL, FLASH_HULL } from '../game/constants.js';
 import { stillNeeded } from '../game/level.js';
 import { ORE_SHAPE, ORE_DOTS, ORE_TYPES } from '../game/tables.js';
 
@@ -18,6 +21,11 @@ const BAR = 1;
 const NEEDED = 2; // 2 digits: how many of an ore type are still to be collected
 const CREDITS = 3; // 6 digits, from 3 bytes
 const DOCKING = 4; // "DOCK" and the seconds left, or nothing
+
+// A bar and its label go red while warning. They are not fields: one check covers both, so
+// an update with nothing to flash costs next to nothing.
+const LAMP_CELLS = 15; // the label, the gap and the bar
+const LAMPS = [[1, FLASH_FUEL, CYAN], [17, FLASH_HULL, GREEN]]; // column, bit, usual colour
 
 const field = (column, row, kind, offset, places) => (
   { column, row: PANEL_ROW + row, kind, offset, places });
@@ -68,6 +76,7 @@ function drawIcon(screen, column, row, type) {
 export class Panel {
   constructor() {
     this.drawn = [0, 1].map(() => new Int32Array(FIELDS.length)); // what each buffer shows
+    this.red = new Uint8Array(2); // which bars each buffer shows red
   }
 
   // Draws the colours and labels into both buffers, and forgets the values. Call once.
@@ -83,12 +92,14 @@ export class Panel {
         drawIcon(screen, type * ORE_CELLS + 2, PANEL_ROW + 2, type);
       }
       this.drawn[buffer].fill(NEVER_DRAWN);
+      this.red[buffer] = 0;
       screen.swap();
     }
   }
 
-  // Redraws the fields that have changed in the drawing buffer. Returns how many.
-  update(screen, stats, cargo) {
+  // Redraws the fields that have changed in the drawing buffer. Returns how many, counting a
+  // change of the bars' colours as one. `flash` says which bars are shown red (FLASH_*).
+  update(screen, stats, cargo, flash = 0) {
     const drawn = this.drawn[screen.drawing.index];
     let count = 0;
     for (let i = 0; i < FIELDS.length; i++) {
@@ -105,6 +116,15 @@ export class Panel {
         drawText(screen, column, row, value ? 'DOCK ' : '      ');
         if (value) drawNumber(screen, column + 5, row, value, 1);
       } else drawNumber(screen, column, row, value, places);
+    }
+    if (this.red[screen.drawing.index] !== flash) {
+      this.red[screen.drawing.index] = flash;
+      count++;
+      for (const [column, bit, ink] of LAMPS) {
+        for (let cell = 0; cell < LAMP_CELLS; cell++) {
+          screen.setPanelColour(column + cell, 1, attribute(flash & bit ? RED : ink, BLACK));
+        }
+      }
     }
     return count;
   }

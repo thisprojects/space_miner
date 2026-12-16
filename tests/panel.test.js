@@ -6,6 +6,8 @@ import { FONT, FONT_FIRST } from '../js/platform/font.js';
 import { Stats } from '../js/game/stats.js';
 import { Cargo } from '../js/game/ore.js';
 import * as s from '../js/game/structs.js';
+import { FLASH_FUEL, FLASH_HULL } from '../js/game/constants.js';
+import { RED, CYAN, GREEN, PANEL_ROW } from '../js/platform/screen.js';
 import { BAR_STEPS } from '../js/game/constants.js';
 
 function setUp() {
@@ -115,4 +117,20 @@ test('the playfield is left alone, and each ore type has its own icon', () => {
   const icons = [2, 10, 18, 26].map((column) => String(Array.from({ length: 8 }, (_, line) =>
     screen.shown.bitmap[(22 * 8 + line) * 32 + column])));
   assert.equal(new Set(icons).size, 4);
+});
+
+test('a low bar and its label are red while the flash says so', () => {
+  const { screen, stats, cargo } = setUp();
+  const panel = new Panel();
+  panel.reset(screen);
+  // The ink of the fuel and hull labels and bars, after an update with `flash`.
+  const inks = (flash) => {
+    panel.update(screen, stats, cargo, flash);
+    return [1, 15, 17, 31].map((column) => screen.drawing.attributes[(PANEL_ROW + 1) * 32 + column] & 7);
+  };
+  assert.deepEqual(inks(0), [CYAN, CYAN, GREEN, GREEN]);
+  assert.deepEqual(inks(FLASH_FUEL), [RED, RED, GREEN, GREEN]);
+  assert.deepEqual(inks(FLASH_HULL), [CYAN, CYAN, RED, RED]);
+  assert.deepEqual(inks(FLASH_FUEL | FLASH_HULL), [RED, RED, RED, RED]);
+  assert.deepEqual(inks(0), [CYAN, CYAN, GREEN, GREEN]);
 });

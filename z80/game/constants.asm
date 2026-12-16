@@ -94,7 +94,7 @@ MAX_EXPLOSIONS      EQU 4
 
 ; Sound effects, by number in EFFECT_TABLE (z80/game/tables.asm).
 EFFECT_ENGINE       EQU 0
-EFFECT_CURSOR       EQU 1
+EFFECT_LASER_ON     EQU 1
 EFFECT_PICKUP       EQU 2
 EFFECT_LAUNCH       EQU 3
 EFFECT_BUY          EQU 4
@@ -102,11 +102,15 @@ EFFECT_EXPLOSION    EQU 5
 EFFECT_HIT          EQU 6
 EFFECT_LEVEL_COMPLETE EQU 7
 EFFECT_COUNTDOWN    EQU 8
-EFFECT_LOW_FUEL     EQU 9
-EFFECT_LOW_HULL     EQU 10
+EFFECT_WARNING      EQU 9
+EFFECT_LASER_OFF    EQU 10
 EFFECT_COUNT        EQU 11
 FUEL_LOW_BAR        EQU 16      ; below this many steps of the fuel bar, a warning sounds
 HULL_LOW_BAR        EQU 24      ; and below this many of the hull
+WARNING_PERIOD      EQU 250     ; updates between warnings while either is low: 10 seconds
+WARNING_FLASH       EQU 48      ; updates the low bar flashes red after one: about 2 seconds
+FLASH_FUEL          EQU 1       ; in HEARD_LOW and HEARD_FLASH
+FLASH_HULL          EQU 2
 
 ; The title tune, packed by tools/music.js. It starts with a header: ticks in a row, the
 ; length of the order, then the offsets (2 bytes each) of the order, the instruments, the

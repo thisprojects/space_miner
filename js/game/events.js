@@ -4,13 +4,14 @@
 // about sound.
 import {
   Struct, HEARD_STATE, HEARD_HULL, HEARD_ROCKETS, HEARD_EXPLOSIONS, HEARD_COUNTDOWN,
-  HEARD_LASER_X, HEARD_LASER_Y, HEARD_CREDITS, HEARD_CARGO, HEARD_SIZE, STATS_FUEL,
-  STATS_CREDITS, STATS_COUNTDOWN, LASER_X, LASER_Y, CARGO_SIZE,
+  HEARD_LASER, HEARD_LOW, HEARD_CREDITS, HEARD_CARGO, HEARD_WARN_TIMER, HEARD_FLASH,
+  HEARD_SIZE, STATS_FUEL,
+  STATS_CREDITS, STATS_COUNTDOWN, CARGO_SIZE,
 } from './structs.js';
 import {
-  EFFECT_ENGINE, EFFECT_CURSOR, EFFECT_PICKUP, EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION,
-  EFFECT_HIT, EFFECT_LEVEL_COMPLETE, EFFECT_COUNTDOWN, EFFECT_LOW_FUEL, EFFECT_LOW_HULL,
-  FUEL_LOW_BAR, HULL_LOW_BAR,
+  EFFECT_ENGINE, EFFECT_LASER_ON, EFFECT_PICKUP, EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION,
+  EFFECT_HIT, EFFECT_LEVEL_COMPLETE, EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF,
+  FUEL_LOW_BAR, HULL_LOW_BAR, WARNING_PERIOD, WARNING_FLASH, FLASH_FUEL, FLASH_HULL,
 } from './constants.js';
 import { STATE_PLAYING, STATE_RETURNING, STATE_MENU } from './state.js';
 import { levelComplete } from './level.js';
@@ -39,6 +40,28 @@ function same(a, offsetA, b, offsetB, count) {
   return true;
 }
 
+// Fuel or hull running low: a warning at once, then one every WARNING_PERIOD updates for as
+// long as either stays low. The low bars flash red for WARNING_FLASH updates after it.
+function warn(heard, low, ask) {
+  let timer = heard.u8(HEARD_WARN_TIMER);
+  let flash = 0;
+  if (low === 0) {
+    timer = 0;
+  } else {
+    if (timer !== 0) timer--;
+    // Also at once when the second of the two becomes low.
+    if (timer === 0 || (low & ~heard.u8(HEARD_LOW)) !== 0) {
+      ask(EFFECT_WARNING);
+      timer = WARNING_PERIOD;
+    }
+    const left = timer - (WARNING_PERIOD - WARNING_FLASH);
+    if (left > 0 && ((left - 1) & 8) !== 0) flash = low; // on and off every 8 updates
+  }
+  heard.set8(HEARD_WARN_TIMER, timer);
+  heard.set8(HEARD_LOW, low);
+  heard.set8(HEARD_FLASH, flash);
+}
+
 // One update, after the game's own. `game` needs state, ship, laser, stats, cargo, rockets
 // and explosions. Asks `effects` (an Effects) for sounds from `table`.
 export function updateEvents(heard, effects, table, game) {
@@ -54,10 +77,15 @@ export function updateEvents(heard, effects, table, game) {
   const playing = now === STATE_PLAYING || now === STATE_RETURNING;
   const ask = (effect) => effects.request(table, effect);
 
+  let low = 0;
+  if (playing && ship.active) {
+    if (stats.u8(STATS_FUEL) < FUEL_LOW_BAR) low |= FLASH_FUEL;
+    if (hull < HULL_LOW_BAR) low |= FLASH_HULL;
+  }
+  warn(heard, low, ask);
+
   if (playing) {
     if (ship.active && ship.thrusting) ask(EFFECT_ENGINE);
-    if (ship.active && stats.u8(STATS_FUEL) < FUEL_LOW_BAR) ask(EFFECT_LOW_FUEL);
-    if (ship.active && hull < HULL_LOW_BAR) ask(EFFECT_LOW_HULL);
     if (steady) {
       if (rocketCount > heard.u8(HEARD_ROCKETS)) ask(EFFECT_LAUNCH);
       if (explosionCount > heard.u8(HEARD_EXPLOSIONS)) ask(EFFECT_EXPLOSION);
@@ -68,8 +96,9 @@ export function updateEvents(heard, effects, table, game) {
       if (now === STATE_RETURNING && stats.u8(STATS_COUNTDOWN) !== heard.u8(HEARD_COUNTDOWN)) {
         ask(EFFECT_COUNTDOWN);
       }
-      if (laser.on && (laser.u8(LASER_X) !== heard.u8(HEARD_LASER_X)
-        || laser.u8(LASER_Y) !== heard.u8(HEARD_LASER_Y))) ask(EFFECT_CURSOR);
+      if ((laser.on ? 1 : 0) !== heard.u8(HEARD_LASER)) {
+        ask(laser.on ? EFFECT_LASER_ON : EFFECT_LASER_OFF);
+      }
     }
   } else if (now === STATE_MENU) {
     if (steady) {
@@ -85,8 +114,7 @@ export function updateEvents(heard, effects, table, game) {
   heard.set8(HEARD_ROCKETS, rocketCount);
   heard.set8(HEARD_EXPLOSIONS, explosionCount);
   heard.set8(HEARD_COUNTDOWN, stats.u8(STATS_COUNTDOWN));
-  heard.set8(HEARD_LASER_X, laser.u8(LASER_X));
-  heard.set8(HEARD_LASER_Y, laser.u8(LASER_Y));
+  heard.set8(HEARD_LASER, laser.on ? 1 : 0);
   for (let i = 0; i < 3; i++) heard.set8(HEARD_CREDITS + i, stats.u8(STATS_CREDITS + i));
   for (let i = 0; i < CARGO_SIZE; i++) heard.set8(HEARD_CARGO + i, cargo.u8(i));
 }

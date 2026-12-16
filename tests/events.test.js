@@ -10,13 +10,14 @@ import {
 } from '../js/game/state.js';
 import {
   STATE_CURRENT, SHIP_FLAGS, SHIP_HULL, FLAG_THRUSTING, FLAG_LASER_ON, LASER_FLAGS, LASER_X,
+  HEARD_FLASH,
   STATS_FUEL, STATS_COUNTDOWN, STATS_CREDITS, STATS_DELIVERED, STATS_REQUIRED, CARGO_COUNTS,
   FLAG_ACTIVE, REC_FLAGS, CHAN_EFFECT, CHAN_SIZE, SND_CHANNELS,
 } from '../js/game/structs.js';
 import {
-  EFFECT_ENGINE, EFFECT_CURSOR, EFFECT_PICKUP, EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION,
-  EFFECT_HIT, EFFECT_LEVEL_COMPLETE, EFFECT_COUNTDOWN, EFFECT_LOW_FUEL, EFFECT_LOW_HULL,
-  EFFECT_COUNT, FUEL_LOW_BAR, HULL_LOW_BAR, HULL_MAX,
+  EFFECT_ENGINE, EFFECT_LASER_ON, EFFECT_LASER_OFF, EFFECT_PICKUP, EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION,
+  EFFECT_HIT, EFFECT_LEVEL_COMPLETE, EFFECT_COUNTDOWN, EFFECT_WARNING,
+  WARNING_PERIOD, WARNING_FLASH, FLASH_FUEL, FLASH_HULL, EFFECT_COUNT, FUEL_LOW_BAR, HULL_LOW_BAR, HULL_MAX,
 } from '../js/game/constants.js';
 
 // A game on `screen`, with the events module that has already seen it once.
@@ -50,7 +51,7 @@ test('the table has an effect for every number', () => {
     assert.ok(EFFECT_TABLE[id * 8] >= 1, `effect ${id} needs a priority`);
     assert.ok(EFFECT_TABLE[id * 8 + 1] >= 1, `effect ${id} needs a length`);
     assert.ok(EFFECT_TABLE[id * 8 + 5] <= 15, `effect ${id} volume`);
-    assert.ok(EFFECT_TABLE[id * 8 + 7] <= 31, `effect ${id} noise`);
+    assert.ok((EFFECT_TABLE[id * 8 + 7] & 0x3f) <= 31, `effect ${id} noise`);
   }
 });
 
@@ -58,11 +59,10 @@ test('warnings have the highest priorities, and the engine the lowest', () => {
   const priority = (id) => EFFECT_TABLE[id * 8];
   for (let id = 0; id < EFFECT_COUNT; id++) {
     if (id !== EFFECT_ENGINE) assert.ok(priority(id) > priority(EFFECT_ENGINE));
-    if (![EFFECT_LOW_FUEL, EFFECT_LOW_HULL, EFFECT_COUNTDOWN].includes(id)) {
+    if (![EFFECT_WARNING, EFFECT_COUNTDOWN].includes(id)) {
       assert.ok(priority(id) < priority(EFFECT_COUNTDOWN));
     }
   }
-  assert.ok(priority(EFFECT_LOW_HULL) > priority(EFFECT_LOW_FUEL));
 });
 
 test('the engine sounds while the ship thrusts', () => {
@@ -73,18 +73,59 @@ test('the engine sounds while the ship thrusts', () => {
     [EFFECT_ENGINE]);
 });
 
-test('low fuel and low hull sound until they are put right', () => {
+test('low fuel or low hull sounds a warning', () => {
   assert.deepEqual(after(STATE_PLAYING, (g) => g.stats.set8(STATS_FUEL, FUEL_LOW_BAR - 1)),
-    [EFFECT_LOW_FUEL]);
+    [EFFECT_WARNING]);
   assert.deepEqual(after(STATE_PLAYING, (g) => g.stats.set8(STATS_FUEL, FUEL_LOW_BAR)), []);
   assert.deepEqual(after(STATE_PLAYING, (g) => g.ship.set8(SHIP_HULL, HULL_LOW_BAR - 1)),
-    [EFFECT_HIT, EFFECT_LOW_HULL]); // the hull dropped, so it was a hit too
+    [EFFECT_HIT, EFFECT_WARNING]); // the hull dropped, so it was a hit too
+});
+
+// Listens for `updates` updates. Returns those on which a warning started, and those on
+// which the panel was to show each bar red.
+function warnings(game, effects, listen, updates) {
+  const started = [];
+  const flashes = [];
+  for (let update = 0; update < updates; update++) {
+    effects.reset();
+    listen();
+    if (playing(effects).includes(EFFECT_WARNING)) started.push(update);
+    flashes.push(game.heard.u8(HEARD_FLASH));
+  }
+  return { started, flashes };
+}
+
+test('the warning repeats every 10 seconds, and its bar flashes red for about 2', () => {
   const { game, effects, listen } = setup();
+  game.stats.set8(STATS_FUEL, 0);
+  const { started, flashes } = warnings(game, effects, listen, WARNING_PERIOD * 2 + 1);
+  assert.deepEqual(started, [0, WARNING_PERIOD, WARNING_PERIOD * 2]);
+  const red = flashes.slice(0, WARNING_PERIOD);
+  assert.ok(red.every((flash) => flash === 0 || flash === FLASH_FUEL));
+  assert.equal(red[0], FLASH_FUEL, 'red as the sound starts');
+  assert.equal(red.filter(Boolean).length, WARNING_FLASH / 2, 'on half the time');
+  assert.ok(red.lastIndexOf(FLASH_FUEL) < WARNING_FLASH);
+  assert.equal(red.filter((flash, i) => flash && !red[i - 1]).length, 3, 'three flashes');
+});
+
+test('the second of fuel and hull to run low warns at once, and both flash', () => {
+  const { game, effects, listen } = setup();
+  game.stats.set8(STATS_FUEL, 0);
+  warnings(game, effects, listen, 100);
   game.ship.set8(SHIP_HULL, HULL_LOW_BAR - 1);
-  listen();
-  effects.reset();
-  listen();
-  assert.deepEqual(playing(effects), [EFFECT_LOW_HULL]); // still low, and nothing new
+  const { started, flashes } = warnings(game, effects, listen, 1);
+  assert.deepEqual(started, [0]);
+  assert.deepEqual(flashes, [FLASH_FUEL | FLASH_HULL]);
+});
+
+test('putting it right stops the flash, and running low again warns at once', () => {
+  const { game, effects, listen } = setup();
+  game.stats.set8(STATS_FUEL, 0);
+  warnings(game, effects, listen, 3);
+  game.stats.set8(STATS_FUEL, 80);
+  assert.deepEqual(warnings(game, effects, listen, 2), { started: [], flashes: [0, 0] });
+  game.stats.set8(STATS_FUEL, 0);
+  assert.deepEqual(warnings(game, effects, listen, 2).started, [0]);
 });
 
 test('a wrecked ship has no warnings', () => {
@@ -134,11 +175,21 @@ test('the countdown ticks each second, and not on the update it starts', () => {
   assert.deepEqual(playing(effects), []);
 });
 
-test('the cursor sounds when the laser is on and it moves', () => {
-  const laserOn = (g) => g.laser.set8(LASER_FLAGS, FLAG_LASER_ON);
-  assert.deepEqual(after(STATE_PLAYING, (g) => { laserOn(g); g.laser.set8(LASER_X, 40); }), [EFFECT_CURSOR]);
-  assert.deepEqual(after(STATE_PLAYING, (g) => g.laser.set8(LASER_X, 40)), []);
-  assert.deepEqual(after(STATE_PLAYING, laserOn), []);
+test('the laser sounds when it goes on and off, and not while its cursor moves', () => {
+  const { game, effects, listen } = setup();
+  const heard = () => {
+    effects.reset();
+    listen();
+    return playing(effects);
+  };
+  listen();
+  game.laser.set8(LASER_FLAGS, FLAG_LASER_ON);
+  assert.deepEqual(heard(), [EFFECT_LASER_ON]);
+  game.laser.set8(LASER_X, 40);
+  assert.deepEqual(heard(), []);
+  game.laser.set8(LASER_FLAGS, 0);
+  assert.deepEqual(heard(), [EFFECT_LASER_OFF]);
+  assert.deepEqual(heard(), []);
 });
 
 test('buying sounds on the mothership screen, and reaching it does not', () => {
@@ -177,4 +228,26 @@ test('a game with nothing happening makes no sound', () => {
   const { effects, listen } = setup();
   for (let i = 0; i < 30; i++) listen();
   assert.deepEqual(playing(effects), []);
+});
+
+// What an effect puts on the first channel, one entry for each update it lasts: the tone
+// period, or 0 when it is silent.
+function tones(id) {
+  const effects = new Effects();
+  effects.reset();
+  effects.request(EFFECT_TABLE, id);
+  return Array.from({ length: EFFECT_TABLE[id * 8 + 1] }, () => {
+    effects.update(EFFECT_TABLE);
+    return effects.regs[8] === 0 ? 0 : effects.regs[0] | (effects.regs[1] << 8);
+  });
+}
+
+// A shorter period is a higher note: half the period is an octave up.
+test('the alarm goes low, high, low, an octave apart', () => {
+  assert.deepEqual(tones(EFFECT_WARNING), [126, 126, 126, 126, 63, 63, 63, 63, 126, 126, 126, 126]);
+});
+
+test('the laser beeps three times going on, and once, lower, going off', () => {
+  assert.deepEqual(tones(EFFECT_LASER_ON), [63, 0, 63, 0, 63]);
+  assert.deepEqual(tones(EFFECT_LASER_OFF), [126, 126, 126]);
 });

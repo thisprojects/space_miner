@@ -14,7 +14,7 @@ import {
   STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER,
 } from './game/state.js';
 import { spawnAsteroid } from './game/asteroid.js';
-import { STATE_CURSOR } from './game/structs.js';
+import { STATE_CURSOR, HEARD_FLASH } from './game/structs.js';
 import {
   drawShip, drawAsteroid, drawTarget, drawRocket, drawExplosion, drawOre, drawTitle,
   drawGameOver, drawMothership,
@@ -112,7 +112,7 @@ function draw() {
   }
   if (state === STATE_PLAYING || state === STATE_RETURNING) drawPlay();
   if (state === STATE_MENU) drawMenuCursor(screen, game.state.u8(STATE_CURSOR));
-  panel.update(screen, game.stats, game.cargo);
+  panel.update(screen, game.stats, game.cargo, game.heard.u8(HEARD_FLASH));
 }
 
 const keyboard = new Keyboard();

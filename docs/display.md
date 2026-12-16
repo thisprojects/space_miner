@@ -111,6 +111,9 @@ The font runs from space to `Z` (59 characters, 472 bytes), so a glyph is at
 - `update` compares each of the 9 fields with what the drawing buffer last showed, and
   redraws only those that differ. A change therefore reaches the two buffers over two
   updates, and nothing is written to the buffer on show.
+- **Low warning.** `update` is also given which of fuel and hull to show red (`FLASH_*`): that
+  bar and its label change colour. One check covers both, apart from the 9 fields, so it costs
+  next to nothing when nothing changes. The sound events decide when (`docs/sound.md`).
 - The values are in `Cargo` and `Stats` (`js/game/stats.js`).
 - An ore count is what the level requires, less what is aboard and what has been delivered,
   and never below zero (`stillNeeded` in `js/game/level.js`). So it falls as ore is picked

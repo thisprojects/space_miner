@@ -152,7 +152,7 @@ no_noise:
 ; is set if it has no tone and bit 3 if it has no noise. Changes AF, C, DE, HL and IY.
 effects_channel:
         PROC
-        LOCAL active, no_tone, no_noise, no_fade, still
+        LOCAL active, pitched, loud, no_tone, no_noise, no_fade, still
         ld a, (ix + CHAN_EFFECT)
         or a
         jr nz, active
@@ -177,16 +177,31 @@ active:
         add hl, de
         push hl
         pop iy                          ; IY = its effect
+        ld e, (ix + CHAN_PERIOD)
+        ld d, (ix + CHAN_PERIOD + 1)
+        bit 7, (iy + FX_NOISE)          ; FX_OCTAVE
+        jr z, pitched
+        ld a, (ix + CHAN_LEFT)
+        dec a
+        and 4
+        jr z, pitched
+        srl d                           ; half the period: an octave up
+        rr e
+pitched:
         ld hl, (eu_tone)
-        ld a, (ix + CHAN_PERIOD)
-        ld (hl), a
+        ld (hl), e
         inc hl
-        ld a, (ix + CHAN_PERIOD + 1)
-        ld (hl), a
+        ld (hl), d
         inc hl
         ld (eu_tone), hl
-        ld hl, (eu_volume)
         ld a, (ix + CHAN_VOLUME)
+        bit 6, (iy + FX_NOISE)          ; FX_GAPS
+        jr z, loud
+        bit 0, (ix + CHAN_LEFT)
+        jr nz, loud
+        xor a                           ; between two beeps
+loud:
+        ld hl, (eu_volume)
         ld (hl), a
         inc hl
         ld (eu_volume), hl
@@ -210,7 +225,7 @@ active:
         ld (ix + CHAN_PERIOD + 1), h
 no_tone:
         ld a, (iy + FX_NOISE)
-        or a
+        and FX_NOISE_PERIOD
         jr z, no_noise
         ld (eu_noise), a
         res 3, c

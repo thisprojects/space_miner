@@ -27,6 +27,9 @@ tenth of a bar for a credit a step, and Space on LAUNCH starts the next level. F
 ship; after a moment GAME OVER appears, and Space brings back the
 title and Space again starts a new game.
 
+The game has sound on the Spectrum 128's AY chip: a tune on the title screen, and effects in
+play, including an alarm every 10 seconds while fuel or hull is low (`docs/sound.md`).
+
 **If A does nothing**, Fuse is using it for its keyboard joystick, whose "down" key is A and
 "fire" is Space by default. Set the keyboard joystick's output to None in Fuse's joystick
 preferences, or start Fuse with `--joystick-keyboard-output=0` (with the `=`).
@@ -43,7 +46,7 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 | Address | Contents |
 |---|---|
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
-| `0x8000-0xBAFF` | Records, code, erase lists, font and tables (bank 2, not contended): 14,312 of 15,104 bytes used |
+| `0x8000-0xBAFF` | Records, code, erase lists, font and tables (bank 2, not contended): 14,496 of 15,104 bytes used |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
 | up to `0xBFFF` | Stack, growing down |
@@ -264,11 +267,14 @@ Its speed has not been measured: text is drawn only when something changes.
 | Routine | Takes | Does |
 |---|---|---|
 | `panel_reset` | | colours and labels into both screens; call once |
-| `panel_update` | `HL` stats, `DE` cargo | redraws changed fields; `A` how many |
+| `panel_update` | `HL` stats, `DE` cargo, `C` bars to show red | redraws changed fields; `A` how many |
 | `level_still_needed` | `HL` stats, `DE` cargo, `A` ore type | `HL` digits still to collect |
 
 An update in which nothing changes is about 7,500 T-states, 5% of an update, measured in
 Fuse. Most of it is likely the four ore counts, which are worked out again each time.
+
+The low fuel and hull warning turns a bar and its label red (`panel_lamps`). It is one check
+apart from the fields. `C` comes from `HEARD_FLASH`, which the sound events set.
 
 ## Keyboard
 

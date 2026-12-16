@@ -76,6 +76,7 @@ r_again:
         ld bc, ${NEW_GAME_SEED}
         call game_update
 ${drawing ? `        call draw_screen
+        ld c, 0                         ; no bar flashing
         ld hl, stats
         ld de, cargo
         call panel_update

@@ -3,7 +3,7 @@
 This is a guide for someone new to the machine. It explains what memory the Spectrum 128K has,
 why some of it is slower than the rest, how our game is laid out in it, and how much fast
 memory is left. Figures are from the build of `build/space_miner.tap` at the end of the port
-(14,312 bytes of code and data).
+(14,496 bytes of code and data).
 
 ## 1. The basics
 
@@ -77,8 +77,8 @@ other bank (see section 7).
        │ Erase lists, panel   │  about 1,500 bytes (what to wipe on each screen)
        │ Font                 │  about 770 bytes   (96 characters of 8 bytes)
        │ Lookup tables        │  1,941 bytes       (sine, shapes, hit tables, sound effects ...)
-0xB7E8 ├──────────────────────┤  <- end of our program: 14,312 bytes
-       │ FREE for code        │  792 bytes
+0xB8A0 ├──────────────────────┤  <- end of our program: 14,496 bytes
+       │ FREE for code        │  608 bytes
 0xBB00 ├──────────────────────┤
        │ Interrupt jump       │  3 bytes at 0xBBBB
        │ Free                 │  space between
@@ -144,11 +144,11 @@ half of the interrupt area above `0xBB00`.
 | Use | Bytes | Left over |
 |---|---|---|
 | Bank 2, total | 16,384 | |
-| Program: records, code, erase lists, font, tables, tune | 14,312 | |
-| **Free for code and tables, `0xB7E8-0xBAFF`** | | **792** |
+| Program: records, code, erase lists, font, tables, tune | 14,496 | |
+| **Free for code and tables, `0xB8A0-0xBAFF`** | | **608** |
 | Interrupt jump, table and stack, `0xBB00-0xBFFF` | 1,280 | about 900 unused, but the stack needs some |
 
-**The answer is 792 bytes** of free fast RAM for code and tables, which is **5% of the
+**The answer is 608 bytes** of free fast RAM for code and tables, which is **4% of the
 space we gave ourselves** (15,104 bytes, `0x8000-0xBAFF`). Another 900 or so bytes of
 `0xBB00-0xBFFF` are unused between the jump, the table and the stack, but the stack grows
 into them, so we do not count them.
@@ -157,6 +157,7 @@ The growth so far: 12,176 bytes before the mothership menu, 12,645 after the por
 with the sound effects player (**432 bytes**) and 13,579 with the sound effects themselves
 (**502 bytes**: the 11 effects are 88 bytes, and the events that start them about 400). The
 title music took the total to 14,312 (**733 bytes**: a placeholder tune of 237, and the player).
+The 10-second warning, flashing bars and laser notes then made it 14,496 (**184 bytes**).
 The port as a whole averaged about 500 bytes a feature. **All of sound is now in, and one or two
 more small features will fill what is left.** A longer tune needs more: the music runs only on
 the title, so its tune is the first thing to move into slower memory.

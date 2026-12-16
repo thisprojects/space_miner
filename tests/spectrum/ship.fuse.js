@@ -161,6 +161,7 @@ again:  push bc
         call screen_erase
         ld ix, craft
         call render_ship
+        ld c, 0                         ; no bar flashing
         ld hl, shown
         ld de, held
         call panel_update

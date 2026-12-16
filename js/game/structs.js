@@ -62,7 +62,10 @@ export const FX_PERIOD = 2; // 16 bits: where the tone starts (0: no tone)
 export const FX_SLOPE = 4; // signed: added to the period every update
 export const FX_VOLUME = 5; // where the volume starts, 0-15
 export const FX_FADE = 6; // updates between drops of 1 in volume (0: it does not fade)
-export const FX_NOISE = 7; // the noise period, 1-31 (0: no noise)
+export const FX_NOISE = 7; // the noise period, 1-31 (0: no noise), and these two flags
+export const FX_OCTAVE = 0x80; // an octave up while bit 2 of (updates left - 1) is set
+export const FX_GAPS = 0x40; // silent when the updates left are even: separate beeps
+export const FX_NOISE_PERIOD = 0x1f;
 export const FX_SIZE = 8;
 
 // What the events module saw at the last update, to tell what has just happened.
@@ -71,11 +74,13 @@ export const HEARD_HULL = 1; // the ship's
 export const HEARD_ROCKETS = 2; // how many were in flight
 export const HEARD_EXPLOSIONS = 3; // how many were showing
 export const HEARD_COUNTDOWN = 4;
-export const HEARD_LASER_X = 5;
-export const HEARD_LASER_Y = 6;
+export const HEARD_LASER = 5; // whether the laser was on
+export const HEARD_LOW = 6; // which of fuel and hull were low (FLASH_*)
 export const HEARD_CREDITS = 7; // 3 bytes
 export const HEARD_CARGO = 10; // 8 bytes
-export const HEARD_SIZE = 18;
+export const HEARD_WARN_TIMER = 18; // updates until the next warning
+export const HEARD_FLASH = 19; // which bars the panel shows red now (FLASH_*)
+export const HEARD_SIZE = 20;
 
 // The music player: where it is, three channels, then the AY registers 0-10.
 export const MUS_ON = 0; // 0: the next tick starts the tune from the beginning

@@ -5,7 +5,10 @@ import { fuseMissing, runZ80 } from '../../tools/fuse/harness.js';
 import { compareRecords } from '../../tools/fuse/records.js';
 import { Effects } from '../../js/game/effects.js';
 import { SND_REGS, SND_SIZE } from '../../js/game/structs.js';
-import { AY_REG_COUNT } from '../../js/game/constants.js';
+import { EFFECT_TABLE } from '../../js/game/tables.js';
+import {
+  AY_REG_COUNT, EFFECT_WARNING, EFFECT_LASER_ON, EFFECT_LASER_OFF,
+} from '../../js/game/constants.js';
 import {
   effect, TABLE, EFFECT_COUNT, ENGINE, LAUNCH, EXPLOSION, PICKUP, WARNING, HIT, LAUNCH_TOO,
 } from '../effects-fixture.js';
@@ -18,14 +21,14 @@ const FRAME_T_STATES = 70908;
 // A script is a list of effect numbers to request, -1 for an update and -2 for an update that
 // is not logged. The Z80 notes whether each request started (0xFF) and the registers after
 // each logged update.
-function run(name, script) {
+function run(name, script, table = TABLE) {
   const updates = script.filter((step) => step === -1).length;
   const requests = script.filter((step) => step >= 0).length;
   return {
     name,
     records: {
       sound: (() => { const e = new Effects(); e.reset(); return e.bytes; })(),
-      table: TABLE,
+      table,
       started: new Uint8Array(requests),
       log: new Uint8Array(updates * AY_REG_COUNT),
     },
@@ -86,6 +89,12 @@ test('priorities: free channels, taking the lowest, equal and the same effect', 
     run('the same effect twice', [ENGINE, U, ENGINE, U, ENGINE, U, ENGINE, U, ENGINE, ...u(8)]),
     run('a channel freed and used again', [ENGINE, PICKUP, ...u(7), WARNING, EXPLOSION, ...u(40)]),
   ], { includes });
+});
+
+test('the alarm and the laser beeps, with their octaves and gaps', { skip }, async () => {
+  const notes = [EFFECT_WARNING, EFFECT_LASER_ON, EFFECT_LASER_OFF]
+    .map((id) => run(`effect ${id}`, [id, ...Array(14).fill(U)], EFFECT_TABLE));
+  await compareRecords(notes, { includes });
 });
 
 test('random requests and updates', { skip }, async () => {

@@ -8,6 +8,7 @@ PANEL_FIELDS    EQU 9
 CYAN            EQU 5
 GREEN           EQU 4
 BRIGHT          EQU 0x40
+LAMP_CELLS      EQU 15                  ; a bar's label, the gap and the bar
 
 ; How a field's value is read and drawn
 PANEL_NUMBER    EQU 0                   ; 2 digits, from a byte
@@ -81,6 +82,8 @@ icon:
         ld bc, PANEL_FIELDS * 3 - 1
         ld (hl), 0xFF
         ldir
+        call panel_red                  ; no bar is red
+        ld (hl), 0
         call screen_swap
         pop af
         dec a
@@ -88,13 +91,16 @@ icon:
         ret
         ENDP
 
-; HL = a stats record, DE = a cargo record. Redraws what has changed in the drawing screen
-; and returns A = how many fields that was. Changes AF, BC, DE, HL and IX.
+; HL = a stats record, DE = a cargo record, C = the bars to show red (FLASH_*). Redraws what
+; has changed in the drawing screen and returns A = how many fields that was. Changes AF, BC,
+; DE, HL and IX.
 panel_update:
         PROC
         LOCAL field, byte, needed, fetched, compare, redraw, bar, docking, blank, after, number
         ld (panel_stats), hl
         ld (panel_cargo), de
+        ld a, c
+        ld (panel_flash), a
         call panel_shown
         ld (panel_entry), hl
         ld ix, panel_fields             ; column, row, kind, offset
@@ -190,9 +196,66 @@ after:
         ld hl, panel_left
         dec (hl)
         jp nz, field
+        call panel_lamps
         ld a, (panel_count)
         ret
         ENDP
+
+; A bar and its label go red while warning. They are not fields: one check covers both, so an
+; update with nothing to flash costs next to nothing. Recolours them if (panel_flash) is not
+; what the drawing screen shows, and counts that as one field. Changes AF, BC, DE and HL.
+panel_lamps:
+        PROC
+        LOCAL fuel, hull, paint
+        call panel_red
+        ld a, (panel_flash)
+        cp (hl)
+        ret z
+        ld (hl), a
+        ld hl, panel_count
+        inc (hl)
+        and FLASH_FUEL
+        ld a, CYAN
+        jr z, fuel
+        ld a, 2                         ; red ink
+fuel:
+        ld c, 1
+        call panel_lamp
+        ld a, (panel_flash)
+        and FLASH_HULL
+        ld a, GREEN
+        jr z, hull
+        ld a, 2
+hull:
+        ld c, 17
+        ; falls through
+
+; Colour LAMP_CELLS cells of the bars' row with ink A, from column C. Changes AF, BC, DE, HL.
+panel_lamp:
+        ld d, LAMP_CELLS
+paint:
+        push af
+        push bc
+        push de
+        ld b, 1                         ; the row, counted from the panel's top
+        call screen_panel_colour
+        pop de
+        pop bc
+        pop af
+        inc c
+        dec d
+        jr nz, paint
+        ret
+        ENDP
+
+; HL = which bars the drawing screen shows red. Changes AF.
+panel_red:
+        ld hl, panel_red_40
+        ld a, (screen_base)
+        rla
+        ret nc
+        inc hl                          ; panel_red_C0
+        ret
 
 ; A bar of BAR_CELLS cells at column C, row B, filled from the left to A pixels, 5 high.
 panel_bar:
@@ -339,5 +402,8 @@ panel_entry:    DEFW 0                  ; this field's place in the shown values
 panel_value:    DEFS 3
 panel_left:     DEFB 0
 panel_count:    DEFB 0
+panel_flash:    DEFB 0
+panel_red_40:   DEFB 0
+panel_red_C0:   DEFB 0
 panel_shown_40: DEFS PANEL_FIELDS * 3
 panel_shown_C0: DEFS PANEL_FIELDS * 3

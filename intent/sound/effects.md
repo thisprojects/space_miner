@@ -12,8 +12,14 @@ The player hears what is happening.
 |---|---|
 | Ship and weapons | Engine, rocket launch, explosion |
 | Collect and collide | Ore pickup, hull hit |
-| Warnings | Low fuel, low hull, return countdown |
-| Menus | Laser cursor, buying, level complete |
+| Warnings | Low fuel or hull (one sound), return countdown |
+| Menus | Laser on and off, buying, level complete |
+
+## Decisions
+- Low fuel and low hull share one alarm (low, high, low, an octave apart), repeated every 10 seconds, with the low bar flashing
+  red for about 2 seconds. A warning that never stopped was too annoying.
+- The laser sounds as it goes on (three quick high beeps) and off (one lower beep), not as its
+  mark moves.
 
 ## Target hardware
 Tables only. The engine sound repeats while thrusting and has the lowest priority.

@@ -74,7 +74,7 @@ routines, with the same algorithms the assembly will use.
 
 Drawing, erasing and game logic are measured on the Spectrum port, over whole games
 (`docs/spectrum.md`, "Whole-game timing"). Sound effects (the events, the effects
-player and the register write) take about 3,500 T-states an update when nothing happens and 7,300 in a
+player and the register write) take about 3,800 T-states an update when nothing happens and 5,000 in a
 busy moment (`docs/sound.md`). The title music runs only on the title screen.
 
 - Spectrum 128: about 141,800 T-states per update (2 x 70,908), less memory contention.

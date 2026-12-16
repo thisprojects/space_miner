@@ -60,13 +60,19 @@ An effect is one 8-byte row of a table, with no multiply to find it (`id << 3`):
 | `FX_PRIORITY` | 1-255. A higher one takes a channel from a lower |
 | `FX_LENGTH` | updates it plays, 1-255 |
 | `FX_PERIOD` | the tone period it starts at, 12 bits (0: no tone) |
-| `FX_SLOPE` | signed, added to the period every update: a falling or rising sound |
+| `FX_SLOPE` | signed, added to the period: a falling or rising sound |
 | `FX_VOLUME` | the volume it starts at, 0-15 |
 | `FX_FADE` | updates between drops of 1 in volume (0: constant) |
-| `FX_NOISE` | the noise period, 1-31 (0: no noise) |
+| `FX_NOISE` | the noise period, 1-31 (0: no noise), plus the two flags below |
 
 This is smaller than a table of register values for every step: a whole effect is 8 bytes. It
-cannot make an effect whose pitch jumps about; those would need more fields.
+cannot make an effect whose pitch jumps about freely; those would need more fields. Two flags in
+`FX_NOISE` give the two shapes the game needs:
+
+- `FX_OCTAVE` (`0x80`): the period is halved, an octave up, while bit 2 of (updates left - 1) is
+  set. With a length of 12 that is low, high, low, 4 updates each.
+- `FX_GAPS` (`0x40`): silent on the updates where the number left is even. With a length of 5
+  that is three beeps.
 
 | Routine | Takes | Does |
 |---|---|---|
@@ -87,7 +93,7 @@ cannot make an effect whose pitch jumps about; those would need more fields.
 
 **Size and cost on the Spectrum** (measured in Fuse, contention included): the code, the
 record and the register write take **432 bytes** of bank 2. An update takes about **2,100
-T-states** with all three channels busy, and about **2,800** with `sound_flush`: 2% of an update
+T-states** with all three channels busy, and about **3,100** with `sound_flush`: 2% of an update
 and about 5% of the 55,000 T-states left in typical play. The effects table is extra, at 8 bytes an
 effect. The Fuse tests cannot read the chip, so `sound_flush` is tested only to leave the
 records alone; the register values are checked, and the port numbers and order are not.
@@ -102,20 +108,27 @@ which `tools/tables.js` writes for both versions (88 bytes), numbered `EFFECT_*`
 
 | Effect | When | Priority |
 |---|---|---|
-| `LOW_HULL` | the ship is flying with less than `HULL_LOW_BAR` (24) of its hull left | 10 |
-| `LOW_FUEL` | less than `FUEL_LOW_BAR` (16) of the fuel bar is left | 9 |
+| `WARNING` | the ship is flying with fuel or hull low: at once, then every 10 seconds (below) | 10 |
 | `COUNTDOWN` | each second of the return countdown | 8 |
 | `HIT` | the hull dropped (a crash or your own blast) | 6 |
 | `LEVEL_COMPLETE` | the mothership screen opens with the level done | 6 |
 | `EXPLOSION` | a blast starts (and the ship's wreck) | 5 |
 | `LAUNCH` | a rocket leaves the ship | 4 |
+| `LASER_ON` | the targeting laser goes on: three quick high beeps | 4 |
+| `LASER_OFF` | the laser goes off, by L or by thrusting: one lower beep | 4 |
 | `BUY` | the credits change on the mothership screen | 4 |
 | `PICKUP` | ore is picked up | 3 |
-| `CURSOR` | the laser is on and its mark moves | 2 |
 | `ENGINE` | the ship is thrusting. Asked for on every update, it plays on without a gap | 1 |
 
-- Warnings have the highest priorities, so they are heard over the engine and explosions. The
-  warnings repeat as they run out: each fades to silence, then begins again.
+- Warnings have the highest priorities, so they are heard over the engine and explosions.
+- `WARNING` is a short alarm: low, high, low, an octave apart (880 and 1,760 Hz).
+- Moving the laser's mark makes no sound.
+- **Low fuel and hull.** Fuel is low below `FUEL_LOW_BAR` (16) of its bar, and the hull below
+  `HULL_LOW_BAR` (24). `WARNING` plays once when either becomes low, again if the other joins
+  it, and then every `WARNING_PERIOD` (250 updates, 10 seconds) while either stays low. After
+  each one the low bar and its label flash red for `WARNING_FLASH` (48 updates, about 2
+  seconds): three flashes. The events keep the timer, and say which bars are red in
+  `HEARD_FLASH`, which the panel is given to draw. It is the one thing sound tells the screen.
 - The title and game over screens make no sound. Nor does the update on which the screen changes,
   so reaching the mothership screen does not sound as a purchase, and the new game does not sound
   as a pickup.
@@ -125,10 +138,10 @@ which `tools/tables.js` writes for both versions (88 bytes), numbered `EFFECT_*`
   then show whether the two versions agree.
 
 **Cost on the Spectrum** (Fuse, contention included): the effects, events and `sound_flush` take
-**934 bytes** of bank 2 with their records and table, and **about 3,500 T-states** an update when
-nothing is happening and **about 7,300** with the engine and both warnings sounding (5% of an
-update; about 13% of the 55,000 T-states left in typical play). A request for an effect that is
-already playing is a short scan, so the engine and warnings cost little after their first update.
+about **1,100 bytes** of bank 2 with their records, table and the flashing bars, and **about
+3,800 T-states** an update when nothing is happening and **about 5,000** in a busy one (3.5% of
+an update; about 9% of the 55,000 T-states left in typical play). A request for an effect that is
+already playing is a short scan, so the engine costs little after its first update.
 
 ## The title music
 

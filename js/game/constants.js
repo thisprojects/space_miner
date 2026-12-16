@@ -94,7 +94,7 @@ export const MAX_EXPLOSIONS = 4;
 
 // Sound effects, by number in EFFECT_TABLE (js/game/tables.js).
 export const EFFECT_ENGINE = 0;
-export const EFFECT_CURSOR = 1;
+export const EFFECT_LASER_ON = 1;
 export const EFFECT_PICKUP = 2;
 export const EFFECT_LAUNCH = 3;
 export const EFFECT_BUY = 4;
@@ -102,11 +102,15 @@ export const EFFECT_EXPLOSION = 5;
 export const EFFECT_HIT = 6;
 export const EFFECT_LEVEL_COMPLETE = 7;
 export const EFFECT_COUNTDOWN = 8;
-export const EFFECT_LOW_FUEL = 9;
-export const EFFECT_LOW_HULL = 10;
+export const EFFECT_WARNING = 9;
+export const EFFECT_LASER_OFF = 10;
 export const EFFECT_COUNT = 11;
 export const FUEL_LOW_BAR = 16; // below this many steps of the fuel bar, a warning sounds
 export const HULL_LOW_BAR = 24; // and below this many of the hull
+export const WARNING_PERIOD = 250; // updates between warnings while either is low: 10 seconds
+export const WARNING_FLASH = 48; // updates the low bar flashes red after one: about 2 seconds
+export const FLASH_FUEL = 1; // in HEARD_LOW and HEARD_FLASH
+export const FLASH_HULL = 2;
 
 // The title tune, packed by tools/music.js. It starts with a header: ticks in a row, the
 // length of the order, then the offsets (2 bytes each) of the order, the instruments, the

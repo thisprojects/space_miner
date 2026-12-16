@@ -18,3 +18,7 @@ Do this as soon as the JavaScript framebuffer, line and erasing features are don
 
 ## Stage 2: port the game
 After the JavaScript prototype. The plan is in `intent/port/`.
+
+## Later
+- `slow-ram.md`: screens and data that are not needed in play, loaded below `0x8000`.
+- `optimisation.md`: moves the rest of what need not be in fast memory, and uses its empty top.

@@ -64,6 +64,8 @@ frame:
         call sound_flush
 sounded:
         call draw_screen
+        ld a, (heard + HEARD_FLASH)
+        ld c, a
         ld hl, stats
         ld de, cargo
         call panel_update

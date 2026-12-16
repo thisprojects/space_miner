@@ -8,11 +8,11 @@ playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the buil
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 263 tests passed
-npm run test:spectrum         # 117 tests passed, in Fuse
+node --test                   # 271 tests passed
+npm run test:spectrum         # 129 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
-node tools/build-spectrum.js  # build/space_miner.tap (14312 of 15104 bytes)
+node tools/build-spectrum.js  # build/space_miner.tap (14496 of 15104 bytes)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -23,7 +23,8 @@ Without that last switch (the `=` matters), Fuse's keyboard joystick takes the A
 
 **In the browser:** a title screen, levels, waves of drifting, rotating asteroids, flying
 the ship (W, A, D), the targeting laser (L, then W A S D), rockets (Space), ore to collect,
-the status panel, fuel and hull damage, returning to the mothership (M) and game over.
+the status panel, fuel and hull damage, returning to the mothership (M) and game over, with
+sound effects and title music.
 P pauses, full stop steps one update, O adds asteroids to go over budget.
 
 **On the Spectrum:** a title screen; Space starts a game. Fly the ship (A and D turn, W thrusts) among drifting
@@ -33,7 +34,7 @@ mark; it goes off at the first asteroid, breaks what is in its blast and shows a
 quarters drop ore that drifts and fades; fly into it to collect it and the panel counts down
 (each level asks for 2 to 5 of each type; M returns to the mothership to deliver, buy and launch). Flying into an asteroid breaks a quarter,
 costs 20 hull and one of each ore, and flashes the ship; four crashes destroy it, GAME OVER
-follows, and Space returns to the title for another game. Ready and tested
+follows, and Space returns to the title for another game. It has the same sound. Ready and tested
 against JavaScript:
 
 - screen, line drawing and box erasing
@@ -66,7 +67,8 @@ against JavaScript:
 ## Sound
 
 All four sound features are built, in both versions: the AY chip in the browser, the effects
-player, 11 sound effects, and title music (`docs/sound.md`). The tune is a placeholder: export
+player, 11 sound effects (an alarm every 10 seconds, with the bar flashing red, while fuel or hull
+is low), and title music (`docs/sound.md`). The tune is a placeholder: export
 yours from the zx-editor Music Editor to `music/title.asm` and run `node tools/music.js`. X mutes
 in the browser; `sound-test.html` plays the chip. Still to do by ear: listen on both, and tune
 the effects.
@@ -124,7 +126,7 @@ the effects.
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Bank 2 space.** 14,312 of 15,104 bytes used with all of sound, so **792 are left**
+- **Bank 2 space.** 14,496 of 15,104 bytes used with all of sound, so **608 are left**
   (`docs/memory.md`). Plan other banks, or move the tune to slower memory, before the next
   feature of any size.
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.

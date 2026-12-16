@@ -21,9 +21,9 @@ clear:
 ; One update, after the game's own. Changes AF, BC, DE, HL and IX.
 events_update:
         PROC
-        LOCAL moved, quiet, no_engine, no_fuel, no_hull, steady_events, no_launch, no_boom
-        LOCAL no_hit, no_pickup, no_tick, no_cursor, cursor_moved, menu, no_buy, not_steady
-        LOCAL no_complete, finish, still, not_playing
+        LOCAL moved, no_engine, no_fuel, levels, no_launch, no_boom
+        LOCAL no_hit, no_pickup, no_tick, laser_off, ask_laser, no_laser, not_steady
+        LOCAL finish, not_playing
         ld a, (state + STATE_CURRENT)
         ld (ev_now), a
         ld hl, heard + HEARD_STATE
@@ -44,9 +44,28 @@ moved:
         ld b, MAX_EXPLOSIONS
         call events_count
         ld (ev_explosions), a
+        ld c, 0                         ; C = which of fuel and hull are low
         ld a, (ev_now)
         dec a
         cp 2                            ; PLAYING or RETURNING
+        jr nc, levels
+        ld a, (ship + SHIP_FLAGS)
+        and FLAG_ACTIVE
+        jr z, levels                    ; a wrecked ship has no warnings
+        ld a, (stats + STATS_FUEL)
+        cp FUEL_LOW_BAR
+        jr nc, no_fuel
+        set 0, c                        ; FLASH_FUEL
+no_fuel:
+        ld a, (ship + SHIP_HULL)
+        cp HULL_LOW_BAR
+        jr nc, levels
+        set 1, c                        ; FLASH_HULL
+levels:
+        call events_warn
+        ld a, (ev_now)
+        dec a
+        cp 2
         jp nc, not_playing
         ld a, (ship + SHIP_FLAGS)
         and FLAG_ACTIVE | FLAG_THRUSTING
@@ -55,22 +74,6 @@ moved:
         ld a, EFFECT_ENGINE
         call events_ask
 no_engine:
-        ld a, (ship + SHIP_FLAGS)
-        and FLAG_ACTIVE
-        jr z, quiet                     ; a wrecked ship has no warnings
-        ld a, (stats + STATS_FUEL)
-        cp FUEL_LOW_BAR
-        jr nc, no_fuel
-        ld a, EFFECT_LOW_FUEL
-        call events_ask
-no_fuel:
-        ld a, (ship + SHIP_HULL)
-        cp HULL_LOW_BAR
-        jr nc, no_hull
-        ld a, EFFECT_LOW_HULL
-        call events_ask
-no_hull:
-quiet:
         ld a, (ev_steady)
         or a
         jp z, finish
@@ -119,19 +122,18 @@ no_pickup:
 no_tick:
         ld a, (laser + LASER_FLAGS)
         and FLAG_LASER_ON
-        jr z, no_cursor
-        ld a, (laser + LASER_X)
-        ld hl, heard + HEARD_LASER_X
+        ld hl, heard + HEARD_LASER
         cp (hl)
-        jr nz, cursor_moved
-        ld a, (laser + LASER_Y)
-        inc hl
-        cp (hl)
-        jr z, no_cursor
-cursor_moved:
-        ld a, EFFECT_CURSOR
+        jr z, no_laser
+        or a
+        jr z, laser_off
+        ld a, EFFECT_LASER_ON
+        jr ask_laser
+laser_off:
+        ld a, EFFECT_LASER_OFF
+ask_laser:
         call events_ask
-no_cursor:
+no_laser:
         jr finish
 not_playing:
         ld a, (ev_now)
@@ -168,10 +170,9 @@ finish:
         ld (heard + HEARD_EXPLOSIONS), a
         ld a, (stats + STATS_COUNTDOWN)
         ld (heard + HEARD_COUNTDOWN), a
-        ld a, (laser + LASER_X)
-        ld (heard + HEARD_LASER_X), a
-        ld a, (laser + LASER_Y)
-        ld (heard + HEARD_LASER_Y), a
+        ld a, (laser + LASER_FLAGS)
+        and FLAG_LASER_ON
+        ld (heard + HEARD_LASER), a
         ld hl, stats + STATS_CREDITS
         ld de, heard + HEARD_CREDITS
         ld bc, 3
@@ -180,6 +181,53 @@ finish:
         ld de, heard + HEARD_CARGO
         ld bc, CARGO_SIZE
         ldir
+        ret
+        ENDP
+
+; C = which of fuel and hull are low (FLASH_*). A warning at once, then one every
+; WARNING_PERIOD updates while either stays low, and the low bars flash red for WARNING_FLASH
+; updates after it. Changes AF, BC, DE, HL and IX.
+events_warn:
+        PROC
+        LOCAL running_low, sound, flash, store
+        ld b, 0                         ; B = the bars to show red
+        ld a, c
+        or a
+        jr nz, running_low
+        ld (heard + HEARD_WARN_TIMER), a
+        jr store
+running_low:
+        ld a, (heard + HEARD_WARN_TIMER)
+        or a
+        jr z, sound
+        dec a
+        ld (heard + HEARD_WARN_TIMER), a
+        jr z, sound
+        ld a, (heard + HEARD_LOW)
+        cpl
+        and c                           ; newly low: the second of the two
+        jr z, flash
+sound:
+        ld a, WARNING_PERIOD
+        ld (heard + HEARD_WARN_TIMER), a
+        push bc
+        ld a, EFFECT_WARNING
+        call events_ask
+        pop bc
+flash:
+        ld a, (heard + HEARD_WARN_TIMER)
+        sub WARNING_PERIOD - WARNING_FLASH
+        jr c, store
+        jr z, store
+        dec a
+        and 8                           ; on and off every 8 updates
+        jr z, store
+        ld b, c
+store:
+        ld a, b
+        ld (heard + HEARD_FLASH), a
+        ld a, c
+        ld (heard + HEARD_LOW), a
         ret
         ENDP
 

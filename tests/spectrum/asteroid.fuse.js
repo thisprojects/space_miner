@@ -276,6 +276,7 @@ dart_none:
         ld de, ${s.ROCKET_SIZE}
         add hl, de
         djnz dart
+        ld c, 0                         ; no bar flashing
         ld hl, shown
         ld de, held
         call panel_update

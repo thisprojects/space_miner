@@ -6,6 +6,7 @@ import { compareRecords } from '../../tools/fuse/records.js';
 import { screenPosition } from '../../tools/fuse/dump.js';
 import { Screen } from '../../js/platform/screen.js';
 import { Panel, FIELDS } from '../../js/platform/panel.js';
+import { FLASH_FUEL, FLASH_HULL } from '../../js/game/constants.js';
 import { Stats } from '../../js/game/stats.js';
 import { Cargo } from '../../js/game/ore.js';
 import { stillNeeded } from '../../js/game/level.js';
@@ -48,12 +49,13 @@ test('what is still needed matches JavaScript', { skip }, async () => {
 });
 
 // Runs steps in Z80 and JavaScript and compares both screens and what each update redrew.
-// A step is 'update', 'swap' or ['stats' or 'cargo', offset, byte].
+// A step is 'update', 'swap', ['flash', bits] or ['stats' or 'cargo', offset, byte].
 async function compare(steps) {
   const stats = new Stats();
   stats.reset();
   const cargo = new Cargo();
   let updates = 0;
+  let red = 0; // the bars to show red, from the last 'flash' step
   const code = `        LOCAL over, stats, cargo
         jp over
 stats:  DEFB ${Array.from(stats.bytes).join(', ')}
@@ -62,8 +64,13 @@ over:
         call screen_init
         call panel_reset${steps.map((step) => {
     if (step === 'swap') return '\n        call screen_swap';
+    if (step[0] === 'flash') {
+      red = step[1];
+      return '';
+    }
     if (step !== 'update') return `\n        ld a, ${step[2]}\n        ld (${step[0]} + ${step[1]}), a`;
     return `
+        ld c, ${red}
         ld hl, stats
         ld de, cargo
         call panel_update
@@ -78,9 +85,11 @@ over:
   panel.reset(screen);
   const records = { stats, cargo };
   const counts = [];
+  let flash = 0;
   for (const step of steps) {
     if (step === 'swap') screen.swap();
-    else if (step === 'update') counts.push(panel.update(screen, stats, cargo));
+    else if (step === 'update') counts.push(panel.update(screen, stats, cargo, flash));
+    else if (step[0] === 'flash') [, flash] = step;
     else records[step[0]].set8(step[1], step[2]);
   }
 
@@ -121,6 +130,15 @@ test('bars fill to any pixel, and the countdown comes and goes', { skip }, async
   ]);
 });
 
+test('a low bar and its label go red and back', { skip }, async () => {
+  const counts = await compare([
+    'update', 'swap', 'update', ['flash', FLASH_FUEL], 'update', 'swap', 'update',
+    ['flash', FLASH_HULL], 'update', ['flash', FLASH_FUEL | FLASH_HULL], 'update',
+    ['flash', 0], 'update', 'swap', 'update',
+  ]);
+  assert.deepEqual(counts.slice(2), [1, 1, 1, 1, 1, 1]);
+});
+
 // Timed with the frame counter: 256 updates in which nothing changes.
 test('T-states for an unchanged panel', { skip }, async (t) => {
   const [[frames]] = await runZ80([{
@@ -131,6 +149,7 @@ cargo:  DEFS ${s.CARGO_SIZE}
 over:
         call screen_init
         call panel_reset
+        ld c, 0
         ld hl, stats
         ld de, cargo
         call panel_update
@@ -139,6 +158,7 @@ over:
         ld (H_SCRATCH), a
         ld b, 0
 again:  push bc
+        ld c, 0
         ld hl, stats
         ld de, cargo
         call panel_update

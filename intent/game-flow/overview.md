@@ -20,3 +20,4 @@
 5. `game-over.md`
 6. `mothership-menu.md`
 7. `mothership-shop.md` (after modules and rocket types)
+8. `ore-countdown.md`, then `spectrum/slow-ram.md` and `port/game-flow/ore-countdown.md`

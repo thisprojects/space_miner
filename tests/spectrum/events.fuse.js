@@ -14,6 +14,7 @@ import { State } from '../../js/game/state.js';
 import { Cargo } from '../../js/game/ore.js';
 import { Struct, SND_SIZE, HEARD_SIZE } from '../../js/game/structs.js';
 import * as s from '../../js/game/structs.js';
+import { WARNING_PERIOD, WARNING_FLASH } from '../../js/game/constants.js';
 
 const skip = fuseMissing;
 const includes = [
@@ -104,6 +105,10 @@ function run(name) {
   // The snapshot of the game as it is at the start, as the last update would have left it.
   const first = new Heard(r.heard, 0);
   updateEvents(first, new Effects(new Uint8Array(SND_SIZE), 0), EFFECT_TABLE, gameOf(r));
+  // Anywhere in the 10 seconds between warnings, and often where something happens.
+  const flashEnds = WARNING_PERIOD - WARNING_FLASH;
+  r.heard[s.HEARD_WARN_TIMER] = pick([0, 1, 2, random(WARNING_PERIOD + 1), flashEnds + 1,
+    flashEnds + 2, flashEnds + 9, flashEnds + 10, WARNING_PERIOD]);
   const steps = Array.from({ length: STEPS }, () => (
     Array.from({ length: 1 + random(3) }, change)));
   return {
@@ -221,7 +226,7 @@ ${calls}
   const quiet = (await time(base, all)) - nothing;
   const loud = (await time(busy, all)) - nothing;
   t.diagnostic(`sound in one update: ${Math.round(quiet)} T-states when nothing happens, `
-    + `${Math.round(loud)} with the engine and both warnings (`
+    + `${Math.round(loud)} with the engine, the warning and more (`
     + `${((loud / (2 * FRAME_T_STATES)) * 100).toFixed(1)}% of an update)`);
   assert.ok(quiet > 0 && loud > quiet);
 });
