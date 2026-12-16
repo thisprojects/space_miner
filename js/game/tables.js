@@ -359,3 +359,19 @@ export const HIT_TABLE = new Int8Array([
   -1, -1, -1, -1, -1, -1, -1, -1,
   -1, -1, -1, -1, -1, -1, -1, -1,
 ]);
+
+// ore for each building level, decimal digits: by building, then level, then ore type
+export const BUILD_COSTS = new Uint8Array([
+  6, 2, 2, 2, 18, 4, 4, 4,
+  25, 7, 7, 7, 2, 6, 2, 2,
+  4, 18, 4, 4, 7, 25, 7, 7,
+  2, 2, 6, 2, 4, 4, 18, 4,
+  7, 7, 25, 7,
+]);
+
+// of the 8 points a press buys, how many are paid for, by levels built in all zones
+export const PAID_POINTS = new Uint8Array([
+  8, 7, 7, 6, 6, 6, 5, 5,
+  5, 5, 5, 4, 4, 4, 4, 4,
+  3, 3, 3,
+]);

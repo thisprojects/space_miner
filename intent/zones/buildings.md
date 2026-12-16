@@ -1,48 +1,71 @@
 # Buildings and discounts
 
-Status: draft
+Status: done, in the browser
 Depends on: game-flow (mothership menu), ore (collection)
-Estimated size: 300 lines
+Estimated size: 500 lines, in the browser. The Spectrum is a port intent of its own.
 
 ## Intent
-Each zone has buildings that can be built up in levels with ore. A built level discounts a
-cost or unlocks something.
+The ore collected builds up the current zone, which makes fuel and repairs cheaper and, later,
+puts ships on sale.
 
 ## Scope
-- In: a table of buildings (6 zones, about 4 buildings each, levels 0 to 3), the ore each
-  level costs, building a level from the mothership screen, and discounts applied to fuel
-  and repair prices.
-- Out: what ship types and rocket types do (`intent/ship/modules.md`, `weapons/rocket-types.md`).
-  The picture (`zone-screen.md`).
+- In: 3 buildings of 3 levels in each of 6 zones, the ore stock, a building screen reached from a
+  new BUILD line of the mothership menu, and the discounts.
+- Out: moving between zones (`choose-zone.md`; until then everything is zone 1), what the ships
+  and rocket types do, the pictures (`zone-screen.md`), the Spectrum.
 
-## Behaviour
-- State is 2 bits a building, kept in a fixed array of bytes.
-- A discount is a percentage. With no divide, each price is a table with one entry per
-  level, in decimal digits, produced by the table generator.
-- Delivery pays credits as now and also adds each piece to an ore stock (a count for each of
-  the 4 types, 4 digits each). Building a level spends from the stock and fails if there
-  is not enough. The stock starts empty, and is not kept in a password.
-- Discounts from every zone stack: the price is the base price less the sum of the discounts
-  of all built levels, never below a floor (`MIN_PRICE_PERCENT`). The mothership screen
-  shows the total discount.
+## The buildings
+| Building | Each level | Effect |
+|---|---|---|
+| Shipyard | cheaper hull repair | sells the Hauler at level 1, the Fighter at 2, the Tank at 3 |
+| Fuel refinery | cheaper fuel | |
+| Munitions factory | cheaper rocket ammunition | none until rocket types exist |
+
+## The ore stock
+Every piece delivered pays credits as now, counts towards the level as now, **and** joins a stock
+(a count for each type, 4 digits, stopping at 9999). Building spends from the stock.
+
+## Costs
+A building favours one ore type: the shipyard type 1, the refinery type 2, the factory type 3.
+The same in every zone, to tune by play.
+
+| Level | Favoured type | Each other type | Pieces |
+|---|---|---|---|
+| 1 | 6 | 2 | 12 |
+| 2 | 12 | 4 | 24 |
+| 3 | 19 | 7 | 40 |
+
+A zone takes 228 pieces and all six 1,368: roughly 30 game levels.
+
+## Discounts
+One press of BUY FUEL or REPAIR HULL gives 8 points for 8 credits now. A discount means fewer of
+the 8 are charged for, so no price needs a fraction:
+
+| Levels built, all zones | 0 | 1-2 | 3-5 | 6-10 | 11-15 | 16-18 |
+|---|---|---|---|---|---|---|
+| Credits for 8 points | 8 | 7 | 6 | 5 | 4 | 3 |
+
+Fuel counts refinery levels and repair counts shipyard levels. A press that buys fewer than 8
+points charges for them first, so small top-ups are not free.
+
+## The screen
+Each building on a line with its level and the ore its next level needs, and the stock below.
+W and S choose, Space builds, and a BACK line returns to the mothership menu.
 
 ## Target hardware
-No multiply or divide. State is about 24 bytes; each discounted price is about 4 entries.
+No multiply or divide: costs and prices are generated tables. State is 18 bytes of levels and 8 of
+stock. Nothing runs per frame, so the screen can live in slow memory.
 
 ## Acceptance criteria
-- [ ] A level cannot be built without enough ore, and cannot skip a level.
-- [ ] Fuel and repair prices fall as the refinery and shipyard are built up.
-- [ ] Delivered ore is added to the stock, and building spends from it.
-- [ ] The prices match in JavaScript and Z80.
+- [x] A level cannot be built without enough of all four ores, and cannot be skipped.
+- [x] Delivered ore joins the stock, and building spends exactly its cost.
+- [x] The prices fall as in the table, and are shown on the mothership screen.
+- [x] A zone with all three buildings at level 3 is complete.
+- [x] A new game has an empty stock and nothing built.
 
 ## Tests
-Exact, insufficient and surplus ore; every level of every building; the price tables.
+Exact, too little and spare ore; every level of every building; each step of the price table;
+partial buys; game over.
 
 ## Documentation
-Building costs and discounts, in `docs/game-flow.md`.
-
-## Open questions
-- With discounts stacking over all zones, the starting zone matters mainly for its picture,
-  its turrets and where the player builds first. Check by play that the choice still means
-  something, and whether the stacked discount needs a cap.
-- The fourth building in each zone, and the costs and percentages (tune by play).
+Costs and discounts, in `docs/game-flow.md`.

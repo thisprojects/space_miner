@@ -174,3 +174,12 @@ TALLY_TIMER         EQU 28      ; updates to the next lot
 TALLY_LOT           EQU 29      ; 1 on an update that counted a lot
 TALLY_DONE          EQU 30      ; 1 when all is counted
 TALLY_SIZE          EQU 31
+
+; The buildings and the ore stock
+BUILD_ZONE          EQU 0      ; the zone the player is in
+BUILD_LEVELS        EQU 1      ; 18 levels: 3 buildings for each of 6 zones
+BUILD_STOCK         EQU 19      ; 4 counts, 2 bytes of decimal digits each
+BUILD_BUILT         EQU 27      ; 1 on an update that built
+BUILD_CURSOR        EQU 28      ; the zone the map's cursor is on
+BUILD_TRAVEL        EQU 29      ; 1 if the map was opened from the mothership
+BUILD_SIZE          EQU 30

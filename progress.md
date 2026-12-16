@@ -8,11 +8,11 @@ playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the buil
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 287 tests passed
+node --test                   # 303 tests passed
 npm run test:spectrum         # 136 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
-node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 12517 of 15104; slow: 2740 of 8192)
+node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 12519 of 15104; slow: 2740 of 8192)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -108,9 +108,11 @@ the effects.
 
 1. Play the Spectrum build through: title, a level, the mothership (buy, launch), game over.
    Much of this code is in slow memory.
-2. ~~The ore countdown screen~~ Done, in the browser and on the Spectrum.
+2. ~~The ore countdown screen~~ Done, in the browser and on the Spectrum. Buildings, discounts and the
+   zone map are done in the browser; their port is `intent/port/game-flow/buildings.md`.
 3. Then choose between: zones (`intent/zones/`), enemies (`intent/enemies/`, after making the
-   busiest sky fit), ship modules and rocket types, the shop, or the C64.
+   busiest sky fit), ship types with their shop (`intent/ship/types.md`, intents written), rocket types, or
+   the C64.
 
 ## Things to know first
 
@@ -130,7 +132,7 @@ the effects.
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Space.** 12,517 of 15,104 bytes used in bank 2, so **2,587 are free**, and the slow block
+- **Space.** 12,519 of 15,104 bytes used in bank 2, so **2,585 are free**, and the slow block
   at `0x6000` has about 5,500 more for what does not run in play (`docs/memory.md`).
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.

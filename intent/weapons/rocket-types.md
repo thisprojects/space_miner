@@ -10,7 +10,8 @@ Different rockets suit different shots.
 ## Scope
 - In: a type table (range, blast radius, speed, price), ammunition counts, R to change type,
   the current type and count in the panel.
-- Out: buying (`game-flow/mothership-menu.md`).
+- Out: the ship's own rocket speed and range (`ship/weapon-bonus.md`). Ammunition is bought on the
+  shop screen (`game-flow/mothership-shop.md`), which this adds to.
 
 ## Behaviour
 The basic rocket is free and unlimited. Other types use bought ammunition. A rocket whose

@@ -9,7 +9,7 @@ Collisions and rocket blasts wear down the hull, giving a reason to return.
 
 ## Scope
 - In: hull value, damage from asteroids and blasts, destruction, hull shown in the panel.
-- Out: repair (`game-flow/`), shield modules (`modules.md`).
+- Out: repair (`game-flow/`), the ship types' tougher hull (`types.md`).
 
 ## Collisions
 The quarter of the asteroid that was hit breaks off without dropping ore, so ramming is

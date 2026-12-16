@@ -7,7 +7,7 @@ import { fuseMissing } from '../../tools/fuse/harness.js';
 import { compareRecords, layout } from '../../tools/fuse/records.js';
 import {
   State, STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY,
-  STATE_COUNT,
+  STATE_BUILD, STATE_MAP, STATE_COUNT,
 } from '../../js/game/state.js';
 import { Game } from '../../js/game/game.js';
 import { Random } from '../../js/game/random.js';
@@ -28,7 +28,7 @@ const includes = [
   'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/tally.asm', 'game/game.asm', '../tests/spectrum/game-records.asm',
 ];
 
-const STATES = [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY];
+const STATES = [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY, STATE_BUILD, STATE_MAP];
 let seed = 3131;
 const random = (n) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >> 8) % n; };
 

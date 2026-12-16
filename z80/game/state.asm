@@ -6,8 +6,10 @@ STATE_PLAYING       EQU 1
 STATE_RETURNING     EQU 2       ; counting down to the mothership
 STATE_MENU          EQU 3       ; at the mothership
 STATE_OVER          EQU 4
-STATE_TALLY         EQU 5       ; the ore countdown: browser only, until it is ported
-STATE_COUNT         EQU 6
+STATE_TALLY         EQU 5       ; the ore countdown
+STATE_BUILD         EQU 6       ; the building screen: browser only, until it is ported
+STATE_MAP           EQU 7       ; the zone map: browser only, until it is ported
+STATE_COUNT         EQU 8       ; a mask is a byte: a ninth state would need 16 bits
 
 ; HL = the state record, A = the state to change to. Returns carry set if it changed. A change
 ; that is not allowed changes nothing. Changes AF, BC, DE.
@@ -50,9 +52,11 @@ state_wait:
         ret
 
 state_allowed:
-        DEFB 1 << STATE_PLAYING
+        DEFB (1 << STATE_PLAYING) | (1 << STATE_MAP)
         DEFB (1 << STATE_RETURNING) | (1 << STATE_OVER)
         DEFB (1 << STATE_MENU) | (1 << STATE_TALLY) | (1 << STATE_OVER)
-        DEFB 1 << STATE_PLAYING
+        DEFB (1 << STATE_PLAYING) | (1 << STATE_BUILD) | (1 << STATE_MAP)
         DEFB 1 << STATE_TITLE
         DEFB 1 << STATE_MENU
+        DEFB 1 << STATE_MENU
+        DEFB (1 << STATE_PLAYING) | (1 << STATE_MENU)

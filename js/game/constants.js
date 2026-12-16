@@ -130,3 +130,12 @@ export const TUNE_VOLUME = 0xd0; // + 0-15, a fixed volume for the next note
 // The ore countdown screen
 export const TALLY_STEP = 3; // updates between pieces of one type
 export const TALLY_PAUSE = 12; // and before the first piece of a type
+
+// Zones and buildings
+export const ZONES = 6; // zones to build up
+export const BUILDINGS = 3; // in each zone: shipyard, fuel refinery, munitions factory
+export const BUILDING_LEVELS = 3;
+export const BUILD_SHIPYARD = 0;
+export const BUILD_REFINERY = 1;
+export const BUILD_FACTORY = 2;
+export const MAP_ACROSS = 3; // zones in each row of the map

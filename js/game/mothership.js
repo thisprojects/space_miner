@@ -38,10 +38,10 @@ function pay(stats, price) {
 }
 
 // Up to BUY_STEPS steps of the fuel bar, stopping when the tank shows full or the money
-// runs out.
-export function buyFuel(stats, ship) {
+// runs out. Only the first `paid` of them are charged for: the buildings' discount.
+export function buyFuel(stats, ship, paid = BUY_STEPS) {
   for (let i = 0; i < BUY_STEPS; i++) {
-    if (ship.fuelBar >= BAR_STEPS || !pay(stats, FUEL_PRICE)) return;
+    if (ship.fuelBar >= BAR_STEPS || (i < paid && !pay(stats, FUEL_PRICE))) return;
     const fuel = ship.fuel + (1 << FUEL_BAR_SHIFT);
     // A step that makes the bar show full fills the tank, so full means full.
     ship.set16(SHIP_FUEL, fuel <= FUEL_MAX - (1 << FUEL_BAR_SHIFT) ? fuel : FUEL_MAX);
@@ -49,9 +49,9 @@ export function buyFuel(stats, ship) {
 }
 
 // The same for the hull, a point at a time.
-export function buyRepair(stats, ship) {
+export function buyRepair(stats, ship, paid = BUY_STEPS) {
   for (let i = 0; i < BUY_STEPS; i++) {
-    if (ship.hull >= HULL_MAX || !pay(stats, REPAIR_PRICE)) return;
+    if (ship.hull >= HULL_MAX || (i < paid && !pay(stats, REPAIR_PRICE))) return;
     ship.set8(SHIP_HULL, ship.hull + 1);
   }
 }

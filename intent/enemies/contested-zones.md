@@ -10,7 +10,7 @@ Some zones are harder: they have turrets, so the starting ship struggles.
 ## Scope
 - In: a flag in the zone table, turret positions for each contested zone, smaller asteroid
   waves while turrets are present, and the rule for what ship a zone needs.
-- Out: the ship types themselves (`intent/ship/modules.md`).
+- Out: the ship types themselves (`intent/ship/types.md`).
 
 ## Behaviour
 - A contested zone places 1 or 2 turrets at the start of each level, at fixed spots. A destroyed

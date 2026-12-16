@@ -31,9 +31,9 @@ implementing it, and propose a cheaper alternative.
 | Game over | Losing the ship ends the game |
 | Rocket flight | Automatic straight line to the mark; strikes the first thing in the way, including ore; may cross screen edges |
 | Cargo | No limit |
-| Credits | A fixed, tunable number per ore piece; spent on ship modules |
+| Credits | A fixed, tunable number per ore piece; spent on new ships |
 | Keys | W thrust, A and D turn, Space fire, L laser, R rocket type, M mothership; W A S D move the laser cursor |
-| Handling | Slight drag, no brake, one angle step per update |
+| Handling | Slight drag, no brake; turning speed depends on the ship (one angle step per update for the first) |
 | Main weapon | Rockets; the targeting laser must mark the impact spot before firing |
 | Rocket types | Vary in range, blast radius and speed; the basic one is free and unlimited, others are bought as ammunition |
 | Blast | Breaks every asteroid quarter within its radius and damages a ship inside it |
@@ -41,8 +41,8 @@ implementing it, and propose a cheaper alternative.
 | Loose ore | Disappears after a configurable time |
 | Difficulty | Each level: more ore, faster asteroids, bigger waves |
 | Sound | Original title music; effects only in play; AY emulated in the browser |
-| Modules | 2 slots; first four are shield, fuel tank, engine and ore magnet |
-| Upgrades | Ship modules in a fixed-size array, one struct / class per module type |
+| Ships | Four types (Scout, Hauler, Fighter, Tank), bought once and kept until game over; no ship modules |
+| Ship types | One record and outline per type, in slow memory on the Spectrum, copied into fast memory when the ship changes |
 | Playfield | One screen, wraps at the edges, no scrolling |
 | Colour | White playfield, except a red targeting mark, yellow blast ring and red flash on collision; colour in the status panel |
 | Update rate | Fixed 25 Hz (every second PAL frame) |
@@ -127,10 +127,10 @@ js/
   main.js            25 Hz loop
   game/              portable logic: no DOM, no canvas
     constants.js  structs.js  pool.js  tables.js  random.js  input.js
-    ship.js  module.js  motion.js  asteroid.js  rocket.js  explosion.js  laser.js  ore.js  collision.js  damage.js  debris.js  stats.js  level.js  waves.js  mothership.js  menu.js  bcd.js  state.js  game.js
+    ship.js  shiptype.js  motion.js  asteroid.js  rocket.js  explosion.js  laser.js  ore.js  collision.js  damage.js  debris.js  stats.js  level.js  waves.js  mothership.js  buildings.js  map.js  menu.js  bcd.js  state.js  game.js
     effects.js  events.js  music.js  tune.js  tally.js
   platform/          machine-specific: the only code that touches the browser
-    screen.js  line.js  text.js  input.js  clock.js  seed.js  pixels.js  render.js  panel.js  sound.js  tally.js
+    screen.js  line.js  text.js  input.js  clock.js  seed.js  pixels.js  render.js  panel.js  sound.js  tally.js  build.js  map.js
 z80/
   main.asm
   memory.asm         which code goes in the slow block (below)

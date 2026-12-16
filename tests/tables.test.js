@@ -13,11 +13,12 @@ test('committed files match the generator', () => {
 });
 
 test('JavaScript and Z80 hold the same values', () => {
-  const z80 = read('../z80/game/tables.asm')
+  const z80 = ['../z80/game/tables.asm', '../z80/game/build-tables.asm'].map(read).join('\n')
     .split('\n')
     .filter((line) => line.trim().startsWith('DEFB'))
     .flatMap((line) => line.trim().slice(4).split(',').map(Number));
-  assert.deepEqual(z80, TABLES.flatMap((table) => table.values));
+  const inOrder = [...TABLES.filter((table) => !table.slow), ...TABLES.filter((table) => table.slow)];
+  assert.deepEqual(z80, inOrder.flatMap((table) => table.values));
   assert.deepEqual([...SIN_TABLE], TABLES[0].values);
 });
 

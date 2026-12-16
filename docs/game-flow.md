@@ -8,7 +8,11 @@ TITLE --space--> PLAYING --M--> RETURNING --countdown--> TALLY --space--> MENU -
                     +--ship destroyed--> OVER --space--> TITLE
 ```
 
-With nothing aboard, the countdown goes straight to the menu.
+With nothing aboard, the countdown goes straight to the menu. From the menu, BUILD opens the
+building screen, and BACK returns.
+
+In the browser, Space on the title opens the zone map, and Space there starts the game. TRAVEL
+on the menu opens the same map.
 
 `js/game/state.js` holds the state byte and a table of the changes allowed; `change` refuses
 any other. `js/game/game.js` holds every record in the game, and `update` runs one update of
@@ -21,6 +25,8 @@ the current state.
 | Returning | The game, with the controls locked and a countdown |
 | Tally | The ore countdown (below) |
 | Menu | The mothership screen: buy fuel and repairs, then launch |
+| Build | The building screen (below). In the browser only, for now |
+| Map | The zone map (below). In the browser only, for now |
 | Game over | "GAME OVER" and "PRESS SPACE". Space goes to the title |
 
 After the ship is destroyed the game plays on for `GAME_OVER_DELAY` (50 updates, 2 seconds)
@@ -109,4 +115,48 @@ bar is full or the credits run out. On docking, a tank below `FREE_FUEL` (a quar
 topped up to it for nothing. It is not added to what is there, so returning again and again
 does not fill the tank.
 
-Rocket ammunition and modules will be sold here (`intent/game-flow/mothership-shop.md`).
+New ships, and later rocket ammunition, will be sold here (`intent/game-flow/mothership-shop.md`).
+
+## Buildings
+
+In the browser only, for now (`intent/port/game-flow/buildings.md`, which the map's port joins). The logic is
+`js/game/buildings.js` and the screen `js/platform/build.js`. BUILD is the line under LAUNCH.
+
+A zone has 3 buildings of 3 levels. There are 6 zones, chosen on the map (below). A zone with all three at level 3 is complete.
+
+Every piece delivered pays credits and counts towards the level as before, and also joins the
+**ore stock**, which stops at 9999 of each type. Building takes from the stock.
+
+| Level | Favoured ore | Each other ore |
+|---|---|---|
+| 1 | 6 | 2 |
+| 2 | 12 | 4 |
+| 3 | 19 | 7 |
+
+The shipyard favours ore type 1, the fuel refinery type 2, the munitions factory type 3. The
+table is `BUILD_COSTS`.
+
+**Discounts.** One press of BUY FUEL or REPAIR HULL gives 8 points. Building means fewer are
+charged for, counting that building's levels in every zone (`PAID_POINTS`). Fuel follows the
+refinery and repair the shipyard. The paid points come first.
+
+| Levels built | 0 | 1-2 | 3-5 | 6-10 | 11-15 | 16-18 |
+|---|---|---|---|---|---|---|
+| Credits for a press | 8 | 7 | 6 | 5 | 4 | 3 |
+
+The munitions factory and the shipyard's ships do nothing until rocket types and ship types
+exist. A new game has nothing built and an empty stock.
+
+## The zone map
+
+Six zones in two rows of three, joined by lines. Under each number are its buildings, each a
+graphic of our own (`ZONE_ICONS`) with its level, left out until built. A zone with all three at
+level 3 shows DONE, and an arrow marks the zone the player is in.
+
+W, A, S and D move the frame along the lines, and Space picks. Every zone can be reached and
+chosen. From the title it starts a new game there. From TRAVEL it moves there and returns to the
+mothership: credits, cargo, stock, fuel, hull and the level go along, and each zone keeps its own
+buildings. The logic is `js/game/map.js` and the drawing `js/platform/map.js`.
+
+Winning by completing all six is not built yet.
+

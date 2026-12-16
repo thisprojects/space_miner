@@ -1,37 +1,67 @@
-# Choosing the starting zone
+# The zone map: choosing and changing zone
 
-Status: draft
-Depends on: zone-screen, game-flow (states)
-Estimated size: 250 lines
+Status: done, in the browser
+Depends on: buildings, game-flow (states)
+Estimated size: 450 lines, in the browser. The Spectrum is a port intent of its own.
 
 ## Intent
-Before a game, the player picks one of the 6 zones, and sees how built up it is.
+The player picks one of 6 zones after pressing start, and can move to another from the
+mothership. One map serves both, and shows what is built in each zone.
 
 ## Scope
-- In: a new state between the title and playing, a cursor over 6 zones, the zone's picture,
-  and starting the game there.
-- Out: building (`buildings.md`) and passwords (`passwords.md`).
+- In: the map screen, its three building graphics, a new state reached from the title and from a
+  new TRAVEL line of the mothership menu, and the current zone.
+- Out: contested zones, the victory screen, the Spectrum.
+
+## The screen
+The zones are boxes joined by lines, in two rows of three:
+
+```
+              CHOOSE A ZONE
+
+        1 ---------- 2 ---------- 3
+      S F M        S F M        S F M
+        |            |            |
+        4 ---------- 5 ---------- 6
+      S F M        S F M        S F M
+
+          W A S D MOVE   SPACE GO
+```
+
+- `S`, `F` and `M` stand for our own 8x8 graphics (UDGs): a shipyard, a fuel refinery and a
+  munitions factory. Under each is its level, 1 to 3. A building not yet built is left out.
+- The chosen zone has a frame round it. The zone the player is in is marked with an arrow.
+- A complete zone is marked as such.
+- The lines are drawn with the line routine.
 
 ## Behaviour
-- The title leads to the zone screen. Left and right (A and D) change zone, Space starts.
-- The zone chosen sets the starting level, the discounts that apply, and whether it is
-  contested (`intent/enemies/contested-zones.md`).
-- Every zone can be chosen at any time. A contested zone is only harder: its turrets and
-  waves are tuned so the starting ship struggles.
-- The screen shows all 6 zones with how built up each is. The total discount from every zone
-  built is shown on the mothership screen.
+- Space on the title opens the map, on zone 1. Space there starts the game in the zone chosen.
+- TRAVEL, under BUILD, opens it on the current zone. Space moves there and returns to the
+  mothership menu; choosing the current zone leaves things as they were.
+- W, A, S and D move along the lines. The lines show the way the cursor moves: any zone can be
+  reached and chosen, from any other.
+- Moving is free. Credits, cargo, the ore stock, ships, fuel, hull and the level go with the
+  player, and each zone keeps its own buildings.
 
 ## Target hardware
-The state table gains one state. No per-frame cost.
+Three graphics (24 bytes), the positions of 6 zones and 7 lines, all for the slow block. The map
+is drawn once into each buffer; only the frame moves. The state table gains one state.
 
 ## Acceptance criteria
-- [ ] Every zone can be chosen and starts a game there.
-- [ ] The cursor stops at the first and last zone.
-- [ ] The state change obeys `ALLOWED` in `state.js`.
+- [x] A game starts in the zone chosen, and the building screen names it.
+- [x] From the mothership the player can move, and nothing carried is lost.
+- [x] Each building shows at its level, in its own zone.
+- [x] The cursor stops at the edges of the map.
 
 ## Tests
-Cursor, start and the allowed state changes.
+The cursor, start and travel, the allowed state changes, and the picture.
 
 ## Documentation
-The new state, in `docs/game-flow.md`.
+The screen and states, in `docs/game-flow.md`.
 
+## Decided
+- The level (ore asked, asteroid speed) carries on when moving.
+- Completing all 6 zones wins the game, with a short victory screen.
+
+## Open question
+Does this map replace the picture of each zone (`zone-screen.md`)? Proposed: yes.

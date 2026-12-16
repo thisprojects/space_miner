@@ -9,7 +9,7 @@ One screen, after every return, where the player spends credits and launches aga
 
 ## Scope
 - In: delivery summary, refuel, repair, free fuel, launch.
-- Out: rocket ammunition and modules (`mothership-shop.md`).
+- Out: ships (`mothership-shop.md`) and rocket ammunition.
 
 ## Target hardware
 A text screen using the 8x8 font. Prices are constants in the type tables.
@@ -27,4 +27,4 @@ Menu controls and prices, in `docs/game-flow.md`.
 
 ## Decisions
 1 credit for each step of a bar, 8 steps to a press. Free fuel tops the tank up to a quarter.
-Buying rockets and modules was split into `mothership-shop.md`.
+Buying ships was split into `mothership-shop.md`.

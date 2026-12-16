@@ -1,0 +1,117 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { Game } from '../js/game/game.js';
+import { Random } from '../js/game/random.js';
+import { Buildings } from '../js/game/buildings.js';
+import { updateMap } from '../js/game/map.js';
+import { MENU_TRAVEL, MENU_LAUNCH } from '../js/game/menu.js';
+import {
+  STATE_TITLE, STATE_PLAYING, STATE_MENU, STATE_MAP,
+} from '../js/game/state.js';
+import * as keys from '../js/game/input.js';
+import * as s from '../js/game/structs.js';
+import { BUILDINGS } from '../js/game/constants.js';
+import { Screen } from '../js/platform/screen.js';
+import { drawMap, ZONE_ICONS } from '../js/platform/map.js';
+
+const press = (action) => {
+  const input = new keys.Input();
+  input.set8(keys.INPUT_HELD, action);
+  input.set8(keys.INPUT_PRESSED, action);
+  return input;
+};
+const SPACE = press(keys.ACTION_FIRE);
+const UP = press(keys.ACTION_UP);
+const DOWN = press(keys.ACTION_DOWN);
+const LEFT = press(keys.ACTION_LEFT);
+const RIGHT = press(keys.ACTION_RIGHT);
+
+function newGame() {
+  const game = new Game(new Random());
+  game.showZones = true;
+  return game;
+}
+const cursor = (game) => game.buildings.u8(s.BUILD_CURSOR);
+const build = (buildings, zone, building, level) => (
+  buildings.set8(s.BUILD_LEVELS + zone * BUILDINGS + building, level));
+
+test('the cursor moves along the lines and stops at the edges', () => {
+  const buildings = new Buildings();
+  const go = (input) => { updateMap(buildings, input); return buildings.u8(s.BUILD_CURSOR); };
+  assert.deepEqual([go(LEFT), go(UP), go(RIGHT), go(RIGHT), go(RIGHT)], [0, 0, 1, 2, 2]);
+  assert.deepEqual([go(DOWN), go(DOWN), go(RIGHT), go(LEFT), go(LEFT), go(LEFT), go(UP)],
+    [5, 5, 5, 4, 3, 3, 0]);
+});
+
+test('Space on the title opens the map, and the zone picked there is played', () => {
+  const game = newGame();
+  game.update(SPACE);
+  assert.equal(game.state.current, STATE_MAP);
+  game.update(RIGHT);
+  game.update(DOWN);
+  game.update(SPACE);
+  assert.equal(game.state.current, STATE_PLAYING);
+  assert.equal(game.buildings.zone, 4);
+  assert.equal(game.stats.u8(s.STATS_LEVEL), 1);
+  assert.ok(game.stats.u16(s.STATS_REQUIRED) > 0, 'the level asks for ore');
+});
+
+test('TRAVEL moves from the mothership, keeping what is carried', () => {
+  const game = newGame();
+  game.update(SPACE);
+  game.update(SPACE);
+  game.state.set8(s.STATE_CURRENT, STATE_MENU);
+  game.state.set8(s.STATE_CURSOR, MENU_LAUNCH);
+  game.stats.credits = 0x000123;
+  game.buildings.set16(s.BUILD_STOCK, 0x0042);
+  build(game.buildings, 0, 1, 2);
+  game.ship.set8(s.SHIP_HULL, 33);
+  game.update(DOWN);
+  game.update(DOWN);
+  assert.equal(game.state.u8(s.STATE_CURSOR), MENU_TRAVEL);
+  game.update(SPACE);
+  assert.equal(game.state.current, STATE_MAP);
+  assert.equal(cursor(game), 0, 'on the current zone');
+  game.update(RIGHT);
+  game.update(SPACE);
+  assert.equal(game.state.current, STATE_MENU);
+  assert.equal(game.state.u8(s.STATE_CURSOR), MENU_TRAVEL);
+  assert.equal(game.buildings.zone, 1);
+  assert.deepEqual([game.stats.credits, game.buildings.stock(0), game.ship.hull], [0x000123, 0x42, 33]);
+  assert.equal(game.buildings.level(0, 1), 2, 'the zone left keeps its buildings');
+  assert.equal(game.buildings.level(1, 1), 0);
+});
+
+test('without the switch the title starts the game at once', () => {
+  const game = new Game(new Random());
+  assert.equal(game.state.current, STATE_TITLE);
+  game.update(SPACE);
+  assert.equal(game.state.current, STATE_PLAYING);
+});
+
+// True if a cell holds these 8 bytes.
+function holds(screen, column, row, bytes) {
+  return bytes.every((byte, line) => screen.drawing.bitmap[(row * 8 + line) * 32 + column] === byte);
+}
+const lit = (screen, x, y) => (screen.drawing.bitmap[y * 32 + (x >> 3)] & (0x80 >> (x & 7))) !== 0;
+
+test('the map shows each zone\'s buildings, the lines and the frame', () => {
+  const buildings = new Buildings();
+  build(buildings, 0, 0, 2);
+  build(buildings, 5, 2, 1);
+  buildings.set8(s.BUILD_CURSOR, 1);
+  const screen = new Screen();
+  drawMap(screen, buildings);
+  const icon = (building) => [...ZONE_ICONS.subarray(building * 8, building * 8 + 8)];
+  assert.ok(holds(screen, 3, 5, icon(0)), 'the shipyard of zone 1');
+  assert.ok(holds(screen, 6, 4, [0, 0, 0, 0, 0, 0, 0, 0]), 'no arrow before a game');
+  buildings.set8(s.BUILD_TRAVEL, 1);
+  const travel = new Screen();
+  drawMap(travel, buildings);
+  assert.ok(holds(travel, 6, 4, icon(3)), 'the arrow by the zone the player is in');
+  assert.ok(holds(screen, 27, 12, icon(2)), 'the factory of zone 6');
+  assert.ok(holds(screen, 5, 5, [0, 0, 0, 0, 0, 0, 0, 0]), 'nothing where nothing is built');
+  assert.ok(lit(screen, 80, 35), 'the line from 1 to 2');
+  assert.ok(lit(screen, 43, 70), 'the line from 1 to 4');
+  assert.ok(lit(screen, 101, 40) && !lit(screen, 21, 40), 'the frame is on zone 2');
+});

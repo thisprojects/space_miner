@@ -4,11 +4,13 @@ import * as s from '../js/game/state.js';
 import { STATE_CURRENT } from '../js/game/structs.js';
 
 const DIAGRAM = [
-  [s.STATE_TITLE, [s.STATE_PLAYING]],
+  [s.STATE_TITLE, [s.STATE_PLAYING, s.STATE_MAP]],
   [s.STATE_PLAYING, [s.STATE_RETURNING, s.STATE_OVER]],
   [s.STATE_RETURNING, [s.STATE_MENU, s.STATE_TALLY, s.STATE_OVER]],
   [s.STATE_TALLY, [s.STATE_MENU]],
-  [s.STATE_MENU, [s.STATE_PLAYING]],
+  [s.STATE_MENU, [s.STATE_PLAYING, s.STATE_BUILD, s.STATE_MAP]],
+  [s.STATE_MAP, [s.STATE_PLAYING, s.STATE_MENU]],
+  [s.STATE_BUILD, [s.STATE_MENU]],
   [s.STATE_OVER, [s.STATE_TITLE]],
 ];
 

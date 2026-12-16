@@ -9,7 +9,7 @@
 - Returning takes a countdown, with the ship frozen and still vulnerable.
 - The main reasons to return are low fuel and hull damage. Both cost credits to restore.
 - Losing the ship ends the game.
-- Each piece is worth a fixed number of credits, spent at the mothership on fuel, repairs, rockets and modules.
+- Each piece is worth a fixed number of credits, spent at the mothership on fuel, repairs, rockets and new ships.
 - A new wave of asteroids arrives when the screen is clear.
 
 ## Build order
@@ -19,5 +19,5 @@
 4. `mothership-return.md`
 5. `game-over.md`
 6. `mothership-menu.md`
-7. `mothership-shop.md` (after modules and rocket types)
+7. `mothership-shop.md` (after ship types)
 8. `ore-countdown.md`, then `spectrum/slow-ram.md` and `port/game-flow/ore-countdown.md`

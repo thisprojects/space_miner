@@ -11,10 +11,15 @@ const UNKNOWN = '?'.charCodeAt(0);
 export function drawChar(screen, column, row, code) {
   if (column < 0 || column >= TEXT_COLUMNS || row < 0 || row >= TEXT_ROWS) return;
   const known = code >= FONT_FIRST && code <= FONT_LAST ? code : UNKNOWN;
-  const glyph = (known - FONT_FIRST) << 3;
+  drawGlyph(screen, column, row, FONT, (known - FONT_FIRST) << 3);
+}
+
+// 8 bytes from `bytes`, starting at `at`, into a cell on the screen: a character, or a graphic
+// of our own.
+export function drawGlyph(screen, column, row, bytes, at) {
   const top = ((row << 3) << 5) | column;
   for (let line = 0; line < 8; line++) {
-    screen.drawing.bitmap[top + (line << 5)] = FONT[glyph + line];
+    screen.drawing.bitmap[top + (line << 5)] = bytes[at + line];
   }
 }
 

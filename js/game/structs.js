@@ -211,3 +211,12 @@ export const TALLY_TIMER = 28; // updates to the next lot
 export const TALLY_LOT = 29; // 1 on an update that counted a lot
 export const TALLY_DONE = 30; // 1 when all is counted
 export const TALLY_SIZE = 31;
+
+// The buildings and the ore stock
+export const BUILD_ZONE = 0; // the zone the player is in
+export const BUILD_LEVELS = 1; // 18 levels: 3 buildings for each of 6 zones
+export const BUILD_STOCK = 19; // 4 counts, 2 bytes of decimal digits each
+export const BUILD_BUILT = 27; // 1 on an update that built
+export const BUILD_CURSOR = 28; // the zone the map's cursor is on
+export const BUILD_TRAVEL = 29; // 1 if the map was opened from the mothership
+export const BUILD_SIZE = 30;

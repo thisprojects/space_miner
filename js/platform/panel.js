@@ -65,7 +65,7 @@ function drawBar(screen, column, row, value) {
 }
 
 // An ore type's dots in one cell. The playfield plot routine cannot reach the panel.
-function drawIcon(screen, column, row, type) {
+export function drawIcon(screen, column, row, type) {
   const first = type << 4; // type * ORE_DOTS * 2
   for (let i = first; i < first + (ORE_DOTS << 1); i += 2) {
     const y = (row << 3) + 3 + ORE_SHAPE[i + 1];

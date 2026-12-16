@@ -11,10 +11,10 @@ import { Keyboard, KEY_ACTIONS } from './platform/input.js';
 import { Input } from './game/input.js';
 import { Game } from './game/game.js';
 import {
-  STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY,
+  STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY, STATE_BUILD, STATE_MAP,
 } from './game/state.js';
 import { spawnAsteroid } from './game/asteroid.js';
-import { STATE_CURSOR, HEARD_FLASH } from './game/structs.js';
+import { STATE_CURSOR, HEARD_FLASH, BUILD_CURSOR } from './game/structs.js';
 import {
   drawShip, drawAsteroid, drawTarget, drawRocket, drawExplosion, drawOre, drawTitle,
   drawGameOver, drawMothership,
@@ -22,6 +22,8 @@ import {
 } from './platform/render.js';
 import { Panel } from './platform/panel.js';
 import { drawTallyScreen, drawTallyNumbers } from './platform/tally.js';
+import { drawBuildScreen, drawBuildValues } from './platform/build.js';
+import { drawMap } from './platform/map.js';
 import { Sound } from './platform/sound.js';
 import { EFFECT_TABLE } from './game/tables.js';
 import { updateEvents } from './game/events.js';
@@ -52,6 +54,7 @@ const stars = Array.from({ length: 40 }, () => [random.next16() & 0xff, random.n
 const panel = new Panel();
 panel.reset(screen);
 const game = new Game(random);
+game.showZones = true; // until the Spectrum has the map and building screens too
 
 // Temporary: O adds five more asteroids, which goes over budget, and O again removes them.
 const EXTRA_POSITIONS = [[216, 130], [128, 20], [128, 140], [20, 80], [236, 80]];
@@ -70,6 +73,7 @@ function toggleExtras() {
 
 // The state each buffer last drew, so that a new screen starts from a clear playfield.
 const drawnState = [-1, -1];
+const drawnZone = [-1, -1]; // the zone each buffer's map has its frame on
 
 function drawStars() {
   for (const [x, y] of stars) screen.plot(x, y);
@@ -102,8 +106,11 @@ function drawPlay() {
 function draw() {
   const state = game.state.current;
   const was = drawnState[screen.drawing.index];
-  const changed = was !== state;
+  const zone = game.buildings.u8(BUILD_CURSOR);
+  // The map is drawn whole again when its frame moves.
+  const changed = was !== state || (state === STATE_MAP && drawnZone[screen.drawing.index] !== zone);
   drawnState[screen.drawing.index] = state;
+  drawnZone[screen.drawing.index] = zone;
   if (changed) {
     screen.clearPlayfield();
     extras = []; // a new game reuses their records
@@ -114,15 +121,20 @@ function draw() {
     if (state === STATE_TALLY) {
       screen.clearPanel();
       drawTallyScreen(screen);
-    } else {
+    } else if (state !== STATE_BUILD && state !== STATE_MAP) { // stars would be read as dots
       drawStars();
     }
     if (state === STATE_TITLE) drawTitle(screen);
-    if (state === STATE_MENU) drawMothership(screen, game.stats, game.paid, game.bonusPaid);
+    if (state === STATE_MENU) {
+      drawMothership(screen, game.stats, game.paid, game.bonusPaid, game.buildings);
+    }
+    if (state === STATE_BUILD) drawBuildScreen(screen, game.buildings);
+    if (state === STATE_MAP) drawMap(screen, game.buildings);
     if (state === STATE_OVER) drawGameOver(screen);
   }
   if (state === STATE_PLAYING || state === STATE_RETURNING) drawPlay();
-  if (state === STATE_MENU) drawMenuCursor(screen, game.state.u8(STATE_CURSOR));
+  if (state === STATE_MENU) drawMenuCursor(screen, game.state.u8(STATE_CURSOR), game.showZones);
+  if (state === STATE_BUILD) drawBuildValues(screen, game.buildings, game.state.u8(STATE_CURSOR));
   if (state === STATE_TALLY) drawTallyNumbers(screen, game.tally);
   else panel.update(screen, game.stats, game.cargo, game.heard.u8(HEARD_FLASH));
 }

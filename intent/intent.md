@@ -28,7 +28,7 @@ order.
 |---|---|
 | `foundation/` | 25 Hz loop, constants, structs, pools, lookup tables, random numbers, test setup |
 | `display/` | Framebuffer, line and point drawing, text, erasing, pixel and object counts |
-| `ship/` | Input, rotation, thrust, movement, wrapping, fuel, hull damage, upgradeable modules |
+| `ship/` | Input, rotation, thrust, movement, wrapping, fuel, hull damage, ship types |
 | `asteroids/` | Spawning, movement, shapes, splitting |
 | `weapons/` | Targeting laser, rocket types, rockets and blasts |
 | `ore/` | Ore release, drift and collection |
@@ -57,8 +57,8 @@ The folder order above is by topic. Features are built in this order:
 8. `display/`: text, status panel. `ship/`: fuel, damage.
 9. `game-flow/`: states, level requirements, waves, mothership return, game over.
 
-At step 9 the game is playable. Then come rocket types, modules, the mothership menu's
-shop, sound (in `sound/` order), the rest of the Spectrum port and the C64.
+At step 9 the game is playable. Then come ship types, the mothership menu's
+shop, rocket types, sound (in `sound/` order), the rest of the Spectrum port and the C64.
 
 ## Feature intents
 

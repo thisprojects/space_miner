@@ -84,6 +84,9 @@ const ORE_SHAPES = [
   [[0, -2], [-1, 0], [1, 0], [-2, 2], [-1, 2], [0, 2], [1, 2], [2, 2]],
 ];
 
+// A number below 100 as decimal digits in a byte.
+const digits = (value) => (Math.trunc(value / 10) << 4) | (value % 10);
+
 const ORE_REACH = 2; // no dot of an ore shape is further than this from its centre
 const CROSS_REACH = 3; // pixels of each arm of the target's cross, around a clear centre
 const CROSS_DOTS = [1, 2, 3].flatMap((step) => [[-step, 0], [step, 0], [0, -step], [0, step]]);
@@ -214,6 +217,23 @@ export const TABLES = [
       return Math.round((Math.atan2(x, y) * ANGLE_STEPS) / (2 * Math.PI));
     }),
   },
+  {
+    name: 'BUILD_COSTS',
+    comment: 'ore for each building level, decimal digits: by building, then level, then ore type',
+    unsigned: true,
+    slow: true,
+    // A building favours the ore type with its own number.
+    values: [0, 1, 2].flatMap((building) => [[6, 2], [12, 4], [19, 7]].flatMap(([favoured, other]) => (
+      [0, 1, 2, 3].map((type) => digits(type === building ? favoured : other))))),
+  },
+  {
+    name: 'PAID_POINTS',
+    comment: 'of the 8 points a press buys, how many are paid for, by levels built in all zones',
+    unsigned: true,
+    slow: true,
+    values: Array.from({ length: 19 }, (_, levels) => (
+      8 - [1, 3, 6, 11, 16].filter((from) => levels >= from).length)),
+  },
 ];
 
 function rows(values, unsigned = false) {
@@ -250,9 +270,12 @@ export function toZ80(tables) {
   return `; ${NOTICE}\n\n${blocks.join('\n\n')}\n`;
 }
 
+// The Z80 gets two files: what play reads, which goes in fast memory, and the tables marked
+// `slow`, which only screens read.
 export const OUTPUTS = [
   { path: '../js/game/tables.js', render: toJavaScript },
-  { path: '../z80/game/tables.asm', render: toZ80 },
+  { path: '../z80/game/tables.asm', render: (tables) => toZ80(tables.filter((table) => !table.slow)) },
+  { path: '../z80/game/build-tables.asm', render: (tables) => toZ80(tables.filter((table) => table.slow)) },
 ];
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

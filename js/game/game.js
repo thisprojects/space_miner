@@ -1,11 +1,13 @@
 // The whole game: its records, and what one update does in each state.
 import { GAME_OVER_DELAY, RETURN_SECONDS, UPDATE_HZ } from './constants.js';
 import {
-  STATS_FUEL, STATS_HULL, STATS_COUNTDOWN, STATE_TICKS, STATE_CURSOR,
+  STATS_FUEL, STATS_HULL, STATS_COUNTDOWN, STATE_TICKS, STATE_CURSOR, BUILD_ZONE, BUILD_CURSOR,
+  BUILD_TRAVEL,
 } from './structs.js';
 import { ACTION_FIRE, ACTION_MOTHERSHIP } from './input.js';
 import {
   State, STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY,
+  STATE_BUILD, STATE_MAP,
 } from './state.js';
 import { Ship } from './ship.js';
 import { Laser } from './laser.js';
@@ -18,7 +20,9 @@ import { collideShip, blastShip } from './damage.js';
 import { Debris } from './debris.js';
 import { startLevel, nextLevel, levelComplete } from './level.js';
 import { deliverCargo, giveFreeFuel } from './mothership.js';
-import { updateMenu, MENU_LAUNCH } from './menu.js';
+import { updateMenu, MENU_LAUNCH, MENU_BUILD, MENU_TRAVEL } from './menu.js';
+import { updateMap } from './map.js';
+import { Buildings, updateBuild } from './buildings.js';
 import { subtractDigits } from './bcd.js';
 import { spawnWave, updateWaves } from './waves.js';
 import { Effects } from './effects.js';
@@ -34,6 +38,10 @@ export class Game {
     this.bonusPaid = false; // for the mothership screen
     this.paid = 0; // what the last delivery earned, as decimal digits
     this.tally = new Tally();
+    this.buildings = new Buildings();
+    // Zones and building are not yet on the Spectrum, so only the browser has the map and the
+    // menu lines: without them the two versions play alike. The port removes this.
+    this.showZones = false;
     this.ship = new Ship();
     this.laser = new Laser();
     this.stats = new Stats();
@@ -55,6 +63,7 @@ export class Game {
     this.ship.reset();
     this.stats.reset();
     this.cargo.clear();
+    this.buildings.reset();
     this.clearSpace();
   }
 
@@ -83,15 +92,59 @@ export class Game {
     } else if (current === STATE_TALLY) {
       if (updateTally(this.tally, input)) this.state.change(STATE_MENU);
     } else if (current === STATE_MENU) {
-      if (updateMenu(this.state, input, this.stats, this.ship)) this.launch();
+      this.mothership(input);
       this.showShip();
+    } else if (current === STATE_BUILD) {
+      if (updateBuild(this.buildings, this.state, input)) {
+        this.state.change(STATE_MENU);
+        this.state.set8(STATE_CURSOR, MENU_BUILD);
+      }
+    } else if (current === STATE_MAP) {
+      if (updateMap(this.buildings, input)) this.pickZone();
     } else if (input.wasPressed(ACTION_FIRE)) {
       if (current === STATE_TITLE) {
         this.start();
-        startLevel(this.stats, this.random);
-        this.state.change(STATE_PLAYING);
+        if (this.showZones) this.openMap(false, 0);
+        else this.begin();
       } else if (current === STATE_OVER) {
         this.state.change(STATE_TITLE);
+      }
+    }
+  }
+
+  begin() {
+    startLevel(this.stats, this.random);
+    this.state.change(STATE_PLAYING);
+  }
+
+  openMap(travel, zone) {
+    this.buildings.set8(BUILD_TRAVEL, travel ? 1 : 0);
+    this.buildings.set8(BUILD_CURSOR, zone);
+    this.state.change(STATE_MAP);
+  }
+
+  // Moves to the zone picked on the map: back to the mothership, or into a new game.
+  pickZone() {
+    this.buildings.set8(BUILD_ZONE, this.buildings.u8(BUILD_CURSOR));
+    if (this.buildings.u8(BUILD_TRAVEL)) {
+      this.state.change(STATE_MENU);
+      this.state.set8(STATE_CURSOR, MENU_TRAVEL);
+    } else {
+      this.begin();
+    }
+  }
+
+  mothership(input) {
+    const last = this.showZones ? MENU_TRAVEL : MENU_LAUNCH;
+    if (updateMenu(this.state, input, this.stats, this.ship, last, this.buildings)) {
+      this.launch();
+    } else if (input.wasPressed(ACTION_FIRE)) {
+      const cursor = this.state.u8(STATE_CURSOR);
+      if (cursor === MENU_BUILD) {
+        this.state.change(STATE_BUILD);
+        this.state.set8(STATE_CURSOR, 0);
+      } else if (cursor === MENU_TRAVEL) {
+        this.openMap(true, this.buildings.zone);
       }
     }
   }
@@ -122,6 +175,7 @@ export class Game {
   dock() {
     const counting = startTally(this.tally, this.cargo);
     const before = this.stats.credits;
+    this.buildings.addStock(this.cargo);
     this.bonusPaid = deliverCargo(this.stats, this.cargo);
     this.paid = subtractDigits(this.stats.credits, before);
     giveFreeFuel(this.ship);

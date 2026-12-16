@@ -130,3 +130,12 @@ TUNE_VOLUME         EQU 0xD0    ; + 0-15, a fixed volume for the next note
 ; The ore countdown screen
 TALLY_STEP          EQU 3       ; updates between pieces of one type
 TALLY_PAUSE         EQU 12      ; and before the first piece of a type
+
+; Zones and buildings
+ZONES               EQU 6                  ; zones to build up
+BUILDINGS           EQU 3                  ; in each zone: shipyard, fuel refinery, munitions factory
+BUILDING_LEVELS     EQU 3
+BUILD_SHIPYARD      EQU 0
+BUILD_REFINERY      EQU 1
+BUILD_FACTORY       EQU 2
+MAP_ACROSS          EQU 3                  ; zones in each row of the map
