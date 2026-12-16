@@ -1,6 +1,6 @@
 # Progress
 
-As of 2026-12-14, after the whole-game timing on the Spectrum: all 25 port features are built. The browser game is
+As of 2026-12-16, after the whole-game timing on the Spectrum: all 25 port features are built. The browser game is
 playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
 `intent/port/overview.md` the plan for the port. Each intent file has its own `Status:` line.
 
@@ -31,7 +31,7 @@ asteroids that arrive in waves of two or three, with the status panel and fuel r
 laser; W A S D then move its red mark and the ship only drifts. Space fires a rocket at the
 mark; it goes off at the first asteroid, breaks what is in its blast and shows a ring. Broken
 quarters drop ore that drifts and fades; fly into it to collect it and the panel counts down
-(each level asks for 2 to 5 of each type; delivering is not ported). Flying into an asteroid breaks a quarter,
+(each level asks for 2 to 5 of each type; M returns to the mothership to deliver, buy and launch). Flying into an asteroid breaks a quarter,
 costs 20 hull and one of each ore, and flashes the ship; four crashes destroy it, GAME OVER
 follows, and Space returns to the title for another game. Ready and tested
 against JavaScript:
@@ -60,8 +60,8 @@ against JavaScript:
 - ore: released, drifting, fading, destroyed by blasts, collected into the cargo
 - the blast: quarters broken, splits, rings (a ring is 10,800 T-states to draw)
 - rockets: aim, fly, strike, launch (about 4,000 T-states each in flight; at most 2)
-- hit tests: near, in a blast, the quarter at a point, the quarters in a blast (not yet used
-  in play; 170 to 520 T-states each, 2,300 to 3,000 for a blast on one asteroid)
+- hit tests: near, in a blast, the quarter at a point, the quarters in a blast (170 to 520
+  T-states each, 2,300 to 3,000 for a blast on one asteroid)
 
 ## Recent changes to the game
 
@@ -89,15 +89,15 @@ against JavaScript:
 | `port/asteroids/` | movement, collision, damage |
 | `port/weapons/` | laser, rockets, blast |
 | `port/ore/` | pieces, collection |
+| `port/game-flow/` | states, mothership, menu, levels and waves |
+| `port/proof/` | replay, budget |
 
 ## Next
 
 1. The port is finished. Choose between: making the busiest sky fit (ore with fewer dots or
    capped at 4, a cheaper target), then sound (`intent/sound/`), or rocket types, modules and the
    shop, or the C64.
-2. The rest of the port, in the order in `intent/port/overview.md`, with `ship/harm` after
-   `ore/collection`. Check the timings at `asteroids/collision` and `weapons/rockets`.
-3. Not yet built anywhere: sound (`intent/sound/`), rocket types, modules, the shop, C64.
+2. Not yet built anywhere: sound (`intent/sound/`), rocket types, modules, the shop, C64.
 
 ## Things to know first
 
@@ -117,8 +117,8 @@ against JavaScript:
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Bank 2 space.** 12,645 of 15,104 bytes used after all 25 port features. It may not
-  fit: if not, plan other banks.
+- **Bank 2 space.** 12,645 of 15,104 bytes used after all 25 port features, so 2,459 are left
+  (`docs/memory.md`). Sound may need 2,000-4,000: if so, plan other banks.
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.
 - **If Fuse tests say "did not finish",** the screen may have been misread from the Fuse

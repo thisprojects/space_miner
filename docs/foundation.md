@@ -40,7 +40,7 @@ class Ore extends Struct {
 const ore = new Pool(Ore, MAX_ORE, ORE_SIZE);
 ```
 
-The Z80 tree will use the same names as `EQU` offsets when it is started.
+The Z80 tree uses the same names as `EQU` offsets (`z80/game/structs.asm`).
 
 ## Random numbers
 

@@ -62,4 +62,4 @@ blast radius: 3, 6, 9, then 12 pixels. It is for show only.
   their own rings and a type in the record.
 - The dots are erased like the target's, without boxes.
 
-It has not been drawn on the Z80, so its cost there is not measured.
+The Z80 version is `render_explosion`; a ring costs about 10,800 T-states (`docs/spectrum.md`, "The blast and its ring").

@@ -25,7 +25,7 @@ ship still vulnerable, the ore is delivered and paid for, a low tank is topped u
 shows the mothership screen: W and S move the arrow, Space on BUY FUEL or REPAIR HULL buys a
 tenth of a bar for a credit a step, and Space on LAUNCH starts the next level. Four crashes destroy the
 ship; after a moment GAME OVER appears, and Space brings back the
-title and Space again starts a new game. There is no refuelling or mothership yet.
+title and Space again starts a new game.
 
 **If A does nothing**, Fuse is using it for its keyboard joystick, whose "down" key is A and
 "fire" is Space by default. Set the keyboard joystick's output to None in Fuse's joystick
@@ -43,14 +43,14 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 | Address | Contents |
 |---|---|
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
-| `0x8000-0xBAFF` | Code and tables (bank 2, not contended) |
+| `0x8000-0xBAFF` | Records, code, erase lists, font and tables (bank 2, not contended): 12,645 of 15,104 bytes used |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
 | up to `0xBFFF` | Stack, growing down |
 | `0xC000-0xFFFF` | Paged area: the second screen (bank 7), no code |
 
 The build fails if the code would reach `0xBB00`. Loading extra 128K banks is not handled
-yet.
+yet. `docs/memory.md` explains this layout for a beginner, and how much room is left.
 
 ## Testing Z80 code
 
@@ -212,7 +212,7 @@ box for each object.
 | `render_rocket` | `IX` a rocket record | a 2x2 block of dots |
 | `render_ore` | `IX` an ore record | its type's dots, with one box |
 
-The red flash and debris after a collision are not ported yet (`intent/port/ship/harm.md`).
+The red flash and debris after a collision are drawn too (see "Harm to the ship").
 
 Measured in Fuse on the 128K, drawing into screen 7, contention included. Each figure is one
 object drawn and noted, at one angle; erasing is extra.
@@ -344,9 +344,9 @@ it and the mark is kept.
 
 ## Rockets
 
-`z80/game/rocket.asm` behaves as `js/game/rocket.js`, up to the moment a rocket goes off. The
-blast comes with `weapons/blast`: for now a rocket that strikes something is marked
-(`FLAG_EXPLODED`) and freed by the next update.
+`z80/game/rocket.asm` behaves as `js/game/rocket.js`, up to the moment a rocket goes off. A
+rocket that strikes something is marked (`FLAG_EXPLODED`); the blast (see "The blast and its
+ring") then breaks what is in its radius, and the next update frees the rocket.
 
 | Routine | Takes | Does |
 |---|---|---|

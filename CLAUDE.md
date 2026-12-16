@@ -131,7 +131,8 @@ js/
 z80/
   main.asm
   game/              same module names as js/game
-  platform/          same module names as js/platform
+  platform/          same module names as js/platform (plus draw.asm, which holds the
+                     drawing JavaScript keeps in render.js and main.js)
 ```
 
 `game/` must not import browser APIs or know how the screen is laid out.

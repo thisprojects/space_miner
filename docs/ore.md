@@ -35,4 +35,4 @@ then type at 9 and the updates left at 10. Code is in `js/game/ore.js`.
 ## Drawing
 
 8 dots from the generated `ORE_SHAPE` table, erased with one box of radius 2. No line pixels.
-The Z80 drawing is not written.
+The Z80 version is `render_ore` (`docs/spectrum.md`, "Ore").

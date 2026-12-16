@@ -72,7 +72,7 @@ Until waves are built, O adds four more asteroids to go over the limit, or remov
 
 `plotDot(x, y)` draws a point that the next `erase()` removes by clearing the byte it is in,
 with no box. Each buffer holds up to 128. Use it for scattered dots such as the target and
-explosion rings. The Z80 version is still to be written.
+explosion rings. The Z80 version is in `z80/platform/draw.asm` and `render.asm` (`docs/spectrum.md`, "Drawing objects").
 
 ## Text
 
@@ -94,7 +94,7 @@ Other codes between space and `Z` are blank, and codes outside that range show `
 The font runs from space to `Z` (59 characters, 472 bytes), so a glyph is at
 `(code - 32) * 8` with no lookup. To add a character in that range, add its 5x7 pattern to
 `GLYPHS` in `tools/font.js` and run `node tools/font.js`, which writes
-`js/platform/font.js` and `z80/platform/font.asm`. The Z80 drawing routine is not written.
+`js/platform/font.js` and `z80/platform/font.asm`. The Z80 drawing routines are `text_draw` and the other `text_` routines (`docs/spectrum.md`, "Text").
 
 ## Status panel
 
@@ -116,10 +116,10 @@ The font runs from space to `Z` (59 characters, 472 bytes), so a glyph is at
   and never below zero (`stillNeeded` in `js/game/level.js`). So it falls as ore is picked
   up, and does not change on delivery.
 
-The Z80 version is not written, so its cost is not measured.
+The Z80 version is `z80/platform/panel.asm` (`docs/spectrum.md`, "Status panel").
 
 ## Playfield colour
 
 The playfield is white on black. `tintCell(x, y, ink)` colours the 8x8 cell holding a point,
 and the next `erase()` makes it white again. Each buffer remembers up to 48 cells. The
-targeting mark and the ship after a collision use it. The Z80 version is not written, so its cost is not measured.
+targeting mark and the ship after a collision use it. The Z80 version is in `docs/spectrum.md`, "Drawing objects".
