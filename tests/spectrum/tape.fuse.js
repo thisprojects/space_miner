@@ -81,13 +81,29 @@ test('the tape loads both blocks and shows the title', { skip }, async () => {
 
 // No keys can be pressed, so these add a few instructions to the tape, run once after
 // start-up, which put the game where the screen under test is about to happen.
-test('the countdown ends at the mothership, which pays for the ore', { skip }, async () => {
-  await played(`
-    ${lastUpdateOfReturn}
-    ld a, 5
+const fiveAboard = `ld a, 5
     ld (cargo), a                   ; five of the first type aboard
     ld a, 9
-    ld (stats + STATS_REQUIRED), a  ; where the level asks for nine`, (ink) => (
+    ld (stats + STATS_REQUIRED), a  ; where the level asks for nine`;
+
+test('a return with ore counts it down into credits', { skip }, async () => {
+  await played(`
+    ${lastUpdateOfReturn}
+    ${fiveAboard}`, (ink) => (
+    shows(ink, 9, 3, 'ORE DELIVERED') && shows(ink, 11, 7, '0000')
+      && shows(ink, 19, 7, '000050') && shows(ink, 19, 18, '000050')));
+});
+
+// Docks and then skips the countdown, which would need a key.
+test('the mothership shows what was paid for the ore', { skip }, async () => {
+  await played(`
+    ld a, STATE_RETURNING
+    ld (state), a
+    ${fiveAboard}
+    call game_dock
+    ld hl, state
+    ld a, STATE_MENU
+    call state_change`, (ink) => (
     shows(ink, 11, 2, 'MOTHERSHIP') && shows(ink, 10, 4, 'PAID 000050')
       && shows(ink, 9, 6, 'MORE ORE NEEDED') && shows(ink, 10, 14, 'LAUNCH')));
 });

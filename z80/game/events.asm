@@ -25,7 +25,7 @@ events_update:
         PROC
         LOCAL moved, no_engine, no_fuel, levels, no_launch, no_boom
         LOCAL no_hit, no_pickup, no_tick, laser_off, ask_laser, no_laser, not_steady
-        LOCAL finish, not_playing
+        LOCAL finish, not_playing, mothership, docked
         ld a, (state + STATE_CURRENT)
         ld (ev_now), a
         ld hl, heard + HEARD_STATE
@@ -139,6 +139,15 @@ no_laser:
         jr finish
 not_playing:
         ld a, (ev_now)
+        cp STATE_TALLY
+        jr nz, mothership
+        ld a, (tally + TALLY_LOT)
+        or a
+        jr z, finish
+        ld a, EFFECT_COIN
+        call events_ask
+        jr finish
+mothership:
         cp STATE_MENU
         jr nz, finish
         ld a, (ev_steady)
@@ -155,7 +164,10 @@ not_playing:
 not_steady:
         ld a, (heard + HEARD_STATE)
         cp STATE_RETURNING
+        jr z, docked
+        cp STATE_TALLY
         jr nz, finish
+docked:
         ld hl, stats
         call level_complete
         jr nc, finish

@@ -128,9 +128,9 @@ js/
   game/              portable logic: no DOM, no canvas
     constants.js  structs.js  pool.js  tables.js  random.js  input.js
     ship.js  module.js  motion.js  asteroid.js  rocket.js  explosion.js  laser.js  ore.js  collision.js  damage.js  debris.js  stats.js  level.js  waves.js  mothership.js  menu.js  bcd.js  state.js  game.js
-    effects.js  events.js  music.js  tune.js
+    effects.js  events.js  music.js  tune.js  tally.js
   platform/          machine-specific: the only code that touches the browser
-    screen.js  line.js  text.js  input.js  clock.js  seed.js  pixels.js  render.js  panel.js  sound.js
+    screen.js  line.js  text.js  input.js  clock.js  seed.js  pixels.js  render.js  panel.js  sound.js  tally.js
 z80/
   main.asm
   memory.asm         which code goes in the slow block (below)

@@ -199,3 +199,15 @@ export class Struct {
     return (this.u8(REC_FLAGS) & FLAG_ACTIVE) !== 0;
   }
 }
+
+// The ore countdown after a return
+export const TALLY_COUNTS = 0; // 4 counts still to show, 2 bytes of decimal digits each
+export const TALLY_CREDITS = 8; // credits counted for each type, 3 bytes of digits
+export const TALLY_TOTAL = 20; // 3 bytes
+export const TALLY_BONUS = 23; // 3 bytes
+export const TALLY_DUE = 26; // 1 while the bonus is still to be counted
+export const TALLY_TYPE = 27; // the type being counted
+export const TALLY_TIMER = 28; // updates to the next lot
+export const TALLY_LOT = 29; // 1 on an update that counted a lot
+export const TALLY_DONE = 30; // 1 when all is counted
+export const TALLY_SIZE = 31;

@@ -11,7 +11,7 @@ import { Keyboard, KEY_ACTIONS } from './platform/input.js';
 import { Input } from './game/input.js';
 import { Game } from './game/game.js';
 import {
-  STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER,
+  STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY,
 } from './game/state.js';
 import { spawnAsteroid } from './game/asteroid.js';
 import { STATE_CURSOR, HEARD_FLASH } from './game/structs.js';
@@ -21,6 +21,7 @@ import {
   drawMenuCursor, drawDebris,
 } from './platform/render.js';
 import { Panel } from './platform/panel.js';
+import { drawTallyScreen, drawTallyNumbers } from './platform/tally.js';
 import { Sound } from './platform/sound.js';
 import { EFFECT_TABLE } from './game/tables.js';
 import { updateEvents } from './game/events.js';
@@ -100,19 +101,30 @@ function drawPlay() {
 
 function draw() {
   const state = game.state.current;
-  const changed = drawnState[screen.drawing.index] !== state;
+  const was = drawnState[screen.drawing.index];
+  const changed = was !== state;
   drawnState[screen.drawing.index] = state;
   if (changed) {
     screen.clearPlayfield();
     extras = []; // a new game reuses their records
-    drawStars();
+    if (was === STATE_TALLY) { // it covered the panel
+      screen.clearPanel();
+      panel.frame(screen);
+    }
+    if (state === STATE_TALLY) {
+      screen.clearPanel();
+      drawTallyScreen(screen);
+    } else {
+      drawStars();
+    }
     if (state === STATE_TITLE) drawTitle(screen);
     if (state === STATE_MENU) drawMothership(screen, game.stats, game.paid, game.bonusPaid);
     if (state === STATE_OVER) drawGameOver(screen);
   }
   if (state === STATE_PLAYING || state === STATE_RETURNING) drawPlay();
   if (state === STATE_MENU) drawMenuCursor(screen, game.state.u8(STATE_CURSOR));
-  panel.update(screen, game.stats, game.cargo, game.heard.u8(HEARD_FLASH));
+  if (state === STATE_TALLY) drawTallyNumbers(screen, game.tally);
+  else panel.update(screen, game.stats, game.cargo, game.heard.u8(HEARD_FLASH));
 }
 
 const keyboard = new Keyboard();

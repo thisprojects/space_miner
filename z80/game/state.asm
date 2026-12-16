@@ -6,7 +6,8 @@ STATE_PLAYING       EQU 1
 STATE_RETURNING     EQU 2       ; counting down to the mothership
 STATE_MENU          EQU 3       ; at the mothership
 STATE_OVER          EQU 4
-STATE_COUNT         EQU 5
+STATE_TALLY         EQU 5       ; the ore countdown: browser only, until it is ported
+STATE_COUNT         EQU 6
 
 ; HL = the state record, A = the state to change to. Returns carry set if it changed. A change
 ; that is not allowed changes nothing. Changes AF, BC, DE.
@@ -51,6 +52,7 @@ state_wait:
 state_allowed:
         DEFB 1 << STATE_PLAYING
         DEFB (1 << STATE_RETURNING) | (1 << STATE_OVER)
-        DEFB (1 << STATE_MENU) | (1 << STATE_OVER)
+        DEFB (1 << STATE_MENU) | (1 << STATE_TALLY) | (1 << STATE_OVER)
         DEFB 1 << STATE_PLAYING
         DEFB 1 << STATE_TITLE
+        DEFB 1 << STATE_MENU

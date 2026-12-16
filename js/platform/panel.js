@@ -82,19 +82,24 @@ export class Panel {
   // Draws the colours and labels into both buffers, and forgets the values. Call once.
   reset(screen) {
     for (let buffer = 0; buffer < 2; buffer++) {
-      for (const [column, row, width, ink] of COLOURS) {
-        for (let i = 0; i < width; i++) {
-          screen.setPanelColour(column + i, row, attribute(ink, BLACK) | (ink & BRIGHT));
-        }
-      }
-      for (const [column, row, text] of LABELS) drawText(screen, column, PANEL_ROW + row, text);
-      for (let type = 0; type < ORE_TYPES; type++) {
-        drawIcon(screen, type * ORE_CELLS + 2, PANEL_ROW + 2, type);
-      }
-      this.drawn[buffer].fill(NEVER_DRAWN);
-      this.red[buffer] = 0;
+      this.frame(screen);
       screen.swap();
     }
+  }
+
+  // The same for the drawing buffer alone, as after a screen that covered the panel.
+  frame(screen) {
+    for (const [column, row, width, ink] of COLOURS) {
+      for (let i = 0; i < width; i++) {
+        screen.setPanelColour(column + i, row, attribute(ink, BLACK) | (ink & BRIGHT));
+      }
+    }
+    for (const [column, row, text] of LABELS) drawText(screen, column, PANEL_ROW + row, text);
+    for (let type = 0; type < ORE_TYPES; type++) {
+      drawIcon(screen, type * ORE_CELLS + 2, PANEL_ROW + 2, type);
+    }
+    this.drawn[screen.drawing.index].fill(NEVER_DRAWN);
+    this.red[screen.drawing.index] = 0;
   }
 
   // Redraws the fields that have changed in the drawing buffer. Returns how many, counting a

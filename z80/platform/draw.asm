@@ -17,8 +17,20 @@ draw_screen:
         ld a, (state + STATE_CURRENT)
         cp (hl)
         jr z, same
+        ld e, (hl)                      ; E = what this buffer showed
         ld (hl), a
+        push de
         call screen_clear_playfield
+        pop de
+        ld a, e
+        cp STATE_TALLY
+        call z, tally_leave             ; it covered the panel
+        ld a, (state + STATE_CURRENT)
+        cp STATE_TALLY
+        jr nz, words
+        call tally_enter
+        jr same
+words:
         call draw_stars
         ld a, (state + STATE_CURRENT)
         cp STATE_TITLE
@@ -43,6 +55,8 @@ same:
         jr z, play
         cp STATE_RETURNING
         jr z, play
+        cp STATE_TALLY
+        jp z, tally_numbers
         cp STATE_MENU
         ret nz
         ld a, (state + STATE_CURSOR)    ; the arrow moves, so it is drawn every update

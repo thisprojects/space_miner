@@ -1,6 +1,6 @@
 # Ore countdown screen
 
-Status: draft
+Status: done
 Depends on: mothership-return, sound/effects
 Estimated size: 450 lines (the JavaScript prototype; the port is `port/game-flow/ore-countdown.md`)
 
@@ -19,10 +19,11 @@ It fills all 24 rows: the status panel is hidden, and comes back with the menu.
 ```
           ORE DELIVERED
 
-    [ore 1]   00      000050
-    [ore 2]   02      000010
-    [ore 3]   04      000000
-    [ore 4]   00      000000
+               ORE   CREDITS
+    [ore 1]   0000    000050
+    [ore 2]   0002    000010
+    [ore 3]   0004    000000
+    [ore 4]   0000    000000
 
     BONUS             000000
     TOTAL             000060
@@ -58,15 +59,15 @@ before the next step, because a request for an effect that is still playing is i
 ## Target hardware
 No multiply: a step is a decimal subtract and add. The screen is text, and only the digits that
 change are redrawn. Entering and leaving redraw the whole screen, in both buffers. The record is
-about 16 bytes.
+31 bytes.
 
 ## Acceptance criteria
-- [ ] Returning with ore shows the screen before the mothership menu.
-- [ ] The types count one after another, pieces down as credits go up.
-- [ ] Each lot of credits beeps.
-- [ ] The final total equals what the delivery paid, bonus included.
-- [ ] Space skips to the end, and a second press opens the menu.
-- [ ] The status panel is right again on the menu.
+- [x] Returning with ore shows the screen before the mothership menu.
+- [x] The types count one after another, pieces down as credits go up.
+- [x] Each lot of credits beeps.
+- [x] The final total equals what the delivery paid, bonus included.
+- [x] Space skips to the end, and a second press opens the menu.
+- [x] The status panel is right again on the menu.
 
 ## Tests
 No ore, one type, all four, the bonus, skipping at any point, the beep on each step, and the
@@ -74,3 +75,7 @@ totals against the payment.
 
 ## Documentation
 The screen and its timing in `docs/game-flow.md`, the beep in `docs/sound.md`.
+
+## As built
+Counts show 4 digits, as more than 99 pieces can be aboard. In JavaScript the numbers are all
+redrawn each update; the port redraws what changes.

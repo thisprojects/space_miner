@@ -5,7 +5,7 @@ import {
 } from './structs.js';
 import { ACTION_FIRE, ACTION_MOTHERSHIP } from './input.js';
 import {
-  State, STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER,
+  State, STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY,
 } from './state.js';
 import { Ship } from './ship.js';
 import { Laser } from './laser.js';
@@ -24,6 +24,7 @@ import { spawnWave, updateWaves } from './waves.js';
 import { Effects } from './effects.js';
 import { Heard } from './events.js';
 import { Music } from './music.js';
+import { Tally, startTally, tallyBonus, updateTally } from './tally.js';
 
 export class Game {
   // Everything is made here, once.
@@ -32,6 +33,7 @@ export class Game {
     this.state = new State();
     this.bonusPaid = false; // for the mothership screen
     this.paid = 0; // what the last delivery earned, as decimal digits
+    this.tally = new Tally();
     this.ship = new Ship();
     this.laser = new Laser();
     this.stats = new Stats();
@@ -78,6 +80,8 @@ export class Game {
       this.play(input, true);
       if (!this.ship.active) this.wreck();
       else this.countDown();
+    } else if (current === STATE_TALLY) {
+      if (updateTally(this.tally, input)) this.state.change(STATE_MENU);
     } else if (current === STATE_MENU) {
       if (updateMenu(this.state, input, this.stats, this.ship)) this.launch();
       this.showShip();
@@ -114,14 +118,16 @@ export class Game {
     this.dock();
   }
 
-  // Delivers, and opens the mothership screen.
+  // Delivers, and opens the ore countdown, or with nothing aboard the mothership screen.
   dock() {
+    const counting = startTally(this.tally, this.cargo);
     const before = this.stats.credits;
     this.bonusPaid = deliverCargo(this.stats, this.cargo);
     this.paid = subtractDigits(this.stats.credits, before);
     giveFreeFuel(this.ship);
     this.showShip();
-    this.state.change(STATE_MENU);
+    if (counting && this.bonusPaid) tallyBonus(this.tally);
+    this.state.change(counting ? STATE_TALLY : STATE_MENU);
     this.state.set8(STATE_CURSOR, MENU_LAUNCH);
   }
 

@@ -139,6 +139,13 @@ export class Screen {
     this.erase();
   }
 
+  // Clear the panel's rows of the drawing buffer, white ink, for a screen that fills them or
+  // before the panel is drawn again.
+  clearPanel() {
+    this.drawing.bitmap.fill(0, PLAYFIELD_HEIGHT << 5);
+    this.drawing.attributes.fill(attribute(WHITE), PANEL_ROW << 5);
+  }
+
   // Clear what was last drawn into the drawing buffer. Call before drawing anything.
   erase() {
     const buffer = this.drawing;

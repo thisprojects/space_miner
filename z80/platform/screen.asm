@@ -147,6 +147,40 @@ row:
         ENDP
         IN_FAST_RAM
 
+        IN_SLOW_RAM
+; Clear the panel's rows of the drawing screen, white on black, for a screen that fills them or
+; before the panel is drawn again. They are the last four character rows. Changes AF, BC, DE, HL.
+screen_clear_panel:
+        PROC
+        LOCAL line, clear, white
+        ld a, (screen_base)
+        add a, 0x10                     ; the last third
+        ld h, a
+        ld c, 8                         ; pixel rows of a character
+line:
+        ld l, 0x80                      ; character row 4 of the third
+        ld b, 0x80                      ; to the end of the 256 bytes
+        xor a
+clear:
+        ld (hl), a
+        inc l
+        djnz clear
+        inc h
+        dec c
+        jr nz, line
+        ld a, (screen_base)
+        add a, 0x1A                     ; attributes of row 20: 0x5A80
+        ld h, a
+        ld l, 0x80
+        ld b, 0x80
+white:
+        ld (hl), WHITE
+        inc l
+        djnz white
+        ret
+        ENDP
+        IN_FAST_RAM
+
 screen_isr:
         push af
         ld a, (screen_ticks)

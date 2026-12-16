@@ -118,6 +118,7 @@ which `tools/tables.js` writes for both versions (88 bytes), numbered `EFFECT_*`
 | `LASER_OFF` | the laser goes off, by L or by thrusting: two tones, the beeps' pitch then an octave lower | 4 |
 | `BUY` | the credits change on the mothership screen | 4 |
 | `PICKUP` | ore is picked up | 3 |
+| `COIN` | each lot of the ore countdown: a short rising note | 5 |
 | `ENGINE` | the ship is thrusting. Asked for on every update, it plays on without a gap | 1 |
 
 - Warnings have the highest priorities, so they are heard over the engine and explosions.

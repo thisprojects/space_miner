@@ -19,7 +19,7 @@ const includes = [
   'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
   'game/ore.asm', 'game/ship.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
   'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/waves.asm', 'game/stats.asm',
-  'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/game.asm',
+  'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/tally.asm', 'game/game.asm',
   '../tests/spectrum/game-records.asm',
 ];
 

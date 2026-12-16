@@ -3,10 +3,12 @@
 ## States
 
 ```
-TITLE --space--> PLAYING --M--> RETURNING --countdown--> MENU --launch--> PLAYING
+TITLE --space--> PLAYING --M--> RETURNING --countdown--> TALLY --space--> MENU --launch--> PLAYING
                     |               |
                     +--ship destroyed--> OVER --space--> TITLE
 ```
+
+With nothing aboard, the countdown goes straight to the menu.
 
 `js/game/state.js` holds the state byte and a table of the changes allowed; `change` refuses
 any other. `js/game/game.js` holds every record in the game, and `update` runs one update of
@@ -17,6 +19,7 @@ the current state.
 | Title | The name and "PRESS SPACE". Space starts a new game |
 | Playing | The game |
 | Returning | The game, with the controls locked and a countdown |
+| Tally | The ore countdown (below) |
 | Menu | The mothership screen: buy fuel and repairs, then launch |
 | Game over | "GAME OVER" and "PRESS SPACE". Space goes to the title |
 
@@ -74,6 +77,22 @@ constants are written in hex, so that the digits are the amount: `0x0010` is ten
 The mothership screen says what was paid and whether the level is complete. Launching on the next
 level if it is, or with the progress kept if not. The ship starts at rest in the middle with
 the fuel and hull it came back with, under a new wave. Loose ore and rockets are gone.
+
+## The ore countdown
+
+A full screen, with the status panel hidden, showing what the delivery paid. For each type of
+ore it shows the pieces still to count and the credits counted, with the bonus and total below.
+
+- The types are counted one after another. Each step takes one piece off and adds
+  `CREDITS_PER_ORE`, with a coin beep. A step every `TALLY_STEP` (3) updates, and a pause of
+  `TALLY_PAUSE` (12) before each type. A type with none is passed over.
+- The mission bonus, if paid, is added last in one lot.
+- Space during the count jumps to the final figures. Space again opens the mothership screen.
+  It does not move on by itself.
+
+The delivery has already been paid in full when the screen opens: it counts down its own copy
+of the cargo, so skipping changes nothing. The logic is `game/tally` and the drawing
+`platform/tally`, in both trees. On the Spectrum both are in the slow block.
 
 ## The mothership screen
 

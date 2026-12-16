@@ -22,10 +22,23 @@ PANEL_DOCKING   EQU 4                   ; "DOCK" and the seconds left, or nothin
 ; Changes AF, BC, DE, HL and IX.
 panel_reset:
         PROC
-        LOCAL buffer, colour, cell, label, icon
+        LOCAL buffer
         ld a, 2
 buffer:
         push af
+        call panel_frame
+        call screen_swap
+        pop af
+        dec a
+        jr nz, buffer
+        ret
+        ENDP
+
+; The same for the drawing screen alone, as after a screen that covered the panel. Changes AF,
+; BC, DE, HL and IX.
+panel_frame:
+        PROC
+        LOCAL colour, cell, label, icon
         ld ix, panel_colours            ; column, panel row, width, attribute
         ld a, 5
 colour:
@@ -85,10 +98,6 @@ icon:
         ldir
         call panel_red                  ; no bar is red
         ld (hl), 0
-        call screen_swap
-        pop af
-        dec a
-        jp nz, buffer
         ret
         ENDP
         IN_FAST_RAM

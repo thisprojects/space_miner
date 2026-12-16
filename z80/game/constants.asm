@@ -104,7 +104,8 @@ EFFECT_LEVEL_COMPLETE EQU 7
 EFFECT_COUNTDOWN    EQU 8
 EFFECT_WARNING      EQU 9
 EFFECT_LASER_OFF    EQU 10
-EFFECT_COUNT        EQU 11
+EFFECT_COIN         EQU 11
+EFFECT_COUNT        EQU 12
 FUEL_LOW_BAR        EQU 16      ; below this many steps of the fuel bar, a warning sounds
 HULL_LOW_BAR        EQU 24      ; and below this many of the hull
 WARNING_PERIOD      EQU 250     ; updates between warnings while either is low: 10 seconds
@@ -125,3 +126,7 @@ TUNE_NOTE_OFF       EQU 0x60
 TUNE_WAIT           EQU 0x80    ; + 1-63 rows with nothing new
 TUNE_INSTRUMENT     EQU 0xC0    ; + 0-15, for the notes from here on
 TUNE_VOLUME         EQU 0xD0    ; + 0-15, a fixed volume for the next note
+
+; The ore countdown screen
+TALLY_STEP          EQU 3       ; updates between pieces of one type
+TALLY_PAUSE         EQU 12      ; and before the first piece of a type

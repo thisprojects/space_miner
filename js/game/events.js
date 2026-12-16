@@ -5,15 +5,15 @@
 import {
   Struct, HEARD_STATE, HEARD_HULL, HEARD_ROCKETS, HEARD_EXPLOSIONS, HEARD_COUNTDOWN,
   HEARD_LASER, HEARD_LOW, HEARD_CREDITS, HEARD_CARGO, HEARD_WARN_TIMER, HEARD_FLASH,
-  HEARD_SIZE, STATS_FUEL,
+  HEARD_SIZE, STATS_FUEL, TALLY_LOT,
   STATS_CREDITS, STATS_COUNTDOWN, CARGO_SIZE,
 } from './structs.js';
 import {
   EFFECT_ENGINE, EFFECT_LASER_ON, EFFECT_PICKUP, EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION,
-  EFFECT_HIT, EFFECT_LEVEL_COMPLETE, EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF,
+  EFFECT_HIT, EFFECT_LEVEL_COMPLETE, EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF, EFFECT_COIN,
   FUEL_LOW_BAR, HULL_LOW_BAR, WARNING_PERIOD, WARNING_FLASH, FLASH_FUEL, FLASH_HULL,
 } from './constants.js';
-import { STATE_PLAYING, STATE_RETURNING, STATE_MENU } from './state.js';
+import { STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_TALLY } from './state.js';
 import { levelComplete } from './level.js';
 
 export class Heard extends Struct {
@@ -62,8 +62,8 @@ function warn(heard, low, ask) {
   heard.set8(HEARD_FLASH, flash);
 }
 
-// One update, after the game's own. `game` needs state, ship, laser, stats, cargo, rockets
-// and explosions. Asks `effects` (an Effects) for sounds from `table`.
+// One update, after the game's own. `game` needs state, ship, laser, stats, cargo, rockets,
+// explosions and, on the ore countdown, tally. Asks `effects` (an Effects) for sounds from `table`.
 export function updateEvents(heard, effects, table, game) {
   const {
     state, ship, laser, stats, cargo, rockets, explosions,
@@ -100,11 +100,13 @@ export function updateEvents(heard, effects, table, game) {
         ask(laser.on ? EFFECT_LASER_ON : EFFECT_LASER_OFF);
       }
     }
+  } else if (now === STATE_TALLY) {
+    if (game.tally.u8(TALLY_LOT)) ask(EFFECT_COIN);
   } else if (now === STATE_MENU) {
     if (steady) {
       // On the mothership screen the credits change only by buying.
       if (!same(stats, STATS_CREDITS, heard, HEARD_CREDITS, 3)) ask(EFFECT_BUY);
-    } else if (before === STATE_RETURNING && levelComplete(stats)) {
+    } else if ((before === STATE_RETURNING || before === STATE_TALLY) && levelComplete(stats)) {
       ask(EFFECT_LEVEL_COMPLETE);
     }
   }

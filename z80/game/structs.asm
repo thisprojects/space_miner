@@ -162,3 +162,15 @@ DEBRIS_X            EQU 1
 DEBRIS_Y            EQU 2
 DEBRIS_AGE          EQU 3
 DEBRIS_SIZE         EQU 4
+
+; The ore countdown after a return
+TALLY_COUNTS        EQU 0       ; 4 counts still to show, 2 bytes of decimal digits each
+TALLY_CREDITS       EQU 8       ; credits counted for each type, 3 bytes of digits
+TALLY_TOTAL         EQU 20      ; 3 bytes
+TALLY_BONUS         EQU 23      ; 3 bytes
+TALLY_DUE           EQU 26      ; 1 while the bonus is still to be counted
+TALLY_TYPE          EQU 27      ; the type being counted
+TALLY_TIMER         EQU 28      ; updates to the next lot
+TALLY_LOT           EQU 29      ; 1 on an update that counted a lot
+TALLY_DONE          EQU 30      ; 1 when all is counted
+TALLY_SIZE          EQU 31

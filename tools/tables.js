@@ -6,7 +6,7 @@ import {
   ANGLE_STEPS, BLAST_RADIUS, ASTEROID_HIT_RADIUS, QUARTER_CENTRE_DISTANCE,
   EXPLOSION_UPDATES, DEBRIS_UPDATES, EFFECT_COUNT, EFFECT_ENGINE, EFFECT_LASER_ON, EFFECT_PICKUP,
   EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION, EFFECT_HIT, EFFECT_LEVEL_COMPLETE,
-  EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF,
+  EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF, EFFECT_COIN,
 } from '../js/game/constants.js';
 import { FX_OCTAVE, FX_GAPS } from '../js/game/structs.js';
 
@@ -19,6 +19,8 @@ EFFECTS[EFFECT_ENGINE] = { priority: 1, length: 3, period: 900, volume: 6, noise
 // an octave lower.
 EFFECTS[EFFECT_LASER_ON] = { priority: 4, length: 5, period: 63, volume: 11, flags: FX_GAPS };
 EFFECTS[EFFECT_LASER_OFF] = { priority: 4, length: 8, period: 126, volume: 11, flags: FX_OCTAVE };
+// A coin, for each lot of the ore countdown: a short rising note. It ends before the next lot.
+EFFECTS[EFFECT_COIN] = { priority: 5, length: 2, period: 100, slope: -37, volume: 12 };
 EFFECTS[EFFECT_PICKUP] = { priority: 3, length: 6, period: 300, slope: -20, volume: 12, fade: 2 };
 EFFECTS[EFFECT_LAUNCH] = {
   priority: 4, length: 8, period: 120, slope: 10, volume: 13, fade: 2, noise: 6,

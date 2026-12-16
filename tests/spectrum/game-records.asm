@@ -14,3 +14,4 @@ ore         EQU 0xF5FF
 random      EQU 0xF67F
 input       EQU 0xF681
 visit       EQU 0xF683
+tally       EQU 0xF687

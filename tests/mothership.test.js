@@ -4,7 +4,7 @@ import { Game } from '../js/game/game.js';
 import { deliverCargo } from '../js/game/mothership.js';
 import { addDigits } from '../js/game/bcd.js';
 import {
-  STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER,
+  STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY,
 } from '../js/game/state.js';
 import { Random } from '../js/game/random.js';
 import * as keys from '../js/game/input.js';
@@ -38,6 +38,10 @@ function goHome(game) {
   for (let i = 0; i < COUNTDOWN; i++) {
     game.asteroids.clear();
     game.update(NOTHING);
+  }
+  if (game.state.current === STATE_TALLY) { // with ore aboard, past the countdown
+    game.update(SPACE);
+    game.update(SPACE);
   }
   assert.equal(game.state.current, STATE_MENU);
 }

@@ -72,14 +72,16 @@ zero:
 ; whichever screen the game is on. Changes AF, BC, DE, HL and IX.
 game_update:
         PROC
-        LOCAL playing, returning, menu, begin
+        LOCAL playing, returning, menu, begin, tallying
         ld a, (state + STATE_CURRENT)
         cp STATE_PLAYING
         jr z, playing
         cp STATE_RETURNING
         jr z, returning
         cp STATE_MENU
-        jr z, menu
+        jp z, menu
+        cp STATE_TALLY
+        jp z, tallying
         cp STATE_TITLE
         jr z, begin
         ld a, (input + INPUT_PRESSED)   ; game over
@@ -128,6 +130,14 @@ menu:
         ld ix, ship                     ; what was bought shows in the panel
         ld hl, stats
         jp game_show_ship
+tallying:
+        ld hl, tally
+        ld de, input
+        call tally_update
+        ret nc
+        ld hl, state
+        ld a, STATE_MENU
+        jp state_change
         ENDP
 
 ; M was pressed: the countdown to the mothership begins. Changes AF, BC, DE and HL.
@@ -165,9 +175,17 @@ store:
         ENDP
 
         IN_SLOW_RAM
-; Delivers, and opens the mothership screen. visit keeps what the screen shows: whether the
+; Delivers, and opens the ore countdown, or with nothing aboard the mothership screen. visit keeps what the screen shows: whether the
 ; bonus was paid, then what the delivery earned as 6 digits. Changes AF, BC, DE, HL and IX.
 game_dock:
+        PROC
+        LOCAL open
+        ld hl, tally
+        ld de, cargo
+        call tally_start
+        ld a, 0
+        rla
+        ld (game_counting), a           ; 1 if there is ore to count
         ld hl, stats + STATS_CREDITS
         ld de, game_before
         ld bc, 3
@@ -190,12 +208,23 @@ game_dock:
         ld ix, ship
         ld hl, stats
         call game_show_ship
+        ld c, STATE_MENU
+        ld a, (game_counting)
+        or a
+        jr z, open
+        ld a, (visit)                   ; whether the bonus was paid
+        or a
+        ld hl, tally
+        call nz, tally_bonus
+        ld c, STATE_TALLY
+open:
         ld hl, state
-        ld a, STATE_MENU
+        ld a, c
         call state_change
         ld a, MENU_LAUNCH
         ld (state + STATE_CURSOR), a    ; the arrow starts on launch
         ret
+        ENDP
         IN_FAST_RAM
 
         IN_SLOW_RAM
@@ -333,3 +362,4 @@ shown:
 game_alive:     DEFB 0
 game_locked:    DEFB 0
 game_before:    DEFS 3                  ; the credits before a delivery
+game_counting:  DEFB 0                  ; game_dock: whether the countdown shows

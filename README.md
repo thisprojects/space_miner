@@ -15,7 +15,8 @@ Then open <http://localhost:8000>. The title screen comes up first; Space starts
 steps one update. W thrusts, and A and D turn the ship.
 Space starts the game. M returns to the mothership to deliver ore, buy fuel and repair.
 L switches on the targeting laser, and W A S D then move its mark. Space fires a rocket at it.
-Broken asteroids drop ore: fly into it to pick it up.
+Broken asteroids drop ore: fly into it to pick it up. After a return with ore, a screen counts it
+into credits: Space skips, and Space again goes on.
 
 `sound-test.html` plays the emulated AY chip. X mutes. The title tune is `music/title.asm`: after
 changing it, run `node tools/music.js`.

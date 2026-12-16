@@ -104,7 +104,8 @@ export const EFFECT_LEVEL_COMPLETE = 7;
 export const EFFECT_COUNTDOWN = 8;
 export const EFFECT_WARNING = 9;
 export const EFFECT_LASER_OFF = 10;
-export const EFFECT_COUNT = 11;
+export const EFFECT_COIN = 11;
+export const EFFECT_COUNT = 12;
 export const FUEL_LOW_BAR = 16; // below this many steps of the fuel bar, a warning sounds
 export const HULL_LOW_BAR = 24; // and below this many of the hull
 export const WARNING_PERIOD = 250; // updates between warnings while either is low: 10 seconds
@@ -125,3 +126,7 @@ export const TUNE_NOTE_OFF = 0x60;
 export const TUNE_WAIT = 0x80; // + 1-63 rows with nothing new
 export const TUNE_INSTRUMENT = 0xc0; // + 0-15, for the notes from here on
 export const TUNE_VOLUME = 0xd0; // + 0-15, a fixed volume for the next note
+
+// The ore countdown screen
+export const TALLY_STEP = 3; // updates between pieces of one type
+export const TALLY_PAUSE = 12; // and before the first piece of a type

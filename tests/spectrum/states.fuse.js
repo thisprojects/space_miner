@@ -6,7 +6,8 @@ import { NAMES, parts } from './game-records.js';
 import { fuseMissing } from '../../tools/fuse/harness.js';
 import { compareRecords, layout } from '../../tools/fuse/records.js';
 import {
-  State, STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_COUNT,
+  State, STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY,
+  STATE_COUNT,
 } from '../../js/game/state.js';
 import { Game } from '../../js/game/game.js';
 import { Random } from '../../js/game/random.js';
@@ -24,10 +25,10 @@ const includes = [
   'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
   'game/ore.asm', 'game/ship.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
   'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/waves.asm', 'game/stats.asm',
-  'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/game.asm', '../tests/spectrum/game-records.asm',
+  'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/tally.asm', 'game/game.asm', '../tests/spectrum/game-records.asm',
 ];
 
-const STATES = [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER];
+const STATES = [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY];
 let seed = 3131;
 const random = (n) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >> 8) % n; };
 

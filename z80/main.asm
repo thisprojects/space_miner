@@ -69,11 +69,15 @@ frame:
         call sound_flush
 sounded:
         call draw_screen
+        ld a, (state + STATE_CURRENT)
+        cp STATE_TALLY                  ; the countdown covers the panel
+        jr z, no_panel
         ld a, (heard + HEARD_FLASH)
         ld c, a
         ld hl, stats
         ld de, cargo
         call panel_update
+no_panel:
         ld a, (state + STATE_CURRENT)
         or a
         call z, music_frames
@@ -107,6 +111,7 @@ stats:          DEFS STATS_SIZE
 state:          DEFS STATE_SIZE
 cargo:          DEFS CARGO_SIZE
 visit:          DEFS 4                  ; at the mothership: the bonus paid, and what it paid
+tally:          DEFS TALLY_SIZE         ; the ore countdown
 heard:          DEFS HEARD_SIZE         ; what the sound events saw at the last update
 sound:          DEFS SND_SIZE           ; the effects now playing, and the AY registers they set
         INCLUDE "platform/screen.asm"
@@ -118,6 +123,8 @@ sound:          DEFS SND_SIZE           ; the effects now playing, and the AY re
         INCLUDE "platform/text.asm"
         INCLUDE "platform/font.asm"
         INCLUDE "platform/panel.asm"
+        INCLUDE "platform/tally.asm"
+        INCLUDE "game/tally.asm"
         INCLUDE "game/level.asm"
         INCLUDE "game/waves.asm"
         INCLUDE "game/state.asm"

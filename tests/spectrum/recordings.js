@@ -7,7 +7,7 @@ import {
   ACTION_LASER, ACTION_MOTHERSHIP,
 } from '../../js/game/input.js';
 import {
-  STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER,
+  STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY,
 } from '../../js/game/state.js';
 import { spawnAsteroid } from '../../js/game/asteroid.js';
 import * as s from '../../js/game/structs.js';
@@ -115,6 +115,10 @@ const press = (bits) => [bits, 0]; // one update with the keys down, one with th
 const idle = (n) => Array(n).fill(0);
 const SPACE = press(ACTION_FIRE);
 
+// Past the ore countdown: one Space to finish it and one to leave. The flying before it has
+// run on a little past docking, so it may be under way.
+const PAST_TALLY = [...idle(20), ...press(ACTION_FIRE), ...idle(3), ...press(ACTION_FIRE), ...idle(2)];
+
 // Menu keys at the mothership: the arrow starts on launch.
 const MENU = [
   ...press(ACTION_UP), ...press(ACTION_FIRE), // repair
@@ -147,7 +151,7 @@ function startGame(game, generator) {
 //    credits spent in the menu.
 export const picks = {
   name: 'ore picked up, delivered and spent',
-  states: [STATE_PLAYING, STATE_RETURNING, STATE_MENU],
+  states: [STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_TALLY],
   paid: 0x40,
   waves: 1,
   setUp(game, generator) {
@@ -166,7 +170,7 @@ export const picks = {
     game.ship.set16(s.SHIP_FUEL, 400);
   },
   keys: [
-    ...player(8, 30), ...press(ACTION_MOTHERSHIP), ...player(108, 130), ...MENU, ...player(208, 600),
+    ...player(8, 30), ...press(ACTION_MOTHERSHIP), ...player(108, 130), ...PAST_TALLY, ...MENU, ...player(208, 600),
   ],
 };
 
@@ -174,7 +178,7 @@ export const picks = {
 //    hull, so that docking pays the bonus and the next level is harder, and the ship is wrecked.
 export const rich = {
   name: 'a delivery that finishes the level, then a wreck',
-  states: [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER],
+  states: [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY],
   paid: 0x100,
   setUp(game, generator) {
     startGame(game, generator);
@@ -187,7 +191,7 @@ export const rich = {
     game.ship.set8(s.SHIP_HULL, 30);
   },
   keys: [
-    ...player(5, 60), ...press(ACTION_MOTHERSHIP), ...player(6, 130), ...MENU, ...player(7, 700),
+    ...player(5, 60), ...press(ACTION_MOTHERSHIP), ...player(6, 130), ...PAST_TALLY, ...MENU, ...player(7, 700),
     ...SPACE, ...idle(60), ...SPACE, ...idle(10), ...SPACE, ...player(8, 150),
   ],
 };

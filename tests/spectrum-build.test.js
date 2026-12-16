@@ -77,7 +77,9 @@ test('what only runs with time to spare is in slow memory, and play is not', { s
   built(({ symbol }) => {
     const slow = ['start', 'screen_init', 'panel_reset', 'panel_icon', 'music_tick', 'TITLE_TUNE',
       'mothership_deliver_cargo', 'menu_update', 'render_title', 'render_mothership',
-      'level_start', 'game_start', 'game_dock', 'game_launch', 'stats_reset', 'input_init'];
+      'level_start', 'game_start', 'game_dock', 'game_launch', 'stats_reset', 'input_init',
+      'tally_start', 'tally_bonus', 'tally_update', 'tally_enter', 'tally_numbers', 'tally_leave',
+      'screen_clear_panel'];
     for (const name of slow) {
       assert.ok(symbol(name) >= SLOW_START && symbol(name) < SLOW_LIMIT, name);
     }

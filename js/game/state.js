@@ -6,15 +6,17 @@ export const STATE_PLAYING = 1;
 export const STATE_RETURNING = 2; // counting down to the mothership
 export const STATE_MENU = 3; // at the mothership
 export const STATE_OVER = 4;
-export const STATE_COUNT = 5;
+export const STATE_TALLY = 5; // the ore countdown, on the way to the mothership
+export const STATE_COUNT = 6;
 
 // For each state, a mask of the states it can change to.
 const ALLOWED = new Uint8Array([
   1 << STATE_PLAYING,
   (1 << STATE_RETURNING) | (1 << STATE_OVER),
-  (1 << STATE_MENU) | (1 << STATE_OVER),
+  (1 << STATE_MENU) | (1 << STATE_TALLY) | (1 << STATE_OVER),
   1 << STATE_PLAYING,
   1 << STATE_TITLE,
+  1 << STATE_MENU,
 ]);
 
 export class State extends Struct {
