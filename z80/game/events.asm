@@ -25,7 +25,7 @@ events_update:
         PROC
         LOCAL moved, no_engine, no_fuel, levels, no_launch, no_boom
         LOCAL no_hit, no_pickup, no_tick, laser_off, ask_laser, no_laser, not_steady
-        LOCAL finish, not_playing, not_build, mothership, docked
+        LOCAL finish, not_playing, not_build, mothership, docked, not_menu
         ld a, (state + STATE_CURRENT)
         ld (ev_now), a
         ld hl, heard + HEARD_STATE
@@ -158,7 +158,7 @@ not_build:
         jr finish
 mothership:
         cp STATE_MENU
-        jr nz, finish
+        jr nz, not_menu
         ld a, (ev_steady)
         or a
         jr z, not_steady
@@ -182,6 +182,19 @@ docked:
         jr nc, finish
         ld a, EFFECT_LEVEL_COMPLETE
         call events_ask
+        jr finish
+not_menu:
+        cp STATE_MAP
+        jr nz, finish
+        ld a, (ev_steady)
+        or a
+        jr z, finish
+        ld a, (buildings + BUILD_CURSOR)        ; a ping when the frame moves to another zone
+        ld hl, heard + HEARD_CURSOR
+        cp (hl)
+        jr z, finish
+        ld a, EFFECT_PING
+        call events_ask
 finish:
         ld a, (ev_now)
         ld (heard + HEARD_STATE), a
@@ -196,6 +209,8 @@ finish:
         ld a, (laser + LASER_FLAGS)
         and FLAG_LASER_ON
         ld (heard + HEARD_LASER), a
+        ld a, (buildings + BUILD_CURSOR)
+        ld (heard + HEARD_CURSOR), a
         ld hl, stats + STATS_CREDITS
         ld de, heard + HEARD_CREDITS
         ld bc, 3

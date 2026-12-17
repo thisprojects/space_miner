@@ -7,7 +7,7 @@ cargo       EQU 0xF533
 rockets     EQU 0xF53B
 explosions  EQU 0xF55B
 heard       EQU 0xF57B
-sound       EQU 0xF58F
-tally       EQU 0xF5AC
-buildings   EQU 0xF5CB
-effect_log  EQU 0xF5E9
+sound       EQU 0xF590
+tally       EQU 0xF5AD
+buildings   EQU 0xF5CC
+effect_log  EQU 0xF5EA

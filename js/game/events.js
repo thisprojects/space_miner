@@ -5,15 +5,15 @@
 import {
   Struct, HEARD_STATE, HEARD_HULL, HEARD_ROCKETS, HEARD_EXPLOSIONS, HEARD_COUNTDOWN,
   HEARD_LASER, HEARD_LOW, HEARD_CREDITS, HEARD_CARGO, HEARD_WARN_TIMER, HEARD_FLASH,
-  HEARD_SIZE, STATS_FUEL, TALLY_LOT, BUILD_BUILT,
+  HEARD_CURSOR, HEARD_SIZE, STATS_FUEL, TALLY_LOT, BUILD_BUILT, BUILD_CURSOR,
   STATS_CREDITS, STATS_COUNTDOWN, CARGO_SIZE,
 } from './structs.js';
 import {
   EFFECT_ENGINE, EFFECT_LASER_ON, EFFECT_PICKUP, EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION,
-  EFFECT_HIT, EFFECT_LEVEL_COMPLETE, EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF, EFFECT_COIN,
+  EFFECT_HIT, EFFECT_LEVEL_COMPLETE, EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF, EFFECT_COIN, EFFECT_PING,
   FUEL_LOW_BAR, HULL_LOW_BAR, WARNING_PERIOD, WARNING_FLASH, FLASH_FUEL, FLASH_HULL,
 } from './constants.js';
-import { STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_TALLY, STATE_BUILD } from './state.js';
+import { STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_TALLY, STATE_BUILD, STATE_MAP } from './state.js';
 import { levelComplete } from './level.js';
 
 export class Heard extends Struct {
@@ -104,6 +104,9 @@ export function updateEvents(heard, effects, table, game) {
     if (game.tally.u8(TALLY_LOT)) ask(EFFECT_COIN);
   } else if (now === STATE_BUILD) {
     if (game.buildings.u8(BUILD_BUILT)) ask(EFFECT_BUY);
+  } else if (now === STATE_MAP) {
+    // A ping each time the frame moves to another zone, not on arriving at the map.
+    if (steady && game.buildings.u8(BUILD_CURSOR) !== heard.u8(HEARD_CURSOR)) ask(EFFECT_PING);
   } else if (now === STATE_MENU) {
     if (steady) {
       // On the mothership screen the credits change only by buying.
@@ -119,6 +122,7 @@ export function updateEvents(heard, effects, table, game) {
   heard.set8(HEARD_EXPLOSIONS, explosionCount);
   heard.set8(HEARD_COUNTDOWN, stats.u8(STATS_COUNTDOWN));
   heard.set8(HEARD_LASER, laser.on ? 1 : 0);
+  heard.set8(HEARD_CURSOR, game.buildings.u8(BUILD_CURSOR));
   for (let i = 0; i < 3; i++) heard.set8(HEARD_CREDITS + i, stats.u8(STATS_CREDITS + i));
   for (let i = 0; i < CARGO_SIZE; i++) heard.set8(HEARD_CARGO + i, cargo.u8(i));
 }

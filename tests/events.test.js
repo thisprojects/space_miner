@@ -6,17 +6,17 @@ import { Effects } from '../js/game/effects.js';
 import { updateEvents } from '../js/game/events.js';
 import { EFFECT_TABLE } from '../js/game/tables.js';
 import {
-  STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER,
+  STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_MAP,
 } from '../js/game/state.js';
 import {
   STATE_CURRENT, SHIP_FLAGS, SHIP_HULL, FLAG_THRUSTING, FLAG_LASER_ON, LASER_FLAGS, LASER_X,
-  HEARD_FLASH,
+  HEARD_FLASH, BUILD_CURSOR,
   STATS_FUEL, STATS_COUNTDOWN, STATS_CREDITS, STATS_DELIVERED, STATS_REQUIRED, CARGO_COUNTS,
   FLAG_ACTIVE, REC_FLAGS, CHAN_EFFECT, CHAN_SIZE, SND_CHANNELS,
 } from '../js/game/structs.js';
 import {
   EFFECT_ENGINE, EFFECT_LASER_ON, EFFECT_LASER_OFF, EFFECT_PICKUP, EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION,
-  EFFECT_HIT, EFFECT_LEVEL_COMPLETE, EFFECT_COUNTDOWN, EFFECT_WARNING,
+  EFFECT_HIT, EFFECT_LEVEL_COMPLETE, EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_PING,
   WARNING_PERIOD, WARNING_FLASH, FLASH_FUEL, FLASH_HULL, EFFECT_COUNT, FUEL_LOW_BAR, HULL_LOW_BAR, HULL_MAX,
 } from '../js/game/constants.js';
 
@@ -211,6 +211,19 @@ test('finishing a level sounds when the mothership screen opens', () => {
   // The other ore types ask for nothing in these tests, so only the first decides.
   assert.deepEqual(after(STATE_RETURNING, dock(true)), [EFFECT_LEVEL_COMPLETE]);
   assert.deepEqual(after(STATE_RETURNING, dock(false)), []);
+});
+
+test('the map pings when the frame moves to another zone, and not otherwise', () => {
+  assert.deepEqual(after(STATE_MAP, (g) => g.buildings.set8(BUILD_CURSOR, 1)), [EFFECT_PING]);
+  assert.deepEqual(after(STATE_MAP, () => {}), []); // an edge: the frame stayed
+  // Arriving on the map, with the frame on another zone than it was last, is silent.
+  assert.deepEqual(after(STATE_MENU, (g) => {
+    g.buildings.set8(BUILD_CURSOR, 4);
+    g.state.set8(STATE_CURRENT, STATE_MAP);
+  }), []);
+  // The ping is a high note with the shimmer of the octave flag, and it ends in about half a second.
+  assert.ok(EFFECT_TABLE[EFFECT_PING * 8 + 1] <= 14);
+  assert.ok(EFFECT_TABLE[EFFECT_PING * 8 + 7] & 0x80);
 });
 
 test('the title and game over screens are silent', () => {

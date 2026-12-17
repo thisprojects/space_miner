@@ -50,7 +50,8 @@ function records() {
     tally: new Uint8Array(s.TALLY_SIZE),
     buildings: new Uint8Array(s.BUILD_SIZE),
   };
-  r.state[0] = random(7);
+  r.state[0] = random(8);
+  r.buildings[s.BUILD_CURSOR] = random(6);
   r.buildings[s.BUILD_BUILT] = random(2);
   r.tally[s.TALLY_LOT] = random(2);
   r.ship[s.SHIP_FLAGS] = pick([0, 1, 3]);
@@ -92,7 +93,8 @@ function gameOf(r) {
 // Changes a game might make between updates: [record, offset, value].
 function change() {
   return pick([
-    ['state', 0, random(7)],
+    ['state', 0, random(8)],
+    ['buildings', s.BUILD_CURSOR, random(6)],
     ['buildings', s.BUILD_BUILT, random(2)],
     ['tally', s.TALLY_LOT, random(2)],
     ['ship', s.SHIP_FLAGS, pick([0, 1, 3])],

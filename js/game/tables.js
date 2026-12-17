@@ -322,6 +322,7 @@ export const EFFECT_TABLE = new Uint8Array([
   10, 12, 126, 0, 0, 13, 0, 128,
   4, 8, 126, 0, 0, 11, 0, 128,
   5, 2, 100, 0, 219, 12, 0, 0,
+  4, 14, 60, 0, 1, 13, 1, 128,
 ]);
 
 // by |dy| * 16 + |dx| from an asteroid: -1 if outside it, else the angle 0-8 from vertical

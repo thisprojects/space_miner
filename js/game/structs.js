@@ -80,7 +80,8 @@ export const HEARD_CREDITS = 7; // 3 bytes
 export const HEARD_CARGO = 10; // 8 bytes
 export const HEARD_WARN_TIMER = 18; // updates until the next warning
 export const HEARD_FLASH = 19; // which bars the panel shows red now (FLASH_*)
-export const HEARD_SIZE = 20;
+export const HEARD_CURSOR = 20; // the zone the map's frame was on
+export const HEARD_SIZE = 21;
 
 // The music player: where it is, three channels, then the AY registers 0-10.
 export const MUS_ON = 0; // 0: the next tick starts the tune from the beginning

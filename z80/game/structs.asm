@@ -81,7 +81,8 @@ HEARD_CREDITS       EQU 7       ; 3 bytes
 HEARD_CARGO         EQU 10      ; 8 bytes
 HEARD_WARN_TIMER    EQU 18      ; updates until the next warning
 HEARD_FLASH         EQU 19      ; which bars the panel shows red now (FLASH_*)
-HEARD_SIZE          EQU 20
+HEARD_CURSOR        EQU 20      ; the zone the map's frame was on
+HEARD_SIZE          EQU 21
 
 ; The music player: where it is, three channels, then the AY registers 0-10.
 MUS_ON              EQU 0       ; 0: the next tick starts the tune from the beginning

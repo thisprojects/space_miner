@@ -105,7 +105,8 @@ EFFECT_COUNTDOWN    EQU 8
 EFFECT_WARNING      EQU 9
 EFFECT_LASER_OFF    EQU 10
 EFFECT_COIN         EQU 11
-EFFECT_COUNT        EQU 12
+EFFECT_PING         EQU 12      ; the map's frame moves to another zone
+EFFECT_COUNT        EQU 13
 FUEL_LOW_BAR        EQU 16      ; below this many steps of the fuel bar, a warning sounds
 HULL_LOW_BAR        EQU 24      ; and below this many of the hull
 WARNING_PERIOD      EQU 250     ; updates between warnings while either is low: 10 seconds

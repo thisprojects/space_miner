@@ -104,7 +104,7 @@ records alone; the register values are checked, and the port numbers and order a
 game: after the game's own update they compare its records with how they were at the last update
 (kept in a `Heard` record) and ask the effects player for a sound. No game code knows about
 sound, and nothing here changes a game or its replay. The effects are rows of `EFFECT_TABLE`,
-which `tools/tables.js` writes for both versions (88 bytes), numbered `EFFECT_*` in the constants.
+which `tools/tables.js` writes for both versions (104 bytes), numbered `EFFECT_*` in the constants.
 
 | Effect | When | Priority |
 |---|---|---|
@@ -119,6 +119,7 @@ which `tools/tables.js` writes for both versions (88 bytes), numbered `EFFECT_*`
 | `BUY` | the credits change on the mothership screen | 4 |
 | `PICKUP` | ore is picked up | 3 |
 | `COIN` | each lot of the ore countdown: a short rising note | 5 |
+| `PING` | the frame moves to another zone on the zone map: a high note that falls and fades, an octave up and down every 4 updates | 4 |
 | `ENGINE` | the ship is thrusting. Asked for on every update, it plays on without a gap | 1 |
 
 - Warnings have the highest priorities, so they are heard over the engine and explosions.
