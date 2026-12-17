@@ -49,8 +49,10 @@ Fuel counts refinery levels and repair counts shipyard levels. A press that buys
 points charges for them first, so small top-ups are not free.
 
 ## The screen
-Each building on a line with its level and the ore its next level needs, and the stock below.
-W and S choose, Space builds, and a BACK line returns to the mothership menu. Each building has
+A table with the four ores as its columns, their icons shown once at the top. The first row is
+the ore in stock. Each building has a line with its graphic, name and level, and under it a row of
+what its next level takes in the same columns (COST), or COMPLETE. Each ore's column is its own
+colour. The screen covers the status panel, with a blank row between lines. W and S choose, Space builds, and a BACK line returns to the mothership menu. Each building has
 its graphic beside its name, outlined until built and coloured after (`choose-zone.md`).
 
 ## Target hardware

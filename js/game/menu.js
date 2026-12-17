@@ -10,12 +10,12 @@ export const MENU_LAUNCH = 2;
 export const MENU_BUILD = 3; // under launch
 export const MENU_TRAVEL = 4;
 
-// Returns true when launch is picked. `buildings` makes fuel and repairs cheaper, and `last` is
-// the lowest line there is. Picking BUILD or TRAVEL is left to the caller.
-export function updateMenu(state, input, stats, ship, buildings, last = MENU_BUILD) {
+// Returns true when launch is picked. `buildings` makes fuel and repairs cheaper. Picking BUILD
+// or TRAVEL is left to the caller.
+export function updateMenu(state, input, stats, ship, buildings) {
   let cursor = state.u8(STATE_CURSOR);
   if (input.wasPressed(ACTION_UP) && cursor !== MENU_FUEL) cursor--;
-  if (input.wasPressed(ACTION_DOWN) && cursor !== last) cursor++;
+  if (input.wasPressed(ACTION_DOWN) && cursor !== MENU_TRAVEL) cursor++;
   state.set8(STATE_CURSOR, cursor);
   if (!input.wasPressed(ACTION_FIRE)) return false;
   if (cursor === MENU_FUEL) buyFuel(stats, ship, buildings.paidPoints(BUILD_REFINERY));

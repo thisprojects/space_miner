@@ -108,12 +108,45 @@ test('the mothership shows what was paid for the ore', { skip }, async () => {
       && shows(ink, 9, 5, 'MORE ORE NEEDED') && shows(ink, 10, 15, 'BUILD')));
 });
 
+test('the zone map shows, drawn from the slow block', { skip }, async () => {
+  await played(`
+    ld a, STATE_MAP
+    ld (state), a`, (ink) => (
+    shows(ink, 9, 1, 'CHOOSE A ZONE') && shows(ink, 4, 17, 'W A S D MOVE')));
+});
+
+// The building screen fills all 24 rows: the panel is not there, and its keys are on row 22.
+test('the building screen covers the status panel', { skip }, async () => {
+  await played(`
+    ld a, STATE_BUILD
+    ld (state), a`, (ink) => (
+    shows(ink, 4, 22, 'W S CHOOSE') && !shows(ink, 1, 20, 'CREDITS')));
+});
+
+// And the panel comes back when the screen is left, in both buffers.
+test('leaving the building screen brings the status panel back', { skip }, async () => {
+  const draw = `call draw_screen
+    call screen_swap`;
+  await played(`
+    ld a, STATE_BUILD
+    ld (state), a
+    ${draw}
+    ${draw}
+    ld a, STATE_MENU
+    ld (state), a
+    ${draw}
+    ${draw}`, (ink) => shows(ink, 1, 20, 'CREDITS') && shows(ink, 1, 21, 'FUEL'));
+});
+
 // The screen, its words, tables and routines are all in the slow block.
+// The harness reads dark pixels as ink, which red and green are, so it can see only the yellow
+// ore's column: the last.
 test('the building screen shows the delivered ore in stock', { skip }, async () => {
   await played(`
     ld a, STATE_RETURNING
     ld (state), a
-    ${fiveAboard}
+    ld a, 5
+    ld (cargo + 6), a               ; five of the last type aboard
     call game_dock
     ld hl, state
     ld a, STATE_MENU
@@ -123,8 +156,8 @@ test('the building screen shows the delivered ore in stock', { skip }, async () 
     call state_change
     xor a
     ld (state + STATE_CURSOR), a`, (ink) => (
-    shows(ink, 10, 1, 'BUILD  ZONE 1') && shows(ink, 6, 4, 'SHIPYARD')
-      && shows(ink, 5, 16, '0005')));
+    shows(ink, 10, 1, 'BUILD  ZONE 1') && shows(ink, 6, 7, 'SHIPYARD')
+      && shows(ink, 28, 4, '0005')));
 });
 
 test('launching after a finished level starts the next one', { skip }, async () => {

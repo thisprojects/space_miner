@@ -8,9 +8,10 @@ MENU_FUEL           EQU 0
 MENU_REPAIR         EQU 1
 MENU_LAUNCH         EQU 2
 MENU_BUILD          EQU 3               ; under launch
+MENU_TRAVEL         EQU 4
 
 ; HL = the state, DE = the input, BC = the stats, IX = the ship, IY = the buildings. One update
-; of the menu. Returns carry set when launch is picked; picking BUILD is left to the caller.
+; of the menu. Returns carry set when launch is picked; picking BUILD or TRAVEL is left to the caller.
 ; Changes AF, BC, DE and HL.
 menu_update:
         PROC
@@ -33,7 +34,7 @@ menu_update:
 not_up:
         bit 1, c                        ; ACTION_DOWN
         jr z, not_down
-        cp MENU_BUILD
+        cp MENU_TRAVEL
         jr z, not_down
         inc a
 not_down:

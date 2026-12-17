@@ -4,19 +4,29 @@
 
         IN_SLOW_RAM
 
-BUILD_ROW           EQU 4               ; the first building's, the others every third below
-BUILD_STOCK_ROW     EQU 16
-BUILD_TITLE_ROW     EQU 15              ; over the stock
-BUILD_BACK_ROW      EQU 13
-BUILD_ORE_COLUMN    EQU 4               ; the first ore's icon; each takes 7 cells
-BUILD_ORE_CELLS     EQU 7
+BUILD_ROW           EQU 7               ; the first building's, the others every fourth below
+BUILD_HEAD_ROW      EQU 3               ; the ore icons
+BUILD_STOCK_ROW     EQU 4
+BUILD_BACK_ROW      EQU 19
+BUILD_ORE_COLUMN    EQU 13              ; the first ore's 4 digits; the numbers of costs are the last 2
+BUILD_ORE_CELLS     EQU 5               ; from one ore to the next
 
 ; Returns A = what the drawing screen should show: the state, and on the building screen the
-; levels too, so that building draws it again. Changes F.
+; levels too, or on the map its cursor, so that a change draws it again. Changes F.
 build_key:
         PROC
         LOCAL building
         ld a, (state + STATE_CURRENT)
+        cp STATE_MAP
+        jr nz, building
+        ld a, (buildings + BUILD_CURSOR)
+        add a, a
+        add a, a
+        add a, a
+        add a, a
+        or STATE_MAP
+        ret
+building:
         cp STATE_BUILD
         ret nz
         push de
@@ -67,8 +77,9 @@ mothership_screen:
 ; clear. Changes AF, BC, DE, HL and IY.
 build_enter:
         PROC
-        LOCAL building, icon
+        LOCAL building, icon, colour
         ld iy, buildings
+        call screen_clear_panel         ; the screen fills all 24 rows
         ld hl, words_build
         ld bc, 1 * 256 + 10
         call text_draw
@@ -105,6 +116,7 @@ building:
         call text_draw
         ld c, 4
         pop de
+        inc b                           ; a blank row between each
         inc b
         inc b
         inc b
@@ -116,10 +128,10 @@ building:
         ld bc, BUILD_BACK_ROW * 256 + 6
         call text_draw
         ld hl, words_stock
-        ld bc, BUILD_TITLE_ROW * 256 + 4
+        ld bc, BUILD_STOCK_ROW * 256 + 4
         call text_draw
         ld e, 0                         ; ore type
-        ld bc, BUILD_STOCK_ROW * 256 + BUILD_ORE_COLUMN
+        ld bc, BUILD_HEAD_ROW * 256 + BUILD_ORE_COLUMN + 2
 icon:
         call panel_icon                 ; keeps BC and DE
         ld a, c
@@ -130,8 +142,81 @@ icon:
         cp ORE_TYPES
         jr nz, icon
         ld hl, words_build_keys
-        ld bc, 18 * 256 + 4
-        jp text_draw
+        ld bc, 22 * 256 + 4
+        call text_draw
+        ld e, 0                         ; ore type
+colour:
+        push de
+        ld d, 0
+        ld hl, build_inks
+        add hl, de
+        ld a, (hl)
+        ld (build_ink), a
+        pop de
+        ld a, e                         ; its column: 5 cells to an ore
+        add a, a
+        add a, a
+        add a, e
+        add a, BUILD_ORE_COLUMN
+        ld c, a
+        inc c
+        inc c
+        ld b, BUILD_HEAD_ROW
+        ld d, 1
+        call build_tint                 ; the icon
+        dec c
+        dec c
+        ld b, BUILD_STOCK_ROW
+        ld d, 4
+        call build_tint                 ; the stock
+        inc c
+        inc c
+        ld b, BUILD_ROW + 2
+        ld d, 2
+        call build_tint                 ; and the cost of each building
+        ld b, BUILD_ROW + 6
+        call build_tint
+        ld b, BUILD_ROW + 10
+        call build_tint
+        ld a, e
+        inc a
+        ld e, a
+        cp ORE_TYPES
+        jr nz, colour
+        ret
+        ENDP
+
+; C = column, B = row, D = how many cells along: colours them in build_ink. Keeps BC and E.
+; Changes AF, D and HL.
+build_tint:
+        PROC
+        LOCAL cell
+        push bc
+        push de
+        ld a, d
+        ld (build_count), a
+cell:
+        ld a, c
+        add a, a
+        add a, a
+        add a, a
+        ld e, a                         ; the cell's top left, in pixels
+        ld a, b
+        add a, a
+        add a, a
+        add a, a
+        ld d, a
+        ld a, (build_ink)
+        push bc
+        call screen_tint_cell
+        pop bc
+        inc c
+        ld hl, build_count
+        dec (hl)
+        jr nz, cell
+        pop de
+        pop bc
+        ret
         ENDP
 
 ; The arrow, levels, costs and stock, which building changes: drawn every update.
@@ -155,6 +240,7 @@ blank:
         inc b
         inc b
         inc b
+        inc b
         inc d
         ld a, d
         cp BUILD_BACK + 1
@@ -171,18 +257,20 @@ building:
         ld a, 1
         ld c, 27
         call text_number
-        inc b                           ; the row under its name
+        inc b                           ; the costs, 2 rows under its name
+        inc b
         pop de
         push de
         ld a, e
         call buildings_next
         jr nc, complete
         ld (build_costs_at), hl
+        ld hl, words_cost
+        ld c, 6
+        call text_draw
         ld e, 0                         ; ore type
-        ld c, BUILD_ORE_COLUMN
+        ld c, BUILD_ORE_COLUMN + 2
 cost:
-        call panel_icon
-        inc c
         ld hl, (build_costs_at)
         ld a, l
         add a, e
@@ -195,7 +283,7 @@ cost:
         call text_number                ; moves C on by 2
         pop de
         ld a, c
-        add a, BUILD_ORE_CELLS - 3
+        add a, BUILD_ORE_CELLS - 2
         ld c, a
         inc e
         ld a, e
@@ -204,7 +292,7 @@ cost:
         jr next
 complete:
         ld hl, words_complete
-        ld c, BUILD_ORE_COLUMN
+        ld c, 6
         call text_draw
 next:
         pop de
@@ -218,7 +306,7 @@ next:
         pop hl
         ld de, BUILD_STOCK
         add hl, de
-        ld bc, BUILD_STOCK_ROW * 256 + BUILD_ORE_COLUMN + 1
+        ld bc, BUILD_STOCK_ROW * 256 + BUILD_ORE_COLUMN
         ld d, ORE_TYPES
 stock:
         ld a, 4
@@ -233,6 +321,9 @@ stock:
         ret
         ENDP
 
+build_ink:          DEFB 0
+build_count:        DEFB 0
+build_inks:         DEFB RED + BRIGHT, GREEN + BRIGHT, CYAN + BRIGHT, YELLOW + BRIGHT
 build_digits:       DEFB 0
 build_costs_at:     DEFW 0
 build_names:        DEFW name_shipyard, name_refinery, name_factory
@@ -241,8 +332,9 @@ name_refinery:      DEFB "FUEL REFINERY", 0
 name_factory:       DEFB "MUNITIONS", 0
 words_build:        DEFB "BUILD  ZONE", 0
 words_back:         DEFB "BACK", 0
-words_stock:        DEFB "ORE IN STOCK", 0
+words_stock:        DEFB "IN STOCK", 0
+words_cost:         DEFB "COST", 0
 words_level:        DEFB "LEVEL", 0
-words_complete:     DEFB "COMPLETE                   ", 0
+words_complete:     DEFB "COMPLETE", 0
 words_build_keys:   DEFB "W S CHOOSE  SPACE BUILD", 0
         IN_FAST_RAM

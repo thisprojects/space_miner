@@ -126,5 +126,5 @@ The Z80 version is `z80/platform/panel.asm` (`docs/spectrum.md`, "Status panel")
 
 The playfield is white on black. `tintCell(x, y, ink)` colours the 8x8 cell holding a point,
 and the next `erase()` makes it white again. Each buffer remembers up to 48 cells. The
-targeting mark, the ship after a collision and the built buildings on the zone map and building
-screen use it. The Z80 version is in `docs/spectrum.md`, "Drawing objects".
+targeting mark, the ship after a collision, the built buildings on the zone map and building
+screen, and the ore columns of the building screen use it. The Z80 version is in `docs/spectrum.md`, "Drawing objects".

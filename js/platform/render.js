@@ -140,8 +140,7 @@ export function drawGameOver(screen) {
 }
 
 // The words that stay put. The arrow is drawn by drawMenuCursor.
-// `travel` adds the TRAVEL line.
-export function drawMothership(screen, stats, paid, bonusPaid, buildings, travel = false) {
+export function drawMothership(screen, stats, paid, bonusPaid, buildings) {
   drawText(screen, 11, 1, 'MOTHERSHIP');
   drawText(screen, 10, 3, 'PAID');
   drawNumber(screen, 15, 3, paid, 6);
@@ -152,7 +151,7 @@ export function drawMothership(screen, stats, paid, bonusPaid, buildings, travel
   drawText(screen, 10, MENU_ROWS[1], 'REPAIR HULL');
   drawText(screen, 10, MENU_ROWS[2], 'LAUNCH');
   drawText(screen, 10, MENU_ROWS[3], 'BUILD');
-  if (travel) drawText(screen, 10, MENU_ROWS[4], 'TRAVEL');
+  drawText(screen, 10, MENU_ROWS[4], 'TRAVEL');
   drawPrice(screen, MENU_ROWS[0], buildings.paidPoints(BUILD_REFINERY));
   drawPrice(screen, MENU_ROWS[1], buildings.paidPoints(BUILD_SHIPYARD));
   drawText(screen, 4, 19, 'W S CHOOSE  SPACE SELECT');
@@ -164,9 +163,8 @@ function drawPrice(screen, row, credits) {
   drawText(screen, 24, row, 'CR');
 }
 
-export function drawMenuCursor(screen, cursor, travel = false) {
-  const lines = travel ? MENU_ROWS.length : MENU_ROWS.length - 1;
-  for (let line = 0; line < lines; line++) {
+export function drawMenuCursor(screen, cursor) {
+  for (let line = 0; line < MENU_ROWS.length; line++) {
     drawText(screen, 8, MENU_ROWS[line], line === cursor ? '>' : ' ');
   }
 }

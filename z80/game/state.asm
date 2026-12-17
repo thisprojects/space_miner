@@ -8,7 +8,7 @@ STATE_MENU          EQU 3       ; at the mothership
 STATE_OVER          EQU 4
 STATE_TALLY         EQU 5       ; the ore countdown
 STATE_BUILD         EQU 6       ; the building screen
-STATE_MAP           EQU 7       ; the zone map: browser only, until it is ported
+STATE_MAP           EQU 7       ; the zone map
 STATE_COUNT         EQU 8       ; a mask is a byte: a ninth state would need 16 bits
 
 ; HL = the state record, A = the state to change to. Returns carry set if it changed. A change

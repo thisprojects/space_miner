@@ -17,7 +17,7 @@ const includes = [
   'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
   'game/ore.asm', 'game/ship.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
   'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/waves.asm', 'game/stats.asm',
-  'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/tally.asm', 'game/game.asm',
+  'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/tally.asm', 'game/map.asm', 'game/game.asm',
   'platform/screen.asm', 'platform/line.asm', 'platform/render.asm', 'platform/text.asm',
   'platform/font.asm', 'platform/panel.asm', 'platform/tally.asm', 'platform/draw.asm', 'platform/map.asm', 'platform/build.asm',
   '../tests/spectrum/game-records.asm',
@@ -169,8 +169,8 @@ for (const scenario of [...scenarios, busiest, everyPool]) {
     }
     // A new screen is drawn from scratch into each of the two buffers, so the update that opens
     // it and the next are slow, once: the first two updates, each change of state, and a building
-    // going up, which draws its screen again.
-    const drawn = (i) => `${js.context[i][7]} ${js.context[i][8]}`;
+    // going up or the map's frame moving, which draw the screen again.
+    const drawn = (i) => `${js.context[i][7]} ${js.context[i][8]} ${js.context[i][9]}`;
     const opening = (i) => i < 2 || drawn(i) !== drawn(i - 1) || drawn(i - 1) !== drawn(i - 2);
     const others = over.filter(([i]) => !opening(i));
     t.diagnostic(`  ${over.length - others.length} of the ${over.length} over budget open a screen`

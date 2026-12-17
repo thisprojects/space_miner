@@ -70,6 +70,7 @@ test('a collision in play throws debris from the ship, and only a collision', ()
   const space = new keys.Input();
   space.set8(keys.INPUT_PRESSED, keys.ACTION_FIRE);
   game.update(space);
+  game.update(space); // the first zone
   game.asteroids.clear();
   const still = new keys.Input();
   game.update(still);

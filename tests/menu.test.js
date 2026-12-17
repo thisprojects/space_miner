@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Game } from '../js/game/game.js';
 import { buyFuel, buyRepair, giveFreeFuel } from '../js/game/mothership.js';
-import { MENU_FUEL, MENU_REPAIR, MENU_LAUNCH, MENU_BUILD } from '../js/game/menu.js';
+import { MENU_FUEL, MENU_REPAIR, MENU_LAUNCH, MENU_TRAVEL } from '../js/game/menu.js';
 import { subtractDigits } from '../js/game/bcd.js';
 import { STATE_MENU, STATE_PLAYING } from '../js/game/state.js';
 import { Random } from '../js/game/random.js';
@@ -23,6 +23,7 @@ const DOWN = press(keys.ACTION_DOWN);
 function docked(credits, fuel = 0, hull = HULL_MAX) {
   const game = new Game(new Random());
   game.update(SPACE);
+  game.update(SPACE); // the first zone
   game.startReturn();
   game.dock();
   game.stats.credits = credits;
@@ -37,7 +38,9 @@ test('the arrow starts on launch, moves with W and S and stops at the ends', () 
   assert.equal(cursor(game), MENU_LAUNCH);
   game.update(DOWN);
   game.update(DOWN);
-  assert.equal(cursor(game), MENU_BUILD, 'the lowest line');
+  game.update(DOWN);
+  assert.equal(cursor(game), MENU_TRAVEL, 'the lowest line');
+  game.update(UP);
   game.update(UP);
   game.update(UP);
   assert.equal(cursor(game), MENU_REPAIR);
@@ -95,6 +98,7 @@ test('a low tank is topped up for nothing, however often, and no higher', () => 
 test('docking gives the free fuel and reports what was paid', () => {
   const game = new Game(new Random());
   game.update(SPACE);
+  game.update(SPACE); // the first zone
   game.ship.set16(s.SHIP_FUEL, 0);
   game.stats.credits = 0x000050;
   game.cargo.add(0);

@@ -47,8 +47,8 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 |---|---|
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
-| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, ore countdown, new games and levels. 3,785 of 8,192 bytes used |
-| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 12,589 of 15,104 bytes used |
+| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 4,402 of 8,192 bytes used |
+| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 12,604 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
@@ -570,7 +570,19 @@ them as they were.
 | `build_enter`, `build_values` | | the building screen: what stays put, and what building changes |
 | `build_key` | | what the screen should show: the state, and the levels on the building screen, so that building draws it again |
 
-The zone map is not yet ported, so on the Spectrum everything is built in zone 1.
+## The zone map
+
+`z80/game/map.asm` behaves as `js/game/map.js`, and `z80/platform/map.asm` draws as
+`js/platform/map.js`, both from the slow block.
+
+| Routine | Takes | Does |
+|---|---|---|
+| `map_update` | `DE` input, `IY` buildings | W, A, S and D move the cursor along the lines; carry set when Space picks its zone |
+| `map_enter` | | the whole map, into a clear playfield: zones, buildings, lines and frame |
+| `map_draw_lines` | `HL` table, `A` count | lines given as x, y, dx, dy, by `line_draw` |
+
+The map is drawn again when the frame moves: `build_key` includes the cursor. Each buffer is
+redrawn once, as when a screen opens.
 
 ## Levels and waves
 

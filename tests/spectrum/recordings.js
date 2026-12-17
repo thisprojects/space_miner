@@ -8,7 +8,7 @@ import {
 } from '../../js/game/input.js';
 import {
   STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY,
-  STATE_BUILD,
+  STATE_BUILD, STATE_MAP,
 } from '../../js/game/state.js';
 import { spawnAsteroid } from '../../js/game/asteroid.js';
 import * as s from '../../js/game/structs.js';
@@ -95,7 +95,8 @@ export function playJs(scenario, keys) {
     asteroids = now;
     context.push([now, game.rockets.activeCount(), game.explosions.activeCount(), game.ore.activeCount(),
       game.laser.on ? 1 : 0, game.ship.u8(s.SHIP_SAFE) > 0 ? 1 : 0, game.debris.active ? 1 : 0, game.state.current,
-      game.buildings.total(0) + game.buildings.total(1) + game.buildings.total(2)]);
+      game.buildings.total(0) + game.buildings.total(1) + game.buildings.total(2),
+      game.state.current === STATE_MAP ? game.buildings.u8(s.BUILD_CURSOR) : 0]);
     seen.states.add(game.state.current);
     seen.built = Math.max(seen.built, game.buildings.total(0) + game.buildings.total(1));
     seen.levels.add(game.stats.u8(s.STATS_LEVEL));
@@ -130,23 +131,25 @@ const MENU = [
   ...press(ACTION_DOWN), ...press(ACTION_DOWN), ...press(ACTION_FIRE), // launch
 ];
 
-// From launch, down to BUILD: the shipyard, then the refinery, BACK, and up to launch again,
-// so that what follows buys at the lower prices.
+// From launch, down to BUILD: the shipyard, then the refinery, BACK; then TRAVEL to zone 5 and up
+// to launch again, so that what follows buys there at the lower prices.
 const BUILD = [
   ...press(ACTION_DOWN), ...press(ACTION_FIRE),
   ...press(ACTION_FIRE), ...press(ACTION_DOWN), ...press(ACTION_FIRE),
   ...press(ACTION_DOWN), ...press(ACTION_DOWN), ...press(ACTION_FIRE),
-  ...press(ACTION_UP),
+  ...press(ACTION_DOWN), ...press(ACTION_FIRE), // the map
+  ...press(ACTION_RIGHT), ...press(ACTION_DOWN), ...press(ACTION_FIRE),
+  ...press(ACTION_UP), ...press(ACTION_UP),
 ];
 
 // 1. A whole game from the title: some flying and shooting, home with whatever was collected,
 //    and on until the ship is wrecked, then the title and another game.
 export const fresh = {
   name: 'a game from the title',
-  states: [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU],
+  states: [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_MAP],
   paid: 0,
   keys: [
-    ...idle(3), ...SPACE, ...player(1, 500), ...press(ACTION_MOTHERSHIP), ...player(2, 130),
+    ...idle(3), ...SPACE, ...SPACE, ...player(1, 500), ...press(ACTION_MOTHERSHIP), ...player(2, 130),
     ...MENU, ...player(3, 300),
   ],
 };
@@ -156,7 +159,8 @@ function startGame(game, generator) {
   generator.seed(NEW_GAME_SEED);
   const input = new Input();
   input.set8(INPUT_PRESSED, ACTION_FIRE);
-  game.update(input);
+  game.update(input); // to the map
+  game.update(input); // and into the first zone
 }
 
 // 2. Ore all round the ship, so that it picks some up; home with it, paid for it, and the
@@ -190,7 +194,8 @@ export const picks = {
 //    hull, so that docking pays the bonus and the next level is harder, and the ship is wrecked.
 export const rich = {
   name: 'a delivery that finishes the level, then a wreck',
-  states: [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY, STATE_BUILD],
+  states: [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY, STATE_BUILD,
+    STATE_MAP],
   paid: 0x100,
   built: 2,
   setUp(game, generator) {
@@ -205,7 +210,7 @@ export const rich = {
   },
   keys: [
     ...player(5, 60), ...press(ACTION_MOTHERSHIP), ...player(6, 130), ...PAST_TALLY, ...BUILD, ...MENU, ...player(7, 700),
-    ...SPACE, ...idle(60), ...SPACE, ...idle(10), ...SPACE, ...player(8, 150),
+    ...SPACE, ...idle(60), ...SPACE, ...idle(10), ...SPACE, ...idle(3), ...SPACE, ...player(8, 150),
   ],
 };
 

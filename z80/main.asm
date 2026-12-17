@@ -70,7 +70,9 @@ frame:
 sounded:
         call draw_screen
         ld a, (state + STATE_CURRENT)
-        cp STATE_TALLY                  ; the countdown covers the panel
+        cp STATE_TALLY                  ; the countdown and the building screen cover the panel
+        jr z, no_panel
+        cp STATE_BUILD
         jr z, no_panel
         ld a, (heard + HEARD_FLASH)
         ld c, a
@@ -128,6 +130,7 @@ sound:          DEFS SND_SIZE           ; the effects now playing, and the AY re
         INCLUDE "platform/map.asm"
         INCLUDE "platform/build.asm"
         INCLUDE "game/buildings.asm"
+        INCLUDE "game/map.asm"
         INCLUDE "game/tally.asm"
         INCLUDE "game/level.asm"
         INCLUDE "game/waves.asm"

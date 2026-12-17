@@ -15,8 +15,8 @@ import * as s from '../js/game/structs.js';
 import {
   BUILD_SHIPYARD, BUILD_REFINERY, BUILD_FACTORY, BUILDINGS, ZONES, EFFECT_BUY, FUEL_BAR_SHIFT,
 } from '../js/game/constants.js';
-import { Screen } from '../js/platform/screen.js';
-import { drawBuildScreen, drawBuildValues } from '../js/platform/build.js';
+import { Screen, WHITE, attribute } from '../js/platform/screen.js';
+import { drawBuildScreen, drawBuildValues, ORE_INKS } from '../js/platform/build.js';
 import { ZONE_ICONS, ZONE_OUTLINES, BUILDING_INKS } from '../js/platform/map.js';
 import { drawMothership, drawMenuCursor } from '../js/platform/render.js';
 import { FONT, FONT_FIRST } from '../js/platform/font.js';
@@ -48,7 +48,6 @@ const levels = (buildings, building, count) => {
 // A game at the mothership with the building line on.
 function atMothership() {
   const game = new Game(new Random());
-  game.showMap = true;
   game.update(SPACE);
   game.update(SPACE); // the first zone
   game.state.set8(s.STATE_CURRENT, STATE_MENU);
@@ -157,14 +156,6 @@ test('BUILD is under LAUNCH, opens the screen, and BACK returns to it', () => {
   assert.equal(game.state.current, STATE_PLAYING);
 });
 
-test('without the map there is no TRAVEL line under BUILD', () => {
-  const game = atMothership();
-  game.showMap = false;
-  game.update(DOWN);
-  game.update(DOWN);
-  assert.equal(game.state.u8(s.STATE_CURSOR), MENU_BUILD);
-});
-
 test('building on the screen sounds once, and a new game has nothing built', () => {
   const game = atMothership();
   game.buildings.set16(s.BUILD_STOCK, 0x0006);
@@ -207,20 +198,32 @@ test('the screens show levels, costs, stock and prices', () => {
   const screen = new Screen();
   drawBuildScreen(screen, buildings);
   drawBuildValues(screen, buildings, 0);
-  assert.equal(read(screen, 6, 4, 8), 'SHIPYARD');
+  assert.equal(read(screen, 6, 7, 8), 'SHIPYARD');
   const glyph = (column, row) => Array.from({ length: 8 }, (_, line) => (
     screen.drawing.bitmap[(row * 8 + line) * 32 + column]));
   const colour = (column, row) => screen.drawing.attributes[row * 32 + column];
-  assert.deepEqual(glyph(4, 4), [...ZONE_OUTLINES.subarray(0, 8)], 'no shipyard yet');
-  assert.deepEqual(glyph(4, 7), [...ZONE_ICONS.subarray(8, 16)], 'the refinery is built');
-  assert.equal(colour(4, 7), BUILDING_INKS[1]);
-  assert.equal(read(screen, 21, 4, 7), 'LEVEL 0');
-  assert.equal(read(screen, 5, 5, 2), '06');
-  assert.equal(read(screen, 4, 8, 8), 'COMPLETE');
-  assert.equal(read(screen, 5, 16, 4), '0012');
+  assert.deepEqual(glyph(4, 7), [...ZONE_OUTLINES.subarray(0, 8)], 'no shipyard yet');
+  assert.deepEqual(glyph(4, 11), [...ZONE_ICONS.subarray(8, 16)], 'the refinery is built');
+  assert.equal(colour(4, 11), BUILDING_INKS[1]);
+  assert.equal(read(screen, 21, 7, 7), 'LEVEL 0');
+  assert.equal(read(screen, 6, 9, 4), 'COST');
+  assert.equal(read(screen, 15, 9, 2), '06', 'the shipyard\'s first ore, under its icon');
+  assert.equal(read(screen, 30, 9, 2), '02', 'and the last');
+  assert.equal(read(screen, 6, 13, 8), 'COMPLETE');
+  assert.equal(read(screen, 4, 4, 8), 'IN STOCK');
+  assert.equal(read(screen, 13, 4, 4), '0012');
+  const ore = (type) => glyph(15 + type * 5, 3).some((byte) => byte !== 0);
+  assert.deepEqual([0, 1, 2, 3].map(ore), [true, true, true, true], 'one icon over each column');
+  assert.deepEqual([0, 1, 2, 3].map((type) => colour(13 + type * 5, 4)), ORE_INKS, 'each ore its colour');
+  assert.equal(colour(16, 4), ORE_INKS[0], 'across all four digits of stock');
+  assert.equal(colour(16, 17), ORE_INKS[0], 'and its cost in every row');
+  assert.equal(colour(15, 3), ORE_INKS[0], 'and its icon');
+  assert.equal(colour(8, 4), attribute(WHITE), 'but not the words');
+  const blank = (column, row) => glyph(column, row).every((byte) => byte === 0);
+  assert.ok(blank(12, 9) && blank(13, 9) && blank(14, 9) && blank(17, 9), 'and no icons beside the costs');
   const menu = new Screen();
-  drawMothership(menu, new Game(new Random()).stats, 0, false, buildings, true);
-  drawMenuCursor(menu, MENU_BUILD, true);
+  drawMothership(menu, new Game(new Random()).stats, 0, false, buildings);
+  drawMenuCursor(menu, MENU_BUILD);
   assert.equal(read(menu, 8, 15, 7), '> BUILD');
   assert.equal(read(menu, 10, 17, 6), 'TRAVEL');
   assert.equal(read(menu, 23, 9, 3), '6CR', 'three refinery levels');

@@ -6,7 +6,7 @@
 ; the playfield is cleared whenever the screen changes.
 draw_screen:
         PROC
-        LOCAL same, words, starry, over, docked, play, done
+        LOCAL same, words, covered, uncovered, not_build, starry, over, docked, play, done
         ld a, (screen_base)
         rlca
         and 1                           ; which buffer is being drawn: 0 or 1
@@ -24,8 +24,13 @@ draw_screen:
         pop de
         ld a, e
         and 15                          ; its state
+        cp STATE_BUILD
+        jr z, covered
         cp STATE_TALLY
-        call z, tally_leave             ; it covered the panel
+        jr nz, uncovered
+covered:
+        call tally_leave                ; it covered the panel
+uncovered:
         ld a, (state + STATE_CURRENT)
         cp STATE_TALLY
         jr nz, words
@@ -34,8 +39,13 @@ draw_screen:
 words:
         ld a, (state + STATE_CURRENT)
         cp STATE_BUILD
-        jr nz, starry                   ; stars would be read as dots among its numbers
+        jr nz, not_build                ; stars would be read as dots among its numbers
         call build_enter
+        jr same
+not_build:
+        cp STATE_MAP
+        jr nz, starry
+        call map_enter
         jr same
 starry:
         call draw_stars

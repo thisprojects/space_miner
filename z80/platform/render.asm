@@ -584,6 +584,9 @@ no_bonus:
         ld hl, words_build_line
         ld bc, 15 * 256 + 10
         call text_draw
+        ld hl, words_travel
+        ld bc, 17 * 256 + 10
+        call text_draw
         ld hl, render_prices
         ld b, 9
         call render_price
@@ -603,7 +606,7 @@ render_price:
         ld hl, words_credit
         jp text_draw
 
-; A = the line chosen (0-3): an arrow beside it and a blank beside the others.
+; A = the line chosen (0-4): an arrow beside it and a blank beside the others.
 render_menu_cursor:
         PROC
         LOCAL next, blank
@@ -623,13 +626,14 @@ blank:
         inc b
         inc b
         ld a, d
-        cp 4
+        cp 5
         jr nz, next
         ret
         ENDP
 
 render_prices:          DEFS 2
 words_build_line:       DEFB "BUILD", 0
+words_travel:           DEFB "TRAVEL", 0
 words_credit:           DEFB "CR", 0
 render_visit:           DEFW 0
 render_complete:        DEFB 0

@@ -1,5 +1,6 @@
-; The buildings' graphics, as js/platform/map.js. The zone map itself is not yet ported.
-; Needs constants.asm, screen.asm and text.asm.
+; The zone map and the buildings' graphics, as js/platform/map.js. The map is drawn whole: when
+; it opens and when the frame moves. Needs constants.asm, structs.asm, screen.asm, line.asm,
+; text.asm and the record `buildings`.
 
         IN_SLOW_RAM
 
@@ -52,6 +53,183 @@ built:
         ret
         ENDP
 
+MAP_FRAME_WIDTH     EQU 45              ; from the frame's left side to its right
+MAP_FRAME_HEIGHT    EQU 28
+
+; Into the drawing screen, whose playfield is already clear. Changes AF, BC, DE, HL and IY.
+map_enter:
+        PROC
+        LOCAL zone, no_arrow, building, unbuilt, part, line
+        ld iy, buildings
+        ld hl, words_choose
+        ld bc, 1 * 256 + 9
+        call text_draw
+        ld a, BUILD_LEVELS
+        ld (map_level_at), a
+        xor a
+zone:
+        ld (map_zone), a
+        add a, a
+        ld e, a
+        ld d, 0
+        ld hl, map_cells
+        add hl, de
+        ld c, (hl)                      ; the column of its number
+        inc hl
+        ld b, (hl)                      ; and its row
+        ld a, (map_zone)
+        add a, '1'
+        call text_char
+        ld a, (iy + BUILD_TRAVEL)
+        or a
+        jr z, no_arrow
+        ld a, (map_zone)
+        cp (iy + BUILD_ZONE)
+        jr nz, no_arrow
+        push bc
+        inc c
+        ld hl, ZONE_HERE
+        call text_glyph
+        pop bc
+no_arrow:
+        dec c                           ; its buildings start 2 cells to the left
+        dec c
+        inc b                           ; and are in the row below
+        push bc
+        ld e, 0                         ; building
+        ld d, 3                         ; D counts those not yet at the top
+building:
+        push de
+        push iy
+        pop hl
+        ld a, (map_level_at)
+        ld e, a
+        ld d, 0
+        add hl, de
+        inc a
+        ld (map_level_at), a
+        pop de
+        ld a, (hl)                      ; its level
+        push de
+        push af
+        call map_building
+        pop af
+        pop de
+        or a
+        jr z, unbuilt
+        cp BUILDING_LEVELS
+        jr nz, part
+        dec d
+part:
+        inc b
+        add a, '0'
+        call text_char
+        dec b
+unbuilt:
+        inc c
+        inc c
+        inc e
+        ld a, e
+        cp BUILDINGS
+        jr nz, building
+        pop bc
+        ld a, d
+        or a
+        jr nz, line
+        inc b                           ; complete: DONE where the levels are
+        ld hl, words_done_zone
+        call text_draw
+line:
+        ld a, (map_zone)
+        inc a
+        cp ZONES
+        jr nz, zone
+        ld hl, map_lines                ; x, y, dx, dy
+        ld a, 7
+        call map_draw_lines
+        ld a, (iy + BUILD_CURSOR)       ; the frame round the zone the cursor is on
+        add a, a
+        ld e, a
+        ld d, 0
+        ld hl, map_cells
+        add hl, de
+        ld a, (hl)
+        add a, a
+        add a, a
+        add a, a
+        sub 19                          ; (column - 2) * 8 - 3
+        ld e, a
+        inc hl
+        ld a, (hl)
+        add a, a
+        add a, a
+        add a, a
+        sub 3
+        ld d, a                         ; E, D = the frame's top left
+        ld hl, map_frame
+        ld (hl), e                      ; top
+        inc hl
+        ld (hl), d
+        ld a, e
+        add a, MAP_FRAME_WIDTH
+        ld (map_frame + 4), a           ; right
+        ld (map_frame + 8), a           ; bottom
+        ld a, d
+        ld (map_frame + 5), a
+        add a, MAP_FRAME_HEIGHT
+        ld (map_frame + 9), a
+        ld (map_frame + 13), a          ; left
+        ld a, e
+        ld (map_frame + 12), a
+        ld hl, map_frame
+        ld a, 4
+        call map_draw_lines
+        ld hl, words_map_keys
+        ld bc, 17 * 256 + 4
+        jp text_draw
+        ENDP
+
+; A lines from the table at HL: x, y, dx, dy each. Changes AF, BC, DE and HL.
+map_draw_lines:
+        PROC
+        LOCAL next
+next:
+        push af
+        ld e, (hl)
+        inc hl
+        ld d, (hl)
+        inc hl
+        ld c, (hl)
+        inc hl
+        ld b, (hl)
+        inc hl
+        push hl
+        call line_draw
+        pop hl
+        pop af
+        dec a
+        jr nz, next
+        ret
+        ENDP
+
+map_zone:           DEFB 0
+map_level_at:       DEFB 0              ; the next level byte in the record
+map_cells:                              ; column and row of each zone's number
+        DEFB 5, 4, 15, 4, 25, 4, 5, 11, 15, 11, 25, 11
+map_lines:
+        DEFB 68, 35, 31, 0,   148, 35, 31, 0            ; along the top row
+        DEFB 68, 91, 31, 0,   148, 91, 31, 0            ; and the bottom
+        DEFB 43, 59, 0, 24,   123, 59, 0, 24,   203, 59, 0, 24      ; down
+map_frame:                              ; top, right, bottom, left: the places are filled in
+        DEFB 0, 0, MAP_FRAME_WIDTH, 0
+        DEFB 0, 0, 0, MAP_FRAME_HEIGHT
+        DEFB 0, 0, -MAP_FRAME_WIDTH, 0
+        DEFB 0, 0, 0, -MAP_FRAME_HEIGHT
+ZONE_HERE:                              ; the arrow by the zone the player is in
+        DEFB 0x00, 0x10, 0x30, 0x7E, 0x7E, 0x30, 0x10, 0x00
+words_choose:       DEFB "CHOOSE A ZONE", 0
+words_done_zone:    DEFB "DONE ", 0
+words_map_keys:     DEFB "W A S D MOVE   SPACE GO", 0
 ZONE_OUTLINES:
         DEFB 0x18, 0x24, 0x24, 0x42, 0x42, 0x81, 0x99, 0xE7     ; a ship
         DEFB 0x08, 0x14, 0x08, 0x7E, 0x81, 0x81, 0x81, 0x7E     ; a tank under a flame

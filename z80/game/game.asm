@@ -86,6 +86,8 @@ game_update:
         jp z, tallying
         cp STATE_BUILD
         jp z, game_building
+        cp STATE_MAP
+        jp z, game_map
         cp STATE_TITLE
         jr z, begin
         ld a, (input + INPUT_PRESSED)   ; game over
@@ -102,12 +104,9 @@ begin:
         ld d, b
         ld e, c
         call random_seed
-        call game_start
-        ld hl, stats
-        ld de, random
-        call level_start
+        call game_start                 ; which leaves the map's cursor on zone 0
         ld hl, state
-        ld a, STATE_PLAYING
+        ld a, STATE_MAP
         jp state_change
 playing:
         xor a
@@ -147,12 +146,17 @@ tallying:
         ENDP
 
         IN_SLOW_RAM
-; Space on the menu's BUILD line opens the building screen. Changes AF, BC, DE and HL.
+; Space on the menu's BUILD line opens the building screen, and on its TRAVEL line the map.
+; Changes AF, BC, DE and HL.
 game_menu_picked:
+        PROC
+        LOCAL travel
         ld a, (input + INPUT_PRESSED)
         and ACTION_FIRE
         ret z
         ld a, (state + STATE_CURSOR)
+        cp MENU_TRAVEL
+        jr z, travel
         cp MENU_BUILD
         ret nz
         ld hl, state
@@ -161,6 +165,44 @@ game_menu_picked:
         xor a
         ld (state + STATE_CURSOR), a
         ret
+travel:
+        ld a, 1
+        ld (buildings + BUILD_TRAVEL), a
+        ld a, (buildings + BUILD_ZONE)
+        ld (buildings + BUILD_CURSOR), a ; on the zone the player is in
+        ld hl, state
+        ld a, STATE_MAP
+        jp state_change
+        ENDP
+
+; One update of the map. The zone picked is moved to: back to the mothership, or into a new
+; game. Changes AF, BC, DE, HL, IX and IY.
+game_map:
+        PROC
+        LOCAL begin
+        ld de, input
+        ld iy, buildings
+        call map_update
+        ret nc
+        ld a, (iy + BUILD_CURSOR)
+        ld (iy + BUILD_ZONE), a
+        ld a, (iy + BUILD_TRAVEL)
+        or a
+        jr z, begin
+        ld hl, state
+        ld a, STATE_MENU
+        call state_change
+        ld a, MENU_TRAVEL
+        ld (state + STATE_CURSOR), a
+        ret
+begin:
+        ld hl, stats
+        ld de, random
+        call level_start
+        ld hl, state
+        ld a, STATE_PLAYING
+        jp state_change
+        ENDP
 
 ; One update of the building screen, and back to the mothership from it. Changes AF, BC, DE,
 ; HL and IY.

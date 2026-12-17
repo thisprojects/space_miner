@@ -1,18 +1,18 @@
 # Progress
 
-As of 2026-12-16: all 25 port features are built, and the browser is ahead of the Spectrum by
-the zone map. The browser game is playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
+As of 2026-12-16: all 25 port features are built, with buildings and the zone map
+ported since. The browser game is playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
 `intent/port/overview.md` the plan for the port. Each intent file has its own `Status:` line.
 
 ## Picking up
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 304 tests passed
+node --test                   # 302 tests passed
 npm run test:spectrum         # 136 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
-node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 12589 of 15104; slow: 3785 of 8192)
+node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 12604 of 15104; slow: 4402 of 8192)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -30,7 +30,9 @@ A new game starts in a zone picked on the map. At the mothership, BUILD spends d
 three buildings for cheaper fuel and repairs, and TRAVEL moves between the six zones.
 P pauses, full stop steps one update, O adds asteroids to go over budget.
 
-**On the Spectrum:** a title screen; Space starts a game. Fly the ship (A and D turn, W thrusts) among drifting
+**On the Spectrum:** a title screen; Space opens the zone map, and a game starts in the zone
+picked. The mothership also builds and travels, as in the browser. Fly the ship (A and D turn,
+W thrusts) among drifting
 asteroids that arrive in waves of two or three, with the status panel and fuel running down. L switches the targeting
 laser; W A S D then move its red mark and the ship only drifts. Space fires a rocket at the
 mark; it goes off at the first asteroid, breaks what is in its blast and shows a ring. Broken
@@ -105,14 +107,14 @@ the effects.
 | `port/ore/` | pieces, collection |
 | `port/game-flow/` | states, mothership, menu, levels and waves |
 | `port/proof/` | replay, budget |
-| `zones/` | buildings, choose-zone (in the browser) |
+| `zones/` | buildings, choose-zone |
 
 ## Next
 
 1. Play the Spectrum build through: title, a level, the mothership (buy, launch), game over.
    Much of this code is in slow memory.
 2. ~~The ore countdown screen~~ Done, in the browser and on the Spectrum. Buildings, discounts and the
-   zone map are done in the browser; their port is `intent/port/game-flow/buildings.md`.
+   zone map are done, in the browser and on the Spectrum.
 3. Then choose between: passwords (`intent/zones/passwords.md`), enemies (`intent/enemies/`, after making the
    busiest sky fit), ship types with their shop (`intent/ship/types.md`, intents written), rocket types, or
    the C64.
@@ -135,7 +137,7 @@ the effects.
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Space.** 12,589 of 15,104 bytes used in bank 2, so **2,515 are free**, and the slow block
+- **Space.** 12,604 of 15,104 bytes used in bank 2, so **2,500 are free**, and the slow block
   at `0x6000` has about 5,500 more for what does not run in play (`docs/memory.md`).
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.

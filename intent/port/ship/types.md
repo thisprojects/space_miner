@@ -16,7 +16,7 @@ The four ships and their shop on the Spectrum, matching the prototype.
 - Four types of about 360 bytes, about 1,450 bytes of the slow block (about 5,400 free).
 - The current outline is `SHIP_SHAPE`, already in bank 2, so a load is an `LDIR` over it, and one
   over the current figures. About 8,000 T-states, on the shop screen.
-- Fast memory: the current figures and the code that reads them, about 100 bytes of 2,515 free.
+- Fast memory: the current figures and the code that reads them, about 100 bytes of 2,500 free.
 - The load and the shop run from the slow block. Play never reads the slow copies.
 
 ## Acceptance criteria

@@ -6,7 +6,7 @@ import { Buildings } from '../js/game/buildings.js';
 import { updateMap } from '../js/game/map.js';
 import { MENU_TRAVEL, MENU_LAUNCH } from '../js/game/menu.js';
 import {
-  STATE_TITLE, STATE_PLAYING, STATE_MENU, STATE_MAP,
+  STATE_PLAYING, STATE_MENU, STATE_MAP,
 } from '../js/game/state.js';
 import * as keys from '../js/game/input.js';
 import * as s from '../js/game/structs.js';
@@ -28,11 +28,7 @@ const DOWN = press(keys.ACTION_DOWN);
 const LEFT = press(keys.ACTION_LEFT);
 const RIGHT = press(keys.ACTION_RIGHT);
 
-function newGame() {
-  const game = new Game(new Random());
-  game.showMap = true;
-  return game;
-}
+const newGame = () => new Game(new Random());
 const cursor = (game) => game.buildings.u8(s.BUILD_CURSOR);
 const build = (buildings, zone, building, level) => (
   buildings.set8(s.BUILD_LEVELS + zone * BUILDINGS + building, level));
@@ -82,13 +78,6 @@ test('TRAVEL moves from the mothership, keeping what is carried', () => {
   assert.deepEqual([game.stats.credits, game.buildings.stock(0), game.ship.hull], [0x000123, 0x42, 33]);
   assert.equal(game.buildings.level(0, 1), 2, 'the zone left keeps its buildings');
   assert.equal(game.buildings.level(1, 1), 0);
-});
-
-test('without the switch the title starts the game at once', () => {
-  const game = new Game(new Random());
-  assert.equal(game.state.current, STATE_TITLE);
-  game.update(SPACE);
-  assert.equal(game.state.current, STATE_PLAYING);
 });
 
 // True if a cell holds these 8 bytes.

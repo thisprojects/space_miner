@@ -26,6 +26,7 @@ const COUNTDOWN = RETURN_SECONDS * UPDATE_HZ;
 function setUp() {
   const game = new Game(new Random());
   game.update(SPACE);
+  game.update(SPACE); // the first zone
   game.asteroids.clear();
   for (let type = 0; type < 4; type++) game.stats.set16(s.STATS_REQUIRED + type * 2, 2);
   return game;

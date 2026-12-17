@@ -12,7 +12,7 @@ import {
 import { Game } from '../../js/game/game.js';
 import { Random } from '../../js/game/random.js';
 import {
-  Input, ACTION_FIRE, ACTION_UP, ACTION_LEFT, ACTION_LASER, ACTION_MOTHERSHIP, INPUT_HELD, INPUT_PRESSED,
+  Input, ACTION_FIRE, ACTION_UP, ACTION_DOWN, ACTION_LEFT, ACTION_RIGHT, ACTION_LASER, ACTION_MOTHERSHIP, INPUT_HELD, INPUT_PRESSED,
 } from '../../js/game/input.js';
 import * as s from '../../js/game/structs.js';
 import {
@@ -25,7 +25,7 @@ const includes = [
   'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
   'game/ore.asm', 'game/ship.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
   'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/waves.asm', 'game/stats.asm',
-  'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/tally.asm', 'game/game.asm', '../tests/spectrum/game-records.asm',
+  'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/tally.asm', 'game/map.asm', 'game/game.asm', '../tests/spectrum/game-records.asm',
 ];
 
 const STATES = [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY, STATE_BUILD, STATE_MAP];
@@ -224,6 +224,23 @@ test('at the mothership Space launches: on to the next level if this one is done
     records.ship[s.SHIP_HULL] = 33;
     cases.push(oneUpdate(`menu, ${pressed}, ${done ? 'level done' : 'more needed'}`, records, 1));
   }
+  await compareRecords(cases, { includes });
+});
+
+test('the map moves its cursor, starts a game or travels, and TRAVEL opens it', { skip }, async () => {
+  const cases = [];
+  const moves = [0, ACTION_UP, ACTION_DOWN, ACTION_LEFT, ACTION_RIGHT, ACTION_FIRE, ACTION_FIRE | ACTION_DOWN];
+  for (const zone of [0, 2, 3, 5]) {
+    for (const pressed of moves) {
+      const records = setUp(STATE_MAP, { pressed, built: [[s.BUILD_CURSOR, zone]] });
+      cases.push(oneUpdate(`map at ${zone}, ${pressed}`, records, 1));
+    }
+  }
+  const travel = setUp(STATE_MAP, { pressed: ACTION_FIRE, built: [[s.BUILD_CURSOR, 4], [s.BUILD_TRAVEL, 1]] });
+  cases.push(oneUpdate('travel to zone 5', travel, 1));
+  const menu = setUp(STATE_MENU, { pressed: ACTION_FIRE, built: [[s.BUILD_ZONE, 4]] });
+  menu.state[s.STATE_CURSOR] = 4;
+  cases.push(oneUpdate('TRAVEL on the menu', menu, 1));
   await compareRecords(cases, { includes });
 });
 

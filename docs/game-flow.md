@@ -11,8 +11,8 @@ TITLE --space--> PLAYING --M--> RETURNING --countdown--> TALLY --space--> MENU -
 With nothing aboard, the countdown goes straight to the menu. From the menu, BUILD opens the
 building screen, and BACK returns.
 
-In the browser, Space on the title opens the zone map, and Space there starts the game. TRAVEL
-on the menu opens the same map.
+Space on the title opens the zone map, and Space there starts the game. TRAVEL on the menu opens
+the same map.
 
 `js/game/state.js` holds the state byte and a table of the changes allowed; `change` refuses
 any other. `js/game/game.js` holds every record in the game, and `update` runs one update of
@@ -20,13 +20,13 @@ the current state.
 
 | State | Now |
 |---|---|
-| Title | The name and "PRESS SPACE". Space starts a new game |
+| Title | The name and "PRESS SPACE". Space starts a new game, at the zone map |
 | Playing | The game |
 | Returning | The game, with the controls locked and a countdown |
 | Tally | The ore countdown (below) |
 | Menu | The mothership screen: buy fuel and repairs, then launch |
 | Build | The building screen (below) |
-| Map | The zone map (below). In the browser only, for now |
+| Map | The zone map (below) |
 | Game over | "GAME OVER" and "PRESS SPACE". Space goes to the title |
 
 After the ship is destroyed the game plays on for `GAME_OVER_DELAY` (50 updates, 2 seconds)
@@ -111,8 +111,8 @@ W and S move the arrow and Space picks the line. It starts on launch.
 | Launch | Back out | |
 | Build | The building screen (below) | |
 
-The price of a press is shown after each line, and falls as buildings go up (below). In the
-browser a TRAVEL line follows (the zone map, below).
+The price of a press is shown after each line, and falls as buildings go up (below). A TRAVEL
+line follows, to the zone map (below).
 
 An empty bar costs 80 credits to fill, the price of 8 pieces of ore. Buying stops when the
 bar is full or the credits run out. On docking, a tank below `FREE_FUEL` (a quarter) is
@@ -151,7 +151,22 @@ refinery and repair the shipyard. The paid points come first.
 The munitions factory and the shipyard's ships do nothing until rocket types and ship types
 exist. A new game has nothing built and an empty stock.
 
-The building screen shows each building's graphic beside its name, as on the map.
+The building screen fills all 24 rows, so the status panel is hidden while it shows, as for the
+ore countdown, and comes back when it is left. A blank row separates each line of text. It is a
+table whose columns are the four ores, their icons drawn once at the top. The first row is the ore in stock. Each building has its graphic (as on the map), name and
+level, and under it a COST row: what its next level takes of each ore, in the same columns, or
+COMPLETE at the top level. Each ore's column has its own colour (`ORE_INKS`): red, green, cyan
+and yellow, for its icon, its stock and its costs.
+
+```
+        BUILD  ZONE 1
+                      ◇     ▫     ✕     △
+IN STOCK           0012  0008  0008  0008
+
+> SHIPYARD                      LEVEL 0
+
+  COST                06    02    02    02
+```
 
 ## The zone map
 
@@ -163,7 +178,8 @@ level 3 shows DONE, and an arrow marks the zone the player is in.
 W, A, S and D move the frame along the lines, and Space picks. Every zone can be reached and
 chosen. From the title it starts a new game there. From TRAVEL it moves there and returns to the
 mothership: credits, cargo, stock, fuel, hull and the level go along, and each zone keeps its own
-buildings. The logic is `js/game/map.js` and the drawing `js/platform/map.js`.
+buildings. The logic is `game/map` and the drawing `platform/map`, in both trees; on the Spectrum
+they are in the slow block.
 
 Winning by completing all six is not built yet.
 

@@ -39,9 +39,6 @@ export class Game {
     this.paid = 0; // what the last delivery earned, as decimal digits
     this.tally = new Tally();
     this.buildings = new Buildings();
-    // The zone map is not yet on the Spectrum, so only the browser has it and its TRAVEL line:
-    // without them the two versions play alike. The port removes this.
-    this.showMap = false;
     this.ship = new Ship();
     this.laser = new Laser();
     this.stats = new Stats();
@@ -104,8 +101,7 @@ export class Game {
     } else if (input.wasPressed(ACTION_FIRE)) {
       if (current === STATE_TITLE) {
         this.start();
-        if (this.showMap) this.openMap(false, 0);
-        else this.begin();
+        this.openMap(false, 0);
       } else if (current === STATE_OVER) {
         this.state.change(STATE_TITLE);
       }
@@ -135,8 +131,7 @@ export class Game {
   }
 
   mothership(input) {
-    const last = this.showMap ? MENU_TRAVEL : MENU_BUILD;
-    if (updateMenu(this.state, input, this.stats, this.ship, this.buildings, last)) {
+    if (updateMenu(this.state, input, this.stats, this.ship, this.buildings)) {
       this.launch();
     } else if (input.wasPressed(ACTION_FIRE)) {
       const cursor = this.state.u8(STATE_CURSOR);

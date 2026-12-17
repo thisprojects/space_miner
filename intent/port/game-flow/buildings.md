@@ -1,6 +1,6 @@
 # Buildings, discounts and the zone map: port
 
-Status: part 1 done; part 2, the zone map, to do
+Status: done
 Depends on: zones/buildings, zones/choose-zone, spectrum/slow-ram
 Estimated size: 800 lines, in two parts
 
@@ -12,20 +12,21 @@ The building screen and discounts on the Spectrum, matching the prototype.
   they come in this first part), the BUILD line and prices on the
   mothership screen, the discount in the buying routines, the ore stock at delivery, and the
   build sound.
-- In, as a second part: `z80/game/map.asm`, the map in `z80/platform/map.asm` (which holds the
+- In, as a second part (done): `z80/game/map.asm`, the map in `z80/platform/map.asm` (which holds the
   graphics already), the TRAVEL line and the state. It removes the game's `showMap` switch.
 - Out: contested zones and winning.
 
 ## Target hardware
 The routines, the screen, its words and `z80/game/build-tables.asm` (55 bytes, already
 generated) go in the slow block. The building record is 30 bytes. Bank 2 gets the record and
-the calls only: part 1 took 70 bytes there and 1,045 in the slow block.
+the calls only: part 1 took 70 bytes there and 1,045 in the slow block, and part 2 took 5 and
+519.
 
 ## Acceptance criteria
 - [x] The building record matches JavaScript after every update.
 - [x] The building and mothership screens match the prototype's pictures, graphics included.
 - [x] The routines and tables are between `0x6000` and `0x8000`.
-- [ ] The zone map matches the prototype's (part 2).
+- [x] The zone map matches the prototype's.
 
 ## Tests
 Fuse: building and buying against JavaScript, the screen against its picture, and a replay that

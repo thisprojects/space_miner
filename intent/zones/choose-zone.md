@@ -1,6 +1,6 @@
 # The zone map: choosing and changing zone
 
-Status: done, in the browser
+Status: done
 Depends on: buildings, game-flow (states)
 Estimated size: 450 lines, in the browser. The Spectrum is a port intent of its own.
 

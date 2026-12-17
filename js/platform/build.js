@@ -1,17 +1,23 @@
-// The building screen: each building of this zone with its level and what the next one takes,
-// and the ore in stock. It is drawn above the status panel.
+// The building screen: a table with the four ores as its columns, drawn once at the top. The
+// ore in stock is its first row, and each building below has a row of what its next level takes,
+// in the same columns. It is drawn above the status panel.
 import { drawText, drawNumber } from './text.js';
 import { drawIcon } from './panel.js';
 import { drawBuilding } from './map.js';
 import { ORE_TYPES } from '../game/tables.js';
 import { BUILDINGS, BUILDING_LEVELS } from '../game/constants.js';
 import { BUILD_BACK } from '../game/buildings.js';
+import { RED, GREEN, CYAN, YELLOW, BRIGHT } from './screen.js';
 
 const NAMES = ['SHIPYARD', 'FUEL REFINERY', 'MUNITIONS'];
-const ROWS = [4, 7, 10, 13]; // the buildings, then BACK
-const STOCK_ROW = 16;
-const ORE_COLUMN = 4; // the first ore's icon; each takes 7 cells
-const ORE_CELLS = 7;
+const ROWS = [7, 11, 15, 19]; // the buildings, then BACK; a building's costs are 2 rows below
+const HEAD_ROW = 3; // the ore icons
+const STOCK_ROW = 4;
+const ORE_COLUMN = 13; // the first ore's 4 digits; the numbers of costs are the last 2
+const ORE_CELLS = 5; // from one ore to the next
+// The colour of each ore's column: its icon, its stock and its costs. At most 44 of the 48 cells
+// that can be coloured.
+export const ORE_INKS = [RED | BRIGHT, GREEN | BRIGHT, CYAN | BRIGHT, YELLOW | BRIGHT];
 
 // What stays put until something is built: each building's graphic changes then.
 export function drawBuildScreen(screen, buildings) {
@@ -22,11 +28,25 @@ export function drawBuildScreen(screen, buildings) {
     drawText(screen, 6, ROWS[i], NAMES[i]);
   }
   drawText(screen, 6, ROWS[BUILD_BACK], 'BACK');
-  drawText(screen, 4, STOCK_ROW - 1, 'ORE IN STOCK');
+  drawText(screen, 4, STOCK_ROW, 'IN STOCK');
   for (let type = 0; type < ORE_TYPES; type++) {
-    drawIcon(screen, ORE_COLUMN + type * ORE_CELLS, STOCK_ROW, type);
+    drawIcon(screen, ORE_COLUMN + 2 + type * ORE_CELLS, HEAD_ROW, type);
   }
-  drawText(screen, 4, 18, 'W S CHOOSE  SPACE BUILD');
+  drawText(screen, 4, 22, 'W S CHOOSE  SPACE BUILD');
+  for (let type = 0; type < ORE_TYPES; type++) colourColumn(screen, type);
+}
+
+// Colours one ore's cells: the icon, the 4 digits of stock, and the 2 of each cost.
+function colourColumn(screen, type) {
+  const column = ORE_COLUMN + type * ORE_CELLS;
+  const ink = ORE_INKS[type];
+  screen.tintCell((column + 2) << 3, HEAD_ROW << 3, ink);
+  for (let cell = 0; cell < 4; cell++) screen.tintCell((column + cell) << 3, STOCK_ROW << 3, ink);
+  for (let building = 0; building < BUILDINGS; building++) {
+    for (let cell = 2; cell < 4; cell++) {
+      screen.tintCell((column + cell) << 3, (ROWS[building] + 2) << 3, ink);
+    }
+  }
 }
 
 // The levels, costs, stock and arrow, which building changes: drawn every update.
@@ -38,18 +58,17 @@ export function drawBuildValues(screen, buildings, cursor) {
     const level = buildings.level(buildings.zone, building);
     drawText(screen, 21, ROWS[building], 'LEVEL');
     drawNumber(screen, 27, ROWS[building], level, 1);
-    const row = ROWS[building] + 1;
+    const row = ROWS[building] + 2;
     if (level === BUILDING_LEVELS) {
-      drawText(screen, ORE_COLUMN, row, 'COMPLETE                   ');
+      drawText(screen, 6, row, 'COMPLETE');
       continue;
     }
+    drawText(screen, 6, row, 'COST');
     for (let type = 0; type < ORE_TYPES; type++) {
-      const column = ORE_COLUMN + type * ORE_CELLS;
-      drawIcon(screen, column, row, type);
-      drawNumber(screen, column + 1, row, buildings.cost(building, type), 2);
+      drawNumber(screen, ORE_COLUMN + 2 + type * ORE_CELLS, row, buildings.cost(building, type), 2);
     }
   }
   for (let type = 0; type < ORE_TYPES; type++) {
-    drawNumber(screen, ORE_COLUMN + 1 + type * ORE_CELLS, STOCK_ROW, buildings.stock(type), 4);
+    drawNumber(screen, ORE_COLUMN + type * ORE_CELLS, STOCK_ROW, buildings.stock(type), 4);
   }
 }

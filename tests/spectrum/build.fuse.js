@@ -1,7 +1,7 @@
 // Runs in Fuse: npm run test:spectrum
 //
-// The buildings: building, the stock and the discounts against JavaScript, and the building and
-// mothership screens against its pictures.
+// The buildings: building, the stock and the discounts against JavaScript, and the building,
+// mothership and map screens against its pictures.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fuseMissing, runZ80 } from '../../tools/fuse/harness.js';
@@ -11,7 +11,7 @@ import { recordsOf } from './game-records.js';
 import { Game } from '../../js/game/game.js';
 import { Random } from '../../js/game/random.js';
 import { Buildings, updateBuild } from '../../js/game/buildings.js';
-import { State, STATE_BUILD, STATE_MENU } from '../../js/game/state.js';
+import { State, STATE_BUILD, STATE_MENU, STATE_MAP } from '../../js/game/state.js';
 import { Cargo } from '../../js/game/ore.js';
 import {
   Input, INPUT_PRESSED, ACTION_UP, ACTION_DOWN, ACTION_FIRE,
@@ -21,6 +21,7 @@ import { ZONES, BUILDINGS } from '../../js/game/constants.js';
 import { Screen } from '../../js/platform/screen.js';
 import { drawBuildScreen, drawBuildValues } from '../../js/platform/build.js';
 import { drawMothership } from '../../js/platform/render.js';
+import { drawMap } from '../../js/platform/map.js';
 
 const skip = fuseMissing;
 const logic = [
@@ -131,26 +132,29 @@ function onScreen(state, buildings, cursor) {
   return { game, records: recordsOf(game, generator, new Input()) };
 }
 
-// Draws with `code` on the Spectrum and `draw` in JavaScript, and compares the playfields.
+// Draws with `code` on the Spectrum and `draw` in JavaScript, and compares the playfields. A screen
+// with `whole` set fills all 24 rows, panel included.
 async function compareScreens(tries) {
-  const cases = tries.flatMap(({ records, code }) => {
+  const cases = tries.flatMap(({ records, code, whole }) => {
     const base = recordCase({ records, code: () => `        call screen_init\n${code}` });
-    return [{ ...base, result: [0xc000, 5120] }, { ...base, result: [0xd800, 640] }];
+    return [{ ...base, result: [0xc000, whole ? 6140 : 5120] },
+      { ...base, result: [0xd800, whole ? 768 : 640] }];
   });
   const results = await runZ80(cases, { includes: screens });
-  tries.forEach(({ name, game, draw }, i) => {
+  tries.forEach(({ name, game, draw, whole }, i) => {
     const expected = new Screen();
     draw(expected, game);
     const [bitmap, colours] = [results[i * 2], results[i * 2 + 1]];
     const wrong = [];
-    for (let offset = 0; offset < 6144; offset++) {
+    for (let offset = 0; offset < bitmap.length; offset++) {
       const { x, y } = screenPosition(offset);
-      if (y >= 160 || offset >= bitmap.length) continue;
+      if (y >= 160 && !whole) continue;
       const want = expected.drawing.bitmap[(y << 5) | (x >> 3)];
       if (bitmap[offset] !== want) wrong.push({ x, y, got: bitmap[offset], want });
     }
     assert.deepEqual(wrong.slice(0, 8), [], `${name}: ${wrong.length} bytes differ`);
-    assert.deepEqual([...colours], [...expected.drawing.attributes.slice(0, 640)], `${name}: colours`);
+    assert.deepEqual([...colours], [...expected.drawing.attributes.slice(0, colours.length)],
+      `${name}: colours`);
   });
 }
 
@@ -166,7 +170,9 @@ test('the building screen looks as in JavaScript', { skip }, async () => {
     name,
     ...onScreen(STATE_BUILD, buildings, cursor),
     code: '        call build_enter\n        call build_values',
+    whole: true, // it covers the status panel
     draw: (screen, game) => {
+      screen.clearPanel();
       drawBuildScreen(screen, game.buildings);
       drawBuildValues(screen, game.buildings, cursor);
     },
@@ -186,4 +192,24 @@ test('the mothership screen shows the discounted prices', { skip }, async () => 
       draw: (screen, game) => (
         drawMothership(screen, game.stats, game.paid, game.bonusPaid, game.buildings)),
     })));
+});
+
+test('the map looks as in JavaScript, with what is built and where the player is', { skip }, async () => {
+  const some = new Buildings();
+  some.set8(s.BUILD_LEVELS, 2);
+  some.set8(s.BUILD_LEVELS + 5 * BUILDINGS + 2, 1);
+  for (let i = 0; i < BUILDINGS; i++) some.set8(s.BUILD_LEVELS + BUILDINGS + i, 3); // zone 2 is done
+  const places = [['a new game', new Buildings(), 0, 0], ['travelling', some, 3, 1], ['the last zone', some, 5, 1]];
+  await compareScreens(places.map(([name, buildings, zone, travel]) => {
+    const at = new Buildings(Uint8Array.from(buildings.bytes));
+    at.set8(s.BUILD_ZONE, travel ? 2 : 0);
+    at.set8(s.BUILD_CURSOR, zone);
+    at.set8(s.BUILD_TRAVEL, travel);
+    return {
+      name,
+      ...onScreen(STATE_MAP, at, 0),
+      code: '        call map_enter',
+      draw: (screen, game) => drawMap(screen, game.buildings),
+    };
+  }));
 });
