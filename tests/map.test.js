@@ -137,23 +137,23 @@ test('the map shows each zone\'s buildings, the lines and the frame', () => {
   const screen = new Screen();
   drawMap(screen, buildings);
   const colour = (column, row) => screen.drawing.attributes[row * 32 + column];
-  assert.ok(holdsIcon(screen, 3, 5, BIG_ICONS, 0), 'the shipyard of zone 1, filled');
-  assert.ok(holds(screen, 4, 4, blank), 'no arrow before a game');
+  assert.ok(holdsIcon(screen, 1, 5, BIG_ICONS, 0), 'the shipyard of zone 1, filled');
+  assert.ok(holds(screen, 2, 4, blank), 'no arrow before a game');
   buildings.set8(s.BUILD_TRAVEL, 1);
   const travel = new Screen();
   drawMap(travel, buildings);
-  assert.ok(holds(travel, 4, 4, [...ZONE_ICONS.subarray(24, 32)]), 'the arrow by the zone the player is in');
-  assert.ok(holdsIcon(screen, 27, 13, BIG_ICONS, 2), 'the factory of zone 6');
-  assert.ok(holdsIcon(screen, 5, 5, BIG_OUTLINES, 1), 'an outline where nothing is built');
-  assert.equal(colour(5, 5), attribute(WHITE), 'in the dim white');
-  assert.deepEqual([colour(3, 5), colour(4, 5), colour(3, 6), colour(4, 6)],
+  assert.ok(holds(travel, 2, 4, [...ZONE_ICONS.subarray(24, 32)]), 'the arrow by the zone the player is in');
+  assert.ok(holdsIcon(screen, 29, 13, BIG_ICONS, 2), 'the factory of zone 6');
+  assert.ok(holdsIcon(screen, 4, 5, BIG_OUTLINES, 1), 'an outline where nothing is built');
+  assert.equal(colour(4, 5), attribute(WHITE), 'in the dim white');
+  assert.deepEqual([colour(1, 5), colour(2, 5), colour(1, 6), colour(2, 6)],
     Array(4).fill(BUILDING_INKS[0]), 'and all 4 cells in a colour where it is');
-  assert.deepEqual([colour(27, 13), colour(28, 14)], Array(2).fill(BUILDING_INKS[2]));
-  assert.ok(holds(screen, 5, 7, blank), 'with no level under it');
-  assert.ok(!holds(screen, 3, 7, blank), 'and a level where it is');
-  assert.ok(lit(screen, 90, 48), 'the line from 1 to 2');
-  assert.ok(lit(screen, 48, 80), 'the line from 1 to 4');
-  assert.ok(lit(screen, 101, 40) && !lit(screen, 21, 40), 'the frame is on zone 2');
+  assert.deepEqual([colour(29, 13), colour(30, 14)], Array(2).fill(BUILDING_INKS[2]));
+  assert.ok(holds(screen, 4, 7, blank), 'with no level under it');
+  assert.ok(!holds(screen, 1, 7, blank), 'and a level where it is');
+  assert.ok(lit(screen, 84, 48), 'the line from 1 to 2');
+  assert.ok(lit(screen, 40, 80), 'the line from 1 to 4');
+  assert.ok(lit(screen, 92, 40) && !lit(screen, 4, 40), 'the frame is on zone 2');
 });
 
 test('with everything built, every icon is coloured: the colour cells are enough', () => {

@@ -3,7 +3,7 @@
 This is a guide for someone new to the machine. It explains what memory the Spectrum 128K has,
 why some of it is slower than the rest, how our game is laid out in it, and how much fast
 memory is left. Figures are from the build of `build/space_miner.tap`: 12,722 bytes in bank 2
-and 4,711 in the slow block.
+and 4,715 in the slow block.
 
 ## 1. The basics
 
@@ -73,9 +73,9 @@ other bank (see section 7).
        │ system variables and │  1,280 bytes (used while loading)
        │ the BASIC loader     │
 0x6000 ├──────────────────────┤  <- the slow block: contended
-       │ Start-up, menus,     │  4,711 bytes
+       │ Start-up, menus,     │  4,715 bytes
        │ title and its music  │
-       │ FREE                 │  3,481 bytes
+       │ FREE                 │  3,477 bytes
 0x8000 ├──────────────────────┤  <- everything below here is bank 2, not contended
        │ Game records         │  about 350 bytes   (ship, asteroids, rockets, ore ...)
        │ Code                 │  about 7,800 bytes (all that runs in play)
@@ -163,7 +163,7 @@ All fast memory (not contended) that the game can use is **bank 2**, 16,384 byte
 | `0xBB00-0xBFFF`: interrupt jump and table, empty buffers, stack | 1,280 | the stack needs its part |
 
 **The answer is 2,382 bytes** of free fast RAM for code and tables, **17% of the space we
-gave ourselves** (15,104 bytes, `0x8000-0xBAFF`). There are also **3,481 bytes** free in the
+gave ourselves** (15,104 bytes, `0x8000-0xBAFF`). There are also **3,477 bytes** free in the
 slow block, for anything that does not run in play.
 
 The growth: 12,176 bytes before the mothership menu, 12,645 after the port, 13,077 with the
@@ -175,7 +175,7 @@ the buildings and zone map 75. The port averaged about 500 bytes a feature.
 
 | Where | Bytes free | Contended | Use |
 |---|---|---|---|
-| `0x7267-0x7FFF` (the rest of the slow block) | about 3,481 | yes | Menus, screens, music, anything with time to spare |
+| `0x726B-0x7FFF` (the rest of the slow block) | about 3,477 | yes | Menus, screens, music, anything with time to spare |
 | `0xDB00-0xFFFF` (bank 7) | 9,472 | yes | Data read rarely. The tests use `0xDC00` and above |
 | Banks 0, 1, 3, 4, 6 | 80K | 0, 4, 6 no; 1, 3 yes | Not used at all yet. Reachable only by paging into `0xC000` |
 

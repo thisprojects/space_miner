@@ -13,7 +13,7 @@ npm run test:spectrum         # 147 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
 node tools/icons.js           # regenerate the 16x16 building icons
-node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 12722 of 15104; slow: 4711 of 8192)
+node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 12722 of 15104; slow: 4715 of 8192)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```

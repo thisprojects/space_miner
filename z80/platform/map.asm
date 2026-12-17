@@ -138,8 +138,8 @@ built:
         ret
         ENDP
 
-MAP_FRAME_WIDTH     EQU 53              ; from the frame's left side to its right
-MAP_FRAME_HEIGHT    EQU 36
+MAP_FRAME_WIDTH     EQU 72              ; from the frame's left side to its right
+MAP_FRAME_HEIGHT    EQU 40
 
 ; Into the drawing screen, whose playfield is already clear. Changes AF, BC, DE, HL and IY.
 map_enter:
@@ -211,6 +211,7 @@ part:
         dec b
         dec b
 unbuilt:
+        inc c                           ; the next icon, with a cell between
         inc c
         inc c
         inc e
@@ -243,14 +244,14 @@ line:
         add a, a
         add a, a
         add a, a
-        sub 3                           ; column * 8 - 3
+        sub 4                           ; column * 8 - 4
         ld e, a
         inc hl
         ld a, (hl)
         add a, a
         add a, a
         add a, a
-        sub 3
+        sub 4
         ld d, a                         ; E, D = the frame's top left
         ld hl, map_frame
         ld (hl), e                      ; top
@@ -302,11 +303,11 @@ map_zone:           DEFB 0
 map_level_at:       DEFB 0              ; the next level byte in the record
 map_ink:            DEFB 0              ; the colour of the building being drawn
 map_cells:                              ; column and row of each zone's number
-        DEFB 3, 4, 13, 4, 23, 4, 3, 12, 13, 12, 23, 12
+        DEFB 1, 4, 12, 4, 23, 4, 1, 12, 12, 12, 23, 12
 map_lines:
-        DEFB 76, 48, 23, 0,   156, 48, 23, 0            ; along the top row
-        DEFB 76, 112, 23, 0,   156, 112, 23, 0          ; and the bottom
-        DEFB 48, 67, 0, 24,   128, 67, 0, 24,   208, 67, 0, 24      ; down
+        DEFB 79, 48, 10, 0,   167, 48, 10, 0            ; along the top row
+        DEFB 79, 112, 10, 0,   167, 112, 10, 0          ; and the bottom
+        DEFB 40, 71, 0, 18,   128, 71, 0, 18,   216, 71, 0, 18      ; down
 map_frame:                              ; top, right, bottom, left: the places are filled in
         DEFB 0, 0, MAP_FRAME_WIDTH, 0
         DEFB 0, 0, 0, MAP_FRAME_HEIGHT
@@ -315,7 +316,7 @@ map_frame:                              ; top, right, bottom, left: the places a
 ZONE_HERE:                              ; the arrow by the zone the player is in
         DEFB 0x00, 0x10, 0x30, 0x7E, 0x7E, 0x30, 0x10, 0x00
 words_choose:       DEFB "CHOOSE A ZONE", 0
-words_done_zone:    DEFB "DONE ", 0
+words_done_zone:    DEFB "  DONE  ", 0
 words_map_keys:     DEFB "W A S D MOVE   SPACE GO", 0
         INCLUDE "platform/icons.asm"
 ZONE_OUTLINES:

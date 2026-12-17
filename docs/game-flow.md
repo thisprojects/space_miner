@@ -171,7 +171,7 @@ IN STOCK           0012  0008  0008  0008
 ## The zone map
 
 Six zones in two rows of three, joined by lines. Under each number are its three buildings, 16x16
-icons of our own (4 character cells each, `BIG_OUTLINES` and `BIG_ICONS`, written by
+icons, a cell apart, of our own (4 character cells each, `BIG_OUTLINES` and `BIG_ICONS`, written by
 `tools/icons.js`). One not yet built is an outline in the dim white; once built it is filled in,
 coloured cyan, yellow or magenta in all 4 cells, with its level below. The building screen uses the
 smaller 8x8 graphics. A zone with all three at

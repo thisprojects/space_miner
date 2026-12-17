@@ -19,9 +19,13 @@ times the area, drawn with the same routine that draws text.
   pixels that touch a gap), for `js/platform/icons.js` and `z80/platform/icons.asm`.
 - A built icon is coloured in all 4 cells. All 18 buildings built is 72 coloured cells, so the
   limit on coloured cells in a buffer rises from 48 to 80.
-- A zone is 6 cells wide and 4 rows tall: its number (and the arrow), the icons, their levels.
-  Zones start at columns 3, 13 and 23 and rows 4 and 12, so the lines between them are 23 pixels
-  long and 24 down. The keys move to row 18.
+- The icons are 3 cells apart, so there is a cell of padding between them, and the frame stands 4
+  pixels clear of them. A zone is 8 cells wide and 4 rows tall: its number (and the arrow), the
+  icons, their levels. Zones start at columns 1, 12 and 23 and rows 4 and 12, so the lines between
+  them are 10 pixels long and 18 down. The keys move to row 18. A finished zone shows DONE
+  centred under its icons.
+- The pictures: a crane over a ship on the slip (shipyard), distillation towers with a flare
+  stack and a storage tank (fuel refinery), and a works with a chimney (munitions).
 
 ## Target hardware
 Icons: 192 bytes and about 65 bytes of code, in the slow block. The extra colour cells take about
