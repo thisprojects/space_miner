@@ -11,7 +11,7 @@ puts ships on sale.
 ## Scope
 - In: 3 buildings of 3 levels in each of 6 zones, the ore stock, a building screen reached from a
   new BUILD line of the mothership menu, and the discounts.
-- Out: moving between zones (`choose-zone.md`; until then everything is zone 1), what the ships
+- Out: moving between zones (`choose-zone.md`; until then everything is in the first zone, ALPHA), what the ships
   and rocket types do, the Spectrum.
 
 ## The buildings

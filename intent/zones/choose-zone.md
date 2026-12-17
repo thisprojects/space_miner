@@ -5,7 +5,7 @@ Depends on: buildings, game-flow (states)
 Estimated size: 450 lines, in the browser. The Spectrum is a port intent of its own.
 
 ## Intent
-The player picks one of 6 zones after pressing start, and can move to another from the
+The player picks one of 6 zones (ALPHA to ZETA) after pressing start, and can move to another from the
 mothership. One map serves both, and shows what is built in each zone.
 
 ## Scope
@@ -36,7 +36,7 @@ The zones are boxes joined by lines, in two rows of three:
 - The lines are drawn with the line routine.
 
 ## Behaviour
-- Space on the title opens the map, on zone 1. Space there starts the game in the zone chosen.
+- Space on the title opens the map, on ALPHA. Space there starts the game in the zone chosen.
 - TRAVEL, under BUILD, opens it on the current zone. Space moves there and returns to the
   mothership menu; choosing the current zone leaves things as they were.
 - W, A, S and D move along the lines. The lines show the way the cursor moves: any zone can be
@@ -45,7 +45,7 @@ The zones are boxes joined by lines, in two rows of three:
   player, and each zone keeps its own buildings.
 
 ## Target hardware
-Three icons, each as an outline and filled (192 bytes), the positions of 6 zones and 7 lines, all for the slow block. The map
+Three 16x16 icons, each as an outline and filled (192 bytes), the 6 zone names, the positions of 6 zones and 7 lines, all for the slow block. The map covers the status panel, as the building screen does. The map
 is drawn once into each buffer; only the frame moves. The state table gains one state.
 
 ## Acceptance criteria
