@@ -2,8 +2,8 @@
 
 This is a guide for someone new to the machine. It explains what memory the Spectrum 128K has,
 why some of it is slower than the rest, how our game is laid out in it, and how much fast
-memory is left. Figures are from the build of `build/space_miner.tap`: 12,793 bytes in bank 2
-and 4,798 in the slow block.
+memory is left. Figures are from the build of `build/space_miner.tap`: 13,050 bytes in bank 2
+and 4,857 in the slow block.
 
 ## 1. The basics
 
@@ -73,7 +73,7 @@ other bank (see section 7).
        │ system variables and │  1,280 bytes (used while loading)
        │ the BASIC loader     │
 0x6000 ├──────────────────────┤  <- the slow block: contended
-       │ Start-up, menus,     │  4,798 bytes
+       │ Start-up, menus,     │  4,857 bytes
        │ title and its music  │
        │ FREE                 │  3,415 bytes
 0x8000 ├──────────────────────┤  <- everything below here is bank 2, not contended
@@ -82,8 +82,8 @@ other bank (see section 7).
        │ Erase lists          │  about 900 bytes   (what to wipe on each screen)
        │ Font                 │  472 bytes
        │ Lookup tables        │  1,949 bytes       (sine, shapes, hit tables, sound effects ...)
-0xB1F9 ├──────────────────────┤  <- end of the block: 12,793 bytes
-       │ FREE for code        │  2,311 bytes
+0xB2FA ├──────────────────────┤  <- end of the block: 13,050 bytes
+       │ FREE for code        │  2,054 bytes
 0xBB00 ├──────────────────────┤
        │ Empty buffers        │  481 bytes, either side of the interrupt jump at 0xBBBB
 0xBD00 │ Interrupt table      │  257 bytes
@@ -158,11 +158,11 @@ All fast memory (not contended) that the game can use is **bank 2**, 16,384 byte
 | Use | Bytes | Left over |
 |---|---|---|
 | Bank 2, total | 16,384 | |
-| The fast block: records, code, erase lists, font, tables | 12,793 | |
-| **Free for code and tables, `0xB1F9-0xBAFF`** | | **2,311** |
+| The fast block: records, code, erase lists, font, tables | 13,050 | |
+| **Free for code and tables, `0xB2FA-0xBAFF`** | | **2,054** |
 | `0xBB00-0xBFFF`: interrupt jump and table, empty buffers, stack | 1,280 | the stack needs its part |
 
-**The answer is 2,311 bytes** of free fast RAM for code and tables, **17% of the space we
+**The answer is 2,054 bytes** of free fast RAM for code and tables, **17% of the space we
 gave ourselves** (15,104 bytes, `0x8000-0xBAFF`). There are also **3,415 bytes** free in the
 slow block, for anything that does not run in play.
 

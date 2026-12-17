@@ -202,6 +202,22 @@ test('the zones are named after Greek letters, on the map and on the building sc
   assert.equal(read(build, 17, 1, 5), 'GAMMA');
 });
 
+test('each zone name has its own colour, and the arrow and levels keep the default', () => {
+  const screen = new Screen();
+  drawMap(screen, new Buildings());
+  const inkAt = (column, row) => screen.drawing.attributes[row * 32 + column];
+  const names = ['ALPHA', 'BETA', 'GAMMA', 'DELTA', 'EPSILON', 'ZETA'];
+  const inks = names.map((name, zone) => {
+    const column = [1, 12, 23][zone % 3];
+    const row = zone < 3 ? 3 : 13;
+    const ink = inkAt(column, row);
+    for (let i = 0; i < name.length; i++) assert.equal(inkAt(column + i, row), ink, name);
+    assert.equal(inkAt(column + name.length, row), attribute(WHITE), `after ${name}`);
+    return ink;
+  });
+  assert.equal(new Set(inks).size, 6, 'six different colours');
+});
+
 test('the map covers the status panel', () => {
   const screen = new Screen();
   screen.clearPanel();
@@ -216,8 +232,8 @@ test('with everything built, every icon is coloured: the colour cells are enough
   for (let zone = 0; zone < 6; zone++) for (let b = 0; b < BUILDINGS; b++) build(buildings, zone, b, 1);
   const screen = new Screen();
   drawMap(screen, buildings);
-  assert.equal(screen.drawing.tintCount, 72);
+  assert.equal(screen.drawing.tintCount, 72 + 30); // and the 30 letters of the names
   assert.ok(screen.drawing.tintCount <= MAX_TINTS);
   const coloured = screen.drawing.attributes.filter((value) => value !== attribute(WHITE));
-  assert.equal(coloured.length, 72);
+  assert.equal(coloured.length, 102);
 });

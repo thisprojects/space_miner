@@ -149,6 +149,45 @@ map_zone_name:
         add hl, de
         ret
 
+; A = a zone, C = column, B = row: colours the cells of its name. Changes AF, BC, DE and HL.
+map_tint_name:
+        PROC
+        LOCAL next
+        ld e, a
+        ld d, 0
+        ld hl, ZONE_INKS
+        add hl, de
+        ld a, (hl)
+        ld (map_ink), a
+        ld a, e
+        call map_zone_name              ; HL = the name
+        ld a, c
+        add a, a
+        add a, a
+        add a, a
+        ld e, a                         ; x in pixels
+        ld a, b
+        add a, a
+        add a, a
+        add a, a
+        ld d, a                         ; y in pixels
+next:
+        ld a, (hl)
+        or a
+        ret z
+        inc hl
+        push hl
+        push de
+        ld a, (map_ink)
+        call screen_tint_cell
+        pop de
+        ld a, e
+        add a, 8
+        ld e, a
+        pop hl
+        jr next
+        ENDP
+
 MAP_FRAME_WIDTH     EQU 72              ; from the frame's left side to its right
 MAP_FRAME_HEIGHT    EQU 56
 
@@ -180,6 +219,10 @@ zone:
         pop bc
         push bc
         call text_draw                  ; its name
+        pop bc
+        push bc
+        ld a, (map_zone)
+        call map_tint_name              ; in its own colour
         pop bc
         ld a, (iy + BUILD_TRAVEL)
         or a
@@ -356,6 +399,8 @@ ZONE_ICONS:
         DEFB 0x18, 0x3C, 0x3C, 0x7E, 0x7E, 0xFF, 0xFF, 0xE7
         DEFB 0x08, 0x1C, 0x08, 0x7E, 0xFF, 0xFF, 0xFF, 0x7E
         DEFB 0x03, 0x03, 0x13, 0x33, 0x73, 0xFF, 0xFF, 0xFF
+ZONE_INKS:                              ; red, green, cyan, yellow, magenta and white, all bright
+        DEFB 0x42, 0x44, 0x45, 0x46, 0x43, 0x47
 BUILDING_INKS:                          ; cyan, yellow and magenta, all bright
         DEFB 0x45, 0x46, 0x43
         IN_FAST_RAM

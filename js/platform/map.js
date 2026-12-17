@@ -5,7 +5,9 @@
 import { drawText, drawNumber, drawGlyph } from './text.js';
 import { BIG_ICONS, BIG_OUTLINES } from './icons.js';
 import { drawLine } from './line.js';
-import { CYAN, YELLOW, MAGENTA, BRIGHT } from './screen.js';
+import {
+  RED, GREEN, CYAN, YELLOW, MAGENTA, WHITE, BRIGHT,
+} from './screen.js';
 import { BUILD_CURSOR, BUILD_TRAVEL } from '../game/structs.js';
 import { ZONES, BUILDINGS, MAP_ACROSS } from '../game/constants.js';
 
@@ -28,6 +30,10 @@ const HERE_ICON = BUILDINGS << 3;
 
 // The names of the zones, at most 7 letters.
 export const ZONE_NAMES = ['ALPHA', 'BETA', 'GAMMA', 'DELTA', 'EPSILON', 'ZETA'];
+// The colour of each zone's name: red, green, cyan, yellow, magenta and white, all bright.
+export const ZONE_INKS = [
+  RED | BRIGHT, GREEN | BRIGHT, CYAN | BRIGHT, YELLOW | BRIGHT, MAGENTA | BRIGHT, WHITE | BRIGHT,
+];
 
 // The cell of each zone's name, which is also the left of its buildings. Below it, after a blank
 // row, are the buildings: 3 cells apart (each icon is 2, so there is a gap of one) and 2 rows
@@ -70,6 +76,9 @@ function drawZone(screen, buildings, zone) {
   const column = ZONE_COLUMNS[zone];
   const row = ZONE_ROWS[zone];
   drawText(screen, column, row, ZONE_NAMES[zone]);
+  for (let i = 0; i < ZONE_NAMES[zone].length; i++) {
+    screen.tintCell((column + i) << 3, row << 3, ZONE_INKS[zone]);
+  }
   if (buildings.u8(BUILD_TRAVEL) && zone === buildings.zone) {
     drawGlyph(screen, column + 7, row, ZONE_ICONS, HERE_ICON); // after the longest name
   }

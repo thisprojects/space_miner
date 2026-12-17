@@ -176,7 +176,8 @@ screen. Under each name, after a blank row, are its three buildings, 16x16
 icons, a cell apart, of our own (4 character cells each, `BIG_OUTLINES` and `BIG_ICONS`, written by
 `tools/icons.js`). One not yet built is an outline in the dim white; once built it is filled in,
 coloured cyan, yellow or magenta in all 4 cells, with its level two rows below. The building screen uses the
-smaller 8x8 graphics. A zone with all three at
+smaller 8x8 graphics. Each name is in its own colour: ALPHA red,
+BETA green, GAMMA cyan, DELTA yellow, EPSILON magenta, ZETA white, all bright. A zone with all three at
 level 3 shows DONE, and an arrow after its name marks the zone the player is in.
 
 W, A, S and D move the frame along the lines, and Space picks. After a move the frame waits

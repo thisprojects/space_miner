@@ -16,7 +16,7 @@ BOX_LIST_SIZE   EQU 2 + MAX_BOXES * 4
 ; Single dots are erased by remembering the byte each one went in, and coloured cells are
 ; made white again the same way. A list is a count and then screen addresses.
 MAX_DOTS        EQU 128
-MAX_TINTS       EQU 80
+MAX_TINTS       EQU 104
 DOT_LIST_SIZE   EQU 1 + MAX_DOTS * 2
 TINT_LIST_SIZE  EQU 1 + MAX_TINTS * 2
 
@@ -610,11 +610,9 @@ box_list_40:    DEFS BOX_LIST_SIZE      ; for the screen at 0x4000
 box_list_C0:    DEFS BOX_LIST_SIZE      ; for the screen at 0xC000
 dot_list_40:    DEFS DOT_LIST_SIZE
 dot_list_C0:    DEFS DOT_LIST_SIZE
+tint_list_40:   DEFS TINT_LIST_SIZE
 tint_list_C0:   DEFS TINT_LIST_SIZE
 
-; Fast memory around the interrupt jump, which nothing else uses: 0xBB00 to 0xBBBA, and 0xBBBE
-; up to the interrupt table. What goes there starts empty, so it needs no place in the tape.
-TOP_FREE        EQU 0xBB00
+; Fast memory after the interrupt jump, which nothing else uses: 0xBBBE up to the interrupt table. What goes there starts empty, so it needs no place in the tape.
 screen_rows     EQU IM2_JUMP + 3        ; PLAYFIELD_HEIGHT * 2 bytes, built by screen_init
-tint_list_40    EQU TOP_FREE            ; TINT_LIST_SIZE bytes
 

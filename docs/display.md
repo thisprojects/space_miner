@@ -125,6 +125,6 @@ The Z80 version is `z80/platform/panel.asm` (`docs/spectrum.md`, "Status panel")
 ## Playfield colour
 
 The playfield is white on black. `tintCell(x, y, ink)` colours the 8x8 cell holding a point,
-and the next `erase()` makes it white again. Each buffer remembers up to 80 cells (the zone map colours 4 for each of up to 18 buildings). The
-targeting mark, the ship after a collision, the built buildings on the zone map and building
+and the next `erase()` makes it white again. Each buffer remembers up to 104 cells (the zone map colours 4 for each of up to 18 buildings, and the 30 letters of the six names). The
+targeting mark, the ship after a collision, the built buildings and zone names on the zone map and building
 screen, and the ore columns of the building screen use it. The Z80 version is in `docs/spectrum.md`, "Drawing objects".

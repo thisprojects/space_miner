@@ -31,6 +31,9 @@ The zones are boxes joined by lines, in two rows of three:
 - `S`, `F` and `M` stand for our own 16x16 icons (2 by 2 cells): a shipyard, a fuel refinery and a
   munitions factory. Under each is its level, 1 to 3. A building not yet built is an outline in the dim white; built, it is filled and
   coloured.
+- Each zone's name has its own colour (red, green, cyan, yellow, magenta, white, all bright).
+  On the Spectrum that is 30 more colour cells, so the tint lists grow to 104 cells and both
+  now sit in the body of the fast block (the free space at `0xBB00` was too small).
 - The chosen zone has a frame round it. The zone the player is in is marked with an arrow.
 - A complete zone is marked as such.
 - The lines are drawn with the line routine.

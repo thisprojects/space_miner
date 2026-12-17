@@ -31,7 +31,7 @@ export const MAX_DOTS = 128;
 
 // Playfield cells given another ink, so they can be made white again. Enough for the target
 // and the flashing ship.
-export const MAX_TINTS = 80;
+export const MAX_TINTS = 104;
 
 const createBuffer = (index) => ({
   index, // 0 or 1, for anything that remembers what each buffer holds

@@ -138,7 +138,7 @@ the effects.
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Space.** 12,793 of 15,104 bytes used in bank 2, so **2,311 are free**, and the slow block
+- **Space.** 13,050 of 15,104 bytes used in bank 2, so **2,054 are free**, and the slow block
   at `0x6000` has about 5,500 more for what does not run in play (`docs/memory.md`).
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.

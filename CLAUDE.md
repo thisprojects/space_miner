@@ -44,7 +44,7 @@ implementing it, and propose a cheaper alternative.
 | Ships | Four types (Scout, Hauler, Fighter, Tank), bought once and kept until game over; no ship modules |
 | Ship types | One record and outline per type, in slow memory on the Spectrum, copied into fast memory when the ship changes |
 | Playfield | One screen, wraps at the edges, no scrolling |
-| Colour | White playfield, except a red targeting mark, yellow blast ring, red flash on collision and the built buildings on the zone map and each ore's column on the build screen; colour in the status panel |
+| Colour | White playfield, except a red targeting mark, yellow blast ring, red flash on collision and the built buildings and the zone names on the zone map and each ore's column on the build screen; colour in the status panel |
 | Update rate | Fixed 25 Hz (every second PAL frame) |
 | Screen | 256x192, 1 bit per pixel |
 | Layout | Playfield 256x160; status panel 256x32 below it |

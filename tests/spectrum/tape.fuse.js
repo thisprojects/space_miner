@@ -108,12 +108,14 @@ test('the mothership shows what was paid for the ore', { skip }, async () => {
       && shows(ink, 9, 5, 'MORE ORE NEEDED') && shows(ink, 10, 15, 'BUILD')));
 });
 
+// The harness sees only the light colours (DELTA is yellow, ZETA white); the others are in the
+// whole-screen comparison against JavaScript, attributes included (build.fuse.js).
 test('the zone map shows, drawn from the slow block', { skip }, async () => {
   await played(`
     ld a, STATE_MAP
     ld (state), a`, (ink) => (
     shows(ink, 9, 1, 'CHOOSE A ZONE') && shows(ink, 4, 22, 'W A S D MOVE')
-    && shows(ink, 1, 3, 'ALPHA') && shows(ink, 23, 13, 'ZETA') && !shows(ink, 1, 20, 'CREDITS')));
+    && shows(ink, 1, 13, 'DELTA') && shows(ink, 23, 13, 'ZETA') && !shows(ink, 1, 20, 'CREDITS')));
 });
 
 // The building screen fills all 24 rows: the panel is not there, and its keys are on row 22.

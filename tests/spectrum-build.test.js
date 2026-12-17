@@ -94,7 +94,7 @@ test('what only runs with time to spare is in slow memory, and play is not', { s
 test('the empty buffers sit clear of the interrupt jump, its table and the code', { skip }, () => {
   built(({ symbol }) => {
     const buffers = [
-      ['tint_list_40', 1 + MAX_TINTS * 2], ['screen_rows', 320],
+      ['screen_rows', 320],
     ].map(([name, size]) => [symbol(name), symbol(name) + size, name]);
     const taken = [[0xbbbb, 0xbbbe, 'jump'], [0xbd00, 0xbe01, 'table'], ...buffers]
       .sort((a, b) => a[0] - b[0]);

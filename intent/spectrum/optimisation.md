@@ -51,7 +51,7 @@ Stage 1 and stage 2 should leave **about 2,700 bytes** free.
 
 ## Acceptance criteria
 - [x] At least 2,500 bytes of bank 2 are free (it reached that; the zone map
-      icons and their colour cells have since taken it to 2,311).
+      icons and their colour cells have since taken it to 2,054).
 - [x] The timing tests give the same frame counts and whole-game figures as before.
 - [x] Title, play, mothership and game over behave as before on a Spectrum 128 in Fuse.
 - [x] The build reports the room left in each region, and stops if one overflows.
