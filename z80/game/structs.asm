@@ -65,6 +65,7 @@ FX_VOLUME           EQU 5       ; where the volume starts, 0-15
 FX_FADE             EQU 6       ; updates between drops of 1 in volume (0: it does not fade)
 FX_NOISE            EQU 7       ; the noise period, 1-31 (0: no noise), and these two flags
 FX_OCTAVE           EQU 0x80    ; an octave up while bit 2 of (updates left - 1) is set
+FX_ECHO             EQU 0x20    ; the volume dips by 2, 4, 6 within each run of 4 updates: repeated plucks
 FX_GAPS             EQU 0x40    ; silent when the updates left are even: separate beeps
 FX_NOISE_PERIOD     EQU 0x1F
 FX_SIZE             EQU 8
@@ -183,4 +184,5 @@ BUILD_STOCK         EQU 19      ; 4 counts, 2 bytes of decimal digits each
 BUILD_BUILT         EQU 27      ; 1 on an update that built
 BUILD_CURSOR        EQU 28      ; the zone the map's cursor is on
 BUILD_TRAVEL        EQU 29      ; 1 if the map was opened from the mothership
-BUILD_SIZE          EQU 30
+BUILD_DELAY         EQU 30      ; updates before the map's frame may move again
+BUILD_SIZE          EQU 31

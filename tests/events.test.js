@@ -16,7 +16,7 @@ import {
 } from '../js/game/structs.js';
 import {
   EFFECT_ENGINE, EFFECT_LASER_ON, EFFECT_LASER_OFF, EFFECT_PICKUP, EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION,
-  EFFECT_HIT, EFFECT_LEVEL_COMPLETE, EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_PING,
+  EFFECT_HIT, EFFECT_LEVEL_COMPLETE, EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_PING, MAP_DELAY,
   WARNING_PERIOD, WARNING_FLASH, FLASH_FUEL, FLASH_HULL, EFFECT_COUNT, FUEL_LOW_BAR, HULL_LOW_BAR, HULL_MAX,
 } from '../js/game/constants.js';
 
@@ -51,7 +51,7 @@ test('the table has an effect for every number', () => {
     assert.ok(EFFECT_TABLE[id * 8] >= 1, `effect ${id} needs a priority`);
     assert.ok(EFFECT_TABLE[id * 8 + 1] >= 1, `effect ${id} needs a length`);
     assert.ok(EFFECT_TABLE[id * 8 + 5] <= 15, `effect ${id} volume`);
-    assert.ok((EFFECT_TABLE[id * 8 + 7] & 0x3f) <= 31, `effect ${id} noise`);
+    assert.ok((EFFECT_TABLE[id * 8 + 7] & 0x1f) <= 31, `effect ${id} noise`);
   }
 });
 
@@ -221,9 +221,11 @@ test('the map pings when the frame moves to another zone, and not otherwise', ()
     g.buildings.set8(BUILD_CURSOR, 4);
     g.state.set8(STATE_CURRENT, STATE_MAP);
   }), []);
-  // The ping is a high note with the shimmer of the octave flag, and it ends in about half a second.
-  assert.ok(EFFECT_TABLE[EFFECT_PING * 8 + 1] <= 14);
-  assert.ok(EFFECT_TABLE[EFFECT_PING * 8 + 7] & 0x80);
+  // The ping is a low note plucked again and again (the echo flag), and it ends before the next
+  // move of the frame can start another.
+  assert.ok(EFFECT_TABLE[EFFECT_PING * 8 + 1] < MAP_DELAY);
+  assert.ok(EFFECT_TABLE[EFFECT_PING * 8 + 7] & 0x20);
+  assert.ok(EFFECT_TABLE[EFFECT_PING * 8 + 2] + 256 * EFFECT_TABLE[EFFECT_PING * 8 + 3] >= 250);
 });
 
 test('the title and game over screens are silent', () => {

@@ -4,14 +4,22 @@
         IN_SLOW_RAM
 
 ; DE = the input, IY = the buildings, which hold the cursor. One update. Returns carry set when
-; its zone is picked. Changes AF, C and HL.
+; its zone is picked. After a move the frame waits MAP_DELAY updates. Changes AF, BC and HL.
 map_update:
         PROC
-        LOCAL not_left, not_right, not_up, not_down
+        LOCAL not_left, not_right, not_up, not_down, ready, fire
         ld hl, INPUT_PRESSED
         add hl, de
         ld c, (hl)                      ; what was pressed
+        ld a, (iy + BUILD_DELAY)
+        or a
+        jr z, ready
+        dec a
+        ld (iy + BUILD_DELAY), a        ; still waiting: no move
+        jr fire
+ready:
         ld a, (iy + BUILD_CURSOR)
+        ld b, a                         ; where it was
         bit 2, c                        ; ACTION_LEFT
         jr z, not_left
         or a
@@ -41,6 +49,11 @@ not_up:
         add a, MAP_ACROSS
 not_down:
         ld (iy + BUILD_CURSOR), a
+        cp b
+        jr z, fire
+        ld a, MAP_DELAY
+        ld (iy + BUILD_DELAY), a
+fire:
         ld a, c
         and ACTION_FIRE
         ret z                           ; with no carry

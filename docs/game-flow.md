@@ -179,7 +179,9 @@ coloured cyan, yellow or magenta in all 4 cells, with its level two rows below. 
 smaller 8x8 graphics. A zone with all three at
 level 3 shows DONE, and an arrow after its name marks the zone the player is in.
 
-W, A, S and D move the frame along the lines, and Space picks. Every zone can be reached and
+W, A, S and D move the frame along the lines, and Space picks. After a move the frame waits
+`MAP_DELAY` (14 updates, over half a second) before it can move again, so it cannot race across the
+map and each move's ping (`EFFECT_PING`, 12 updates long) is heard in full. Every zone can be reached and
 chosen. From the title it starts a new game there. From TRAVEL it moves there and returns to the
 mothership: credits, cargo, stock, fuel, hull and the level go along, and each zone keeps its own
 buildings. The logic is `game/map` and the drawing `platform/map`, in both trees; on the Spectrum

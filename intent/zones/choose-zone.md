@@ -39,6 +39,8 @@ The zones are boxes joined by lines, in two rows of three:
 - Space on the title opens the map, on ALPHA. Space there starts the game in the zone chosen.
 - TRAVEL, under BUILD, opens it on the current zone. Space moves there and returns to the
   mothership menu; choosing the current zone leaves things as they were.
+- After a move the frame waits `MAP_DELAY` (14 updates) before it can move again (one byte,
+  `BUILD_DELAY`). Pressing against an edge starts no wait, and Space is never delayed.
 - W, A, S and D move along the lines. The lines show the way the cursor moves: any zone can be
   reached and chosen, from any other.
 - Moving is free. Credits, cargo, the ore stock, ships, fuel, hull and the level go with the

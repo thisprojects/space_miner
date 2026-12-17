@@ -67,10 +67,13 @@ An effect is one 8-byte row of a table, with no multiply to find it (`id << 3`):
 
 This is smaller than a table of register values for every step: a whole effect is 8 bytes. It
 cannot make an effect whose pitch jumps about freely; those would need more fields. Two flags in
-`FX_NOISE` give the two shapes the game needs:
+`FX_NOISE` give the three shapes the game needs:
 
 - `FX_OCTAVE` (`0x80`): the period is halved, an octave up, while bit 2 of (updates left - 1) is
   set. With a length of 12 that is low, high, low, 4 updates each; with 8, high then low.
+- `FX_ECHO` (`0x20`): the volume is cut by 0, 2, 4 and 6 over each run of 4 updates (by the updates
+  left, as above), so the note is plucked again every 4 updates, and the fade makes each pluck
+  quieter than the last. It sounds like an echo.
 - `FX_GAPS` (`0x40`): silent on the updates where the number left is even. With a length of 5
   that is three beeps.
 
@@ -119,7 +122,7 @@ which `tools/tables.js` writes for both versions (104 bytes), numbered `EFFECT_*
 | `BUY` | the credits change on the mothership screen | 4 |
 | `PICKUP` | ore is picked up | 3 |
 | `COIN` | each lot of the ore countdown: a short rising note | 5 |
-| `PING` | the frame moves to another zone on the zone map: a high note that falls and fades, an octave up and down every 4 updates | 4 |
+| `PING` | the frame moves to another zone on the zone map: a low, soft note (about 370 Hz) plucked 3 times in 12 updates, each pluck quieter: an echo (`FX_ECHO`) | 4 |
 | `ENGINE` | the ship is thrusting. Asked for on every update, it plays on without a gap | 1 |
 
 - Warnings have the highest priorities, so they are heard over the engine and explosions.

@@ -154,7 +154,7 @@ no_noise:
 ; is set if it has no tone and bit 3 if it has no noise. Changes AF, C, DE, HL and IY.
 effects_channel:
         PROC
-        LOCAL active, pitched, loud, no_tone, no_noise, no_fade, still
+        LOCAL active, pitched, loud, no_echo, no_tone, no_noise, no_fade, still
         ld a, (ix + CHAN_EFFECT)
         or a
         jr nz, active
@@ -203,6 +203,20 @@ pitched:
         jr nz, loud
         xor a                           ; between two beeps
 loud:
+        bit 5, (iy + FX_NOISE)          ; FX_ECHO
+        jr z, no_echo
+        ld e, a
+        ld a, (ix + CHAN_LEFT)
+        dec a
+        cpl
+        and 3
+        add a, a                        ; the dip: 0, 2, 4 or 6 over each run of 4 updates
+        ld d, a
+        ld a, e
+        sub d
+        jr nc, no_echo
+        xor a
+no_echo:
         ld hl, (eu_volume)
         ld (hl), a
         inc hl

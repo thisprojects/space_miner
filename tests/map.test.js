@@ -10,7 +10,7 @@ import {
 } from '../js/game/state.js';
 import * as keys from '../js/game/input.js';
 import * as s from '../js/game/structs.js';
-import { BUILDINGS } from '../js/game/constants.js';
+import { BUILDINGS, MAP_DELAY } from '../js/game/constants.js';
 import { Screen, WHITE, attribute } from '../js/platform/screen.js';
 import { readFileSync } from 'node:fs';
 import {
@@ -34,6 +34,7 @@ const UP = press(keys.ACTION_UP);
 const DOWN = press(keys.ACTION_DOWN);
 const LEFT = press(keys.ACTION_LEFT);
 const RIGHT = press(keys.ACTION_RIGHT);
+const NONE = press(0);
 
 const newGame = () => new Game(new Random());
 const cursor = (game) => game.buildings.u8(s.BUILD_CURSOR);
@@ -42,10 +43,35 @@ const build = (buildings, zone, building, level) => (
 
 test('the cursor moves along the lines and stops at the edges', () => {
   const buildings = new Buildings();
-  const go = (input) => { updateMap(buildings, input); return buildings.u8(s.BUILD_CURSOR); };
+  const go = (input) => {
+    for (let i = 0; i < MAP_DELAY; i++) updateMap(buildings, NONE); // wait out the last move
+    updateMap(buildings, input);
+    return buildings.u8(s.BUILD_CURSOR);
+  };
   assert.deepEqual([go(LEFT), go(UP), go(RIGHT), go(RIGHT), go(RIGHT)], [0, 0, 1, 2, 2]);
   assert.deepEqual([go(DOWN), go(DOWN), go(RIGHT), go(LEFT), go(LEFT), go(LEFT), go(UP)],
     [5, 5, 5, 4, 3, 3, 0]);
+});
+
+test('after a move the frame waits before it moves again, and Space still works', () => {
+  const buildings = new Buildings();
+  const cursor = () => buildings.u8(s.BUILD_CURSOR);
+  updateMap(buildings, RIGHT);
+  assert.equal(cursor(), 1);
+  for (let i = 0; i < MAP_DELAY; i++) {
+    updateMap(buildings, RIGHT);
+    assert.equal(cursor(), 1, `held at update ${i}`);
+  }
+  assert.equal(updateMap(buildings, SPACE), true);
+  updateMap(buildings, RIGHT);
+  assert.equal(cursor(), 2);
+  // Pressing against an edge starts no wait.
+  for (let i = 0; i < MAP_DELAY; i++) updateMap(buildings, NONE);
+  updateMap(buildings, RIGHT);
+  assert.equal(cursor(), 2);
+  updateMap(buildings, RIGHT);
+  updateMap(buildings, LEFT);
+  assert.equal(cursor(), 1);
 });
 
 test('Space on the title opens the map, and the zone picked there is played', () => {
@@ -53,6 +79,7 @@ test('Space on the title opens the map, and the zone picked there is played', ()
   game.update(SPACE);
   assert.equal(game.state.current, STATE_MAP);
   game.update(RIGHT);
+  for (let i = 0; i < MAP_DELAY; i++) game.update(NONE);
   game.update(DOWN);
   game.update(SPACE);
   assert.equal(game.state.current, STATE_PLAYING);

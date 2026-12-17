@@ -8,7 +8,7 @@ import {
   EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION, EFFECT_HIT, EFFECT_LEVEL_COMPLETE,
   EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF, EFFECT_COIN, EFFECT_PING,
 } from '../js/game/constants.js';
-import { FX_OCTAVE, FX_GAPS } from '../js/game/structs.js';
+import { FX_OCTAVE, FX_GAPS, FX_ECHO } from '../js/game/structs.js';
 
 // The sound effects, as rows of the effects player's table (FX_* in js/game/structs.js).
 // A tone period is 110,837 / the pitch in Hz. A higher priority takes a channel from a lower
@@ -21,10 +21,10 @@ EFFECTS[EFFECT_LASER_ON] = { priority: 4, length: 5, period: 63, volume: 11, fla
 EFFECTS[EFFECT_LASER_OFF] = { priority: 4, length: 8, period: 126, volume: 11, flags: FX_OCTAVE };
 // A coin, for each lot of the ore countdown: a short rising note. It ends before the next lot.
 EFFECTS[EFFECT_COIN] = { priority: 5, length: 2, period: 100, slope: -37, volume: 12 };
-// The zone map's ping: a high note that falls and fades, an octave up and down every 4 updates
-// for the ring of an echo.
+// The zone map's ping: a low, soft note (370 Hz) plucked 3 times, each pluck quieter than the
+// last, like an echo in a big room (FX_ECHO). It ends within MAP_DELAY, before the next move.
 EFFECTS[EFFECT_PING] = {
-  priority: 4, length: 14, period: 60, slope: 1, volume: 13, fade: 1, flags: FX_OCTAVE,
+  priority: 4, length: 12, period: 300, volume: 14, fade: 1, flags: FX_ECHO,
 };
 EFFECTS[EFFECT_PICKUP] = { priority: 3, length: 6, period: 300, slope: -20, volume: 12, fade: 2 };
 EFFECTS[EFFECT_LAUNCH] = {

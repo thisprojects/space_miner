@@ -46,6 +46,19 @@ test('an effect sets the tone, volume and mixer, and slides and fades', () => {
   assert.deepEqual(playing(e), [-1, -1, -1]);
 });
 
+test('the echo flag plucks the volume again every 4 updates, each pluck quieter', () => {
+  const table = effect({ priority: 1, length: 12, period: 0x100, volume: 14, fade: 1, noise: 0x20 });
+  const e = fresh();
+  e.request(table, 0);
+  const volumes = [];
+  for (let i = 0; i < 12; i++) {
+    e.update(table);
+    volumes.push(regs(e)[8]);
+  }
+  // The fade drops 1 each update (after the first); each run of 4 dips by 0, 2, 4 and 6.
+  assert.deepEqual(volumes, [14, 11, 8, 5, 10, 7, 4, 1, 6, 3, 0, 0]);
+});
+
 test('noise turns on its mixer bit and sets the shared period', () => {
   const e = fresh();
   e.request(TABLE, EXPLOSION);

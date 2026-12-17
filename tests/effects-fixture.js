@@ -27,7 +27,8 @@ export const HIT = 5;
 export const WRAP_UP = 6;
 export const WRAP_DOWN = 7;
 export const LAUNCH_TOO = 8; // the same priority as LAUNCH
-export const EFFECT_COUNT = 9;
+export const ECHO = 9; // plucked three times, each quieter
+export const EFFECT_COUNT = 10;
 
 export const TABLE = Uint8Array.from([
   effect({ priority: 1, length: 4, period: 0x200, volume: 6 }),
@@ -39,4 +40,5 @@ export const TABLE = Uint8Array.from([
   effect({ priority: 3, length: 200, period: 0xff0, slope: 100, volume: 15, fade: 7 }),
   effect({ priority: 2, length: 255, period: 0x10, slope: -128, volume: 8, fade: 255 }),
   effect({ priority: 5, length: 8, period: 0x80, slope: 1, volume: 9, fade: 4, noise: 3 }),
+  effect({ priority: 4, length: 12, period: 0x12c, volume: 14, fade: 1, noise: 0x20 }),
 ].flatMap((e) => [...e]));

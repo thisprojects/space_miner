@@ -7,7 +7,7 @@
 import {
   Struct, SND_CHANNELS, SND_REGS, SND_SIZE, CHAN_EFFECT, CHAN_LEFT, CHAN_PERIOD, CHAN_VOLUME,
   CHAN_FADE, CHAN_SIZE, FX_PRIORITY, FX_LENGTH, FX_PERIOD, FX_SLOPE, FX_VOLUME, FX_FADE,
-  FX_NOISE, FX_OCTAVE, FX_GAPS, FX_NOISE_PERIOD,
+  FX_NOISE, FX_OCTAVE, FX_GAPS, FX_ECHO, FX_NOISE_PERIOD,
 } from './structs.js';
 import { SOUND_CHANNELS } from './constants.js';
 
@@ -89,7 +89,13 @@ export class Effects extends Struct {
         const gap = (shape & FX_GAPS) !== 0 && (updatesLeft & 1) === 0;
         const period = this.u16(base + CHAN_PERIOD);
         this.set16(toneReg, high ? period >> 1 : period);
-        this.set8(volumeReg, gap ? 0 : this.u8(base + CHAN_VOLUME));
+        let volume = gap ? 0 : this.u8(base + CHAN_VOLUME);
+        if ((shape & FX_ECHO) !== 0) {
+          // Each run of 4 updates starts at full volume and drops 2 a step: an echo of the pluck.
+          const dip = (3 - ((updatesLeft - 1) & 3)) << 1;
+          volume = volume > dip ? volume - dip : 0;
+        }
+        this.set8(volumeReg, volume);
         if ((table[at + FX_PERIOD] | table[at + FX_PERIOD + 1]) !== 0) {
           flags &= ~TONE_OFF;
           const slope = (table[at + FX_SLOPE] << 24) >> 24;
