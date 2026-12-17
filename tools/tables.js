@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   ANGLE_STEPS, BLAST_RADIUS, ASTEROID_HIT_RADIUS, QUARTER_CENTRE_DISTANCE,
-  EXPLOSION_UPDATES, DEBRIS_UPDATES, EFFECT_COUNT, EFFECT_ENGINE, EFFECT_LASER_ON, EFFECT_PICKUP,
+  EXPLOSION_UPDATES, DEBRIS_UPDATES, SHIP_TYPES, EFFECT_COUNT, EFFECT_ENGINE, EFFECT_LASER_ON, EFFECT_PICKUP,
   EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION, EFFECT_HIT, EFFECT_LEVEL_COMPLETE,
   EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF, EFFECT_COIN, EFFECT_PING, EFFECT_FANFARE,
 } from '../js/game/constants.js';
@@ -62,7 +62,19 @@ const PER_LINE = 8;
 const round = (value) => Math.sign(value) * Math.round(Math.abs(value)) || 0;
 
 // The ship pointing up (angle 0), closed by repeating the nose. x, y pairs.
-const SHIP_OUTLINE = [[0, -8], [6, 7], [0, 4], [-6, 7], [0, -8]];
+// The four ships: Scout, Hauler, Tank, Fighter. Each outline is 4 points, nose first, closed by
+// repeating the nose. Figures are turning in quarter steps an update, fuel burned in halves, and
+// the reach for picking up ore; thrust is the Scout's times a factor.
+const SHIP_POINTS = [
+  [[0, -8], [6, 7], [0, 4], [-6, 7]],
+  [[0, -6], [8, 6], [0, 4], [-8, 6]],
+  [[0, -7], [7, 7], [0, 7], [-7, 7]],
+  [[0, -9], [4, 8], [0, 2], [-4, 8]],
+];
+const SHIP_FIGURES = [[4, 2, 7], [3, 1, 16], [2, 2, 7], [6, 4, 7]];
+const SHIP_THRUST_FACTOR = [1, 0.75, 0.5, 1.5];
+const SHIP_OUTLINE = [...SHIP_POINTS[0], SHIP_POINTS[0][0]];
+const outlineOf = (points) => [...points, points[0]];
 
 // Turns a point clockwise on the screen by a number of angle steps.
 function rotate([x, y], angle) {
@@ -117,7 +129,7 @@ const DEBRIS_PIECES = [
 ];
 
 // Every table holds signed bytes. Add new tables to this list. `scalars` are single values
-// that go with a table.
+// that go with a table. `jsOnly` keeps a table out of the Z80 files until that version uses it.
 export const TABLES = [
   {
     name: 'SIN_TABLE',
@@ -131,6 +143,23 @@ export const TABLES = [
     scalars: { SHIP_SHAPE_VERTICES: SHIP_OUTLINE.length },
     values: Array.from({ length: ANGLE_STEPS }, (_, angle) =>
       SHIP_OUTLINE.flatMap((point) => rotate(point, angle))).flat(),
+  },
+  {
+    name: 'SHIP_OUTLINES',
+    comment: 'the outline of each ship at each angle step, as x, y pairs: Scout, Hauler, Tank, Fighter',
+    jsOnly: true,
+    values: SHIP_POINTS.flatMap((points) => Array.from({ length: ANGLE_STEPS }, (_, angle) => (
+      outlineOf(points).flatMap((point) => rotate(point, angle)))).flat()),
+  },
+  {
+    name: 'SHIP_TYPE_TABLE',
+    comment: 'each ship: turning, fuel burn, ore reach, then the thrust along x at each angle step',
+    jsOnly: true,
+    values: Array.from({ length: SHIP_TYPES }, (_, type) => [
+      ...SHIP_FIGURES[type],
+      ...Array.from({ length: ANGLE_STEPS }, (__, angle) => Math.trunc(
+        (round(127 * Math.sin((2 * Math.PI * angle) / ANGLE_STEPS)) * SHIP_THRUST_FACTOR[type]) / 4)),
+    ]).flat(),
   },
   {
     name: 'ASTEROID_SHAPE',
@@ -297,8 +326,8 @@ export function toZ80(tables) {
 // `slow`, which only screens read.
 export const OUTPUTS = [
   { path: '../js/game/tables.js', render: toJavaScript },
-  { path: '../z80/game/tables.asm', render: (tables) => toZ80(tables.filter((table) => !table.slow)) },
-  { path: '../z80/game/build-tables.asm', render: (tables) => toZ80(tables.filter((table) => table.slow)) },
+  { path: '../z80/game/tables.asm', render: (tables) => toZ80(tables.filter((table) => !table.slow && !table.jsOnly)) },
+  { path: '../z80/game/build-tables.asm', render: (tables) => toZ80(tables.filter((table) => table.slow && !table.jsOnly)) },
 ];
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

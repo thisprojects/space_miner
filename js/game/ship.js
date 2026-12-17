@@ -2,19 +2,23 @@
 import {
   Struct, FLAG_ACTIVE, FLAG_THRUSTING,
   SHIP_FLAGS, SHIP_X, SHIP_Y, SHIP_DX, SHIP_DY, SHIP_ANGLE, SHIP_FUEL, SHIP_HULL,
-  SHIP_SAFE, SHIP_SIZE,
+  SHIP_SAFE, SHIP_TURN, SHIP_BURN, SHIP_SIZE,
 } from './structs.js';
 import {
   SCREEN_WIDTH, PLAYFIELD_HEIGHT, ANGLE_STEPS,
-  SHIP_MAX_SPEED, SHIP_THRUST_SHIFT, SHIP_DRAG_SHIFT, FUEL_MAX, FUEL_BAR_SHIFT,
+  SHIP_MAX_SPEED, SHIP_DRAG_SHIFT, FUEL_MAX, FUEL_BAR_SHIFT,
   FUEL_THRUST_USE, HULL_MAX,
 } from './constants.js';
 import { ACTION_UP, ACTION_LEFT, ACTION_RIGHT } from './input.js';
-import { SIN_TABLE } from './tables.js';
-import { move, shiftDown } from './motion.js';
+import { move } from './motion.js';
+import { Fleet } from './shiptype.js';
 
 const ANGLE_MASK = ANGLE_STEPS - 1;
 const QUARTER_TURN = ANGLE_STEPS >> 2;
+
+// The figures of the Scout, for a ship that is updated without a fleet.
+const SCOUT = new Fleet();
+SCOUT.reset();
 
 // Slows a speed by a fraction of itself, and by at least 1 so that it reaches zero.
 function drag(speed) {
@@ -89,31 +93,41 @@ export class Ship extends Struct {
     return (this.fuel + (1 << FUEL_BAR_SHIFT) - 1) >> FUEL_BAR_SHIFT;
   }
 
-  burnFuel() {
-    const left = this.fuel - FUEL_THRUST_USE;
+  // Burns `burn` halves of fuel (a whole unit for each 2, the odd half kept for the next).
+  burnFuel(burn = FUEL_THRUST_USE << 1) {
+    const halves = this.u8(SHIP_BURN) + burn;
+    this.set8(SHIP_BURN, halves & 1);
+    const left = this.fuel - (halves >> 1);
     this.set16(SHIP_FUEL, left > 0 ? left : 0);
   }
 
   // `locked` is true while the laser is on: the keys belong to its cursor, so the ship can
   // neither turn nor thrust, and only drifts.
-  update(input, locked = false) {
+  // `fleet` holds the figures of the ship flown: turning, thrust and fuel burn.
+  update(input, locked = false, fleet = SCOUT) {
     if (!this.active) return;
     const safe = this.u8(SHIP_SAFE);
     if (safe !== 0) this.set8(SHIP_SAFE, safe - 1);
     const holding = (action) => !locked && input.isHeld(action);
     let angle = this.angle;
-    if (holding(ACTION_LEFT)) angle = (angle - 1) & ANGLE_MASK;
-    if (holding(ACTION_RIGHT)) angle = (angle + 1) & ANGLE_MASK;
+    const left = holding(ACTION_LEFT);
+    if (left !== holding(ACTION_RIGHT)) { // both keys cancel
+      // Quarter steps add up, and a whole step is made for each 4.
+      const quarters = this.u8(SHIP_TURN) + fleet.turn;
+      this.set8(SHIP_TURN, quarters & 3);
+      const steps = quarters >> 2;
+      angle = (left ? angle - steps : angle + steps) & ANGLE_MASK;
+    }
     this.set8(SHIP_ANGLE, angle);
 
     let dx = this.s16(SHIP_DX);
     let dy = this.s16(SHIP_DY);
     // With the tank empty the reserve runs everything but the engine.
     if (holding(ACTION_UP) && this.fuel !== 0) {
-      this.burnFuel();
+      this.burnFuel(fleet.burn);
       // Angle 0 points up and angles increase clockwise.
-      dx += shiftDown(SIN_TABLE[angle], SHIP_THRUST_SHIFT);
-      dy -= shiftDown(SIN_TABLE[(angle + QUARTER_TURN) & ANGLE_MASK], SHIP_THRUST_SHIFT);
+      dx += fleet.thrust(angle);
+      dy -= fleet.thrust((angle + QUARTER_TURN) & ANGLE_MASK);
       this.set8(SHIP_FLAGS, this.u8(SHIP_FLAGS) | FLAG_THRUSTING);
     } else {
       dx = drag(dx);

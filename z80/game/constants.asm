@@ -14,6 +14,13 @@ LINE_PIXEL_LIMIT    EQU 500
 SHIP_MAX_SPEED      EQU 512     ; on each axis
 SHIP_THRUST_SHIFT   EQU 2
 SHIP_DRAG_SHIFT     EQU 6
+SHIP_SCOUT          EQU 0       ; the four ships, as numbered in the fleet and in BUILD_SALE
+SHIP_HAULER         EQU 1
+SHIP_TANK           EQU 2
+SHIP_FIGHTER        EQU 3
+SHIP_TYPES          EQU 4
+SHIP_TYPE_SIZE      EQU 35      ; a type's turning, burn and reach, and its 32 thrust values
+SHIP_OUTLINE_SIZE   EQU 320     ; 32 angles of 5 points
 SHIP_RADIUS         EQU 10
 
 ; Fewest updates between an asteroid's rotation steps.

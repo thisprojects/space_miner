@@ -115,11 +115,12 @@ export class Cargo extends Struct {
 }
 
 // Picks up every piece the ship is touching.
-export function collectOre(pool, ship, cargo) {
+// `reach` is how near the ship's centre a piece is picked up: the ship's own (see Fleet).
+export function collectOre(pool, ship, cargo, reach = ORE_COLLECT_RADIUS) {
   if (!ship.active) return;
   for (let i = 0; i < pool.count; i++) {
     const ore = pool.records[i];
-    if (!ore.active || !near(ship.x, ship.y, ore.x, ore.y, ORE_COLLECT_RADIUS)) continue;
+    if (!ore.active || !near(ship.x, ship.y, ore.x, ore.y, reach)) continue;
     cargo.add(ore.type);
     pool.free(ore);
   }

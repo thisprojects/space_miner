@@ -175,7 +175,7 @@ the buildings and zone map 75. The port averaged about 500 bytes a feature.
 
 | Where | Bytes free | Contended | Use |
 |---|---|---|---|
-| `0x72A9-0x7FFF` (the rest of the slow block) | about 3,415 | yes | Menus, screens, music, anything with time to spare |
+| `0x7377-0x7FFF` (the rest of the slow block) | about 3,209 | yes | Menus, screens, music, anything with time to spare |
 | `0xDB00-0xFFFF` (bank 7) | 9,472 | yes | Data read rarely. The tests use `0xDC00` and above |
 | Banks 0, 1, 3, 4, 6 | 80K | 0, 4, 6 no; 1, 3 yes | Not used at all yet. Reachable only by paging into `0xC000` |
 

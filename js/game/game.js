@@ -10,6 +10,7 @@ import {
   STATE_BUILD, STATE_MAP,
 } from './state.js';
 import { Ship } from './ship.js';
+import { Fleet } from './shiptype.js';
 import { Laser } from './laser.js';
 import { Stats } from './stats.js';
 import { createAsteroids, updateAsteroids } from './asteroid.js';
@@ -40,6 +41,7 @@ export class Game {
     this.tally = new Tally();
     this.buildings = new Buildings();
     this.ship = new Ship();
+    this.fleet = new Fleet(); // the ships owned, the one flown and its figures
     this.laser = new Laser();
     this.stats = new Stats();
     this.cargo = new Cargo();
@@ -58,6 +60,7 @@ export class Game {
   // Puts everything back as it is at the start of a new game.
   start() {
     this.ship.reset();
+    this.fleet.reset();
     this.stats.reset();
     this.cargo.clear();
     this.buildings.reset();
@@ -196,14 +199,14 @@ export class Game {
     } = this;
     const alive = ship.active;
     if (!locked) laser.update(input, ship);
-    ship.update(input, locked || laser.on);
+    ship.update(input, locked || laser.on, this.fleet);
     updateAsteroids(asteroids);
     debris.update();
     if (collideShip(ship, asteroids, cargo)) debris.start(ship.x, ship.y);
     if (!locked && input.wasPressed(ACTION_FIRE)) launchRocket(rockets, ship, laser);
     updateExplosions(explosions);
     updateOre(ore);
-    collectOre(ore, ship, cargo);
+    collectOre(ore, ship, cargo, this.fleet.reach);
     updateRockets(rockets, asteroids, ore);
     blastRockets(rockets, asteroids, ore, this.random);
     blastShip(ship, rockets, cargo);

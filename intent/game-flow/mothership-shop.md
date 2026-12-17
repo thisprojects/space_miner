@@ -1,7 +1,7 @@
 # Mothership shop: ships
 
 Status: draft
-Depends on: mothership-menu, ship (types), zones (buildings, choose-zone), progression
+Depends on: mothership-menu, ship (`fleet.md`, done), zones (buildings, choose-zone, zone opening), progression
 Estimated size: 300 lines
 
 ## Intent
@@ -33,6 +33,13 @@ The player spends credits on new ships, and chooses which to fly.
 
 A level's ore is worth roughly 150 to 800 credits, so the Hauler comes after a few levels of
 careful spending, and the Fighter is the big purchase of the middle of the game.
+
+## How it is reached
+A SHIPS line under TRAVEL on the mothership menu opens the screen. It is a second page of the
+building screen (the same state, with a page byte), not a state of its own: the state masks are one
+byte and all 8 bits are used, so a ninth state would mean 16-bit masks in both versions. The page
+covers the status panel as the building screen does. The fleet (`ship/fleet.md`) holds what is owned
+and flown; `BUILD_SALE` (`progression/zone-opening.md`) says what can be bought.
 
 ## Target hardware
 A text screen, with its code and words in slow memory. One byte of owned ships, one bit each.

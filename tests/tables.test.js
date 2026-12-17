@@ -17,7 +17,8 @@ test('JavaScript and Z80 hold the same values', () => {
     .split('\n')
     .filter((line) => line.trim().startsWith('DEFB'))
     .flatMap((line) => line.trim().slice(4).split(',').map(Number));
-  const inOrder = [...TABLES.filter((table) => !table.slow), ...TABLES.filter((table) => table.slow)];
+  const ported = TABLES.filter((table) => !table.jsOnly); // the ships' tables are JavaScript's until ported
+  const inOrder = [...ported.filter((table) => !table.slow), ...ported.filter((table) => table.slow)];
   assert.deepEqual(z80, inOrder.flatMap((table) => table.values));
   assert.deepEqual([...SIN_TABLE], TABLES[0].values);
 });

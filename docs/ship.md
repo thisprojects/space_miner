@@ -39,8 +39,11 @@ Position and speed are 8.8 fixed point, so speeds are in 256ths of a pixel per u
 
 Each update:
 
-1. A or D turns one angle step (32 to a turn, about 1.3 seconds).
-2. W adds thrust: the sine table value shifted down by `SHIP_THRUST_SHIFT`.
+1. A or D turns: the ship's turning, in quarter steps, is added to a byte (`SHIP_TURN`) and a step is
+   made for each 4 (the Scout turns a step an update: 32 to a turn, about 1.3 seconds). Both keys
+   together turn nothing.
+2. W adds thrust: the ship's thrust table at the angle (the sine table shifted down by
+   `SHIP_THRUST_SHIFT`, for the Scout).
 3. Without thrust, drag takes `speed >> SHIP_DRAG_SHIFT` off each axis, and at least 1.
 4. Each axis is limited to `SHIP_MAX_SPEED`. Diagonal speed can therefore reach about 1.4
    times the straight-line limit.
@@ -57,12 +60,39 @@ The constants are in `js/game/constants.js` and `z80/game/constants.asm`; change
 The outline is `SHIP_SHAPE`, a generated table of 5 vertices at each of the 32 angles.
 `js/platform/render.js` draws it and notes its erase box.
 
+## The ships
+
+`js/game/shiptype.js` holds the **fleet**: the ships owned (a bit each, `FLEET_OWNED`), the one
+flown (`FLEET_SHIP`) and its figures. The four are numbered `SHIP_SCOUT`, `SHIP_HAULER`,
+`SHIP_TANK` and `SHIP_FIGHTER` (the same numbers as the bits of `BUILD_SALE`).
+
+| | Scout | Hauler | Tank | Fighter |
+|---|---|---|---|---|
+| Turning, quarter steps an update | 4 | 3 | 2 | 6 |
+| Thrust, times the Scout's | 1 | 3/4 | 1/2 | 1 1/2 |
+| Fuel burned in an update of thrust, in halves | 2 | 1 | 2 | 4 |
+| Ore picked up within, pixels | 7 | 16 | 7 | 7 |
+
+The Scout's figures are exactly the constants above, so it plays as it always did. Figures and
+outlines are rows of `SHIP_TYPE_TABLE` (35 bytes each: turning, burn, reach and 32 thrust values)
+and `SHIP_OUTLINES` (320 bytes each), written by `tools/tables.js`, which holds the shapes and
+factors. Loading a ship (`Fleet.load`) copies its figures into the record and its outline over
+`SHIP_SHAPE`, so drawing, erasing and collision read the ship flown and know nothing of types.
+Every outline has 5 points, the nose first and the last the same, within `SHIP_RADIUS`.
+`Fleet.fly` loads only an owned ship; swapping touches no fuel, hull, cargo or credits. A new
+game owns the Scout alone. To add a ship: a row in the figures and shapes of `tools/tables.js`,
+`SHIP_TYPES` one higher, and a number for it in the constants.
+
+The fleet is not on the Spectrum yet (`intent/port/ship/types.md`): its tables are marked `jsOnly` in
+`tools/tables.js`, so the Z80 files do not hold them (they would be 1,420 bytes of the slow block, and
+the routine tests put everything in bank 2), and there the Scout flies as before.
+
 ## Fuel
 
 | Constant | Value | Meaning |
 |---|---|---|
 | `FUEL_MAX` | 1280 | A full tank, held as 16 bits in the ship record |
-| `FUEL_THRUST_USE` | 1 | Used in each update of thrust, so a tank gives 51 seconds |
+| `FUEL_THRUST_USE` | 1 | Used by the Scout in each update of thrust, so a tank gives 51 seconds; other ships burn more or less (above) |
 | `FUEL_BAR_SHIFT` | 4 | The panel bar is the fuel, rounded up, shifted right by this |
 
 Only thrust uses fuel. At zero the ship is on its reserve: the engine does nothing, but it

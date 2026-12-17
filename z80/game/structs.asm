@@ -35,7 +35,18 @@ SHIP_ANGLE          EQU 9       ; 0-31
 SHIP_FUEL           EQU 10      ; 16 bits, 0 to FUEL_MAX
 SHIP_HULL           EQU 12      ; 0 to HULL_MAX
 SHIP_SAFE           EQU 13      ; updates until it can collide again
+SHIP_TURN           EQU 14      ; quarter steps of turning not yet made (0-3)
+SHIP_BURN           EQU 15      ; halves of fuel not yet burned (0-1)
 SHIP_SIZE           EQU 16
+
+; The fleet: the ships owned, the one flown and its figures
+FLEET_OWNED         EQU 0       ; a bit for each ship
+FLEET_SHIP          EQU 1       ; the ship flown
+FLEET_TURN          EQU 2       ; quarter steps of turning an update
+FLEET_BURN          EQU 3       ; halves of fuel burned an update of thrust
+FLEET_REACH         EQU 4       ; pixels from which ore is picked up
+FLEET_THRUST        EQU 5       ; 32 signed bytes, by angle: the thrust along x
+FLEET_SIZE          EQU 37
 FLAG_THRUSTING      EQU 0x02
 
 ; The targeting laser

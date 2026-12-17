@@ -34,7 +34,18 @@ export const SHIP_ANGLE = 9; // 0-31
 export const SHIP_FUEL = 10; // 16 bits, 0 to FUEL_MAX
 export const SHIP_HULL = 12; // 0 to HULL_MAX. At 0 the ship is destroyed and inactive
 export const SHIP_SAFE = 13; // updates until it can collide again
+export const SHIP_TURN = 14; // quarter steps of turning not yet made (0-3)
+export const SHIP_BURN = 15; // halves of fuel not yet burned (0-1)
 export const SHIP_SIZE = 16;
+
+// The fleet: the ships owned, the one flown and its figures
+export const FLEET_OWNED = 0; // a bit for each ship
+export const FLEET_SHIP = 1; // the ship flown
+export const FLEET_TURN = 2; // quarter steps of turning an update
+export const FLEET_BURN = 3; // halves of fuel burned an update of thrust
+export const FLEET_REACH = 4; // pixels from which ore is picked up
+export const FLEET_THRUST = 5; // 32 signed bytes, by angle: the thrust along x
+export const FLEET_SIZE = 37;
 export const FLAG_THRUSTING = 0x02;
 
 // The targeting laser

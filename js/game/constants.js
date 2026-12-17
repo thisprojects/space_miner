@@ -13,6 +13,13 @@ export const LINE_PIXEL_LIMIT = 500;
 export const SHIP_MAX_SPEED = 512; // on each axis
 export const SHIP_THRUST_SHIFT = 2; // thrust is the sine table value shifted down by this
 export const SHIP_DRAG_SHIFT = 6; // drag takes 1/64 of the speed each update
+export const SHIP_SCOUT = 0; // the four ships, as numbered in the fleet and in BUILD_SALE
+export const SHIP_HAULER = 1;
+export const SHIP_TANK = 2;
+export const SHIP_FIGHTER = 3;
+export const SHIP_TYPES = 4;
+export const SHIP_TYPE_SIZE = 35; // a type's turning, burn and reach, and its 32 thrust values
+export const SHIP_OUTLINE_SIZE = 320; // 32 angles of 5 points
 export const SHIP_RADIUS = 10; // the ship is drawn within this many pixels of its centre
 
 // Fewest updates between an asteroid's rotation steps. Up to 3 more are added at random.

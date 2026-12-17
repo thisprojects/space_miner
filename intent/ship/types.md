@@ -1,6 +1,6 @@
 # Ship types
 
-Status: draft
+Status: in progress (part 1, `fleet.md`)
 Depends on: movement, fuel, damage, ore (collection)
 Estimated size: 450 lines
 Replaces: the ship modules intents
@@ -14,6 +14,13 @@ time, chosen at the mothership (`game-flow/mothership-shop.md`).
   figures taking effect: turning, thrust, fuel burn, damage and ore collecting.
 - Out: buying and switching (`game-flow/mothership-shop.md`), the Spectrum
   (`port/ship/types.md`).
+
+## Built in parts
+1. `fleet.md`: the figures, outlines, the record and swapping.
+2. `game-flow/mothership-shop.md`: buying and flying them.
+3. The Tank's plough (below).
+4. The ships' rockets (`weapons/rocket-types.md`).
+Each has a Spectrum port in `port/ship/types.md`.
 
 ## The ships
 Scout is today's ship and behaves exactly as now. The others are first guesses, to tune by play.
