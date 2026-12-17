@@ -159,7 +159,7 @@ COMPLETE at the top level. Each ore's column has its own colour (`ORE_INKS`): re
 and yellow, for its icon, its stock and its costs.
 
 ```
-        BUILD  ZONE 1
+        BUILD  ALPHA
                       ◇     ▫     ✕     △
 IN STOCK           0012  0008  0008  0008
 
@@ -170,12 +170,14 @@ IN STOCK           0012  0008  0008  0008
 
 ## The zone map
 
-Six zones in two rows of three, joined by lines. Under each number are its three buildings, 16x16
+Six zones in two rows of three, joined by lines, named ALPHA, BETA, GAMMA, DELTA, EPSILON and
+ZETA. The map fills all 24 rows, so the status panel is hidden while it shows, as on the building
+screen. Under each name, after a blank row, are its three buildings, 16x16
 icons, a cell apart, of our own (4 character cells each, `BIG_OUTLINES` and `BIG_ICONS`, written by
 `tools/icons.js`). One not yet built is an outline in the dim white; once built it is filled in,
-coloured cyan, yellow or magenta in all 4 cells, with its level below. The building screen uses the
+coloured cyan, yellow or magenta in all 4 cells, with its level two rows below. The building screen uses the
 smaller 8x8 graphics. A zone with all three at
-level 3 shows DONE, and an arrow marks the zone the player is in.
+level 3 shows DONE, and an arrow after its name marks the zone the player is in.
 
 W, A, S and D move the frame along the lines, and Space picks. Every zone can be reached and
 chosen. From the title it starts a new game there. From TRAVEL it moves there and returns to the

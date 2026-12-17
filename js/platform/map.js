@@ -1,5 +1,6 @@
-// The zone map: six zones joined by lines, in two rows of three, each with its buildings and
-// their levels. It is drawn whole: when it opens and when the frame moves. Each building is a
+// The zone map: six zones, named after Greek letters and joined by lines, in two rows of three,
+// each with its buildings and their levels. It fills the screen, status panel included. It is
+// drawn whole: when it opens and when the frame moves. Each building is a
 // 16x16 icon of 4 cells (js/platform/icons.js).
 import { drawText, drawNumber, drawGlyph } from './text.js';
 import { BIG_ICONS, BIG_OUTLINES } from './icons.js';
@@ -25,12 +26,16 @@ export const ZONE_ICONS = new Uint8Array([
 export const BUILDING_INKS = [CYAN | BRIGHT, YELLOW | BRIGHT, MAGENTA | BRIGHT];
 const HERE_ICON = BUILDINGS << 3;
 
-// The cell of each zone's number, which is also the left of its buildings. They are below it, 3
-// cells apart (each icon is 2, so there is a gap of one) and 2 rows tall, then their levels.
+// The names of the zones, at most 7 letters.
+export const ZONE_NAMES = ['ALPHA', 'BETA', 'GAMMA', 'DELTA', 'EPSILON', 'ZETA'];
+
+// The cell of each zone's name, which is also the left of its buildings. Below it, after a blank
+// row, are the buildings: 3 cells apart (each icon is 2, so there is a gap of one) and 2 rows
+// tall, and after another blank row their levels.
 const ZONE_COLUMNS = [1, 12, 23, 1, 12, 23];
-const ZONE_ROWS = [4, 4, 4, 12, 12, 12];
+const ZONE_ROWS = [3, 3, 3, 13, 13, 13];
 const ZONE_CELLS = 8; // across: 3 icons with a cell between
-const ZONE_LINES = 4; // down
+const ZONE_LINES = 6; // down
 
 // A building's graphic: its outline, or filled in and coloured once built.
 export function drawBuilding(screen, column, row, building, level) {
@@ -64,17 +69,17 @@ export function drawBigBuilding(screen, column, row, building, level) {
 function drawZone(screen, buildings, zone) {
   const column = ZONE_COLUMNS[zone];
   const row = ZONE_ROWS[zone];
-  drawNumber(screen, column, row, zone + 1, 1);
+  drawText(screen, column, row, ZONE_NAMES[zone]);
   if (buildings.u8(BUILD_TRAVEL) && zone === buildings.zone) {
-    drawGlyph(screen, column + 1, row, ZONE_ICONS, HERE_ICON);
+    drawGlyph(screen, column + 7, row, ZONE_ICONS, HERE_ICON); // after the longest name
   }
   for (let building = 0; building < BUILDINGS; building++) {
     const level = buildings.level(zone, building);
     const at = column + building * 3;
-    drawBigBuilding(screen, at, row + 1, building, level);
-    if (level !== 0) drawNumber(screen, at, row + 3, level, 1);
+    drawBigBuilding(screen, at, row + 2, building, level);
+    if (level !== 0) drawNumber(screen, at, row + 5, level, 1);
   }
-  if (buildings.complete(zone)) drawText(screen, column, row + 3, '  DONE  ');
+  if (buildings.complete(zone)) drawText(screen, column, row + 5, '  DONE  ');
 }
 
 // A box round the zone the cursor is on.
@@ -96,7 +101,7 @@ export function drawMap(screen, buildings) {
     const column = ZONE_COLUMNS[zone];
     const row = ZONE_ROWS[zone];
     if (zone % MAP_ACROSS !== MAP_ACROSS - 1) { // to the zone on the right
-      const y = (row << 3) + 16;
+      const y = (row << 3) + 24;
       drawLine(screen, ((column + ZONE_CELLS) << 3) + 7, y, (ZONE_COLUMNS[zone + 1] << 3) - 7, y);
     }
     if (zone < MAP_ACROSS) { // to the zone below
@@ -105,5 +110,5 @@ export function drawMap(screen, buildings) {
     }
   }
   drawFrame(screen, buildings.u8(BUILD_CURSOR));
-  drawText(screen, 4, 18, 'W A S D MOVE   SPACE GO');
+  drawText(screen, 4, 22, 'W A S D MOVE   SPACE GO');
 }

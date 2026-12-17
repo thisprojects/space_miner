@@ -138,14 +138,26 @@ built:
         ret
         ENDP
 
+; A = a zone: HL = its name, ended by a zero. Changes AF, DE and HL.
+map_zone_name:
+        add a, a                        ; 8 bytes to a name
+        add a, a
+        add a, a
+        ld e, a
+        ld d, 0
+        ld hl, ZONE_NAMES
+        add hl, de
+        ret
+
 MAP_FRAME_WIDTH     EQU 72              ; from the frame's left side to its right
-MAP_FRAME_HEIGHT    EQU 40
+MAP_FRAME_HEIGHT    EQU 56
 
 ; Into the drawing screen, whose playfield is already clear. Changes AF, BC, DE, HL and IY.
 map_enter:
         PROC
         LOCAL zone, no_arrow, building, unbuilt, part, line
         ld iy, buildings
+        call screen_clear_panel         ; the map fills all 24 rows
         ld hl, words_choose
         ld bc, 1 * 256 + 9
         call text_draw
@@ -163,8 +175,12 @@ zone:
         inc hl
         ld b, (hl)                      ; and its row
         ld a, (map_zone)
-        add a, '1'
-        call text_char
+        push bc
+        call map_zone_name
+        pop bc
+        push bc
+        call text_draw                  ; its name
+        pop bc
         ld a, (iy + BUILD_TRAVEL)
         or a
         jr z, no_arrow
@@ -172,12 +188,15 @@ zone:
         cp (iy + BUILD_ZONE)
         jr nz, no_arrow
         push bc
-        inc c
+        ld a, c
+        add a, 7                        ; after the longest name
+        ld c, a
         ld hl, ZONE_HERE
         call text_glyph
         pop bc
 no_arrow:
-        inc b                           ; its buildings start in the row below
+        inc b                           ; its buildings start 2 rows below
+        inc b
         push bc
         ld e, 0                         ; building
         ld d, 3                         ; D counts those not yet at the top
@@ -204,10 +223,12 @@ building:
         jr nz, part
         dec d
 part:
-        inc b                           ; the level is under the icon, which is 2 rows tall
+        inc b                           ; the level is 3 rows down: the icon is 2 tall, then a blank
+        inc b
         inc b
         add a, '0'
         call text_char
+        dec b
         dec b
         dec b
 unbuilt:
@@ -224,13 +245,14 @@ unbuilt:
         jr nz, line
         inc b                           ; complete: DONE where the levels are
         inc b
+        inc b
         ld hl, words_done_zone
         call text_draw
 line:
         ld a, (map_zone)
         inc a
         cp ZONES
-        jr nz, zone
+        jp nz, zone
         ld hl, map_lines                ; x, y, dx, dy
         ld a, 7
         call map_draw_lines
@@ -272,7 +294,7 @@ line:
         ld a, 4
         call map_draw_lines
         ld hl, words_map_keys
-        ld bc, 18 * 256 + 4
+        ld bc, 22 * 256 + 4
         jp text_draw
         ENDP
 
@@ -303,11 +325,11 @@ map_zone:           DEFB 0
 map_level_at:       DEFB 0              ; the next level byte in the record
 map_ink:            DEFB 0              ; the colour of the building being drawn
 map_cells:                              ; column and row of each zone's number
-        DEFB 1, 4, 12, 4, 23, 4, 1, 12, 12, 12, 23, 12
+        DEFB 1, 3, 12, 3, 23, 3, 1, 13, 12, 13, 23, 13
 map_lines:
         DEFB 79, 48, 10, 0,   167, 48, 10, 0            ; along the top row
-        DEFB 79, 112, 10, 0,   167, 112, 10, 0          ; and the bottom
-        DEFB 40, 71, 0, 18,   128, 71, 0, 18,   216, 71, 0, 18      ; down
+        DEFB 79, 128, 10, 0,   167, 128, 10, 0          ; and the bottom
+        DEFB 40, 79, 0, 18,   128, 79, 0, 18,   216, 79, 0, 18      ; down
 map_frame:                              ; top, right, bottom, left: the places are filled in
         DEFB 0, 0, MAP_FRAME_WIDTH, 0
         DEFB 0, 0, 0, MAP_FRAME_HEIGHT
@@ -315,6 +337,13 @@ map_frame:                              ; top, right, bottom, left: the places a
         DEFB 0, 0, 0, -MAP_FRAME_HEIGHT
 ZONE_HERE:                              ; the arrow by the zone the player is in
         DEFB 0x00, 0x10, 0x30, 0x7E, 0x7E, 0x30, 0x10, 0x00
+ZONE_NAMES:                             ; 8 bytes each
+        DEFB "ALPHA", 0, 0, 0
+        DEFB "BETA", 0, 0, 0, 0
+        DEFB "GAMMA", 0, 0, 0
+        DEFB "DELTA", 0, 0, 0
+        DEFB "EPSILON", 0
+        DEFB "ZETA", 0, 0, 0, 0
 words_choose:       DEFB "CHOOSE A ZONE", 0
 words_done_zone:    DEFB "  DONE  ", 0
 words_map_keys:     DEFB "W A S D MOVE   SPACE GO", 0

@@ -14,8 +14,11 @@ import { BUILDINGS } from '../js/game/constants.js';
 import { Screen, WHITE, attribute } from '../js/platform/screen.js';
 import { readFileSync } from 'node:fs';
 import {
-  drawMap, ZONE_ICONS, BUILDING_INKS,
+  drawMap, ZONE_ICONS, ZONE_NAMES, BUILDING_INKS,
 } from '../js/platform/map.js';
+import { drawBuildScreen } from '../js/platform/build.js';
+import { FONT, FONT_FIRST } from '../js/platform/font.js';
+import { GLYPHS } from '../tools/font.js';
 import { BIG_ICONS, BIG_OUTLINES } from '../js/platform/icons.js';
 import { OUTPUTS } from '../tools/icons.js';
 import { MAX_TINTS } from '../js/platform/screen.js';
@@ -138,22 +141,47 @@ test('the map shows each zone\'s buildings, the lines and the frame', () => {
   drawMap(screen, buildings);
   const colour = (column, row) => screen.drawing.attributes[row * 32 + column];
   assert.ok(holdsIcon(screen, 1, 5, BIG_ICONS, 0), 'the shipyard of zone 1, filled');
-  assert.ok(holds(screen, 2, 4, blank), 'no arrow before a game');
+  assert.ok(holds(screen, 8, 3, blank), 'no arrow before a game');
   buildings.set8(s.BUILD_TRAVEL, 1);
   const travel = new Screen();
   drawMap(travel, buildings);
-  assert.ok(holds(travel, 2, 4, [...ZONE_ICONS.subarray(24, 32)]), 'the arrow by the zone the player is in');
-  assert.ok(holdsIcon(screen, 29, 13, BIG_ICONS, 2), 'the factory of zone 6');
+  assert.ok(holds(travel, 8, 3, [...ZONE_ICONS.subarray(24, 32)]), 'the arrow by the zone the player is in');
+  assert.ok(holdsIcon(screen, 29, 15, BIG_ICONS, 2), 'the factory of zone 6');
   assert.ok(holdsIcon(screen, 4, 5, BIG_OUTLINES, 1), 'an outline where nothing is built');
   assert.equal(colour(4, 5), attribute(WHITE), 'in the dim white');
   assert.deepEqual([colour(1, 5), colour(2, 5), colour(1, 6), colour(2, 6)],
     Array(4).fill(BUILDING_INKS[0]), 'and all 4 cells in a colour where it is');
-  assert.deepEqual([colour(29, 13), colour(30, 14)], Array(2).fill(BUILDING_INKS[2]));
-  assert.ok(holds(screen, 4, 7, blank), 'with no level under it');
-  assert.ok(!holds(screen, 1, 7, blank), 'and a level where it is');
+  assert.deepEqual([colour(29, 15), colour(30, 16)], Array(2).fill(BUILDING_INKS[2]));
+  assert.ok(holds(screen, 4, 8, blank), 'with no level under it');
+  assert.ok(!holds(screen, 1, 8, blank), 'and a level where it is');
   assert.ok(lit(screen, 84, 48), 'the line from 1 to 2');
-  assert.ok(lit(screen, 40, 80), 'the line from 1 to 4');
+  assert.ok(lit(screen, 40, 88), 'the line from 1 to 4');
   assert.ok(lit(screen, 92, 40) && !lit(screen, 4, 40), 'the frame is on zone 2');
+});
+
+test('the zones are named after Greek letters, on the map and on the building screen', () => {
+  const read = (screen, column, row, length) => Array.from({ length }, (_, i) => {
+    const bytes = String(Array.from({ length: 8 }, (_, line) => screen.drawing.bitmap[(row * 8 + line) * 32 + column + i]));
+    return Object.keys(GLYPHS).find((c) => String([...FONT.subarray((c.charCodeAt(0) - FONT_FIRST) * 8, (c.charCodeAt(0) - FONT_FIRST) * 8 + 8)]) === bytes) ?? ' ';
+  }).join('');
+  const buildings = new Buildings();
+  const screen = new Screen();
+  drawMap(screen, buildings);
+  assert.deepEqual([[1, 3], [12, 3], [23, 3], [1, 13], [12, 13], [23, 13]].map(([c, r], i) => read(screen, c, r, ZONE_NAMES[i].length)),
+    ['ALPHA', 'BETA', 'GAMMA', 'DELTA', 'EPSILON', 'ZETA']);
+  buildings.set8(s.BUILD_ZONE, 2);
+  const build = new Screen();
+  drawBuildScreen(build, buildings);
+  assert.equal(read(build, 17, 1, 5), 'GAMMA');
+});
+
+test('the map covers the status panel', () => {
+  const screen = new Screen();
+  screen.clearPanel();
+  drawMap(screen, new Buildings());
+  const rows = (from, to) => screen.drawing.bitmap.subarray(from * 8 * 32, to * 8 * 32);
+  assert.ok(rows(20, 22).every((byte) => byte === 0) && rows(23, 24).every((byte) => byte === 0));
+  assert.ok(rows(22, 23).some((byte) => byte !== 0), 'but the keys are on row 22');
 });
 
 test('with everything built, every icon is coloured: the colour cells are enough', () => {

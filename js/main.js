@@ -84,8 +84,8 @@ function screenDetail(state) {
   return buildings.level(zone, 0) + buildings.level(zone, 1) + buildings.level(zone, 2);
 }
 
-// The countdown and the building screen fill all 24 rows, so the status panel is hidden.
-const coversPanel = (state) => state === STATE_TALLY || state === STATE_BUILD;
+// The countdown, the building screen and the map fill all 24 rows, so the status panel is hidden.
+const coversPanel = (state) => state === STATE_TALLY || state === STATE_BUILD || state === STATE_MAP;
 
 function drawStars() {
   for (const [x, y] of stars) screen.plot(x, y);
@@ -147,7 +147,7 @@ function draw() {
   if (state === STATE_MENU) drawMenuCursor(screen, game.state.u8(STATE_CURSOR));
   if (state === STATE_BUILD) drawBuildValues(screen, game.buildings, game.state.u8(STATE_CURSOR));
   if (state === STATE_TALLY) drawTallyNumbers(screen, game.tally);
-  else if (state !== STATE_BUILD) panel.update(screen, game.stats, game.cargo, game.heard.u8(HEARD_FLASH));
+  else if (state !== STATE_BUILD && state !== STATE_MAP) panel.update(screen, game.stats, game.cargo, game.heard.u8(HEARD_FLASH));
 }
 
 const keyboard = new Keyboard();

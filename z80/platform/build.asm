@@ -84,12 +84,9 @@ build_enter:
         ld bc, 1 * 256 + 10
         call text_draw
         ld a, (iy + BUILD_ZONE)
-        inc a
-        ld (build_digits), a
-        ld hl, build_digits
-        ld a, 1
-        ld bc, 1 * 256 + 22
-        call text_number
+        call map_zone_name
+        ld bc, 1 * 256 + 17
+        call text_draw
         ld e, 0                         ; building
         ld bc, BUILD_ROW * 256 + 4
 building:
@@ -324,13 +321,12 @@ stock:
 build_ink:          DEFB 0
 build_count:        DEFB 0
 build_inks:         DEFB RED + BRIGHT, GREEN + BRIGHT, CYAN + BRIGHT, YELLOW + BRIGHT
-build_digits:       DEFB 0
 build_costs_at:     DEFW 0
 build_names:        DEFW name_shipyard, name_refinery, name_factory
 name_shipyard:      DEFB "SHIPYARD", 0
 name_refinery:      DEFB "FUEL REFINERY", 0
 name_factory:       DEFB "MUNITIONS", 0
-words_build:        DEFB "BUILD  ZONE", 0
+words_build:        DEFB "BUILD", 0
 words_back:         DEFB "BACK", 0
 words_stock:        DEFB "IN STOCK", 0
 words_cost:         DEFB "COST", 0

@@ -209,7 +209,8 @@ test('the map looks as in JavaScript, with what is built and where the player is
       name,
       ...onScreen(STATE_MAP, at, 0),
       code: '        call map_enter',
-      draw: (screen, game) => drawMap(screen, game.buildings),
+      whole: true, // it covers the status panel
+      draw: (screen, game) => { screen.clearPanel(); drawMap(screen, game.buildings); },
     };
   }));
 });

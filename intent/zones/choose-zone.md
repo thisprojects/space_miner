@@ -19,10 +19,10 @@ The zones are boxes joined by lines, in two rows of three:
 ```
               CHOOSE A ZONE
 
-        1 ---------- 2 ---------- 3
+      ALPHA ------ BETA ------ GAMMA
       S F M        S F M        S F M
         |            |            |
-        4 ---------- 5 ---------- 6
+      DELTA ----- EPSILON ----- ZETA
       S F M        S F M        S F M
 
           W A S D MOVE   SPACE GO

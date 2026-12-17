@@ -70,9 +70,11 @@ frame:
 sounded:
         call draw_screen
         ld a, (state + STATE_CURRENT)
-        cp STATE_TALLY                  ; the countdown and the building screen cover the panel
+        cp STATE_TALLY                  ; the countdown, the building screen and the map cover the panel
         jr z, no_panel
         cp STATE_BUILD
+        jr z, no_panel
+        cp STATE_MAP
         jr z, no_panel
         ld a, (heard + HEARD_FLASH)
         ld c, a

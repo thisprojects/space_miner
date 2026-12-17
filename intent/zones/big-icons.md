@@ -20,9 +20,12 @@ times the area, drawn with the same routine that draws text.
 - A built icon is coloured in all 4 cells. All 18 buildings built is 72 coloured cells, so the
   limit on coloured cells in a buffer rises from 48 to 80.
 - The icons are 3 cells apart, so there is a cell of padding between them, and the frame stands 4
-  pixels clear of them. A zone is 8 cells wide and 4 rows tall: its number (and the arrow), the
-  icons, their levels. Zones start at columns 1, 12 and 23 and rows 4 and 12, so the lines between
-  them are 10 pixels long and 18 down. The keys move to row 18. A finished zone shows DONE
+  pixels clear of them. A zone is 8 cells wide and 6 rows tall: its name (and the arrow), a
+  blank row, the icons, a blank row and their levels. Zones start at columns 1, 12 and 23 and rows
+  3 and 13, so the lines between them are 10 pixels long and 18 down.
+- The zones are named ALPHA, BETA, GAMMA, DELTA, EPSILON and ZETA, shown on the map and in the
+  building screen's title. The map covers the status panel, as the building screen does, and its
+  keys are on row 22. The Spectrum keeps the names in 8-byte entries. A finished zone shows DONE
   centred under its icons.
 - The pictures: a crane over a ship on the slip (shipyard), distillation towers with a flare
   stack and a storage tank (fuel refinery), and a works with a chimney (munitions).

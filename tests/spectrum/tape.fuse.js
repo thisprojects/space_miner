@@ -112,7 +112,8 @@ test('the zone map shows, drawn from the slow block', { skip }, async () => {
   await played(`
     ld a, STATE_MAP
     ld (state), a`, (ink) => (
-    shows(ink, 9, 1, 'CHOOSE A ZONE') && shows(ink, 4, 18, 'W A S D MOVE')));
+    shows(ink, 9, 1, 'CHOOSE A ZONE') && shows(ink, 4, 22, 'W A S D MOVE')
+    && shows(ink, 1, 3, 'ALPHA') && shows(ink, 23, 13, 'ZETA') && !shows(ink, 1, 20, 'CREDITS')));
 });
 
 // The building screen fills all 24 rows: the panel is not there, and its keys are on row 22.
@@ -156,7 +157,7 @@ test('the building screen shows the delivered ore in stock', { skip }, async () 
     call state_change
     xor a
     ld (state + STATE_CURSOR), a`, (ink) => (
-    shows(ink, 10, 1, 'BUILD  ZONE 1') && shows(ink, 6, 7, 'SHIPYARD')
+    shows(ink, 10, 1, 'BUILD') && shows(ink, 17, 1, 'ALPHA') && shows(ink, 6, 7, 'SHIPYARD')
       && shows(ink, 28, 4, '0005')));
 });
 

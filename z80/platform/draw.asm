@@ -26,6 +26,8 @@ draw_screen:
         and 15                          ; its state
         cp STATE_BUILD
         jr z, covered
+        cp STATE_MAP
+        jr z, covered
         cp STATE_TALLY
         jr nz, uncovered
 covered:

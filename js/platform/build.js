@@ -3,7 +3,7 @@
 // in the same columns. It is drawn above the status panel.
 import { drawText, drawNumber } from './text.js';
 import { drawIcon } from './panel.js';
-import { drawBuilding } from './map.js';
+import { drawBuilding, ZONE_NAMES } from './map.js';
 import { ORE_TYPES } from '../game/tables.js';
 import { BUILDINGS, BUILDING_LEVELS } from '../game/constants.js';
 import { BUILD_BACK } from '../game/buildings.js';
@@ -21,8 +21,8 @@ export const ORE_INKS = [RED | BRIGHT, GREEN | BRIGHT, CYAN | BRIGHT, YELLOW | B
 
 // What stays put until something is built: each building's graphic changes then.
 export function drawBuildScreen(screen, buildings) {
-  drawText(screen, 10, 1, 'BUILD  ZONE');
-  drawNumber(screen, 22, 1, buildings.zone + 1, 1);
+  drawText(screen, 10, 1, 'BUILD');
+  drawText(screen, 17, 1, ZONE_NAMES[buildings.zone]);
   for (let i = 0; i < BUILDINGS; i++) {
     drawBuilding(screen, 4, ROWS[i], i, buildings.level(buildings.zone, i));
     drawText(screen, 6, ROWS[i], NAMES[i]);
