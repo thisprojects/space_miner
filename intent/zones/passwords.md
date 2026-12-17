@@ -1,7 +1,7 @@
 # Passwords
 
 Status: draft
-Depends on: buildings, choose-zone
+Depends on: buildings, choose-zone, progression
 Estimated size: 350 lines
 
 ## Intent
@@ -14,8 +14,9 @@ still resets everything.
 - Out: saving to tape or a file.
 
 ## Behaviour
-- The state is about 6 bytes of building levels, the zone, and a checksum: about 9 bytes,
-  shown as 12 to 16 letters from a 32-letter alphabet.
+- The state is 18 building levels (2 bits each, 5 bytes), the zones open (3 bits), the ships
+  owned (3 bits), the zone and a checksum: about 10 bytes, shown as 16 letters from a 32-letter
+  alphabet. A new one is shown whenever a zone is completed.
 - The scramble uses XOR, add and rotate only. A password with a wrong checksum is refused.
 - Credits are kept coarsely (about 3 bits, in steps of 100 credits, rounded down), which adds
   under a byte. The ore stock is not kept: a restored game starts with an empty stock.
@@ -37,3 +38,4 @@ The format, in `docs/game-flow.md`.
 
 ## Open questions
 - The size of the coarse credit step: tune by play.
+- (Decided: ships owned are kept, and so are the zones open, so a password is a real checkpoint.)

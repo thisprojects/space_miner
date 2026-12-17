@@ -1,36 +1,44 @@
-# Rocket types
+# Ship rockets
 
 Status: draft
-Depends on: rockets, blast, ship (input)
-Estimated size: 250 lines
+Depends on: rockets, blast, ship (types)
+Estimated size: 200 lines
+Replaces: the rocket types and ammunition (R key) of the earlier draft
 
 ## Intent
-Different rockets suit different shots.
+Each ship fires its own rocket, so swapping ships changes how the player shoots, with nothing
+more to manage.
 
 ## Scope
-- In: a type table (range, blast radius, speed, price), ammunition counts, R to change type,
-  the current type and count in the panel.
-- Out: the ship's own rocket speed and range (`ship/weapon-bonus.md`). Ammunition is bought on the
-  shop screen (`game-flow/mothership-shop.md`), which this adds to.
+- In: speed, range and blast radius as fields of the ship type; the munitions factory's
+  upgrades on top of them; the Fighter's rockets as the best.
+- Out: choosing a rocket, ammunition, the R key and the ammunition screen: all gone.
 
 ## Behaviour
-The basic rocket is free and unlimited. Other types use bought ammunition. A rocket whose
-mark is out of range explodes where its range ends.
+- The rocket the player fires is the current ship's (`ship/types.md` has the figures). A mark
+  beyond the ship's range is reached no further: the rocket explodes where its range ends.
+- The Fighter has the longest range (any mark), the fastest rockets and the largest blast.
+  The Tank's are short, slow and small: it is for ramming.
+- The munitions factory raises every ship's rocket a step for each level, in this order: speed,
+  then range, then blast radius. The Fighter's stays ahead of the others'.
+- A blast radius is one of a few sizes, each with its own ring table (`explosions.md`).
 
 ## Target hardware
-One table entry per type, shared with Z80. One count per type.
+Three bytes in each ship record, copied with the rest on a swap. The munitions bonus is two
+bytes of the buildings record, added where a rocket is launched. A bigger blast needs one more
+ring table: about 32 bytes each.
 
 ## Acceptance criteria
-- [ ] Each type's explosion ring ends at its blast radius.
-- [ ] A type with no ammunition cannot be fired.
-- [ ] R skips types with no ammunition.
-- [ ] A new type needs only a table entry.
+- [ ] Each ship's rocket has its speed, range and blast radius.
+- [ ] A mark beyond the range explodes at the range.
+- [ ] Each munitions level changes the rocket in the order above, for every ship.
+- [ ] The Fighter's rocket outranges and out-blasts every other ship's at every munitions level.
 
 ## Tests
-Range limits, ammunition use, cycling.
+Each ship's figures; range limits; each munitions level; swapping ships mid-game.
 
 ## Documentation
-Type table and how to add a rocket, in `docs/weapons.md`.
+The figures and how to add a ship's rocket, in `docs/weapons.md`.
 
 ## Open questions
-Which types come after the basic one. Proposal: long range, and heavy blast.
+- Which blast sizes exist, and the ring tables they need.

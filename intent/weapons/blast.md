@@ -19,7 +19,7 @@ small radius. Ore released by a blast is not destroyed by that same blast.
 
 ## Target hardware
 A table or box test on the centre of each quarter, with no square root: at most 32 checks,
-only when a rocket explodes. The radius comes from the rocket type.
+only when a rocket explodes. The radius comes from the ship that fired it (`rocket-types.md`).
 
 ## Acceptance criteria
 - [x] Every quarter within the radius breaks, and no others.

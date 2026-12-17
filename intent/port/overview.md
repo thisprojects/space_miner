@@ -44,5 +44,5 @@ rockets fit in an update and four did not, so the pool is now 2 rockets (decided
 at `proof/budget` if the target ring gets cheaper.
 
 ## Not included
-Sound (`intent/sound/`), rocket types, modules, the shop, and the C64. None of them exists in
+Sound (`intent/sound/`), ship rockets, the shop, and the C64. None of them exists in
 JavaScript yet.

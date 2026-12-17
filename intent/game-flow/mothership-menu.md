@@ -9,7 +9,7 @@ One screen, after every return, where the player spends credits and launches aga
 
 ## Scope
 - In: delivery summary, refuel, repair, free fuel, launch.
-- Out: ships (`mothership-shop.md`) and rocket ammunition.
+- Out: ships (`mothership-shop.md`).
 
 ## Target hardware
 A text screen using the 8x8 font. Prices are constants in the type tables.

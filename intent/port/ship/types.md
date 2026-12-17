@@ -1,7 +1,7 @@
 # Ship types and shop: port
 
 Status: draft
-Depends on: ship/types, ship/weapon-bonus, game-flow/mothership-shop, spectrum/slow-ram
+Depends on: ship/types, weapons/rocket-types, game-flow/mothership-shop, spectrum/slow-ram
 Estimated size: 700 lines, in two parts: ships and weapons, then the shop screen
 
 ## Intent
@@ -9,7 +9,8 @@ The four ships and their shop on the Spectrum, matching the prototype.
 
 ## Scope
 - In: the type records and outlines in the slow block, loading one into fast memory, the figures
-  in the Z80 ship, damage, ore and rocket routines, and the shop screen.
+  in the Z80 ship, damage (the Tank's plough), ore and rocket routines, and the shop screen,
+  with the ships owned (one byte).
 - Out: the C64.
 
 ## Target hardware
@@ -26,7 +27,8 @@ The four ships and their shop on the Spectrum, matching the prototype.
 
 ## Tests
 Fuse: each ship against JavaScript, the screen against its picture, a replay that buys and flies
-a second ship, and the cost of two Fighter rockets.
+a second ship, the Tank's plough from front, side and back, and the cost of two Fighter
+rockets.
 
 ## Documentation
 The routines in `docs/spectrum.md`; sizes in `docs/memory.md`.

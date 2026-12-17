@@ -21,7 +21,7 @@ The game reads a small set of actions, not keys, so other controls can be added 
 | D | Turn right | Cursor right |
 | Space | Fire | Fire |
 | L | Laser on | Laser off |
-| R | Next rocket type | Next rocket type |
+| R | Next rocket type (to be removed: the rockets belong to the ship, `weapons/rocket-types.md`) | Next rocket type |
 | M | Return to mothership | Return to mothership |
 
 ## Target hardware

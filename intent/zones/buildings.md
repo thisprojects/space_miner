@@ -12,14 +12,14 @@ puts ships on sale.
 - In: 3 buildings of 3 levels in each of 6 zones, the ore stock, a building screen reached from a
   new BUILD line of the mothership menu, and the discounts.
 - Out: moving between zones (`choose-zone.md`; until then everything is in the first zone, ALPHA), what the ships
-  and rocket types do, the Spectrum.
+  and rockets do, the Spectrum.
 
 ## The buildings
 | Building | Each level | Effect |
 |---|---|---|
-| Shipyard | cheaper hull repair | sells the Hauler at level 1, the Fighter at 2, the Tank at 3 |
+| Shipyard | cheaper hull repair | cheaper ships (`game-flow/mothership-shop.md`) |
 | Fuel refinery | cheaper fuel | |
-| Munitions factory | cheaper rocket ammunition | none until rocket types exist |
+| Munitions factory | better rockets for every ship | none yet: see `weapons/rocket-types.md` |
 
 ## The ore stock
 Every piece delivered pays credits as now, counts towards the level as now, **and** joins a stock

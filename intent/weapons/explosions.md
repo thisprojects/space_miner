@@ -32,5 +32,5 @@ Ring positions at each age, wrapping, erasing across buffer swaps, a full pool.
 Ring tables and timing, in `docs/weapons.md`.
 
 ## Notes
-There is one rocket type so far. Storing the type, and a ring table for each size, is in
-`rocket-types.md`.
+There is one blast size so far. Keeping the size with the ship, and a ring table for each size,
+is in `rocket-types.md`.

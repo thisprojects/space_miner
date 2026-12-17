@@ -20,7 +20,7 @@ implementing it, and propose a cheaper alternative.
 |---|---|
 | View | 2D top-down, rotate and thrust |
 | Core loop | Shoot asteroids, collect ore |
-| Levels | Collect a random required amount of each of 4 ore types |
+| Levels | Collect a random required amount of each of 4 ore types; no last level in a zone, so zones can be farmed |
 | Mothership | "Return to mothership" key, usable at any time; partial returns keep level progress |
 | Return | Countdown, with the ship frozen and still vulnerable |
 | Mission bonus | Only for completing a level on the first go |
@@ -32,16 +32,17 @@ implementing it, and propose a cheaper alternative.
 | Rocket flight | Automatic straight line to the mark; strikes the first thing in the way, including ore; may cross screen edges |
 | Cargo | No limit |
 | Credits | A fixed, tunable number per ore piece; spent on new ships |
-| Keys | W thrust, A and D turn, Space fire, L laser, R rocket type, M mothership; W A S D move the laser cursor |
+| Keys | W thrust, A and D turn, Space fire, L laser, M mothership; W A S D move the laser cursor |
 | Handling | Slight drag, no brake; turning speed depends on the ship (one angle step per update for the first) |
 | Main weapon | Rockets; the targeting laser must mark the impact spot before firing |
-| Rocket types | Vary in range, blast radius and speed; the basic one is free and unlimited, others are bought as ammunition |
+| Rockets | Belong to the ship: range, blast radius and speed come from the ship type, and the munitions factory raises them. Unlimited, with no ammunition and no choice of type |
 | Blast | Breaks every asteroid quarter within its radius and damages a ship inside it |
 | Waves | A new wave of asteroids arrives when the screen is clear |
 | Loose ore | Disappears after a configurable time |
 | Difficulty | Each level: more ore, faster asteroids, bigger waves |
 | Sound | Original title music; effects only in play; AY emulated in the browser |
-| Ships | Four types (Scout, Hauler, Fighter, Tank), bought once and kept until game over; no ship modules |
+| Ships | Four types (Scout, Hauler, Tank, Fighter), each with one job: the Hauler mines, the Tank ploughs asteroids with an invulnerable front, the Fighter fights turrets. Each goes on sale when a zone is completed, is bought once, and is kept until game over or the last password; no ship modules |
+| Zones | Six, opening in order (ALPHA, BETA, GAMMA, ZETA, EPSILON, DELTA) as each is completed; each has a title screen with a picture and its objective |
 | Ship types | One record and outline per type, in slow memory on the Spectrum, copied into fast memory when the ship changes |
 | Playfield | One screen, wraps at the edges, no scrolling |
 | Colour | White playfield, except a red targeting mark, yellow blast ring, red flash on collision and the built buildings and the zone names on the zone map and each ore's column on the build screen; colour in the status panel |

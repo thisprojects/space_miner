@@ -3,7 +3,7 @@
 ## Design
 - Rotate and thrust, with slight drag and no brake.
 - A full turn takes 32 updates (about 1.3 seconds).
-- Keyboard first: W thrust, A and D turn, Space fire, L laser, R rocket type, M mothership.
+- Keyboard first: W thrust, A and D turn, Space fire, L laser, M mothership (R, rocket type, goes when the rockets belong to the ships: `weapons/rocket-types.md`).
 - Fuel and hull limit each trip. There are four ship types; the player buys and switches between them.
 
 ## Build order

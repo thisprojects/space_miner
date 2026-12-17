@@ -1,6 +1,6 @@
 # The zone map: choosing and changing zone
 
-Status: done
+Status: done (the opening of zones is a change still to build: `progression/overview.md`)
 Depends on: buildings, game-flow (states)
 Estimated size: 450 lines, in the browser. The Spectrum is a port intent of its own.
 
@@ -36,6 +36,8 @@ The zones are boxes joined by lines, in two rows of three:
   now sit in the body of the fast block (the free space at `0xBB00` was too small).
 - The chosen zone has a frame round it. The zone the player is in is marked with an arrow.
 - A complete zone is marked as such.
+- A zone not yet open is drawn dim (name and icons). The frame can rest on it, but Space does
+  nothing there (`progression/overview.md`). Only ALPHA is open in a new game.
 - The lines are drawn with the line routine.
 
 ## Behaviour
@@ -45,7 +47,7 @@ The zones are boxes joined by lines, in two rows of three:
 - After a move the frame waits `MAP_DELAY` (14 updates) before it can move again (one byte,
   `BUILD_DELAY`). Pressing against an edge starts no wait, and Space is never delayed.
 - W, A, S and D move along the lines. The lines show the way the cursor moves: any zone can be
-  reached and chosen, from any other.
+  reached, from any other; only open zones can be chosen.
 - Moving is free. Credits, cargo, the ore stock, ships, fuel, hull and the level go with the
   player, and each zone keeps its own buildings.
 

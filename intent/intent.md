@@ -30,11 +30,12 @@ order.
 | `display/` | Framebuffer, line and point drawing, text, erasing, pixel and object counts |
 | `ship/` | Input, rotation, thrust, movement, wrapping, fuel, hull damage, ship types |
 | `asteroids/` | Spawning, movement, shapes, splitting |
-| `weapons/` | Targeting laser, rocket types, rockets and blasts |
+| `weapons/` | Targeting laser, ship rockets, rockets and blasts |
 | `ore/` | Ore release, drift and collection |
 | `game-flow/` | Game states, levels, waves, mothership, credits, game over |
 | `sound/` | Effects, within the AY budget |
-| `zones/` | Six zones, buildings built with ore for discounts and unlocks, passwords |
+| `zones/` | Six zones, buildings built with ore for discounts and unlocks, zone title screens, passwords |
+| `progression/` | The order of play: zones that open in turn, each ship's job, farming, checkpoints |
 | `enemies/` | Turrets and heat-seeking rockets in contested zones |
 | `spectrum/` | Z80 port and timing measurements |
 | `c64/` | 6502 port, after the Spectrum version |
@@ -58,7 +59,7 @@ The folder order above is by topic. Features are built in this order:
 9. `game-flow/`: states, level requirements, waves, mothership return, game over.
 
 At step 9 the game is playable. Then come ship types, the mothership menu's
-shop, rocket types, sound (in `sound/` order), the rest of the Spectrum port and the C64.
+shop, ship rockets, sound (in `sound/` order), the rest of the Spectrum port and the C64.
 
 ## Feature intents
 

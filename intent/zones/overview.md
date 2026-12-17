@@ -8,17 +8,20 @@ to others, and carries the progress between games with passwords.
 - Each building has levels (0 to 3). Building the next level costs ore and gives a percentage
   discount on one cost, or unlocks something.
 - The three buildings:
-  - **Shipyard:** cheaper hull repair, and sells ships: the Hauler at level 1, the Fighter at
-    level 2, the Tank at level 3.
+  - **Shipyard:** cheaper hull repair and cheaper ships.
   - **Fuel refinery:** cheaper fuel.
-  - **Munitions factory:** better rockets and ships (rocket types, ammunition prices).
+  - **Munitions factory:** better rockets for every ship, a step for each level
+    (`weapons/rocket-types.md`).
+  Ships go on sale when a zone is completed, not at a building level (`progression/overview.md`).
 - The zone map is mostly static: lines, and a graphic for each building, outlined until built
   and coloured after. There is no separate picture of each zone.
 - Building is done from the mothership screen. The starting zone is a pure choice.
-- The player can move to another zone at any time, from the mothership.
+- The zones open in order, ALPHA first: completing one opens the next (`progression/overview.md`).
+  The player can move to any open zone at any time, from the mothership. A zone has no last
+  level, so it can be farmed. Each zone has a title screen (`zone-screens.md`).
 - A zone is complete once all its buildings are built, and completing all 6 wins the game.
-- Progress is carried between games by passwords, one for every building built. A game over
-  resets everything; the player goes back to a recent password.
+- Progress is carried between games by passwords: buildings, open zones, ships owned. One is
+  shown whenever a zone is completed. A game over resets to the last password.
 - Delivered ore is also kept in a stock, which building spends. Discounts from every zone built
   stack, and the map shows all 6 zones.
 - Some zones are contested (`intent/enemies/`): only harder, with turrets, so the starting
@@ -34,5 +37,5 @@ that the menu already makes touch bank 2 (about 100 to 300 bytes).
    browser
 2. `choose-zone.md` (the zone map, for choosing at the start and moving): done, in the browser
    then `big-icons.md` (16x16 building icons on the map): done, on both versions
-3. Then the ships (`ship/types.md`) and the shop (`game-flow/mothership-shop.md`)
-4. `passwords.md`
+3. Then `progression/overview.md` sets the order of the rest: open and closed zones, the ships
+   (`ship/types.md`) and the shop (`game-flow/mothership-shop.md`), zone title screens, `passwords.md`

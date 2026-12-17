@@ -8,8 +8,9 @@
 - The mission bonus is earned only by completing the level on the first go.
 - Returning takes a countdown, with the ship frozen and still vulnerable.
 - The main reasons to return are low fuel and hull damage. Both cost credits to restore.
-- Losing the ship ends the game.
-- Each piece is worth a fixed number of credits, spent at the mothership on fuel, repairs, rockets and new ships.
+- Losing the ship ends the game; the next game can start again from the last password
+  (`zones/passwords.md`).
+- Each piece is worth a fixed number of credits, spent at the mothership on fuel, repairs and new ships.
 - A new wave of asteroids arrives when the screen is clear.
 
 ## Build order
@@ -21,3 +22,5 @@
 6. `mothership-menu.md`
 7. `mothership-shop.md` (after ship types)
 8. `ore-countdown.md`, then `spectrum/slow-ram.md` and `port/game-flow/ore-countdown.md`
+
+What the player works towards, and in what order, is in `intent/progression/`.

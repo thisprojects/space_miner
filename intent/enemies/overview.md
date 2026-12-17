@@ -4,7 +4,9 @@
 - Contested zones have enemy turrets. They are only harder: any zone can be chosen, but the
   starting ship struggles there.
 - A turret is fixed in place and fires heat-seeking rockets at the ship.
-- Turrets can be destroyed by the player's rockets and blasts.
+- Turrets can be destroyed by the player's rockets and blasts. The Fighter is the ship for them
+  (longest range, strongest rockets): the zones with turrets open after it goes on sale
+  (`progression/overview.md`).
 - Turrets do not shoot at asteroids. A homing rocket that strikes an asteroid damages it.
 - Homing rockets must be cheap to draw and to update.
 
