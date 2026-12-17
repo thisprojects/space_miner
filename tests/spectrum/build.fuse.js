@@ -14,7 +14,7 @@ import { Buildings, updateBuild } from '../../js/game/buildings.js';
 import { State, STATE_BUILD, STATE_MENU, STATE_MAP } from '../../js/game/state.js';
 import { Cargo } from '../../js/game/ore.js';
 import {
-  Input, INPUT_PRESSED, ACTION_UP, ACTION_DOWN, ACTION_FIRE,
+  Input, INPUT_PRESSED, ACTION_UP, ACTION_DOWN, ACTION_LEFT, ACTION_RIGHT, ACTION_FIRE,
 } from '../../js/game/input.js';
 import * as s from '../../js/game/structs.js';
 import { ZONES, BUILDINGS } from '../../js/game/constants.js';
@@ -22,6 +22,7 @@ import { Screen } from '../../js/platform/screen.js';
 import { drawBuildScreen, drawBuildValues } from '../../js/platform/build.js';
 import { drawMothership } from '../../js/platform/render.js';
 import { drawMap } from '../../js/platform/map.js';
+import { updateMap } from '../../js/game/map.js';
 
 const skip = fuseMissing;
 const logic = [
@@ -45,6 +46,8 @@ const digits = (n) => Number.parseInt(String(n), 16); // 199 as 0x0199
 function built(zone = random(ZONES)) {
   const buildings = new Buildings();
   buildings.set8(s.BUILD_ZONE, zone);
+  buildings.set8(s.BUILD_OPEN, random(64));
+  buildings.set8(s.BUILD_SALE, random(16));
   for (let i = 0; i < ZONES * BUILDINGS; i++) buildings.set8(s.BUILD_LEVELS + i, random(4));
   for (let type = 0; type < 4; type++) {
     buildings.set16(s.BUILD_STOCK + type * 2, digits(random(3) ? random(30) : random(10000)));
@@ -96,7 +99,47 @@ test('the building screen moves, builds only with enough ore, and goes back', { 
     cases.push(update(`from ${have}`, buildings, 1, ACTION_FIRE));
   }
   for (let c = 0; c < 20; c++) cases.push(update(`random ${c}`, built(), random(BUILDINGS), ACTION_FIRE));
+  // The last building of each zone: it opens the next, puts a ship on sale and leaves a notice.
+  for (let zone = 0; zone < ZONES; zone++) {
+    const buildings = built(zone);
+    for (let b = 0; b < BUILDINGS; b++) buildings.set8(s.BUILD_LEVELS + zone * BUILDINGS + b, 3);
+    buildings.set8(s.BUILD_LEVELS + zone * BUILDINGS + 2, 2);
+    for (let type = 0; type < 4; type++) buildings.set16(s.BUILD_STOCK + type * 2, digits(9999));
+    cases.push(update(`completing zone ${zone}`, buildings, 2, ACTION_FIRE));
+  }
+  // While a notice shows only Space does anything.
+  for (const pressed of [0, ACTION_DOWN, ACTION_FIRE, ACTION_FIRE | ACTION_UP]) {
+    const buildings = built();
+    buildings.set8(s.BUILD_NOTICE, 1 + random(6));
+    cases.push(update(`a notice, keys ${pressed}`, buildings, random(BUILDINGS), pressed));
+  }
   await compareRecords(cases, { includes: logic });
+});
+
+test('the map picks a zone only when it is open', { skip }, async () => {
+  const cases = [];
+  for (let c = 0; c < 40; c++) {
+    const buildings = new Buildings();
+    buildings.set8(s.BUILD_OPEN, random(64));
+    buildings.set8(s.BUILD_CURSOR, random(ZONES));
+    buildings.set8(s.BUILD_DELAY, random(3));
+    const input = new Input();
+    input.set8(INPUT_PRESSED, [ACTION_FIRE, ACTION_FIRE | ACTION_RIGHT, ACTION_FIRE | ACTION_DOWN, 0,
+      ACTION_FIRE | ACTION_LEFT][random(5)]);
+    cases.push({
+      name: `map ${c}`,
+      records: { input: input.bytes, built: buildings.bytes, out: new Uint8Array(1) },
+      code: (a) => `
+        ld de, ${a.input}
+        ld iy, ${a.built}
+        call map_update
+        ld a, 0
+        rla
+        ld (${a.out}), a`,
+      js: (r) => { r.out[0] = updateMap(new Buildings(r.built, 0), new Input(r.input, 0)) ? 1 : 0; },
+    });
+  }
+  await compareRecords(cases, { includes: [...logic, 'game/map.asm'] });
 });
 
 test('delivered ore joins the stock, stopping at 9999', { skip }, async () => {
@@ -202,6 +245,7 @@ test('the map looks as in JavaScript, with what is built and where the player is
   const places = [['a new game', new Buildings(), 0, 0], ['travelling', some, 3, 1], ['the last zone', some, 5, 1]];
   await compareScreens(places.map(([name, buildings, zone, travel]) => {
     const at = new Buildings(Uint8Array.from(buildings.bytes));
+    at.set8(s.BUILD_OPEN, 0x3f); // closed zones are drawn dim in JavaScript only so far
     at.set8(s.BUILD_ZONE, travel ? 2 : 0);
     at.set8(s.BUILD_CURSOR, zone);
     at.set8(s.BUILD_TRAVEL, travel);

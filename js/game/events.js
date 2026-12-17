@@ -10,7 +10,7 @@ import {
 } from './structs.js';
 import {
   EFFECT_ENGINE, EFFECT_LASER_ON, EFFECT_PICKUP, EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION,
-  EFFECT_HIT, EFFECT_LEVEL_COMPLETE, EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF, EFFECT_COIN, EFFECT_PING,
+  EFFECT_HIT, EFFECT_LEVEL_COMPLETE, EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF, EFFECT_COIN, EFFECT_PING, EFFECT_FANFARE,
   FUEL_LOW_BAR, HULL_LOW_BAR, WARNING_PERIOD, WARNING_FLASH, FLASH_FUEL, FLASH_HULL,
 } from './constants.js';
 import { STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_TALLY, STATE_BUILD, STATE_MAP } from './state.js';
@@ -103,7 +103,9 @@ export function updateEvents(heard, effects, table, game) {
   } else if (now === STATE_TALLY) {
     if (game.tally.u8(TALLY_LOT)) ask(EFFECT_COIN);
   } else if (now === STATE_BUILD) {
-    if (game.buildings.u8(BUILD_BUILT)) ask(EFFECT_BUY);
+    const built = game.buildings.u8(BUILD_BUILT);
+    if (built) ask(EFFECT_BUY);
+    if (built === 2) ask(EFFECT_FANFARE); // the building completed its zone
   } else if (now === STATE_MAP) {
     // A ping each time the frame moves to another zone, not on arriving at the map.
     if (steady && game.buildings.u8(BUILD_CURSOR) !== heard.u8(HEARD_CURSOR)) ask(EFFECT_PING);

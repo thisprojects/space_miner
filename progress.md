@@ -8,12 +8,12 @@ ported since. The browser game is playable. `CLAUDE.md` holds the rules and deci
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 302 tests passed
-npm run test:spectrum         # 147 tests passed, in Fuse
+node --test                   # 323 tests passed
+npm run test:spectrum         # 148 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
 node tools/icons.js           # regenerate the 16x16 building icons
-node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 12730 of 15104; slow: 4777 of 8192)
+node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 13074 of 15104; slow: 4983 of 8192)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -138,7 +138,7 @@ the effects.
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Space.** 13,050 of 15,104 bytes used in bank 2, so **2,054 are free**, and the slow block
+- **Space.** 13,074 of 15,104 bytes used in bank 2, so **2,030 are free**, and the slow block
   at `0x6000` has about 5,500 more for what does not run in play (`docs/memory.md`).
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.

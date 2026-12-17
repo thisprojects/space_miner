@@ -107,7 +107,7 @@ records alone; the register values are checked, and the port numbers and order a
 game: after the game's own update they compare its records with how they were at the last update
 (kept in a `Heard` record) and ask the effects player for a sound. No game code knows about
 sound, and nothing here changes a game or its replay. The effects are rows of `EFFECT_TABLE`,
-which `tools/tables.js` writes for both versions (104 bytes), numbered `EFFECT_*` in the constants.
+which `tools/tables.js` writes for both versions (112 bytes), numbered `EFFECT_*` in the constants.
 
 | Effect | When | Priority |
 |---|---|---|
@@ -122,6 +122,7 @@ which `tools/tables.js` writes for both versions (104 bytes), numbered `EFFECT_*
 | `BUY` | the credits change on the mothership screen | 4 |
 | `PICKUP` | ore is picked up | 3 |
 | `COIN` | each lot of the ore countdown: a short rising note | 5 |
+| `FANFARE` | a building completes its zone (with `BUY`): a rising run of plucks over 24 updates, period falling from 240 by 7 an update, with `FX_ECHO` | 6 |
 | `PING` | the frame moves to another zone on the zone map: a low, soft note (about 370 Hz) plucked 3 times in 12 updates, each pluck quieter: an echo (`FX_ECHO`) | 4 |
 | `ENGINE` | the ship is thrusting. Asked for on every update, it plays on without a gap | 1 |
 

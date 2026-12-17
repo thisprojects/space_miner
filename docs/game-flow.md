@@ -180,6 +180,18 @@ smaller 8x8 graphics. Each name is in its own colour: ALPHA red,
 BETA green, GAMMA cyan, DELTA yellow, EPSILON magenta, ZETA white, all bright. A zone with all three at
 level 3 shows DONE, and an arrow after its name marks the zone the player is in.
 
+**Opening zones.** Only ALPHA is open in a new game (`BUILD_OPEN`, a bit for each zone). Completing a
+zone opens the next on the spine, ALPHA, BETA, GAMMA, ZETA, EPSILON, DELTA (the way the map's lines run:
+`ZONE_NEXT`), and puts a ship on sale (`BUILD_SALE`, from `ZONE_SHIP`: the Hauler after ALPHA, the Tank
+after BETA, the Fighter after GAMMA; the shop that sells them is not built yet). A zone not open is drawn
+in dark blue, name and icons. The frame can rest on it, but Space does nothing. Open zones can be visited
+again at any time.
+
+**The notice.** The building that completes a zone replaces the building table with ZONE COMPLETE, the
+zone's name and which zone is now open (or EVERY ZONE IS COMPLETE after DELTA), with a fanfare
+(`EFFECT_FANFARE`, with the buy sound). While it shows only Space does anything: it clears the notice
+(`BUILD_NOTICE`, the zone + 1) and shows the table again.
+
 W, A, S and D move the frame along the lines, and Space picks. After a move the frame waits
 `MAP_DELAY` (14 updates, over half a second) before it can move again, so it cannot race across the
 map and each move's ping (`EFFECT_PING`, 12 updates long) is heard in full. Every zone can be reached and

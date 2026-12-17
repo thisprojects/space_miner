@@ -200,6 +200,7 @@ export const rich = {
   built: 2,
   setUp(game, generator) {
     startGame(game, generator);
+    game.buildings.set8(s.BUILD_OPEN, 0x3f); // the keys travel to a zone that is open only later
     for (let t = 0; t < 4; t++) {
       game.stats.set16(s.STATS_REQUIRED + t * 2, 0x0002);
       game.cargo.set16(s.CARGO_COUNTS + t * 2, 0x0010 + t); // enough to build with

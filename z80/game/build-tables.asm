@@ -8,6 +8,14 @@ BUILD_COSTS:
         DEFB 2, 2, 6, 2, 4, 4, 18, 4
         DEFB 7, 7, 25, 7
 
+; the zone that completing each one opens (the spine: ALPHA BETA GAMMA ZETA EPSILON DELTA), or 255
+ZONE_NEXT:
+        DEFB 1, 2, 5, 255, 3, 4
+
+; the ships put on sale by completing each zone, as bits (1 Hauler, 2 Tank, 3 Fighter)
+ZONE_SHIP:
+        DEFB 2, 4, 8, 0, 0, 0
+
 ; of the 8 points a press buys, how many are paid for, by levels built in all zones
 PAID_POINTS:
         DEFB 8, 7, 7, 6, 6, 6, 5, 5

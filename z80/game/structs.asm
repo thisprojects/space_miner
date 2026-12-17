@@ -181,8 +181,11 @@ TALLY_SIZE          EQU 31
 BUILD_ZONE          EQU 0      ; the zone the player is in
 BUILD_LEVELS        EQU 1      ; 18 levels: 3 buildings for each of 6 zones
 BUILD_STOCK         EQU 19      ; 4 counts, 2 bytes of decimal digits each
-BUILD_BUILT         EQU 27      ; 1 on an update that built
+BUILD_BUILT         EQU 27      ; 1 on an update that built, 2 if that completed the zone
 BUILD_CURSOR        EQU 28      ; the zone the map's cursor is on
 BUILD_TRAVEL        EQU 29      ; 1 if the map was opened from the mothership
 BUILD_DELAY         EQU 30      ; updates before the map's frame may move again
-BUILD_SIZE          EQU 31
+BUILD_OPEN          EQU 31      ; a bit for each zone that is open
+BUILD_SALE          EQU 32      ; a bit for each ship on sale (bit 1 Hauler, 2 Tank, 3 Fighter)
+BUILD_NOTICE        EQU 33      ; 0, or the zone just completed + 1, until Space is pressed
+BUILD_SIZE          EQU 34

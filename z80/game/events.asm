@@ -136,7 +136,7 @@ laser_off:
 ask_laser:
         call events_ask
 no_laser:
-        jr finish
+        jp finish
 not_playing:
         ld a, (ev_now)
         cp STATE_BUILD
@@ -145,6 +145,11 @@ not_playing:
         or a
         jr z, finish
         ld a, EFFECT_BUY
+        call events_ask
+        ld a, (buildings + BUILD_BUILT)
+        cp 2
+        jr nz, finish                   ; 2: the building completed its zone
+        ld a, EFFECT_FANFARE
         call events_ask
         jr finish
 not_build:

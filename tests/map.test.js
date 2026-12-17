@@ -37,6 +37,11 @@ const RIGHT = press(keys.ACTION_RIGHT);
 const NONE = press(0);
 
 const newGame = () => new Game(new Random());
+const allOpen = () => {
+  const buildings = new Buildings();
+  buildings.set8(s.BUILD_OPEN, 0x3f); // every zone open
+  return buildings;
+};
 const cursor = (game) => game.buildings.u8(s.BUILD_CURSOR);
 const build = (buildings, zone, building, level) => (
   buildings.set8(s.BUILD_LEVELS + zone * BUILDINGS + building, level));
@@ -55,6 +60,7 @@ test('the cursor moves along the lines and stops at the edges', () => {
 
 test('after a move the frame waits before it moves again, and Space still works', () => {
   const buildings = new Buildings();
+  buildings.set8(s.BUILD_OPEN, 0x3f); // every zone open
   const cursor = () => buildings.u8(s.BUILD_CURSOR);
   updateMap(buildings, RIGHT);
   assert.equal(cursor(), 1);
@@ -78,6 +84,7 @@ test('Space on the title opens the map, and the zone picked there is played', ()
   const game = newGame();
   game.update(SPACE);
   assert.equal(game.state.current, STATE_MAP);
+  game.buildings.set8(s.BUILD_OPEN, 0x3f);
   game.update(RIGHT);
   for (let i = 0; i < MAP_DELAY; i++) game.update(NONE);
   game.update(DOWN);
@@ -92,6 +99,7 @@ test('TRAVEL moves from the mothership, keeping what is carried', () => {
   const game = newGame();
   game.update(SPACE);
   game.update(SPACE);
+  game.buildings.set8(s.BUILD_OPEN, 3); // ALPHA and BETA
   game.state.set8(s.STATE_CURRENT, STATE_MENU);
   game.state.set8(s.STATE_CURSOR, MENU_LAUNCH);
   game.stats.credits = 0x000123;
@@ -121,7 +129,7 @@ function holds(screen, column, row, bytes) {
 const lit = (screen, x, y) => (screen.drawing.bitmap[y * 32 + (x >> 3)] & (0x80 >> (x & 7))) !== 0;
 
 test('leaving the map leaves no colour behind', () => {
-  const buildings = new Buildings();
+  const buildings = allOpen();
   build(buildings, 0, 0, 1);
   const screen = new Screen();
   drawMap(screen, buildings);
@@ -160,7 +168,7 @@ test('the icons are 16x16, and an outline is drawn with the pixels of the filled
 });
 
 test('the map shows each zone\'s buildings, the lines and the frame', () => {
-  const buildings = new Buildings();
+  const buildings = allOpen();
   build(buildings, 0, 0, 2);
   build(buildings, 5, 2, 1);
   buildings.set8(s.BUILD_CURSOR, 1);
@@ -191,7 +199,7 @@ test('the zones are named after Greek letters, on the map and on the building sc
     const bytes = String(Array.from({ length: 8 }, (_, line) => screen.drawing.bitmap[(row * 8 + line) * 32 + column + i]));
     return Object.keys(GLYPHS).find((c) => String([...FONT.subarray((c.charCodeAt(0) - FONT_FIRST) * 8, (c.charCodeAt(0) - FONT_FIRST) * 8 + 8)]) === bytes) ?? ' ';
   }).join('');
-  const buildings = new Buildings();
+  const buildings = allOpen();
   const screen = new Screen();
   drawMap(screen, buildings);
   assert.deepEqual([[1, 3], [12, 3], [23, 3], [1, 13], [12, 13], [23, 13]].map(([c, r], i) => read(screen, c, r, ZONE_NAMES[i].length)),
@@ -204,7 +212,7 @@ test('the zones are named after Greek letters, on the map and on the building sc
 
 test('each zone name has its own colour, and the arrow and levels keep the default', () => {
   const screen = new Screen();
-  drawMap(screen, new Buildings());
+  drawMap(screen, allOpen());
   const inkAt = (column, row) => screen.drawing.attributes[row * 32 + column];
   const names = ['ALPHA', 'BETA', 'GAMMA', 'DELTA', 'EPSILON', 'ZETA'];
   const inks = names.map((name, zone) => {
@@ -221,14 +229,14 @@ test('each zone name has its own colour, and the arrow and levels keep the defau
 test('the map covers the status panel', () => {
   const screen = new Screen();
   screen.clearPanel();
-  drawMap(screen, new Buildings());
+  drawMap(screen, allOpen());
   const rows = (from, to) => screen.drawing.bitmap.subarray(from * 8 * 32, to * 8 * 32);
   assert.ok(rows(20, 22).every((byte) => byte === 0) && rows(23, 24).every((byte) => byte === 0));
   assert.ok(rows(22, 23).some((byte) => byte !== 0), 'but the keys are on row 22');
 });
 
 test('with everything built, every icon is coloured: the colour cells are enough', () => {
-  const buildings = new Buildings();
+  const buildings = allOpen();
   for (let zone = 0; zone < 6; zone++) for (let b = 0; b < BUILDINGS; b++) build(buildings, zone, b, 1);
   const screen = new Screen();
   drawMap(screen, buildings);

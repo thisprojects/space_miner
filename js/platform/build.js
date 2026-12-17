@@ -3,10 +3,12 @@
 // in the same columns. It is drawn above the status panel.
 import { drawText, drawNumber } from './text.js';
 import { drawIcon } from './panel.js';
-import { drawBuilding, ZONE_NAMES } from './map.js';
+import { drawBuilding, ZONE_NAMES, ZONE_INKS } from './map.js';
 import { ORE_TYPES } from '../game/tables.js';
 import { BUILDINGS, BUILDING_LEVELS } from '../game/constants.js';
-import { BUILD_BACK } from '../game/buildings.js';
+import { BUILD_BACK, NO_ZONE } from '../game/buildings.js';
+import { BUILD_NOTICE } from '../game/structs.js';
+import { ZONE_NEXT } from '../game/tables.js';
 import { RED, GREEN, CYAN, YELLOW, BRIGHT } from './screen.js';
 
 const NAMES = ['SHIPYARD', 'FUEL REFINERY', 'MUNITIONS'];
@@ -21,6 +23,10 @@ export const ORE_INKS = [RED | BRIGHT, GREEN | BRIGHT, CYAN | BRIGHT, YELLOW | B
 
 // What stays put until something is built: each building's graphic changes then.
 export function drawBuildScreen(screen, buildings) {
+  if (buildings.u8(BUILD_NOTICE) !== 0) {
+    drawNotice(screen, buildings.u8(BUILD_NOTICE) - 1);
+    return;
+  }
   drawText(screen, 10, 1, 'BUILD');
   drawText(screen, 17, 1, ZONE_NAMES[buildings.zone]);
   for (let i = 0; i < BUILDINGS; i++) {
@@ -34,6 +40,26 @@ export function drawBuildScreen(screen, buildings) {
   }
   drawText(screen, 4, 22, 'W S CHOOSE  SPACE BUILD');
   for (let type = 0; type < ORE_TYPES; type++) colourColumn(screen, type);
+}
+
+// What a zone completed opens, in place of the table: the zone, and the next on the spine.
+function drawNotice(screen, zone) {
+  const centred = (row, text, ink) => {
+    const column = (32 - text.length) >> 1;
+    drawText(screen, column, row, text);
+    if (ink !== undefined) {
+      for (let i = 0; i < text.length; i++) screen.tintCell((column + i) << 3, row << 3, ink);
+    }
+  };
+  centred(7, 'ZONE COMPLETE', ZONE_INKS[zone]);
+  centred(10, ZONE_NAMES[zone]);
+  const next = ZONE_NEXT[zone];
+  if (next === NO_ZONE) {
+    centred(13, 'EVERY ZONE IS COMPLETE');
+  } else {
+    centred(13, `${ZONE_NAMES[next]} IS NOW OPEN`, ZONE_INKS[next]);
+  }
+  drawText(screen, 10, 22, 'SPACE GO ON');
 }
 
 // Colours one ore's cells: the icon, the 4 digits of stock, and the 2 of each cost.
@@ -51,6 +77,7 @@ function colourColumn(screen, type) {
 
 // The levels, costs, stock and arrow, which building changes: drawn every update.
 export function drawBuildValues(screen, buildings, cursor) {
+  if (buildings.u8(BUILD_NOTICE) !== 0) return;
   for (let line = 0; line <= BUILD_BACK; line++) {
     drawText(screen, 2, ROWS[line], line === cursor ? '>' : ' ');
   }

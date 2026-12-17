@@ -1,23 +1,46 @@
 // The buildings of each zone, the ore stock that pays for them, and the discounts they give.
 import {
-  Struct, BUILD_ZONE, BUILD_LEVELS, BUILD_STOCK, BUILD_BUILT, BUILD_SIZE, STATE_CURSOR,
+  Struct, BUILD_ZONE, BUILD_LEVELS, BUILD_STOCK, BUILD_BUILT, BUILD_OPEN, BUILD_SALE, BUILD_NOTICE,
+  BUILD_SIZE, STATE_CURSOR,
 } from './structs.js';
 import { ZONES, BUILDINGS, BUILDING_LEVELS } from './constants.js';
-import { ORE_TYPES, BUILD_COSTS, PAID_POINTS } from './tables.js';
+import {
+  ORE_TYPES, BUILD_COSTS, PAID_POINTS, ZONE_NEXT, ZONE_SHIP,
+} from './tables.js';
 import { addDigits, subtractDigits } from './bcd.js';
 import { ACTION_UP, ACTION_DOWN, ACTION_FIRE } from './input.js';
 
 export const BUILD_BACK = BUILDINGS; // the line under the buildings
 const STOCK_MOST = 0x9999;
+export const NO_ZONE = 255; // in ZONE_NEXT: completing the last zone opens nothing
 
 export class Buildings extends Struct {
   constructor(bytes = new Uint8Array(BUILD_SIZE), base = 0) {
     super(bytes, base);
   }
 
-  // A new game: zone 0, nothing built and no ore in stock.
+  // A new game: zone 0 (the only one open), nothing built and no ore in stock.
   reset() {
     for (let offset = 0; offset < BUILD_SIZE; offset++) this.set8(offset, 0);
+    this.set8(BUILD_OPEN, 1);
+  }
+
+  // True if the zone has been opened by completing the one before it.
+  isOpen(zone) {
+    return ((this.u8(BUILD_OPEN) >> zone) & 1) !== 0;
+  }
+
+  // Called after a building went up. If that completed this zone, opens the next on the spine,
+  // puts its ship on sale, and leaves a notice (zone + 1) for the building screen to show.
+  // Returns true if it completed the zone.
+  finishZone() {
+    const { zone } = this;
+    if (!this.complete(zone)) return false;
+    const next = ZONE_NEXT[zone];
+    if (next !== NO_ZONE) this.set8(BUILD_OPEN, this.u8(BUILD_OPEN) | (1 << next));
+    this.set8(BUILD_SALE, this.u8(BUILD_SALE) | ZONE_SHIP[zone]);
+    this.set8(BUILD_NOTICE, zone + 1);
+    return true;
   }
 
   get zone() {
@@ -87,15 +110,20 @@ export class Buildings extends Struct {
 }
 
 // One update of the building screen: W and S choose, Space builds. Returns true on BACK.
-// BUILD_BUILT is set on the update that builds, for its sound.
+// BUILD_BUILT is set on the update that builds (2 if that completed the zone), for its sound.
+// While a notice shows, only Space does anything: it clears the notice.
 export function updateBuild(buildings, state, input) {
   buildings.set8(BUILD_BUILT, 0);
+  if (buildings.u8(BUILD_NOTICE) !== 0) {
+    if (input.wasPressed(ACTION_FIRE)) buildings.set8(BUILD_NOTICE, 0);
+    return false;
+  }
   let cursor = state.u8(STATE_CURSOR);
   if (input.wasPressed(ACTION_UP) && cursor !== 0) cursor--;
   if (input.wasPressed(ACTION_DOWN) && cursor !== BUILD_BACK) cursor++;
   state.set8(STATE_CURSOR, cursor);
   if (!input.wasPressed(ACTION_FIRE)) return false;
   if (cursor === BUILD_BACK) return true;
-  if (buildings.build(cursor)) buildings.set8(BUILD_BUILT, 1);
+  if (buildings.build(cursor)) buildings.set8(BUILD_BUILT, buildings.finishZone() ? 2 : 1);
   return false;
 }

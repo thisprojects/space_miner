@@ -6,7 +6,7 @@ import {
   ANGLE_STEPS, BLAST_RADIUS, ASTEROID_HIT_RADIUS, QUARTER_CENTRE_DISTANCE,
   EXPLOSION_UPDATES, DEBRIS_UPDATES, EFFECT_COUNT, EFFECT_ENGINE, EFFECT_LASER_ON, EFFECT_PICKUP,
   EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION, EFFECT_HIT, EFFECT_LEVEL_COMPLETE,
-  EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF, EFFECT_COIN, EFFECT_PING,
+  EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF, EFFECT_COIN, EFFECT_PING, EFFECT_FANFARE,
 } from '../js/game/constants.js';
 import { FX_OCTAVE, FX_GAPS, FX_ECHO } from '../js/game/structs.js';
 
@@ -25,6 +25,10 @@ EFFECTS[EFFECT_COIN] = { priority: 5, length: 2, period: 100, slope: -37, volume
 // last, like an echo in a big room (FX_ECHO). It ends within MAP_DELAY, before the next move.
 EFFECTS[EFFECT_PING] = {
   priority: 4, length: 12, period: 300, volume: 14, fade: 1, flags: FX_ECHO,
+};
+// A zone completed: a rising run of plucks (the period falls, so the pitch climbs).
+EFFECTS[EFFECT_FANFARE] = {
+  priority: 6, length: 24, period: 240, slope: -7, volume: 13, fade: 3, flags: FX_ECHO,
 };
 EFFECTS[EFFECT_PICKUP] = { priority: 3, length: 6, period: 300, slope: -20, volume: 12, fade: 2 };
 EFFECTS[EFFECT_LAUNCH] = {
@@ -230,6 +234,20 @@ export const TABLES = [
     // A building favours the ore type with its own number.
     values: [0, 1, 2].flatMap((building) => [[6, 2], [12, 4], [19, 7]].flatMap(([favoured, other]) => (
       [0, 1, 2, 3].map((type) => digits(type === building ? favoured : other))))),
+  },
+  {
+    name: 'ZONE_NEXT',
+    comment: 'the zone that completing each one opens (the spine: ALPHA BETA GAMMA ZETA EPSILON DELTA), or 255',
+    unsigned: true,
+    slow: true,
+    values: [1, 2, 5, 255, 3, 4],
+  },
+  {
+    name: 'ZONE_SHIP',
+    comment: 'the ships put on sale by completing each zone, as bits (1 Hauler, 2 Tank, 3 Fighter)',
+    unsigned: true,
+    slow: true,
+    values: [2, 4, 8, 0, 0, 0],
   },
   {
     name: 'PAID_POINTS',

@@ -323,6 +323,7 @@ export const EFFECT_TABLE = new Uint8Array([
   4, 8, 126, 0, 0, 11, 0, 128,
   5, 2, 100, 0, 219, 12, 0, 0,
   4, 12, 44, 1, 0, 14, 1, 32,
+  6, 24, 240, 0, 249, 13, 3, 32,
 ]);
 
 // by |dy| * 16 + |dx| from an asteroid: -1 if outside it, else the angle 0-8 from vertical
@@ -368,6 +369,16 @@ export const BUILD_COSTS = new Uint8Array([
   4, 18, 4, 4, 7, 25, 7, 7,
   2, 2, 6, 2, 4, 4, 18, 4,
   7, 7, 25, 7,
+]);
+
+// the zone that completing each one opens (the spine: ALPHA BETA GAMMA ZETA EPSILON DELTA), or 255
+export const ZONE_NEXT = new Uint8Array([
+  1, 2, 5, 255, 3, 4,
+]);
+
+// the ships put on sale by completing each zone, as bits (1 Hauler, 2 Tank, 3 Fighter)
+export const ZONE_SHIP = new Uint8Array([
+  2, 4, 8, 0, 0, 0,
 ]);
 
 // of the 8 points a press buys, how many are paid for, by levels built in all zones

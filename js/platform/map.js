@@ -6,7 +6,7 @@ import { drawText, drawNumber, drawGlyph } from './text.js';
 import { BIG_ICONS, BIG_OUTLINES } from './icons.js';
 import { drawLine } from './line.js';
 import {
-  RED, GREEN, CYAN, YELLOW, MAGENTA, WHITE, BRIGHT,
+  RED, GREEN, CYAN, YELLOW, MAGENTA, WHITE, BLUE, BRIGHT,
 } from './screen.js';
 import { BUILD_CURSOR, BUILD_TRAVEL } from '../game/structs.js';
 import { ZONES, BUILDINGS, MAP_ACROSS } from '../game/constants.js';
@@ -72,12 +72,24 @@ export function drawBigBuilding(screen, column, row, building, level) {
   screen.tintCell(x, y + 8, ink);
 }
 
+// A zone not open yet is all in this dark blue: its name and the cells of its three icons.
+export const CLOSED_INK = BLUE;
+
 function drawZone(screen, buildings, zone) {
   const column = ZONE_COLUMNS[zone];
   const row = ZONE_ROWS[zone];
+  const open = buildings.isOpen(zone);
   drawText(screen, column, row, ZONE_NAMES[zone]);
   for (let i = 0; i < ZONE_NAMES[zone].length; i++) {
-    screen.tintCell((column + i) << 3, row << 3, ZONE_INKS[zone]);
+    screen.tintCell((column + i) << 3, row << 3, open ? ZONE_INKS[zone] : CLOSED_INK);
+  }
+  if (!open) {
+    for (let building = 0; building < BUILDINGS; building++) {
+      for (let cell = 0; cell < 4; cell++) { // the 2 by 2 cells of an icon
+        const x = column + building * 3 + (cell & 1);
+        screen.tintCell(x << 3, (row + 2 + (cell >> 1)) << 3, CLOSED_INK);
+      }
+    }
   }
   if (buildings.u8(BUILD_TRAVEL) && zone === buildings.zone) {
     drawGlyph(screen, column + 7, row, ZONE_ICONS, HERE_ICON); // after the longest name

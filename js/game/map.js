@@ -5,7 +5,8 @@ import { BUILD_CURSOR, BUILD_DELAY } from './structs.js';
 import { ZONES, MAP_ACROSS, MAP_DELAY } from './constants.js';
 import { ACTION_UP, ACTION_DOWN, ACTION_LEFT, ACTION_RIGHT, ACTION_FIRE } from './input.js';
 
-// One update. `buildings` holds the cursor. Returns true when its zone is picked.
+// One update. `buildings` holds the cursor. Returns true when its zone is picked: Space on a zone
+// that is not open yet does nothing.
 export function updateMap(buildings, input) {
   const delay = buildings.u8(BUILD_DELAY);
   if (delay !== 0) {
@@ -20,5 +21,5 @@ export function updateMap(buildings, input) {
     buildings.set8(BUILD_CURSOR, cursor);
     if (cursor !== was) buildings.set8(BUILD_DELAY, MAP_DELAY);
   }
-  return input.wasPressed(ACTION_FIRE);
+  return input.wasPressed(ACTION_FIRE) && buildings.isOpen(buildings.u8(BUILD_CURSOR));
 }

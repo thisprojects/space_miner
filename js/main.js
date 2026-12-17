@@ -14,7 +14,9 @@ import {
   STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY, STATE_BUILD, STATE_MAP,
 } from './game/state.js';
 import { spawnAsteroid } from './game/asteroid.js';
-import { STATE_CURSOR, HEARD_FLASH, BUILD_CURSOR } from './game/structs.js';
+import {
+  STATE_CURSOR, HEARD_FLASH, BUILD_CURSOR, BUILD_NOTICE,
+} from './game/structs.js';
 import {
   drawShip, drawAsteroid, drawTarget, drawRocket, drawExplosion, drawOre, drawTitle,
   drawGameOver, drawMothership,
@@ -81,7 +83,9 @@ function screenDetail(state) {
   if (state === STATE_MAP) return buildings.u8(BUILD_CURSOR);
   if (state !== STATE_BUILD) return 0;
   const { zone } = buildings;
-  return buildings.level(zone, 0) + buildings.level(zone, 1) + buildings.level(zone, 2);
+  // The notice replaces the table, so it counts too (the levels add up to 9 at most).
+  return buildings.level(zone, 0) + buildings.level(zone, 1) + buildings.level(zone, 2)
+    + (buildings.u8(BUILD_NOTICE) << 4);
 }
 
 // The countdown, the building screen and the map fill all 24 rows, so the status panel is hidden.

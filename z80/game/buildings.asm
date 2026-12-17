@@ -5,10 +5,11 @@
         IN_SLOW_RAM
 
 BUILD_BACK          EQU BUILDINGS       ; the line under the buildings
+NO_ZONE             EQU 255             ; in ZONE_NEXT: completing the last zone opens nothing
 
         INCLUDE "game/build-tables.asm"
 
-; A new game: zone 0, nothing built and no ore in stock. Changes AF, B and HL.
+; A new game: zone 0 (the only one open), nothing built and no ore in stock. Changes AF, B and HL.
 buildings_reset:
         PROC
         LOCAL zero
@@ -20,6 +21,65 @@ zero:
         ld (hl), a
         inc hl
         djnz zero
+        ld (iy + BUILD_OPEN), 1
+        ret
+        ENDP
+
+; Called after a building went up. If that completed this zone, opens the next on the spine,
+; puts its ship on sale and leaves a notice (zone + 1). Returns carry set if it completed the
+; zone. Changes AF, BC, DE and HL.
+buildings_finish_zone:
+        PROC
+        LOCAL check, not_done, shift, into, no_next
+        ld a, (iy + BUILD_ZONE)
+        ld e, a
+        add a, a
+        add a, e                        ; 3 buildings to a zone
+        add a, BUILD_LEVELS
+        push iy
+        pop hl
+        add a, l
+        ld l, a
+        adc a, h
+        sub l
+        ld h, a                         ; HL = the zone's first building
+        ld b, BUILDINGS
+check:
+        ld a, (hl)
+        cp BUILDING_LEVELS
+        jr c, not_done
+        inc hl
+        djnz check
+        ld d, 0                         ; DE = the zone
+        ld hl, ZONE_NEXT
+        add hl, de
+        ld a, (hl)
+        cp NO_ZONE
+        jr z, no_next
+        ld b, a
+        inc b
+        ld c, 1                         ; C = 1 << next
+        jr into
+shift:
+        sla c
+into:
+        djnz shift
+        ld a, (iy + BUILD_OPEN)
+        or c
+        ld (iy + BUILD_OPEN), a
+no_next:
+        ld hl, ZONE_SHIP
+        add hl, de
+        ld a, (iy + BUILD_SALE)
+        or (hl)
+        ld (iy + BUILD_SALE), a
+        ld a, (iy + BUILD_ZONE)
+        inc a
+        ld (iy + BUILD_NOTICE), a
+        scf
+        ret
+not_done:
+        or a
         ret
         ENDP
 
@@ -193,7 +253,7 @@ short:
 ; builds. Returns carry set on BACK. Changes AF, BC, DE and HL.
 buildings_update:
         PROC
-        LOCAL not_up, not_down, stay, back
+        LOCAL not_up, not_down, stay, back, no_notice
         ld (iy + BUILD_BUILT), 0
         ld bc, STATE_CURSOR
         add hl, bc
@@ -202,6 +262,14 @@ buildings_update:
         add hl, bc
         ld c, (hl)                      ; what was pressed
         ex de, hl
+        ld a, (iy + BUILD_NOTICE)
+        or a
+        jr z, no_notice
+        bit 4, c                        ; ACTION_FIRE: while a notice shows, it only clears it
+        jr z, stay
+        ld (iy + BUILD_NOTICE), 0
+        jr stay
+no_notice:
         ld a, (hl)
         bit 0, c                        ; ACTION_UP
         jr z, not_up
@@ -223,6 +291,9 @@ not_down:
         call buildings_build
         jr nc, stay
         ld (iy + BUILD_BUILT), 1
+        call buildings_finish_zone
+        jr nc, stay
+        ld (iy + BUILD_BUILT), 2
 stay:
         or a
         ret

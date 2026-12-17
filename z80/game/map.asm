@@ -4,10 +4,10 @@
         IN_SLOW_RAM
 
 ; DE = the input, IY = the buildings, which hold the cursor. One update. Returns carry set when
-; its zone is picked. After a move the frame waits MAP_DELAY updates. Changes AF, BC and HL.
+; its zone is picked: Space on a zone not open yet does nothing. After a move the frame waits MAP_DELAY updates. Changes AF, BC and HL.
 map_update:
         PROC
-        LOCAL not_left, not_right, not_up, not_down, ready, fire
+        LOCAL not_left, not_right, not_up, not_down, ready, fire, open_bit
         ld hl, INPUT_PRESSED
         add hl, de
         ld c, (hl)                      ; what was pressed
@@ -57,7 +57,12 @@ fire:
         ld a, c
         and ACTION_FIRE
         ret z                           ; with no carry
-        scf
+        ld b, (iy + BUILD_CURSOR)
+        inc b
+        ld a, (iy + BUILD_OPEN)
+open_bit:
+        rrca                            ; the carry ends as the bit of the zone: open or not
+        djnz open_bit
         ret
         ENDP
         IN_FAST_RAM
