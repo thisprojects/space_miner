@@ -9,10 +9,11 @@ ported since. The browser game is playable. `CLAUDE.md` holds the rules and deci
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
 node --test                   # 302 tests passed
-npm run test:spectrum         # 136 tests passed, in Fuse
+npm run test:spectrum         # 147 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
-node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 12604 of 15104; slow: 4402 of 8192)
+node tools/icons.js           # regenerate the 16x16 building icons
+node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 12722 of 15104; slow: 4711 of 8192)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -53,7 +54,7 @@ against JavaScript:
 - the ship's turning, thrust, drag, fuel, damage and relaunch
 - asteroids spawning, drifting, turning, breaking into quarters and splitting apart
 - whole-game timing: typical update 77,000-85,000 T-states of 141,800, game logic 10,000; only
-  opening a screen goes over; the busiest sky fits typically (see below)
+  drawing a screen again goes over; the busiest sky fits typically (see below)
 - whole games: three recorded games, about 2,900 updates, give the same records in the two
   versions after every update
 - mothership: M counts down 5 seconds, delivers and pays, tops up a low tank; the menu sells
@@ -107,7 +108,7 @@ the effects.
 | `port/ore/` | pieces, collection |
 | `port/game-flow/` | states, mothership, menu, levels and waves |
 | `port/proof/` | replay, budget |
-| `zones/` | buildings, choose-zone |
+| `zones/` | buildings, choose-zone, big-icons |
 
 ## Next
 
@@ -137,7 +138,7 @@ the effects.
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Space.** 12,604 of 15,104 bytes used in bank 2, so **2,500 are free**, and the slow block
+- **Space.** 12,722 of 15,104 bytes used in bank 2, so **2,382 are free**, and the slow block
   at `0x6000` has about 5,500 more for what does not run in play (`docs/memory.md`).
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.

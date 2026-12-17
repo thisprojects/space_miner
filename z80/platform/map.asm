@@ -53,8 +53,93 @@ built:
         ret
         ENDP
 
-MAP_FRAME_WIDTH     EQU 45              ; from the frame's left side to its right
-MAP_FRAME_HEIGHT    EQU 28
+; E = a building, A = its level, C = column, B = row. Draws its 16x16 icon from the cell at C, B:
+; its outline, or once built filled in and coloured. Keeps BC. Changes AF, DE and HL.
+map_big_building:
+        PROC
+        LOCAL built, draw
+        push bc
+        ld d, a                         ; the level
+        push de
+        ld hl, BIG_OUTLINES
+        or a
+        jr z, draw
+        ld hl, BIG_ICONS
+draw:
+        ld a, e                         ; 32 bytes to a graphic: 4 cells
+        rrca
+        rrca
+        rrca
+        ld e, a
+        ld d, 0
+        add hl, de
+        push bc
+        call text_glyph                 ; top left, and HL moves on to the next cell
+        pop bc
+        inc c
+        push bc
+        call text_glyph                 ; top right
+        pop bc
+        dec c
+        inc b
+        push bc
+        call text_glyph                 ; bottom left
+        pop bc
+        inc c
+        call text_glyph                 ; bottom right
+        pop de
+        ld a, d
+        or a
+        jr nz, built
+        pop bc
+        ret
+built:
+        pop bc
+        push bc
+        ld d, 0
+        ld hl, BUILDING_INKS
+        add hl, de
+        ld a, (hl)
+        ld (map_ink), a
+        ld a, c                         ; the top left cell, in pixels
+        add a, a
+        add a, a
+        add a, a
+        ld e, a
+        ld a, b
+        add a, a
+        add a, a
+        add a, a
+        ld d, a
+        ld a, (map_ink)
+        push de
+        call screen_tint_cell           ; top left
+        pop de
+        ld a, e
+        add a, 8
+        ld e, a
+        ld a, (map_ink)
+        push de
+        call screen_tint_cell           ; top right
+        pop de
+        ld a, d
+        add a, 8
+        ld d, a
+        ld a, (map_ink)
+        push de
+        call screen_tint_cell           ; bottom right
+        pop de
+        ld a, e
+        sub 8
+        ld e, a
+        ld a, (map_ink)
+        call screen_tint_cell           ; bottom left
+        pop bc
+        ret
+        ENDP
+
+MAP_FRAME_WIDTH     EQU 53              ; from the frame's left side to its right
+MAP_FRAME_HEIGHT    EQU 36
 
 ; Into the drawing screen, whose playfield is already clear. Changes AF, BC, DE, HL and IY.
 map_enter:
@@ -92,9 +177,7 @@ zone:
         call text_glyph
         pop bc
 no_arrow:
-        dec c                           ; its buildings start 2 cells to the left
-        dec c
-        inc b                           ; and are in the row below
+        inc b                           ; its buildings start in the row below
         push bc
         ld e, 0                         ; building
         ld d, 3                         ; D counts those not yet at the top
@@ -112,7 +195,7 @@ building:
         ld a, (hl)                      ; its level
         push de
         push af
-        call map_building
+        call map_big_building
         pop af
         pop de
         or a
@@ -121,9 +204,11 @@ building:
         jr nz, part
         dec d
 part:
+        inc b                           ; the level is under the icon, which is 2 rows tall
         inc b
         add a, '0'
         call text_char
+        dec b
         dec b
 unbuilt:
         inc c
@@ -137,6 +222,7 @@ unbuilt:
         or a
         jr nz, line
         inc b                           ; complete: DONE where the levels are
+        inc b
         ld hl, words_done_zone
         call text_draw
 line:
@@ -157,7 +243,7 @@ line:
         add a, a
         add a, a
         add a, a
-        sub 19                          ; (column - 2) * 8 - 3
+        sub 3                           ; column * 8 - 3
         ld e, a
         inc hl
         ld a, (hl)
@@ -185,7 +271,7 @@ line:
         ld a, 4
         call map_draw_lines
         ld hl, words_map_keys
-        ld bc, 17 * 256 + 4
+        ld bc, 18 * 256 + 4
         jp text_draw
         ENDP
 
@@ -214,12 +300,13 @@ next:
 
 map_zone:           DEFB 0
 map_level_at:       DEFB 0              ; the next level byte in the record
+map_ink:            DEFB 0              ; the colour of the building being drawn
 map_cells:                              ; column and row of each zone's number
-        DEFB 5, 4, 15, 4, 25, 4, 5, 11, 15, 11, 25, 11
+        DEFB 3, 4, 13, 4, 23, 4, 3, 12, 13, 12, 23, 12
 map_lines:
-        DEFB 68, 35, 31, 0,   148, 35, 31, 0            ; along the top row
-        DEFB 68, 91, 31, 0,   148, 91, 31, 0            ; and the bottom
-        DEFB 43, 59, 0, 24,   123, 59, 0, 24,   203, 59, 0, 24      ; down
+        DEFB 76, 48, 23, 0,   156, 48, 23, 0            ; along the top row
+        DEFB 76, 112, 23, 0,   156, 112, 23, 0          ; and the bottom
+        DEFB 48, 67, 0, 24,   128, 67, 0, 24,   208, 67, 0, 24      ; down
 map_frame:                              ; top, right, bottom, left: the places are filled in
         DEFB 0, 0, MAP_FRAME_WIDTH, 0
         DEFB 0, 0, 0, MAP_FRAME_HEIGHT
@@ -230,6 +317,7 @@ ZONE_HERE:                              ; the arrow by the zone the player is in
 words_choose:       DEFB "CHOOSE A ZONE", 0
 words_done_zone:    DEFB "DONE ", 0
 words_map_keys:     DEFB "W A S D MOVE   SPACE GO", 0
+        INCLUDE "platform/icons.asm"
 ZONE_OUTLINES:
         DEFB 0x18, 0x24, 0x24, 0x42, 0x42, 0x81, 0x99, 0xE7     ; a ship
         DEFB 0x08, 0x14, 0x08, 0x7E, 0x81, 0x81, 0x81, 0x7E     ; a tank under a flame

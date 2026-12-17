@@ -170,9 +170,11 @@ IN STOCK           0012  0008  0008  0008
 
 ## The zone map
 
-Six zones in two rows of three, joined by lines. Under each number are its three buildings, graphics
-of our own. One not yet built is an outline in the dim white (`ZONE_OUTLINES`); once built it is
-filled in (`ZONE_ICONS`), coloured cyan, yellow or magenta, with its level below. A zone with all three at
+Six zones in two rows of three, joined by lines. Under each number are its three buildings, 16x16
+icons of our own (4 character cells each, `BIG_OUTLINES` and `BIG_ICONS`, written by
+`tools/icons.js`). One not yet built is an outline in the dim white; once built it is filled in,
+coloured cyan, yellow or magenta in all 4 cells, with its level below. The building screen uses the
+smaller 8x8 graphics. A zone with all three at
 level 3 shows DONE, and an arrow marks the zone the player is in.
 
 W, A, S and D move the frame along the lines, and Space picks. Every zone can be reached and

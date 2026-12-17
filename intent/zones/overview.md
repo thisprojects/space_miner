@@ -33,5 +33,6 @@ that the menu already makes touch bank 2 (about 100 to 300 bytes).
 1. `buildings.md` (the data, the ore stock, the building menu and the discounts): done, in the
    browser
 2. `choose-zone.md` (the zone map, for choosing at the start and moving): done, in the browser
+   then `big-icons.md` (16x16 building icons on the map): done, on both versions
 3. Then the ships (`ship/types.md`) and the shop (`game-flow/mothership-shop.md`)
 4. `passwords.md`

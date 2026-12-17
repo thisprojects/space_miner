@@ -1,6 +1,8 @@
 // The zone map: six zones joined by lines, in two rows of three, each with its buildings and
-// their levels. It is drawn whole: when it opens and when the frame moves.
+// their levels. It is drawn whole: when it opens and when the frame moves. Each building is a
+// 16x16 icon of 4 cells (js/platform/icons.js).
 import { drawText, drawNumber, drawGlyph } from './text.js';
+import { BIG_ICONS, BIG_OUTLINES } from './icons.js';
 import { drawLine } from './line.js';
 import { CYAN, YELLOW, MAGENTA, BRIGHT } from './screen.js';
 import { BUILD_CURSOR, BUILD_TRAVEL } from '../game/structs.js';
@@ -23,9 +25,12 @@ export const ZONE_ICONS = new Uint8Array([
 export const BUILDING_INKS = [CYAN | BRIGHT, YELLOW | BRIGHT, MAGENTA | BRIGHT];
 const HERE_ICON = BUILDINGS << 3;
 
-// The cell of each zone's number. Its buildings are below, 2 cells apart, then their levels.
-const ZONE_COLUMNS = [5, 15, 25, 5, 15, 25];
-const ZONE_ROWS = [4, 4, 4, 11, 11, 11];
+// The cell of each zone's number, which is also the left of its buildings. They are below it, 2
+// cells apart and 2 rows tall, and then their levels.
+const ZONE_COLUMNS = [3, 13, 23, 3, 13, 23];
+const ZONE_ROWS = [4, 4, 4, 12, 12, 12];
+const ZONE_CELLS = 6; // across
+const ZONE_LINES = 4; // down
 
 // A building's graphic: its outline, or filled in and coloured once built.
 export function drawBuilding(screen, column, row, building, level) {
@@ -37,6 +42,25 @@ export function drawBuilding(screen, column, row, building, level) {
   screen.tintCell(column << 3, row << 3, BUILDING_INKS[building]);
 }
 
+// A building's 16x16 icon, its top left cell at column, row: its outline, or filled in and
+// coloured once built.
+export function drawBigBuilding(screen, column, row, building, level) {
+  const graphics = level === 0 ? BIG_OUTLINES : BIG_ICONS;
+  const at = building << 5;
+  drawGlyph(screen, column, row, graphics, at);
+  drawGlyph(screen, column + 1, row, graphics, at + 8);
+  drawGlyph(screen, column, row + 1, graphics, at + 16);
+  drawGlyph(screen, column + 1, row + 1, graphics, at + 24);
+  if (level === 0) return;
+  const x = column << 3;
+  const y = row << 3;
+  const ink = BUILDING_INKS[building];
+  screen.tintCell(x, y, ink);
+  screen.tintCell(x + 8, y, ink);
+  screen.tintCell(x + 8, y + 8, ink);
+  screen.tintCell(x, y + 8, ink);
+}
+
 function drawZone(screen, buildings, zone) {
   const column = ZONE_COLUMNS[zone];
   const row = ZONE_ROWS[zone];
@@ -46,19 +70,19 @@ function drawZone(screen, buildings, zone) {
   }
   for (let building = 0; building < BUILDINGS; building++) {
     const level = buildings.level(zone, building);
-    const at = column - 2 + (building << 1);
-    drawBuilding(screen, at, row + 1, building, level);
-    if (level !== 0) drawNumber(screen, at, row + 2, level, 1);
+    const at = column + (building << 1);
+    drawBigBuilding(screen, at, row + 1, building, level);
+    if (level !== 0) drawNumber(screen, at, row + 3, level, 1);
   }
-  if (buildings.complete(zone)) drawText(screen, column - 2, row + 2, 'DONE ');
+  if (buildings.complete(zone)) drawText(screen, column, row + 3, 'DONE ');
 }
 
 // A box round the zone the cursor is on.
 function drawFrame(screen, zone) {
-  const left = ((ZONE_COLUMNS[zone] - 2) << 3) - 3;
-  const right = ((ZONE_COLUMNS[zone] + 3) << 3) + 2;
+  const left = (ZONE_COLUMNS[zone] << 3) - 3;
+  const right = ((ZONE_COLUMNS[zone] + ZONE_CELLS) << 3) + 2;
   const top = (ZONE_ROWS[zone] << 3) - 3;
-  const bottom = ((ZONE_ROWS[zone] + 3) << 3) + 1;
+  const bottom = ((ZONE_ROWS[zone] + ZONE_LINES) << 3) + 1;
   drawLine(screen, left, top, right, top);
   drawLine(screen, right, top, right, bottom);
   drawLine(screen, right, bottom, left, bottom);
@@ -72,14 +96,14 @@ export function drawMap(screen, buildings) {
     const column = ZONE_COLUMNS[zone];
     const row = ZONE_ROWS[zone];
     if (zone % MAP_ACROSS !== MAP_ACROSS - 1) { // to the zone on the right
-      const y = (row << 3) + 3;
-      drawLine(screen, ((column + 3) << 3) + 4, y, ((ZONE_COLUMNS[zone + 1] - 2) << 3) - 5, y);
+      const y = (row << 3) + 16;
+      drawLine(screen, ((column + ZONE_CELLS) << 3) + 4, y, (ZONE_COLUMNS[zone + 1] << 3) - 5, y);
     }
     if (zone < MAP_ACROSS) { // to the zone below
-      const x = (column << 3) + 3;
-      drawLine(screen, x, ((row + 3) << 3) + 3, x, (ZONE_ROWS[zone + MAP_ACROSS] << 3) - 5);
+      const x = (column << 3) + 24;
+      drawLine(screen, x, ((row + ZONE_LINES) << 3) + 3, x, (ZONE_ROWS[zone + MAP_ACROSS] << 3) - 5);
     }
   }
   drawFrame(screen, buildings.u8(BUILD_CURSOR));
-  drawText(screen, 4, 17, 'W A S D MOVE   SPACE GO');
+  drawText(screen, 4, 18, 'W A S D MOVE   SPACE GO');
 }

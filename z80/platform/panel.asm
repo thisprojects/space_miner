@@ -420,6 +420,6 @@ panel_count:    DEFB 0
 panel_flash:    DEFB 0
 panel_red_40:   DEFB 0
 panel_red_C0:   DEFB 0
-; In the free memory at the top of bank 2 (screen.asm): panel_reset fills them.
-panel_shown_40  EQU TOP_PANEL
-panel_shown_C0  EQU TOP_PANEL + PANEL_FIELDS * 3
+; What each screen's panel shows: panel_reset fills them.
+panel_shown_40: DEFS PANEL_FIELDS * 3
+panel_shown_C0: DEFS PANEL_FIELDS * 3

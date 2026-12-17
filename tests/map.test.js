@@ -12,9 +12,13 @@ import * as keys from '../js/game/input.js';
 import * as s from '../js/game/structs.js';
 import { BUILDINGS } from '../js/game/constants.js';
 import { Screen, WHITE, attribute } from '../js/platform/screen.js';
+import { readFileSync } from 'node:fs';
 import {
-  drawMap, ZONE_ICONS, ZONE_OUTLINES, BUILDING_INKS,
+  drawMap, ZONE_ICONS, BUILDING_INKS,
 } from '../js/platform/map.js';
+import { BIG_ICONS, BIG_OUTLINES } from '../js/platform/icons.js';
+import { OUTPUTS } from '../tools/icons.js';
+import { MAX_TINTS } from '../js/platform/screen.js';
 
 const press = (action) => {
   const input = new keys.Input();
@@ -95,6 +99,36 @@ test('leaving the map leaves no colour behind', () => {
   assert.ok(screen.drawing.attributes.every((value) => value === attribute(WHITE)));
 });
 
+// The 4 cells of a 16x16 icon, top left, top right, bottom left, bottom right.
+function holdsIcon(screen, column, row, graphics, building) {
+  const cells = [[0, 0], [1, 0], [0, 1], [1, 1]];
+  return cells.every(([across, down], i) => holds(screen, column + across, row + down,
+    [...graphics.subarray(building * 32 + i * 8, building * 32 + i * 8 + 8)]));
+}
+const blank = [0, 0, 0, 0, 0, 0, 0, 0];
+
+test('committed icon files match the generator', () => {
+  for (const { path, render } of OUTPUTS) {
+    const url = new URL(path, new URL('../tools/', import.meta.url));
+    assert.equal(readFileSync(url, 'utf8'), render(), `${path}: run node tools/icons.js`);
+  }
+});
+
+test('the icons are 16x16, and an outline is drawn with the pixels of the filled icon', () => {
+  assert.equal(BIG_ICONS.length, 3 * 32);
+  assert.equal(BIG_OUTLINES.length, 3 * 32);
+  for (let i = 0; i < BIG_ICONS.length; i++) {
+    assert.equal(BIG_OUTLINES[i] & ~BIG_ICONS[i], 0, 'no pixel outside the icon');
+  }
+  for (let building = 0; building < 3; building++) {
+    const bytes = (graphics) => [...graphics.subarray(building * 32, building * 32 + 32)];
+    assert.notDeepEqual(bytes(BIG_ICONS), bytes(BIG_OUTLINES));
+    for (let other = 0; other < building; other++) {
+      assert.notDeepEqual(bytes(BIG_ICONS), [...BIG_ICONS.subarray(other * 32, other * 32 + 32)]);
+    }
+  }
+});
+
 test('the map shows each zone\'s buildings, the lines and the frame', () => {
   const buildings = new Buildings();
   build(buildings, 0, 0, 2);
@@ -102,22 +136,33 @@ test('the map shows each zone\'s buildings, the lines and the frame', () => {
   buildings.set8(s.BUILD_CURSOR, 1);
   const screen = new Screen();
   drawMap(screen, buildings);
-  const icon = (building) => [...ZONE_ICONS.subarray(building * 8, building * 8 + 8)];
-  const outline = (building) => [...ZONE_OUTLINES.subarray(building * 8, building * 8 + 8)];
   const colour = (column, row) => screen.drawing.attributes[row * 32 + column];
-  assert.ok(holds(screen, 3, 5, icon(0)), 'the shipyard of zone 1');
-  assert.ok(holds(screen, 6, 4, [0, 0, 0, 0, 0, 0, 0, 0]), 'no arrow before a game');
+  assert.ok(holdsIcon(screen, 3, 5, BIG_ICONS, 0), 'the shipyard of zone 1, filled');
+  assert.ok(holds(screen, 4, 4, blank), 'no arrow before a game');
   buildings.set8(s.BUILD_TRAVEL, 1);
   const travel = new Screen();
   drawMap(travel, buildings);
-  assert.ok(holds(travel, 6, 4, icon(3)), 'the arrow by the zone the player is in');
-  assert.ok(holds(screen, 27, 12, icon(2)), 'the factory of zone 6');
-  assert.ok(holds(screen, 5, 5, outline(1)), 'an outline where nothing is built');
+  assert.ok(holds(travel, 4, 4, [...ZONE_ICONS.subarray(24, 32)]), 'the arrow by the zone the player is in');
+  assert.ok(holdsIcon(screen, 27, 13, BIG_ICONS, 2), 'the factory of zone 6');
+  assert.ok(holdsIcon(screen, 5, 5, BIG_OUTLINES, 1), 'an outline where nothing is built');
   assert.equal(colour(5, 5), attribute(WHITE), 'in the dim white');
-  assert.equal(colour(3, 5), BUILDING_INKS[0], 'and a colour where it is');
-  assert.equal(colour(27, 12), BUILDING_INKS[2]);
-  assert.ok(holds(screen, 5, 6, [0, 0, 0, 0, 0, 0, 0, 0]), 'with no level under it');
-  assert.ok(lit(screen, 80, 35), 'the line from 1 to 2');
-  assert.ok(lit(screen, 43, 70), 'the line from 1 to 4');
+  assert.deepEqual([colour(3, 5), colour(4, 5), colour(3, 6), colour(4, 6)],
+    Array(4).fill(BUILDING_INKS[0]), 'and all 4 cells in a colour where it is');
+  assert.deepEqual([colour(27, 13), colour(28, 14)], Array(2).fill(BUILDING_INKS[2]));
+  assert.ok(holds(screen, 5, 7, blank), 'with no level under it');
+  assert.ok(!holds(screen, 3, 7, blank), 'and a level where it is');
+  assert.ok(lit(screen, 90, 48), 'the line from 1 to 2');
+  assert.ok(lit(screen, 48, 80), 'the line from 1 to 4');
   assert.ok(lit(screen, 101, 40) && !lit(screen, 21, 40), 'the frame is on zone 2');
+});
+
+test('with everything built, every icon is coloured: the colour cells are enough', () => {
+  const buildings = new Buildings();
+  for (let zone = 0; zone < 6; zone++) for (let b = 0; b < BUILDINGS; b++) build(buildings, zone, b, 1);
+  const screen = new Screen();
+  drawMap(screen, buildings);
+  assert.equal(screen.drawing.tintCount, 72);
+  assert.ok(screen.drawing.tintCount <= MAX_TINTS);
+  const coloured = screen.drawing.attributes.filter((value) => value !== attribute(WHITE));
+  assert.equal(coloured.length, 72);
 });

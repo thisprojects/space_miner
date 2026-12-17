@@ -112,7 +112,7 @@ test('the zone map shows, drawn from the slow block', { skip }, async () => {
   await played(`
     ld a, STATE_MAP
     ld (state), a`, (ink) => (
-    shows(ink, 9, 1, 'CHOOSE A ZONE') && shows(ink, 4, 17, 'W A S D MOVE')));
+    shows(ink, 9, 1, 'CHOOSE A ZONE') && shows(ink, 4, 18, 'W A S D MOVE')));
 });
 
 // The building screen fills all 24 rows: the panel is not there, and its keys are on row 22.

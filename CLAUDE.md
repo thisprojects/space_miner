@@ -79,9 +79,10 @@ busy moment (`docs/sound.md`). The title music runs only on the title screen.
 
 - Spectrum 128: about 141,800 T-states per update (2 x 70,908), less memory contention.
 - Measured, contention included: a whole update (logic, drawing and panel) takes about
-  77,000-85,000 T-states in typical play and 95,000-102,000 at the busy end (95th percentile);
-  game logic alone takes about 10,000, and 45,000 at the worst. Only the update that opens a new
-  screen goes over (145,000-246,000, twice for each change).
+  77,000-85,000 T-states in typical play and 95,000-105,000 at the busy end (95th percentile);
+  game logic alone takes about 10,000, and 45,000 at the worst. Only an update that draws a whole
+  screen again goes over: opening one (200,000-270,000), or a building going up (about 383,000, a
+  tenth of a second), in each case twice, once for each buffer.
 - The busiest sky the rules allow (3 whole asteroids, 8 ore, the laser, rockets) takes about
   112,000 and goes over in 5% of its updates, nearly all with 5 or more pieces of ore. Sound
   fits in typical play (about 57,000 spare) and in that sky typically, but not in its worst
@@ -122,7 +123,7 @@ Planned layout (partly built; see `README.md`):
 index.html
 intent/              intent.md, then one folder per section
 tests/               node --test files
-tools/               development scripts (tables, font, title tune, Spectrum tape)
+tools/               development scripts (tables, font, building icons, title tune, Spectrum tape)
 js/
   main.js            25 Hz loop
   game/              portable logic: no DOM, no canvas
@@ -130,7 +131,7 @@ js/
     ship.js  shiptype.js  motion.js  asteroid.js  rocket.js  explosion.js  laser.js  ore.js  collision.js  damage.js  debris.js  stats.js  level.js  waves.js  mothership.js  buildings.js  map.js  menu.js  bcd.js  state.js  game.js
     effects.js  events.js  music.js  tune.js  tally.js
   platform/          machine-specific: the only code that touches the browser
-    screen.js  line.js  text.js  input.js  clock.js  seed.js  pixels.js  render.js  panel.js  sound.js  tally.js  build.js  map.js
+    screen.js  line.js  text.js  font.js  icons.js  input.js  clock.js  seed.js  pixels.js  render.js  panel.js  sound.js  tally.js  build.js  map.js
 z80/
   main.asm
   memory.asm         which code goes in the slow block (below)

@@ -47,8 +47,8 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 |---|---|
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
-| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 4,402 of 8,192 bytes used |
-| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 12,604 of 15,104 bytes used |
+| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 4,711 of 8,192 bytes used |
+| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 12,722 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
@@ -704,22 +704,24 @@ was left. That is accurate to about 35 T-states. The first column below is T-sta
 
 | Game | Updates | Typical | 95% | Worst | Over 141,800 | Logic: typical, worst |
 |---|---|---|---|---|---|---|
-| From the title | 953 | 76,900 | 95,200 | 157,800 | 4 | 10,600, 31,100 |
-| Ore picked up, delivered, spent | 807 | 81,300 | 94,700 | 239,400 | 6 | 9,700, 27,400 |
-| Delivery finishing the level, wreck | 1,163 | 85,100 | 102,300 | 245,900 | 12 | 10,600, 35,600 |
-| The busiest sky (3 whole asteroids, 8 ore) | 700 | 111,800 | 142,700 | 196,700 | 37 | 15,300, 45,400 |
-| Every asteroid record in use (8 whole) | 700 | 221,300 | 254,200 | 291,700 | 581 | 18,900, 66,400 |
+| From the title | 955 | 77,000 | 96,100 | 199,400 | 5 | 10,600, 31,100 |
+| Ore picked up, delivered, spent | 807 | 81,400 | 94,700 | 268,300 | 6 | 9,700, 27,400 |
+| Delivery finishing the level, building, wreck | 1,198 | 85,800 | 105,400 | 383,100 | 31 | 9,600, 75,900 |
+| The busiest sky (3 whole asteroids, 8 ore) | 700 | 111,900 | 142,800 | 197,400 | 38 | 15,300, 45,400 |
+| Every asteroid record in use (8 whole) | 700 | 221,300 | 254,200 | 291,700 | 584 | 18,800, 66,400 |
 
 **Findings**
 
 - **Typical play fits with room to spare:** about 77,000-85,000 of 141,800, so about 57,000
   T-states are free for sound. Drawing is most of it; game logic is 10,000.
-- **Every update over budget in the three recorded games opens a screen.** A new screen is drawn
-  from scratch into each of the two buffers, so the update that opens it and the next are slow
-  once. The dearest, about 240,000, is leaving the ore countdown, which draws the panel again as
-  well as the mothership screen. The test asserts this: nothing else goes over.
+- **Every update over budget in the three recorded games draws a screen again.** A new screen is
+  drawn from scratch into each of the two buffers, so the update that opens it and the next are
+  slow once. A building going up does the same to the building screen. The dearest, about
+  383,000 (a tenth of a second), is that: it clears the panel, draws the table and colours 47
+  cells. Leaving the ore countdown, which draws the panel again as well as the mothership
+  screen, takes about 270,000. The test asserts this: nothing else goes over.
 - **The busiest sky fits typically, not always.** With the rules at their limits (a wave of 3
-  whole asteroids, every piece of ore, laser and rockets) it takes 111,800 typically and 5% of
+  whole asteroids, every piece of ore, laser and rockets) it takes 111,900 typically and 5% of
   updates run late. Nearly all have 5-8 pieces of ore on screen, most with the laser and 2
   rockets, which average 145,200. Sound does not fit in those updates.
 
@@ -729,7 +731,8 @@ was left. That is accurate to about 35 T-states. The first column below is T-sta
   | 5-8 | 121,400 (3 of 106 over) | 145,200 (22 of 38 over) |
 
 - **Game logic is cheap but not 30,000 at the worst:** 45,000 in the busiest sky (8 asteroids:
-  66,000, which the rules do not allow). The 30,000 held for typical play.
+  66,000, which the rules do not allow), and 76,000 in the update that delivers 70 pieces of ore
+  one at a time. The 30,000 held for typical play.
 - **Eight whole asteroids** at once, which a wave of 3 cannot make, take 221,000: more than 3
   frames an update.
 

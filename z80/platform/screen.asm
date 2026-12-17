@@ -16,7 +16,7 @@ BOX_LIST_SIZE   EQU 2 + MAX_BOXES * 4
 ; Single dots are erased by remembering the byte each one went in, and coloured cells are
 ; made white again the same way. A list is a count and then screen addresses.
 MAX_DOTS        EQU 128
-MAX_TINTS       EQU 48
+MAX_TINTS       EQU 80
 DOT_LIST_SIZE   EQU 1 + MAX_DOTS * 2
 TINT_LIST_SIZE  EQU 1 + MAX_TINTS * 2
 
@@ -617,5 +617,4 @@ tint_list_C0:   DEFS TINT_LIST_SIZE
 TOP_FREE        EQU 0xBB00
 screen_rows     EQU IM2_JUMP + 3        ; PLAYFIELD_HEIGHT * 2 bytes, built by screen_init
 tint_list_40    EQU TOP_FREE            ; TINT_LIST_SIZE bytes
-TOP_PANEL       EQU TOP_FREE + TINT_LIST_SIZE   ; what each screen's panel shows
 
