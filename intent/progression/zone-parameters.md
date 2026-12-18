@@ -29,8 +29,10 @@ real and not a name.
   asteroids are fast and the next wave comes as soon as the screen clears, so there is no
   quiet moment. Anything that needed more on screen at once is a wrong feature until the budget
   grows.
-- GAMMA must give the Tank's plough a reason to exist: asteroids fast enough that a rocket often
-  misses and a dodge is risky, and ore settling in the field they cross (`ship/plough.md`, "Later").
+- GAMMA gives the Tank's plough its reason to exist: a time (first guess 60 seconds into a level)
+  after which its asteroids turn tough and only the plough breaks them (`asteroids/tough.md`). The
+  table gains a column, "Tough after", in seconds, 0 for none: GAMMA 60, the others 0 until a later
+  zone calls for it.
 - BETA's ore is flung fast and fades sooner, so the Hauler's wide pickup matters.
 - The level counter is kept for each zone: 6 bytes. Difficulty is the level up to the ceiling.
 - Turret zones have smaller waves, as `contested-zones.md` says.

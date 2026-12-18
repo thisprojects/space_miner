@@ -45,7 +45,7 @@ implementing it, and propose a cheaper alternative.
 | Zones | Six, opening in order (ALPHA, BETA, GAMMA, ZETA, EPSILON, DELTA) as each is completed; each has a title screen with a picture and its objective |
 | Ship types | One record and outline per type, in slow memory on the Spectrum, copied into fast memory when the ship changes |
 | Playfield | One screen, wraps at the edges, no scrolling |
-| Colour | White playfield, except a red targeting mark, yellow blast ring, red flash on collision and the built buildings and the zone names on the zone map and each ore's column on the build screen; colour in the status panel |
+| Colour | White playfield, except a red targeting mark, yellow blast ring, red flash on collision, blue lines on tough asteroids and the built buildings and the zone names on the zone map and each ore's column on the build screen; colour in the status panel |
 | Update rate | Fixed 25 Hz (every second PAL frame) |
 | Screen | 256x192, 1 bit per pixel |
 | Layout | Playfield 256x160; status panel 256x32 below it |

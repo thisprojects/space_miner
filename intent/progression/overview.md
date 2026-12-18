@@ -36,7 +36,7 @@ Each ship has one job, and one weakness (`ship/types.md` has the figures).
 |---|---|---|---|
 | Scout | All-rounder, and the start | owned | |
 | Hauler | Mining: wide ore pickup, light fuel burn | ALPHA complete | 500 |
-| Tank | Fast, crowded asteroids: a plough at the front takes no damage from asteroids, breaks them and mines half what they hold (rockets still hurt) | BETA complete | 1,200 |
+| Tank | Tough asteroids that rockets cannot break (they replace the normal ones after a timer): a plough at the front takes no damage from asteroids, and breaks them (rockets still hurt) | BETA complete | 1,200 |
 | Fighter | Turrets: longest range, strongest rockets | GAMMA complete | 2,500 |
 
 - A ship is bought once, anywhere, and kept. Swapping is free at any mothership.

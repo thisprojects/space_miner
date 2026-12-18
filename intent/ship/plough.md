@@ -83,14 +83,11 @@ unchanged; the outline within the radius; the effect.
 The plough rule in `docs/ship.md` (damage section); the new outline in `docs/ship.md` and
 `intent/ship/fleet.md`; the effect in `docs/sound.md`.
 
-## Later: a reason for the zone to need it (not built)
-Option 1 above gives the plough a job; the zone should give it a problem. GAMMA (and later the
-zones that are dense and fast) should make a gun too slow and a dodge too risky: asteroids fast
-enough that a rocket often misses and the sky is never quiet, with the ore settling in the field
-they cross, so that only a ship that can sit in the field and survive contact collects it. That is
-a change to `progression/zone-parameters.md` (the speed, the wave gap and the ore's lifetime in
-GAMMA), to be tried with the pacing tool and the Tank in play. Until then the Tank is a ship the
-player chooses for the feel of it, not because a zone asks for it.
+## The zone's reason for it
+The plough needs a problem that only it solves: on the zones that call for the Tank, after a
+time the asteroids turn **tough**, which rockets cannot break (`asteroids/tough.md`). That
+replaces the earlier thoughts here (fast asteroids and ore in the field; walls only the plough
+breaks), both dropped.
 
 ## Open questions
 - (Decided at build: the flag is `FLEET_PLOUGHED`, in the fleet record, not the events' own record.)
