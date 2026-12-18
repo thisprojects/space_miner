@@ -46,15 +46,16 @@ FLEET_TURN          EQU 2       ; quarter steps of turning an update
 FLEET_BURN          EQU 3       ; halves of fuel burned an update of thrust
 FLEET_REACH         EQU 4       ; pixels from which ore is picked up
 FLEET_THRUST        EQU 5       ; 32 signed bytes, by angle: the thrust along x
-FLEET_PLOUGH        EQU 37      ; 1 if the ship has a plough (the last byte of a type's record)
+FLEET_PLOUGH        EQU 37      ; 1 if the ship has a plough
 FLEET_SPEED         EQU 38      ; the ship's rocket: pixels an update
 FLEET_RANGE         EQU 39      ; pixels, at most 127
 FLEET_BLAST         EQU 40      ; blast size 0 to 3
-FLEET_PLOUGHED      EQU 41      ; bit 0: the plough broke a quarter this update; bit 1: skip the next one's ore
-FLEET_BONUS_SPEED   EQU 42      ; the munitions factory's notches, added to those (set on launch)
-FLEET_BONUS_RANGE   EQU 43
-FLEET_BONUS_BLAST   EQU 44
-FLEET_SIZE          EQU 45
+FLEET_HULL          EQU 41      ; 4 bytes (the last of a type's record): the outline vertices that hurt, by number
+FLEET_PLOUGHED      EQU 45      ; bit 0: the plough broke a quarter this update; bit 1: skip the next one's ore
+FLEET_BONUS_SPEED   EQU 46      ; the munitions factory's notches, added to those (set on launch)
+FLEET_BONUS_RANGE   EQU 47
+FLEET_BONUS_BLAST   EQU 48
+FLEET_SIZE          EQU 49
 FLAG_THRUSTING      EQU 0x02
 
 ; The targeting laser

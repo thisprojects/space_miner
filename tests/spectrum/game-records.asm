@@ -17,5 +17,5 @@ visit       EQU 0xF683
 tally       EQU 0xF687
 buildings   EQU 0xF6A6
 fleet       EQU 0xF6C9
-tough       EQU 0xF6F6
-zone        EQU 0xF6FC
+tough       EQU 0xF6FA
+zone        EQU 0xF700

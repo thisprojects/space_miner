@@ -8,7 +8,7 @@ import { Random } from '../js/game/random.js';
 import { createOre, spawnOre, collectOre, Cargo } from '../js/game/ore.js';
 import { shiftDown } from '../js/game/motion.js';
 import {
-  SIN_TABLE, SHIP_SHAPE, SHIP_OUTLINES, SHIP_TYPE_TABLE,
+  SIN_TABLE, SHIP_SHAPE, SHIP_SHAPE_VERTICES, SHIP_OUTLINES, SHIP_TYPE_TABLE,
 } from '../js/game/tables.js';
 import {
   SHIP_SCOUT, SHIP_HAULER, SHIP_TANK, SHIP_FIGHTER, SHIP_TYPES, SHIP_TYPE_SIZE, SHIP_OUTLINE_SIZE,
@@ -121,7 +121,7 @@ test('ore reach: the Hauler picks up what the others cannot', () => {
   assert.equal(picks(SHIP_FIGHTER), picks(SHIP_SCOUT));
 });
 
-test('every outline is 5 points within SHIP_RADIUS at every angle', () => {
+test('every outline is 9 points (8 and the nose again) within SHIP_RADIUS at every angle', () => {
   for (let at = 0; at < SHIP_TYPES * SHIP_OUTLINE_SIZE; at += 2) {
     const x = SHIP_OUTLINES[at];
     const y = SHIP_OUTLINES[at + 1];
@@ -130,8 +130,8 @@ test('every outline is 5 points within SHIP_RADIUS at every angle', () => {
   for (let type = 0; type < SHIP_TYPES; type++) {
     const first = type * SHIP_OUTLINE_SIZE;
     for (let angle = 0; angle < ANGLE_STEPS; angle++) {
-      const at = first + angle * 10;
-      assert.deepEqual([...SHIP_OUTLINES.subarray(at, at + 2)], [...SHIP_OUTLINES.subarray(at + 8, at + 10)],
+      const at = first + angle * 18;
+      assert.deepEqual([...SHIP_OUTLINES.subarray(at, at + 2)], [...SHIP_OUTLINES.subarray(at + 16, at + 18)],
         'closed: the last point is the nose');
     }
   }
@@ -142,7 +142,7 @@ test('the outlines differ, and loading one puts it where drawing reads it', () =
   const outlines = [SHIP_SCOUT, SHIP_HAULER, SHIP_TANK, SHIP_FIGHTER].map((type) => {
     fleet.own(type);
     fleet.fly(type);
-    return [...SHIP_SHAPE.subarray(0, 10)].join();
+    return [...SHIP_SHAPE.subarray(0, 18)].join();
   });
   assert.equal(new Set(outlines).size, 4);
 });
@@ -195,3 +195,29 @@ function keysFire() {
   input.set8(keys.INPUT_PRESSED, keys.ACTION_FIRE);
   return input;
 }
+
+// The agreed shapes (intent/ship/remodel.md), nose up: the Tank has 6 points and repeats its last.
+const SHAPES = [
+  [[0, -9], [8, 5], [3, 3], [2, 8], [0, 6], [-2, 8], [-3, 3], [-8, 5]],
+  [[0, -9], [4, -4], [9, 3], [4, 9], [0, 7], [-4, 9], [-9, 3], [-4, -4]],
+  [[-4, -7], [4, -7], [9, 3], [5, 8], [-5, 8], [-9, 3], [-9, 3], [-9, 3]],
+  [[0, -9], [2, -4], [8, 6], [5, 9], [0, 7], [-5, 9], [-8, 6], [-2, -4]],
+];
+
+test('each ship is drawn as its agreed outline, closed, at angle 0', () => {
+  for (let type = 0; type < SHIP_TYPES; type++) {
+    const at = type * SHIP_OUTLINE_SIZE;
+    const points = [...SHAPES[type], SHAPES[type][0]].flat();
+    assert.deepEqual([...SHIP_OUTLINES.subarray(at, at + points.length)], points, `type ${type}`);
+  }
+});
+
+test('each ship\'s hit vertices are real points of its outline, the Tank\'s not its plough', () => {
+  for (let type = 0; type < SHIP_TYPES; type++) {
+    const fleet = fleetOf(type);
+    const hull = [0, 1, 2, 3].map((i) => fleet.u8(s.FLEET_HULL + i));
+    assert.ok(hull.every((vertex) => vertex < SHIP_SHAPE_VERTICES - 1), `type ${type}`);
+    if (type === SHIP_TANK) assert.ok(!hull.includes(0) && !hull.includes(1), 'the plough does not hurt');
+    else assert.ok(hull.includes(0), 'the nose hurts');
+  }
+});

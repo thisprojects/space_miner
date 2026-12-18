@@ -18,8 +18,8 @@ export const SHIP_HAULER = 1;
 export const SHIP_TANK = 2;
 export const SHIP_FIGHTER = 3;
 export const SHIP_TYPES = 4;
-export const SHIP_TYPE_SIZE = 39; // a type's turning, burn and reach, 32 thrust values, the plough flag, and its rocket's speed, range and blast size
-export const SHIP_OUTLINE_SIZE = 320; // 32 angles of 5 points
+export const SHIP_TYPE_SIZE = 43; // a type's turning, burn and reach, 32 thrust values, the plough flag, its rocket's speed, range and blast size, and its 4 hit vertices
+export const SHIP_OUTLINE_SIZE = 576; // 32 angles of 9 points (8, and the nose again)
 export const SHIP_RADIUS = 10; // the ship is drawn within this many pixels of its centre
 
 // Fewest updates between an asteroid's rotation steps. Up to 3 more are added at random.

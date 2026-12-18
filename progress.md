@@ -10,8 +10,8 @@ four ships and their shop, the ships page and readout and zone opening's screens
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game, ?cheat=1 opens it all)
 python3 tools/serve.py        # the same, but the browser keeps no copies of the modules
-node --test                   # 406 tests passed
-npm run test:spectrum         # 183 tests passed, in Fuse
+node --test                   # 408 tests passed
+npm run test:spectrum         # 184 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
 node tools/icons.js           # regenerate the 16x16 building icons
@@ -74,7 +74,7 @@ against JavaScript:
 - keyboard input
 - the ship's turning, thrust, drag, fuel, damage and relaunch
 - asteroids spawning, drifting, turning, breaking into quarters and splitting apart
-- whole-game timing: typical update 77,000-85,000 T-states of 141,800, game logic 10,000; only
+- whole-game timing: typical update 80,000-87,000 T-states of 141,800, game logic 10,000; only
   drawing a screen again goes over; the busiest sky fits typically (see below)
 - whole games: three recorded games, about 2,900 updates, give the same records in the two
   versions after every update
@@ -136,10 +136,8 @@ the effects.
 
 ## Next
 
-0. **Ship remodel (agreed, not built):** new 8-point outlines for the four ships from the reference pictures
-   (`intent/ship/remodel.md`, preview in `ship-preview.html`). The room it needs is there (the high block,
-   `intent/spectrum/banked-data.md` step 1, done). Paging banks 0, 4 and 6 (`bank-loader.md`, `bank-paging.md`)
-   is written but not built: nothing planned needs it.
+0. ~~Ship remodel~~ Done, in the browser and on the Spectrum (`intent/ship/remodel.md`). Paging banks 0, 4 and 6
+   (`bank-loader.md`, `bank-paging.md`) is written but not built: nothing planned needs it.
 1. Play the Spectrum build through: title, a level, the mothership (buy, launch), game over.
    Much of this code is in slow memory.
 2. ~~The ore countdown screen~~ Done, in the browser and on the Spectrum. Buildings, discounts and the
@@ -153,7 +151,7 @@ the effects.
    (`port/weapons/rocket-types.md`, done), zone parameters (`port/game-flow/zone-parameters.md`, done), then the
    ships page and readout (`port/ship/shop.md`); zone opening's screens
    (`intent/port/game-flow/zone-opening.md`) are separate. Slow memory has 2,800 bytes left (after the ship tables moved to the high block),
-   fast memory 1,122.
+   fast memory 874.
 5. The C64.
 
 ## Things to know first
@@ -174,8 +172,8 @@ the effects.
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Space.** 13,982 of 15,104 bytes used in bank 2, so **1,122 are free**, and the slow block
-  at `0x6000` has 2,800 more for what does not run in play, and the new high block (bank 7 above screen B) 8,036 (the ships' tables, 1,436, are in it) (`docs/memory.md`).
+- **Space.** 14,230 of 15,104 bytes used in bank 2, so **874 are free**, and the slow block
+  at `0x6000` has 2,800 more for what does not run in play, and the new high block (bank 7 above screen B) 6,996 (the ships' tables, 2,476, are in it) (`docs/memory.md`).
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.
 - **Fuse tests need the Mac awake and unlocked.** "Did not finish" failures on 2026-12-16 came
@@ -184,7 +182,7 @@ the effects.
   display problem, and all of them means a stuck routine or a misread screen
   (`tools/fuse/harness.js`).
 - **Budget.** At most 500 line pixels per update and 3 asteroids to a wave. Measured over whole
-  games (`docs/spectrum.md`, Whole-game timing): a typical update takes 77,000-85,000 of 141,800
+  games (`docs/spectrum.md`, Whole-game timing): a typical update takes 80,000-87,000 of 141,800
   T-states, game logic about 10,000 (45,000 at the worst). The busiest sky the rules allow
   takes 112,000 typically and 5% of its updates run late, nearly all with 5 or more pieces of
   ore. Sound has about 57,000 T-states in typical play and none in those updates.

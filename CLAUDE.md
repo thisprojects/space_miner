@@ -80,7 +80,7 @@ busy moment (`docs/sound.md`). The title music runs only on the title screen.
 
 - Spectrum 128: about 141,800 T-states per update (2 x 70,908), less memory contention.
 - Measured, contention included: a whole update (logic, drawing and panel) takes about
-  77,000-85,000 T-states in typical play and 95,000-105,000 at the busy end (95th percentile);
+  80,000-87,000 T-states in typical play and 100,000-111,000 at the busy end (95th percentile);
   game logic alone takes about 10,000, and 45,000 at the worst. Only an update that draws a whole
   screen again goes over: opening one (200,000-270,000), or a building going up (about 383,000, a
   tenth of a second), in each case twice, once for each buffer.

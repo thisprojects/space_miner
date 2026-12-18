@@ -8,6 +8,8 @@ import { drawShip, drawAsteroid } from '../../js/platform/render.js';
 import { Ship } from '../../js/game/ship.js';
 import { Asteroid } from '../../js/game/asteroid.js';
 import * as s from '../../js/game/structs.js';
+import { SHIP_OUTLINES, SHIP_SHAPE } from '../../js/game/tables.js';
+import { SHIP_OUTLINE_SIZE } from '../../js/game/constants.js';
 
 const skip = fuseMissing;
 const includes = [
@@ -79,6 +81,36 @@ test('the ship matches JavaScript at every angle', { skip }, async () => {
   const ships = Array.from({ length: 32 }, (_, angle) => (
     ship((angle % 8) * 32 + 16, Math.floor(angle / 8) * 40 + 20, angle)));
   await compare([ships]);
+});
+
+// Each ship's own outline (the Tank repeats its last point), loaded over SHIP_SHAPE as a ship change does.
+test('every ship matches JavaScript at every angle', { skip }, async () => {
+  const kept = Uint8Array.from(SHIP_SHAPE);
+  const ships = Array.from({ length: 32 }, (_, angle) => (
+    ship((angle % 8) * 32 + 16, Math.floor(angle / 8) * 40 + 20, angle)));
+  const outline = (type) => SHIP_OUTLINES.subarray(type * SHIP_OUTLINE_SIZE, (type + 1) * SHIP_OUTLINE_SIZE);
+  const cases = [1, 2, 3].map((type) => ({
+    code: `        LOCAL data, over
+        jp over
+data:   DEFB ${Array.from(outline(type), (byte) => byte & 0xff).join(', ')}
+over:   ld hl, data
+        ld de, SHIP_SHAPE
+        ld bc, ${SHIP_OUTLINE_SIZE}
+        ldir
+        call screen_init${call(ships)}`,
+    result: [0xc000, 6140],
+  }));
+  const results = await runZ80(cases, { includes });
+  try {
+    results.forEach((bytes, i) => {
+      SHIP_SHAPE.set(outline(i + 1));
+      const expected = new Screen();
+      draw(expected, ships);
+      compareScreen(bytes, expected, `ship type ${i + 1}`);
+    });
+  } finally {
+    SHIP_SHAPE.set(kept);
+  }
 });
 
 test('every quarter mask at every angle matches JavaScript', { skip }, async () => {

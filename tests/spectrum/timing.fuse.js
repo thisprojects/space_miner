@@ -57,7 +57,7 @@ function build({ count, mask, ore }) {
       x: ship.x,
       y: ship.y,
       radius: 10,
-      shapes: [{ at: `SHIP_SHAPE + ${ship.angle * 10}`, count: 5 }],
+      shapes: [{ at: `SHIP_SHAPE + ${ship.angle * 18}`, count: 9 }],
     });
     // Ore dots are not written in Z80 yet: here a piece costs only its erase box.
     for (let i = 0; i < ore; i++) {

@@ -2,7 +2,7 @@
 // what it says: FLYING, OWNED, its price when it is on sale, or LATER. It covers the status panel.
 import { drawText, drawNumber } from './text.js';
 import { drawShape } from './line.js';
-import { SHIP_OUTLINES } from '../game/tables.js';
+import { SHIP_OUTLINES, SHIP_SHAPE_VERTICES } from '../game/tables.js';
 import { SHIP_TYPES, ANGLE_STEPS } from '../game/constants.js';
 import { FIGURE_SPEED, FIGURE_RANGE, FIGURE_BLAST, rocketBase, rocketAdded, blastRadius } from '../game/readout.js';
 import {
@@ -15,7 +15,7 @@ const OUTLINE_X = 40; // where each outline is centred
 const NAME_COLUMN = 7;
 const STATUS_COLUMN = 18;
 const READOUT_ROW = 17; // under the ships, with a clear row above BACK
-const VERTICES = 5; // the points of an outline, the last being the nose again
+const VERTICES = SHIP_SHAPE_VERTICES; // the points of an outline, the last being the nose again
 
 // What stays put.
 export function drawShopScreen(screen) {

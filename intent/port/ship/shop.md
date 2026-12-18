@@ -19,7 +19,7 @@ see each ship's rocket with the notches, and see what the munitions factory's ne
 - `shop_update` (slow): W and S move `STATE_CURSOR` over the four ships and BACK; Space buys an on-sale
   ship that is affordable (price from `SHIP_PRICES` by shipyard points: `((ship - 1) * 6 + (8 - points)) * 3`
   as `x + x + x` and a table of 3-byte BCD), flies an owned one, or returns on BACK.
-- The page draws names, outlines (`drawShape` at 5 points each from `SHIP_OUTLINES` angle 0), status
+- The page draws names, outlines (`drawShape` at 9 points each, `SHIP_SHAPE_VERTICES`, from `SHIP_OUTLINES` angle 0), status
   words (FLYING, OWNED, price, LATER) and credits, as `js/platform/shop.js`.
 - The readout: base figures from `SHIP_TYPE_TABLE`, the notch from `MUNITIONS_STEPS` for the factory's
   total, capped, as `js/game/readout.js`. Numbers up to 127 are printed by subtracting 100 and 10, with no

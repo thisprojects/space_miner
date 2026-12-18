@@ -115,11 +115,12 @@ test('a rocket blast hurts the Tank in full, wherever it goes off', () => {
 
 test('the Tank\'s outline is flat at the front and inside the radius at every angle', () => {
   const at = SHIP_TANK * SHIP_OUTLINE_SIZE;
-  assert.deepEqual(Array.from(SHIP_OUTLINES.subarray(at, at + 10)), [-4, -7, 4, -7, 7, 7, -7, 7, -4, -7]);
+  assert.deepEqual(Array.from(SHIP_OUTLINES.subarray(at, at + 18)),
+    [-4, -7, 4, -7, 9, 3, 5, 8, -5, 8, -9, 3, -9, 3, -9, 3, -4, -7]);
   for (let angle = 0; angle < ANGLE_STEPS; angle++) {
-    for (let v = 0; v < 10; v += 2) {
-      const x = SHIP_OUTLINES[at + angle * 10 + v];
-      const y = SHIP_OUTLINES[at + angle * 10 + v + 1];
+    for (let v = 0; v < 18; v += 2) {
+      const x = SHIP_OUTLINES[at + angle * 18 + v];
+      const y = SHIP_OUTLINES[at + angle * 18 + v + 1];
       assert.ok(Math.abs(x) <= SHIP_RADIUS && Math.abs(y) <= SHIP_RADIUS, `angle ${angle}`);
     }
   }

@@ -23,6 +23,7 @@ Identical to `ship/fleet.md`. In particular, a new game owns and flies the Scout
 changes no fuel, hull, cargo or credits.
 
 ## How it works
+(Sizes below are as planned; `ship/remodel.md` made them 43 and 576 bytes and moved the tables to the high block.)
 - The four type records (39 bytes each) and four outlines (320 bytes each) are generated into
   `build-tables.asm` in the slow block. Today the tables are `jsOnly` because the Fuse routine tests
   put everything in bank 2; this part removes that for the ship tables and adds an
@@ -63,7 +64,7 @@ that flies each ship in turn. `fleet` added to `game-records.js`.
   block. Tests that include the whole game would not fit all four in bank 2, so they include
   `tests/spectrum/scout-tables.asm` (the Scout's alone, generated) and those that only need a `fleet` include
   `tests/spectrum/scout.asm`. `fleet_reset` only ever loads the Scout; a test that loads others includes the real tables.
-- `game-records.js` compares the first 41 bytes of the fleet (not the notches and the plough's flag).
+- `game-records.js` compares the whole fleet record (it first compared only the first 41 bytes).
 - The replays have a Hauler game. The Tank and Fighter have rockets the Z80 does not (part 3) and the plough (part 2), so
   their ships are tested in routine tests (`ship.fuse.js`, `fleet.fuse.js`) and not in a replay.
 - Costs: 85 bytes of the fast block (13,184 used, 1,920 free) and 1,550 of the slow block (6,548 used, 1,644 free then; the tables have since moved to the high block,

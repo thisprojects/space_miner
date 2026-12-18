@@ -4,7 +4,7 @@
 
 ; IX = a ship record. Changes AF, BC, DE and HL.
 render_ship:
-        ld a, (ix + SHIP_ANGLE)         ; 10 bytes of outline for each angle
+        ld a, (ix + SHIP_ANGLE)         ; 18 bytes of outline for each angle
         add a, a
         ld l, a
         ld h, 0                         ; HL = angle * 2
@@ -12,7 +12,8 @@ render_ship:
         ld e, l
         add hl, hl
         add hl, hl
-        add hl, de                      ; angle * 10
+        add hl, hl
+        add hl, de                      ; angle * 18
         ld de, SHIP_SHAPE
         add hl, de
         ld e, (ix + SHIP_X + 1)         ; whole pixels
@@ -26,7 +27,7 @@ render_ship:
         jp render_flash
 
 FLASH_BIT           EQU 4       ; after a collision the ship flashes red, 4 updates on, 4 off
-FLASH_REACH         EQU 9       ; the ship's outline is never further than this from its centre
+FLASH_REACH         EQU 10      ; the ship's outline is never further than this from its centre
 
 ; IX = the ship. Until it can be hit again after a collision: colours red every colour cell it
 ; may be in, for 4 updates in each 8. Changes AF, BC, DE and HL.

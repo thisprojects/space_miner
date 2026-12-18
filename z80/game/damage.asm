@@ -29,8 +29,7 @@ damage_near:
         ld h, ASTEROID_RADIUS + SHIP_RADIUS
         jp collision_near               ; B, C = the ship
 
-; IX = the ship, B = how many points of its outline to test, DE = their offsets (2 bytes for each
-; vertex). Returns A = the position (0-3) of the quarter of the asteroid kept by damage_near that
+; IX = the ship, B = how many points of its outline to test, DE = their vertex numbers. Returns A = the position (0-3) of the quarter of the asteroid kept by damage_near that
 ; the centre of the ship is in, or failing that one of those points, or 255. IX is kept. Changes
 ; AF, BC, DE and HL.
 damage_touching:
@@ -49,7 +48,7 @@ damage_points:
         ld a, b
         ld (damage_count), a
         ld (damage_list), de
-        ld l, (ix + SHIP_ANGLE)         ; 10 bytes of outline for each angle
+        ld l, (ix + SHIP_ANGLE)         ; 18 bytes of outline for each angle
         ld h, 0
         ld d, h
         ld e, l
@@ -58,7 +57,8 @@ damage_points:
         ld c, l                         ; angle * 2
         add hl, hl
         add hl, hl
-        add hl, bc                      ; angle * 10
+        add hl, hl
+        add hl, bc                      ; angle * 18
         ld de, SHIP_SHAPE
         add hl, de
         ld (damage_outline), hl
@@ -70,7 +70,9 @@ next:
         ld d, 0
         ld hl, (damage_list)
         add hl, de
-        ld e, (hl)                      ; the offset of the vertex in the outline
+        ld a, (hl)
+        add a, a
+        ld e, a                         ; the offset of the vertex in the outline: 2 bytes each
         ld hl, (damage_outline)
         add hl, de
         ld a, (ix + SHIP_X + 1)
@@ -185,7 +187,7 @@ kept:
 ; damage and no pause, and it can do so while the pause runs. Changes AF, BC, DE, HL and IY.
 damage_collide_ship:
         PROC
-        LOCAL next, skip, none, ready, body, hull, front, rammed, searched
+        LOCAL next, skip, none, ready, front, rammed, searched
         ld (damage_cargo), de
         ld (damage_pool), hl
         ld (damage_ore), bc
@@ -217,14 +219,8 @@ next:
         ld a, (damage_safe)
         or a
         jr nz, front                    ; no body can be hit in the pause
-        ld a, (damage_plough)
-        or a
-        ld de, damage_hull
-        ld b, 3
-        jr z, body
-        ld de, damage_plough_body
-        ld b, 2
-body:
+        ld de, fleet + FLEET_HULL       ; the vertices that hurt, of this ship
+        ld b, 4
         call damage_touching
         cp 255
         jr z, front
@@ -304,9 +300,7 @@ skip:
         ret
         ENDP
 
-damage_hull:        DEFB 2 * 0, 2 * 1, 2 * 3      ; the nose and the two tail corners
-damage_plough_body: DEFB 2 * 2, 2 * 3             ; a plough ship's tail corners
-damage_plough_front: DEFB 2 * 0, 2 * 1            ; and its plough, the front corners
+damage_plough_front: DEFB 0, 1                    ; a plough ship's plough: the front corners (vertex numbers)
 damage_rock:        DEFW 0
 damage_point:       DEFW 0
 damage_outline:     DEFW 0

@@ -1,6 +1,6 @@
 # Ship remodel: outlines from the reference pictures
 
-Status: draft (the four shapes are agreed; nothing is built; the room it needs is there)
+Status: done, in the browser and on the Spectrum
 Depends on: ship/types (fleet), ship/plough, spectrum/banked-data (step 1, done: the room)
 Estimated size: 450 lines in both trees, with tests and docs
 Part of: `types.md` (a visual change to the ships it describes)
@@ -22,7 +22,7 @@ its last point twice (a repeated point draws no pixel).
 | Scout | (0,-9) (8,5) (3,3) (2,8) (0,6) (-2,8) (-3,3) (-8,5) | a swept-wing jet with a forked tail |
 | Hauler | (0,-9) (4,-4) (9,3) (4,9) (0,7) (-4,9) (-9,3) (-4,-4) | a bulky freighter: wide body, broad wings, a stepped tail |
 | Tank | (-4,-7) (4,-7) (9,3) (5,8) (-5,8) (-9,3) | a flat plough front, wide shoulders, short rear |
-| Fighter | (0,-9) (2,-4) (9,6) (5,9) (0,7) (-5,9) (-9,6) (-2,-4) | a modern fighter: slim nose, swept wings, a tailplane at each side |
+| Fighter | (0,-9) (2,-4) (8,6) (5,9) (0,7) (-5,9) (-8,6) (-2,-4) | a modern fighter: slim nose, swept wings, a tailplane at each side |
 
 `ship-preview.html` (a throwaway page in the project folder) shows old and new side by side at any
 of the 32 angles, with the pixel count of each. Change the numbers there first when tuning.
@@ -94,3 +94,23 @@ sizes, the new line counts), `progress.md`.
 ## Open questions
 - The Fighter's wing tips: pull in to (±8,6), or raise the radius?
 - An engine flame while thrusting, as in the pictures (a later feature).
+
+## As built
+- **Shapes** as the table above, with the Fighter's wing tips pulled in to (±8,6) (distance 10.0; they were 10.8,
+  which rotates past `SHIP_RADIUS`). `SHIP_RADIUS` stays 10; `FLASH_REACH` is 10 in both trees (it was 9: the
+  hull is now up to 10 from the centre).
+- **Hit vertices** are four numbers in each ship's row of `SHIP_TYPE_TABLE` (so the row is 43 bytes), copied to
+  `FLEET_HULL` (the fleet record is 49 bytes). Scout 0 1 7 7, Hauler 0 2 6 6, Tank 2 5 3 4 (the plough, vertices 0 and
+  1, does not hurt), Fighter 0 3 5 5; with no fleet the browser uses the Scout's. Four, not three, so that the Tank's
+  sides still hurt (its shoulders stick out furthest).
+- **Sizes:** `SHIP_OUTLINE_SIZE` 576, `SHIP_SHAPE_VERTICES` 9 (the fast `SHIP_SHAPE` grew 256 bytes; the high block 1,040).
+  Fast block 14,230 of 15,104 (874 free); high block 2,476 of 9,472. A ship draws 52 to 63 line pixels.
+- **Tests:** `fleet.test.js` (the agreed shapes, hit vertices), `plough.test.js`, `ship.test.js`, `tables.test.js`; Fuse
+  `render.fuse.js` draws every ship at every angle against JavaScript (the Tank's repeated points included), and
+  `harm.fuse.js` now crashes the Fighter too.
+- **Cost, measured** (`budget.fuse.js`): a typical update is about 4,000 T-states dearer (from the title 77,000 to
+  80,800; the busiest sky 111,900 to 118,200), and a few busy updates now go over 141,816 that did not: 5 of the
+  600 in the tough wave (laser, 2 rockets, debris and a flashing ship) and 2 of the 807 in GAMMA. Those two
+  scenarios record that as `occasional` (5 and 2): a worse regression fails the test. A late update takes 3
+  frames instead of 2, once. The DELTA recording no longer ends in a wreck (the Scout is hit less often), so its
+  expected states lost the game over.

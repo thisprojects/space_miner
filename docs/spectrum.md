@@ -49,13 +49,13 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
 | `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 5,392 of 8,192 bytes used |
-| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 13,982 of 15,104 bytes used |
+| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,230 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
 | up to `0xBFFF` | Stack, growing down |
 | `0xC000-0xDAFF` | Paged area: the second screen (bank 7), no code |
-| `0xDB00-0xFFFF` | The high block (bank 7, contended, always paged in): the ships' tables, 1,436 of 9,472 bytes used. Data read rarely; no code runs in play from it |
+| `0xDB00-0xFFFF` | The high block (bank 7, contended, always paged in): the ships' tables, 2,476 of 9,472 bytes used. Data read rarely; no code runs in play from it |
 
 The build fails if the slow block would reach `0x8000`, the fast one `0xBB00`, or the high block `0x10000`. Paging
 the other 128K banks (0, 4 and 6) is not done: `intent/spectrum/banked-data.md`, step 2. `docs/memory.md` explains this layout for a beginner, and how much
@@ -357,7 +357,7 @@ of `collectOre` from the `fleet` record, the ship flown.
 | Routine | Takes | Does |
 |---|---|---|
 | `fleet_reset` | | a new game: the Scout alone, owned and flown |
-| `fleet_load` | `A` a type, 0-3 | makes it the ship flown: its 39 bytes of figures to `FLEET_TURN`, its outline to `SHIP_SHAPE` |
+| `fleet_load` | `A` a type, 0-3 | makes it the ship flown: its 43 bytes of figures and hit vertices to `FLEET_TURN`, its 576 bytes of outline to `SHIP_SHAPE` |
 | `fleet_own` | `A` a type | adds it to those owned |
 | `fleet_owns` | `A` a type | `A` not 0 if owned |
 | `fleet_fly` | `A` a type | flies it if owned, the carry set; else nothing changes and the carry is clear |
@@ -366,7 +366,7 @@ The four ships' figures and outlines (`SHIP_TYPE_TABLE`, `SHIP_OUTLINES`, 1,420 
 `game/ship-tables.asm`, which `main.asm` puts in the high block. A test that only starts a game uses
 `tests/spectrum/scout-tables.asm` (the Scout's alone), and one that needs a `fleet` without the records
 uses `tests/spectrum/scout.asm`; both are generated. `FLEET_BONUS_*` and `FLEET_PLOUGHED` are in the record
-but nothing reads them yet, and `tests/spectrum/game-records.js` compares only the first 41 bytes of it.
+and `tests/spectrum/game-records.js` compares the whole record (49 bytes).
 | `stats_reset` | `HL` stats | the values of a new game |
 | `game_show_ship` | `IX` ship, `HL` stats | copies fuel and hull for the panel |
 
@@ -494,7 +494,7 @@ The shared parts are `collision_quarter_centre` and `motion_sine_down`.
 
 | Routine | Takes | Does |
 |---|---|---|
-| `damage_collide_ship` | `IX` ship, `HL` asteroids, `DE` cargo, `BC` ore, `IY` random | if the ship is alive and not in its safe time, the first quarter it touches (centre, nose or either tail corner; a plough ship's body is the centre and the two tail corners) is broken off with no ore, the hull takes `COLLISION_DAMAGE`, one of each ore is lost and the safe time starts; carry set if it crashed. A plough ship's front corners alone break a quarter for nothing (also in the safe time), drop ore on every other one, the first included, and set `FLEET_PLOUGHED` for the sound; a tough asteroid is broken only that way |
+| `damage_collide_ship` | `IX` ship, `HL` asteroids, `DE` cargo, `BC` ore, `IY` random | if the ship is alive and not in its safe time, the first quarter it touches (the centre, or one of the ship's four hit vertices, `FLEET_HULL`: the nose and wing tips, or the Tank's shoulders and rear corners) is broken off with no ore, the hull takes `COLLISION_DAMAGE`, one of each ore is lost and the safe time starts; carry set if it crashed. A plough ship's front corners alone break a quarter for nothing (also in the safe time), drop ore on every other one, the first included, and set `FLEET_PLOUGHED` for the sound; a tough asteroid is broken only that way |
 | `damage_blast_ship` | `IX` ship, `HL` rockets, `DE` cargo, `A` blast size | the hull takes `BLAST_DAMAGE` and one of each ore is lost, once for each rocket that has just gone off in reach |
 | `damage_harm` | `IX` ship, `HL` cargo, `A` amount | one hit |
 | `cargo_lose_one` | `HL` cargo | one off each count above zero, in decimal (`bcd_previous`) |
@@ -733,15 +733,15 @@ was left. That is accurate to about 35 T-states. The first column below is T-sta
 
 | Game | Updates | Typical | 95% | Worst | Over 141,800 | Logic: typical, worst |
 |---|---|---|---|---|---|---|
-| From the title | 955 | 77,000 | 96,100 | 199,400 | 5 | 10,600, 31,100 |
-| Ore picked up, delivered, spent | 807 | 81,400 | 94,700 | 268,300 | 6 | 9,700, 27,400 |
-| Delivery finishing the level, building, wreck | 1,198 | 85,800 | 105,400 | 383,100 | 31 | 9,600, 75,900 |
-| The busiest sky (3 whole asteroids, 8 ore) | 700 | 111,900 | 142,800 | 197,400 | 38 | 15,300, 45,400 |
-| Every asteroid record in use (8 whole) | 700 | 221,300 | 254,200 | 291,700 | 584 | 18,800, 66,400 |
+| From the title | 955 | 80,800 | 101,100 | 286,900 | 8 | 11,000, 33,400 |
+| Ore picked up, delivered, spent | 807 | 86,600 | 100,400 | 272,000 | 8 | 10,300, 29,400 |
+| Delivery finishing the level, building, wreck | 1,198 | 86,000 | 111,400 | 382,300 | 38 | 10,000, 84,300 |
+| The busiest sky (3 whole asteroids, 8 ore) | 700 | 118,200 | 147,500 | 201,800 | 75 | 15,900, 42,600 |
+| Every asteroid record in use (8 whole) | 700 | 227,600 | 263,700 | 374,900 | 586 | 19,000, 63,000 |
 
 **Findings**
 
-- **Typical play fits with room to spare:** about 77,000-85,000 of 141,800, so about 57,000
+- **Typical play fits with room to spare** (figures re-measured after the ship remodel, which added about 4,000 T-states to every update: a ship went from about 40 to 52-63 line pixels): about 80,000-87,000 of 141,800, so about 57,000
   T-states are free for sound. Drawing is most of it; game logic is 10,000.
 - **Every update over budget in the three recorded games draws a screen again.** A new screen is
   drawn from scratch into each of the two buffers, so the update that opens it and the next are

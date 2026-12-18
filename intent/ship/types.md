@@ -41,7 +41,7 @@ the Fighter takes on turrets.
 
 (The rocket figures are set out in `weapons/rocket-types.md`, which has the munitions factory's steps.)
 
-- Every outline has 5 points, the nose first, and stays within `SHIP_RADIUS`, so erasing,
+- Every outline has 9 points (8, and the nose again; first 5, changed by `remodel.md`), the nose first, and stays within `SHIP_RADIUS`, so erasing,
   collision and the line budget are unchanged.
 - Hull and tank sizes are the same for all, so the panel bars do not change.
 - Top speed and drag are the same for all.
@@ -57,7 +57,7 @@ plough flag and tests the front corners last.
 - A type is a record: turning in quarter steps, a thrust table of 32 signed bytes (so any
   strength costs no sums in play), fuel burn, the plough flag, collect radius, and its rocket's
   speed, range and blast radius. Its outline is
-  the 320 bytes of `SHIP_SHAPE`.
+  the 576 bytes of `SHIP_SHAPE` (320 before `remodel.md`).
 - Loading a type copies its record and outline over the current ones. Nothing in play looks at
   the type number.
 - Turning adds up quarter steps in one byte of the ship, and turns a step for each 4.
@@ -66,8 +66,8 @@ plough flag and tests the front corners last.
 - A new game starts in the Scout.
 
 ## Target hardware
-About 360 bytes for each type, in slow memory on the Spectrum, and about 45 bytes of current
-figures in fast memory. A load copies about 360 bytes, once. Play costs a few reads more.
+About 620 bytes for each type (360 before `remodel.md`), in the Spectrum's high block, and about 45 bytes of current
+figures in fast memory. A load copies about 620 bytes, once. Play costs a few reads more.
 
 ## Acceptance criteria
 - [x] In the Scout, the recorded games play as before.

@@ -18,7 +18,9 @@ them, and still needs the Fighter's reach for turrets, whose rockets come at it.
   Tank's own rocket figures (`weapons/rocket-types.md`).
 
 ## Behaviour
-- **The plough is the two front corners.** The Tank's outline changes from a wedge to a flat
+- **The plough is the two front corners.** (The outline below is the first flat front; `remodel.md` has since
+  redrawn it with shoulders: the front corners are still (-4,-7) (4,-7), vertices 0 and 1, and the vertices that hurt
+  are the ship's four hit vertices, the Tank's shoulders and rear corners, in `FLEET_HULL`.) The Tank's outline changes from a wedge to a flat
   front: (-4,-7) (4,-7) (7,7) (-7,7), nose-up at angle 0, still within `SHIP_RADIUS` (the back
   corners are where they were). Vertices 0 and 1 are the plough; 2 and 3 are the tail corners.
 - **A plough hit:** a front corner, and only a front corner, is in a quarter of an asteroid
@@ -60,7 +62,7 @@ them, and still needs the Fighter's reach for turrets, whose rockets come at it.
 ## Target hardware
 Three extra byte reads and a branch in the collision test, only for the Tank. The plough flag is
 one byte of the 35-byte type record. The new effect is one row of `EFFECTS` (6 bytes). No change
-to drawing: 5 points as every ship.
+to drawing: 9 points as every ship (`remodel.md`).
 
 ## Acceptance criteria
 - [x] Front corner alone in a quarter: the quarter breaks, no hull or ore lost, no safe pause.

@@ -140,7 +140,7 @@ test('the Tank\'s plough breaks quarters for nothing, and drops ore on every oth
   let crashed = 0;
   let dropped = 0;
   const cases = [];
-  for (const type of [2, 0, 1]) { // the Tank, and two ships that have no plough
+  for (const type of [2, 0, 1, 3]) { // the Tank, and three ships that have no plough
     for (const [x, y] of [[128, 80], [2, 3], [253, 157], [100, 2], [4, 156]]) {
       for (let c = 0; c < 24; c++) {
         // Close: the plough's corners reach 8 pixels from the middle of the ship.

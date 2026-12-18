@@ -35,7 +35,7 @@ Outlines, nose first, 4 distinct points as the Scout's (angle 0 points up):
 | Tank | a flat front, the plough (`plough.md`; first a wedge (0,-7) (7,7) (0,7) (-7,7)) | (-4,-7) (4,-7) (7,7) (-7,7) |
 | Fighter | a long thin dart | (0,-9) (4,8) (0,2) (-4,8) |
 
-All stay within `SHIP_RADIUS`.
+All stay within `SHIP_RADIUS`. **These are the first shapes: `remodel.md` replaced them with 8-point outlines** (Scout, Hauler, Tank and Fighter as in its table), so every outline is 9 points of 576 bytes and a type's row is 43 bytes (with 4 hit vertices).
 
 ## How it works
 - **Scout is unchanged.** Its figures reproduce today's constants exactly, so the recorded games
@@ -54,8 +54,8 @@ All stay within `SHIP_RADIUS`.
 - A new game owns the Scout alone and flies it.
 
 ## Target hardware
-Four rows of 35 bytes and four outlines of 320 bytes, all slow-block data (about 1,420 bytes), and
-a 37-byte record in fast memory. A load copies about 355 bytes, on the shop screen. Play reads three
+Four rows of 35 bytes and four outlines of 320 bytes, all slow-block data (about 1,420 bytes; since `remodel.md`, 43 and 576 bytes, about 2,480, in the Spectrum's high block), and
+a 37-byte record in fast memory (49 bytes now). A load copies about 355 bytes, on the shop screen. Play reads three
 more bytes and a table; the thrust is one lookup, as now.
 
 ## Acceptance criteria

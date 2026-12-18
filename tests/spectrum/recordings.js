@@ -235,6 +235,7 @@ export const plough = {
 //     cannot break it (they plink), while the sky stays full.
 export const toughWave = {
   name: 'a tough wave that rockets cannot break',
+  occasional: 5, // updates over the budget with the laser, 2 rockets, debris and a flashing ship: the remodelled ships' extra lines
   states: [STATE_PLAYING],
   paid: 0,
   tough: 1,
@@ -330,11 +331,8 @@ const inZone = (zone, name) => ({
   },
 });
 export const beta = inZone(1, 'the same game in BETA');
-export const gamma = inZone(2, 'the same game in GAMMA, which pays double');
-export const delta = {
-  ...inZone(3, 'the same game in DELTA, which pays triple'),
-  states: [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY, STATE_MAP], // its fast asteroids wreck the ship
-};
+export const gamma = { ...inZone(2, 'the same game in GAMMA, which pays double'), occasional: 2 }; // as toughWave
+export const delta = inZone(3, 'the same game in DELTA, which pays triple'); // it was wrecked before the remodel; now it takes 2 hits and flies on
 
 // 3. A rich start: ore enough to finish the level on the first trip home, a low tank and
 //    hull, so that docking pays the bonus and the next level is harder, and the ship is wrecked.

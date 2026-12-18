@@ -11,6 +11,6 @@ sound       EQU 0xF590
 tally       EQU 0xF5AD
 buildings   EQU 0xF5CC
 fleet       EQU 0xF5EF
-tough       EQU 0xF61C
-zone        EQU 0xF622
-effect_log  EQU 0xF635
+tough       EQU 0xF620
+zone        EQU 0xF626
+effect_log  EQU 0xF639

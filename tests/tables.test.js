@@ -37,7 +37,7 @@ test('sine table has the expected symmetry', () => {
 
 test('ship outlines are closed and turn in quarter steps', () => {
   const vertices = SHIP_SHAPE_VERTICES;
-  assert.equal(vertices, 5);
+  assert.equal(vertices, 9);
   assert.equal(SHIP_SHAPE.length, 32 * vertices * 2);
   const point = (angle, i) => {
     const at = (angle * vertices + i) * 2;

@@ -116,7 +116,7 @@ test('the outline stays inside its erase box at every angle', () => {
     ship.set8(s.SHIP_ANGLE, angle);
     const screen = new Screen();
     drawShip(screen, ship);
-    assert.ok(screen.linePixels > 0 && screen.linePixels < 60);
+    assert.ok(screen.linePixels > 0 && screen.linePixels < 100);
     for (let i = 0; i < screen.drawing.bitmap.length; i++) {
       for (let bit = 0; bit < 8; bit++) {
         if (!(screen.drawing.bitmap[i] & (0x80 >> bit))) continue;

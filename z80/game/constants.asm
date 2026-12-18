@@ -19,8 +19,8 @@ SHIP_HAULER         EQU 1
 SHIP_TANK           EQU 2
 SHIP_FIGHTER        EQU 3
 SHIP_TYPES          EQU 4
-SHIP_TYPE_SIZE      EQU 39      ; a type's turning, burn and reach, 32 thrust values, the plough flag, and its rocket's speed, range and blast size
-SHIP_OUTLINE_SIZE   EQU 320     ; 32 angles of 5 points
+SHIP_TYPE_SIZE      EQU 43      ; a type's turning, burn and reach, 32 thrust values, the plough flag, its rocket's speed, range and blast size, and its 4 hit vertices
+SHIP_OUTLINE_SIZE   EQU 576     ; 32 angles of 9 points (8, and the nose again)
 SHIP_RADIUS         EQU 10
 
 ; Fewest updates between an asteroid's rotation steps.

@@ -71,15 +71,19 @@ const PER_LINE = 8;
 const round = (value) => Math.sign(value) * Math.round(Math.abs(value)) || 0;
 
 // The ship pointing up (angle 0), closed by repeating the nose. x, y pairs.
-// The four ships: Scout, Hauler, Tank, Fighter. Each outline is 4 points, nose first, closed by
-// repeating the nose. Figures are turning in quarter steps an update, fuel burned in halves, and
+// The four ships: Scout, Hauler, Tank, Fighter. Each outline is 8 points, nose first, closed by
+// repeating the nose (intent/ship/remodel.md; the Tank has 6, so it repeats its last point twice). Figures are turning in quarter steps an update, fuel burned in halves, and
 // the reach for picking up ore; thrust is the Scout's times a factor.
 const SHIP_POINTS = [
-  [[0, -8], [6, 7], [0, 4], [-6, 7]],
-  [[0, -6], [8, 6], [0, 4], [-8, 6]],
-  [[-4, -7], [4, -7], [7, 7], [-7, 7]], // the Tank: a flat front, the plough
-  [[0, -9], [4, 8], [0, 2], [-4, 8]],
+  [[0, -9], [8, 5], [3, 3], [2, 8], [0, 6], [-2, 8], [-3, 3], [-8, 5]], // the Scout: a swept-wing jet
+  [[0, -9], [4, -4], [9, 3], [4, 9], [0, 7], [-4, 9], [-9, 3], [-4, -4]], // the Hauler: bulky, broad wings
+  [[-4, -7], [4, -7], [9, 3], [5, 8], [-5, 8], [-9, 3], [-9, 3], [-9, 3]], // the Tank: a flat front, the plough
+  [[0, -9], [2, -4], [8, 6], [5, 9], [0, 7], [-5, 9], [-8, 6], [-2, -4]], // the Fighter: slim nose, swept wings
 ];
+// The four vertices that hurt when an asteroid touches them (with the centre), by number: for the Scout,
+// the nose and the wing tips (repeated to fill four); for the Tank, its shoulders and rear corners (the
+// plough is vertices 0 and 1, and does not hurt).
+const SHIP_HULL = [[0, 1, 7, 7], [0, 2, 6, 6], [2, 5, 3, 4], [0, 3, 5, 5]];
 const SHIP_FIGURES = [[4, 2, 7], [3, 1, 16], [2, 3, 7], [6, 4, 7]];
 const SHIP_PLOUGH = [0, 0, 1, 0];
 // Each ship's rocket: speed in pixels an update, range in pixels (at most 127), blast size 0 to 3.
@@ -170,7 +174,7 @@ export const TABLES = [
   },
   {
     name: 'SHIP_TYPE_TABLE',
-    comment: 'each ship: turning, fuel burn, ore reach, the thrust along x at each angle step, then 1 if it has a plough, then the speed, range and blast size of its rocket',
+    comment: 'each ship: turning, fuel burn, ore reach, the thrust along x at each angle step, then 1 if it has a plough, then the speed, range and blast size of its rocket, then the four outline vertices that hurt',
     ship: true,
     values: Array.from({ length: SHIP_TYPES }, (_, type) => [
       ...SHIP_FIGURES[type],
@@ -178,6 +182,7 @@ export const TABLES = [
         (round(127 * Math.sin((2 * Math.PI * angle) / ANGLE_STEPS)) * SHIP_THRUST_FACTOR[type]) / 4)),
       SHIP_PLOUGH[type],
       ...SHIP_ROCKETS[type],
+      ...SHIP_HULL[type],
     ]).flat(),
   },
   {
@@ -427,7 +432,7 @@ export function toZ80(tables) {
 const FLEET_PREFIX = [1, 0]; // FLEET_OWNED, FLEET_SHIP
 const FLEET_SUFFIX = [0, 0, 0, 0]; // the munitions notches, and FLEET_PLOUGHED
 export function toScoutFleet(tables) {
-  const row = tables.find((table) => table.name === 'SHIP_TYPE_TABLE').values.slice(0, SHIP_FIGURES[0].length + ANGLE_STEPS + 1 + SHIP_ROCKETS[0].length);
+  const row = tables.find((table) => table.name === 'SHIP_TYPE_TABLE').values.slice(0, SHIP_FIGURES[0].length + ANGLE_STEPS + 1 + SHIP_ROCKETS[0].length + SHIP_HULL[0].length);
   const bytes = [...FLEET_PREFIX, ...row, ...FLEET_SUFFIX];
   return `; ${NOTICE}\n\n; the fleet of a new game: the Scout\nfleet:\n${rows(bytes).map((line) => `        DEFB ${line}`).join('\n')}\ntough:\n        DEFB 0, 0, 0, 0, 0, 0\n; a zone with the old constants (as a routine test that passes no zone has them), at level 1\nzone:\n        DEFB ${DIFFICULTY_MAX}, 0, 2, 25, 2, 250, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0\n`;
 }
@@ -436,7 +441,7 @@ export function toScoutFleet(tables) {
 // programs that start a game (`fleet_reset` loads ship 0) but would not fit all four in bank 2.
 export function toScoutTables(tables) {
   const first = (name, size) => tables.find((table) => table.name === name).values.slice(0, size);
-  const type = first('SHIP_TYPE_TABLE', SHIP_FIGURES[0].length + ANGLE_STEPS + 1 + SHIP_ROCKETS[0].length);
+  const type = first('SHIP_TYPE_TABLE', SHIP_FIGURES[0].length + ANGLE_STEPS + 1 + SHIP_ROCKETS[0].length + SHIP_HULL[0].length);
   const outline = first('SHIP_OUTLINES', ANGLE_STEPS * SHIP_OUTLINE.length * 2);
   const block = (name, values) => `${name}:\n${rows(values).map((line) => `        DEFB ${line}`).join('\n')}`;
   return `; ${NOTICE}\n\n; the Scout's, in place of the four ships'\n${block('SHIP_TYPE_TABLE', type)}\n${block('SHIP_OUTLINES', outline)}\n`;

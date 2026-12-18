@@ -57,7 +57,7 @@ Each update:
 
 The constants are in `js/game/constants.js` and `z80/game/constants.asm`; change both.
 
-The outline is `SHIP_SHAPE`, a generated table of 5 vertices at each of the 32 angles.
+The outline is `SHIP_SHAPE`, a generated table of 9 vertices (8 and the nose again) at each of the 32 angles.
 `js/platform/render.js` draws it and notes its erase box.
 
 ## The ships
@@ -74,12 +74,24 @@ flown (`FLEET_SHIP`) and its figures. The four are numbered `SHIP_SCOUT`, `SHIP_
 | Ore picked up within, pixels | 7 | 16 | 7 | 7 |
 | Rocket: speed, range, blast size | 4, 90, 1 | 4, 90, 1 | 3, 60, 0 | 6, 127, 2 |
 
+**The shapes** (nose up; `SHIP_POINTS` in `tools/tables.js`, drawn from the reference pictures in straight lines):
+
+| Ship | Points |
+|---|---|
+| Scout, a swept-wing jet | (0,-9) (8,5) (3,3) (2,8) (0,6) (-2,8) (-3,3) (-8,5) |
+| Hauler, a bulky freighter | (0,-9) (4,-4) (9,3) (4,9) (0,7) (-4,9) (-9,3) (-4,-4) |
+| Tank, a flat plough front | (-4,-7) (4,-7) (9,3) (5,8) (-5,8) (-9,3), the last twice |
+| Fighter, a modern jet | (0,-9) (2,-4) (8,6) (5,9) (0,7) (-5,9) (-8,6) (-2,-4) |
+
+A ship is about 52 to 63 line pixels an update (it was about 40). The shapes do not change how a ship plays except that its hit
+vertices moved a pixel or two. `ship-preview.html` shows them side by side with the old ones.
+
 The rocket's figures and the munitions factory are in `docs/weapons.md`. The Scout's figures are exactly the constants above, so it plays as it always did. Figures and
-outlines are rows of `SHIP_TYPE_TABLE` (39 bytes each: turning, burn, reach, 32 thrust values, the plough flag and the rocket's speed, range and blast size)
-and `SHIP_OUTLINES` (320 bytes each), written by `tools/tables.js`, which holds the shapes and
+outlines are rows of `SHIP_TYPE_TABLE` (43 bytes each: turning, burn, reach, 32 thrust values, the plough flag, the rocket's speed, range and blast size, and 4 hit vertices)
+and `SHIP_OUTLINES` (576 bytes each), written by `tools/tables.js`, which holds the shapes and
 factors. Loading a ship (`Fleet.load`) copies its figures into the record and its outline over
 `SHIP_SHAPE`, so drawing, erasing and collision read the ship flown and know nothing of types.
-Every outline has 5 points, the nose first and the last the same, within `SHIP_RADIUS`.
+Every outline has 9 points: 8 and the nose again, the nose first, all within `SHIP_RADIUS`. The Tank has 6 points and repeats its last point twice, so that every ship's outline is the same size.
 `Fleet.fly` loads only an owned ship; swapping touches no fuel, hull, cargo or credits. A new
 game owns the Scout alone. To add a ship: a row in the figures and shapes of `tools/tables.js`,
 `SHIP_TYPES` one higher, and a number for it in the constants.
@@ -110,7 +122,9 @@ goes on drifting and can turn, target and fire. Refuelling comes with the mother
 | `BLAST_DAMAGE` | 27 | Being inside a rocket blast: the third destroys it |
 | `SAFE_UPDATES` | 25 | One second after a collision in which there can be no other |
 
-- A collision is the ship's centre, nose or a tail corner inside a quarter. That quarter
+- A collision is the ship's centre, or one of its four **hit vertices** (`FLEET_HULL`, kept in each ship's row
+  of `SHIP_TYPE_TABLE`: the nose and the wing tips for the Scout, Hauler and Fighter, with a vertex repeated to
+  fill four; the Tank's shoulders and rear corners), inside a quarter. That quarter
   breaks off and drops no ore (but see the plough, below). The ship's movement is not changed.
 - A blast damages the ship if its centre is within `BLAST_RADIUS` of where the rocket went
   off. Each rocket counts once, even during the safe time.
@@ -121,8 +135,8 @@ goes on drifting and can turn, target and fire. Refuelling comes with the mother
 
 ### The Tank's plough
 
-The Tank's outline has a flat front: its two front corners (vertices 0 and 1) are the plough, and
-the tail corners (2 and 3) and the middle are its body. A quarter touched by a front corner alone
+The Tank's outline has a flat front: its two front corners (vertices 0 and 1, `damage_plough_front`) are the plough, and
+the shoulders and rear corners (vertices 2 to 5) and the middle are its body. A quarter touched by a front corner alone
 breaks off and costs nothing: no hull damage, no ore lost, no safe time, no debris, so
 the Tank ploughs on through the next quarter. Every other ploughed quarter (the first included)
 drops a piece of ore from its middle, as a rocket's blast does; a crash drops none.

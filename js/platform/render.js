@@ -16,7 +16,7 @@ import { levelComplete } from '../game/level.js';
 
 export function drawShip(screen, ship) {
   const angle = ship.angle;
-  const first = (angle << 2) + angle; // angle * SHIP_SHAPE_VERTICES, which is 5
+  const first = (angle << 3) + angle; // angle * SHIP_SHAPE_VERTICES, which is 9
   drawShape(screen, ship.x, ship.y, SHIP_SHAPE, first, SHIP_SHAPE_VERTICES);
   screen.addBox(ship.x, ship.y, SHIP_RADIUS);
   // After a collision the ship flashes red, 4 updates on and 4 off, until it can be hit again.
@@ -25,7 +25,7 @@ export function drawShip(screen, ship) {
 }
 
 const FLASH_BIT = 4;
-const FLASH_REACH = 9; // the ship's outline is never further than this from its centre
+const FLASH_REACH = 10; // the ship's outline is never further than this from its centre
 
 // Every colour cell the ship may be in, red.
 function tintShip(screen, x, y) {
