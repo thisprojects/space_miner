@@ -1,6 +1,6 @@
 # Ship types
 
-Status: in progress (parts 1 to 3, fleet, shop and plough, are done in the browser)
+Status: in progress (parts 1 to 4, fleet, shop, plough and rockets, are done in the browser)
 Depends on: movement, fuel, damage, ore (collection)
 Estimated size: 450 lines
 Replaces: the ship modules intents

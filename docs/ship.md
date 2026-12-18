@@ -72,9 +72,10 @@ flown (`FLEET_SHIP`) and its figures. The four are numbered `SHIP_SCOUT`, `SHIP_
 | Thrust, times the Scout's | 1 | 3/4 | 5/16 | 1 1/2 |
 | Fuel burned in an update of thrust, in halves | 2 | 1 | 3 | 4 |
 | Ore picked up within, pixels | 7 | 16 | 7 | 7 |
+| Rocket: speed, range, blast size | 4, 90, 1 | 4, 90, 1 | 3, 60, 0 | 6, 127, 2 |
 
-The Scout's figures are exactly the constants above, so it plays as it always did. Figures and
-outlines are rows of `SHIP_TYPE_TABLE` (36 bytes each: turning, burn, reach, 32 thrust values and the plough flag)
+The rocket's figures and the munitions factory are in `docs/weapons.md`. The Scout's figures are exactly the constants above, so it plays as it always did. Figures and
+outlines are rows of `SHIP_TYPE_TABLE` (39 bytes each: turning, burn, reach, 32 thrust values, the plough flag and the rocket's speed, range and blast size)
 and `SHIP_OUTLINES` (320 bytes each), written by `tools/tables.js`, which holds the shapes and
 factors. Loading a ship (`Fleet.load`) copies its figures into the record and its outline over
 `SHIP_SHAPE`, so drawing, erasing and collision read the ship flown and know nothing of types.

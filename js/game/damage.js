@@ -44,7 +44,7 @@ function touching(ship, asteroid, points) {
 // A ship with a plough (`fleet.plough`) breaks a quarter with its front corners alone for
 // nothing: no damage, no pause (and `fleet.ploughed` is 1 for the update, for the sound). Every
 // other quarter it ploughs drops a piece of ore, like a rocket's (`ore` and `random` are needed).
-export function collideShip(ship, asteroids, cargo, fleet = null, ore = null, random = null) {
+export function collideShip(ship, asteroids, cargo, fleet = null, ore = null, random = null, zone = null) {
   const plough = fleet !== null && fleet.plough;
   if (fleet !== null) fleet.set8(FLEET_PLOUGHED, fleet.u8(FLEET_PLOUGHED) & PLOUGH_SKIP);
   const safe = ship.u8(SHIP_SAFE) !== 0;
@@ -68,7 +68,7 @@ export function collideShip(ship, asteroids, cargo, fleet = null, ore = null, ra
       // Bit 1 of the flag byte says to skip this quarter's ore; it alternates, so half drop. A
       // tough asteroid's quarters always drop one.
       const skip = fleet.u8(FLEET_PLOUGHED) & PLOUGH_SKIP;
-      if ((hard || skip === 0) && ore !== null) releaseOre(ore, random, asteroid, removed);
+      if ((hard || skip === 0) && ore !== null) releaseOre(ore, random, asteroid, removed, zone);
       fleet.set8(FLEET_PLOUGHED, (hard ? skip : skip ^ PLOUGH_SKIP) | 1);
     }
   }
@@ -77,11 +77,11 @@ export function collideShip(ship, asteroids, cargo, fleet = null, ore = null, ra
 
 // Damages the ship once for each rocket that has just gone off near it. Call it after
 // updateRockets, as blastRockets.
-export function blastShip(ship, rockets, cargo) {
+export function blastShip(ship, rockets, cargo, size = 1) {
   for (let i = 0; i < rockets.count; i++) {
     const rocket = rockets.records[i];
     if (!ship.active) return;
     if (!rocket.active || !rocket.exploded) continue;
-    if (inBlast(rocket.x, rocket.y, ship.x, ship.y)) harm(ship, cargo, BLAST_DAMAGE);
+    if (inBlast(rocket.x, rocket.y, ship.x, ship.y, size)) harm(ship, cargo, BLAST_DAMAGE);
   }
 }

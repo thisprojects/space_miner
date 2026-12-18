@@ -10,7 +10,7 @@ four ships and their shop, the Tank's plough and tough asteroids (none of those 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game, ?cheat=1 opens it all)
 python3 tools/serve.py        # the same, but the browser keeps no copies of the modules
-node --test                   # 377 tests passed
+node --test                   # 401 tests passed
 npm run test:spectrum         # 148 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
@@ -38,6 +38,11 @@ P pauses, full stop steps one update, O adds asteroids to go over budget.
 - **Ships.** Scout, Hauler, Tank and Fighter, each with its own turning, thrust, fuel burn, ore reach
   and outline (`intent/ship/fleet.md`). The SHIPS line of the mothership menu is the shop: buy a ship
   once its zone is complete, and fly any you own (`intent/game-flow/mothership-shop.md`).
+- **Zone parameters.** Each zone has its own asteroid speed, wave size and delay, ore drift and life, pay
+  and difficulty ceiling, and its own level counter (`intent/progression/zone-parameters.md`).
+- **Ship rockets.** Each ship's rocket has its own speed, range and blast size, and the munitions
+  factory adds a notch for every third level built (`intent/weapons/rocket-types.md`). The Scout's
+  range is 90 now, on the Spectrum too.
 - **The Tank's plough.** Its flat front breaks asteroid quarters at no cost and mines every other
   one; rockets still hurt it (`intent/ship/plough.md`).
 - **Tough asteroids.** In GAMMA, 60 seconds into a level and then 3 minutes after each one is cleared,

@@ -26,6 +26,8 @@ The four ships and their shop on the Spectrum, matching the prototype.
 - The load and the shop run from the slow block. Play never reads the slow copies.
 
 ## Acceptance criteria
+- [ ] Two Fighter rockets at speed 7 with the laser, in the busiest sky, are timed in Fuse and fit the
+  budget (`weapons/rocket-types.md`); if not, the speed cap comes down.
 - [ ] Every record matches JavaScript after every update, in each ship.
 - [ ] The type records, the load and the shop are between `0x6000` and `0x8000`.
 - [ ] The shop screen matches the prototype's picture.

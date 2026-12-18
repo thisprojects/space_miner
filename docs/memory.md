@@ -201,9 +201,10 @@ In order of cost:
 
 Some tables are marked `jsOnly` in `tools/tables.js`: the JavaScript files hold them and the Z80 files
 do not, until their features are ported. They are the ships' outlines (1,280 bytes) and figures
-(144), the ship prices (54) and the tough asteroids' times (12). The ships' ones would take about
-1,480 bytes of the slow block when ported, which has about 3,200 free. The fleet is 39 bytes and the
-tough asteroids' cycle 6, both records the Z80 does not have yet (`intent/port/ship/types.md`).
+(156), the ship prices (54), the tough asteroids' times (12), the zones' figures (42), and the rockets' blast tables (the widths 58,
+the rings 192, the notches 57 and a few more). The ships' ones would take about
+1,480 bytes of the slow block when ported, which has about 3,200 free. The fleet is 45 bytes, the zone
+record 19 and the tough asteroids' cycle 6, all records the Z80 does not have yet (`intent/port/ship/types.md`).
 
 ## 8. Words used here
 

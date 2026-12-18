@@ -82,6 +82,12 @@ const SHIP_POINTS = [
 ];
 const SHIP_FIGURES = [[4, 2, 7], [3, 1, 16], [2, 3, 7], [6, 4, 7]];
 const SHIP_PLOUGH = [0, 0, 1, 0];
+// Each ship's rocket: speed in pixels an update, range in pixels (at most 127), blast size 0 to 3.
+const SHIP_ROCKETS = [[4, 90, 1], [4, 90, 1], [3, 60, 0], [6, 127, 2]];
+const BLAST_RADII = [9, 12, 15, 18];
+const RING_COUNT = 6; // rings of an explosion, 3 pixels wider each: the biggest blast shows all
+// The munitions factory's notches, by the levels built in all (0 to 18): a notch every third level.
+const MUNITIONS_NOTCHES = [[3, 0, 0], [6, 0, 0], [9, 10, 0], [12, 20, 0], [15, 30, 0], [18, 0, 1]];
 const SHIP_THRUST_FACTOR = [1, 0.75, 0.3125, 1.5];
 const SHIP_OUTLINE = [...SHIP_POINTS[0], SHIP_POINTS[0][0]];
 const outlineOf = (points) => [...points, points[0]];
@@ -163,13 +169,14 @@ export const TABLES = [
   },
   {
     name: 'SHIP_TYPE_TABLE',
-    comment: 'each ship: turning, fuel burn, ore reach, the thrust along x at each angle step, then 1 if it has a plough',
+    comment: 'each ship: turning, fuel burn, ore reach, the thrust along x at each angle step, then 1 if it has a plough, then the speed, range and blast size of its rocket',
     jsOnly: true,
     values: Array.from({ length: SHIP_TYPES }, (_, type) => [
       ...SHIP_FIGURES[type],
       ...Array.from({ length: ANGLE_STEPS }, (__, angle) => Math.trunc(
         (round(127 * Math.sin((2 * Math.PI * angle) / ANGLE_STEPS)) * SHIP_THRUST_FACTOR[type]) / 4)),
       SHIP_PLOUGH[type],
+      ...SHIP_ROCKETS[type],
     ]).flat(),
   },
   {
@@ -286,6 +293,62 @@ export const TABLES = [
       const text = String(credits).padStart(6, '0');
       return [2, 1, 0].map((pair) => Number.parseInt(text.slice(pair * 2, pair * 2 + 2), 16));
     })),
+  },
+  {
+    name: 'ZONE_TABLE',
+    comment: 'each zone (by number: ALPHA BETA GAMMA DELTA EPSILON ZETA): difficulty ceiling, asteroid speed quarters, wave size, wave delay, ore drift shift, ore life, pay multiplier',
+    unsigned: true,
+    jsOnly: true,
+    // Spine order is ALPHA BETA GAMMA ZETA EPSILON DELTA, but the numbers are 0 1 2 5 4 3.
+    values: [
+      [6, 0, 2, 25, 2, 250, 1], // ALPHA: slow
+      [8, 1, 2, 25, 1, 200, 1], // BETA: ore is flung far, and fades sooner
+      [12, 2, 3, 10, 2, 250, 2], // GAMMA: fast, a wave of 3 straight away, the next one sooner
+      [16, 2, 2, 25, 1, 200, 3], // DELTA
+      [14, 2, 2, 25, 2, 250, 3], // EPSILON
+      [10, 1, 2, 25, 2, 250, 2], // ZETA
+    ].flat(),
+  },
+  {
+    name: 'BLAST_RADII',
+    comment: 'the radius of each blast size, in pixels',
+    unsigned: true,
+    jsOnly: true,
+    values: BLAST_RADII,
+  },
+  {
+    name: 'BLAST_WIDTHS',
+    comment: 'by blast size, then |dy| from the blast: the largest |dx| that is inside it',
+    jsOnly: true,
+    values: BLAST_RADII.flatMap((radius) => Array.from({ length: radius + 1 }, (_, dy) =>
+      Math.floor(Math.sqrt((radius + 0.5) ** 2 - dy * dy)))),
+  },
+  {
+    name: 'BLAST_WIDTH_AT',
+    comment: 'where each blast size starts in BLAST_WIDTHS',
+    unsigned: true,
+    jsOnly: true,
+    values: BLAST_RADII.map((_, size) => BLAST_RADII.slice(0, size).reduce((sum, radius) => sum + radius + 1, 0)),
+  },
+  {
+    name: 'BLAST_RINGS',
+    comment: 'the rings of an explosion, 3 pixels wider each, as x, y pairs around the centre: a blast of size k shows the first k + 3',
+    jsOnly: true,
+    values: Array.from({ length: RING_COUNT }, (_, age) => Array.from({ length: BLAST_DOTS }, (__, i) =>
+      rotate([0, -3 * (age + 1)], (i * ANGLE_STEPS) / BLAST_DOTS)).flat()).flat(),
+  },
+  {
+    name: 'MUNITIONS_STEPS',
+    comment: 'by the munitions factory levels built in all (0 to 18): the rocket speed, range and blast size added',
+    unsigned: true,
+    jsOnly: true,
+    values: Array.from({ length: 19 }, (_, levels) => {
+      const got = MUNITIONS_NOTCHES.filter(([at]) => levels >= at);
+      const speed = got.filter(([, range, blast]) => range === 0 && blast === 0).length; // notches 1 and 2
+      const range = Math.max(0, ...got.map(([, add]) => add)); // each range notch is its total
+      const blast = got.reduce((sum, [, , add]) => sum + add, 0);
+      return [speed, range, blast];
+    }).flat(),
   },
   {
     name: 'TOUGH_AFTER',

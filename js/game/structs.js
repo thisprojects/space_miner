@@ -46,8 +46,14 @@ export const FLEET_BURN = 3; // halves of fuel burned an update of thrust
 export const FLEET_REACH = 4; // pixels from which ore is picked up
 export const FLEET_THRUST = 5; // 32 signed bytes, by angle: the thrust along x
 export const FLEET_PLOUGH = 37; // 1 if the ship has a plough (the last byte of a type's record)
-export const FLEET_PLOUGHED = 38; // bit 0: the plough broke a quarter this update; bit 1: skip the next one's ore
-export const FLEET_SIZE = 39;
+export const FLEET_SPEED = 38; // the ship's rocket: pixels an update
+export const FLEET_RANGE = 39; // pixels, at most 127
+export const FLEET_BLAST = 40; // blast size 0 to 3
+export const FLEET_BONUS_SPEED = 41; // the munitions factory's notches, added to those (set on launch)
+export const FLEET_BONUS_RANGE = 42;
+export const FLEET_BONUS_BLAST = 43;
+export const FLEET_PLOUGHED = 44; // bit 0: the plough broke a quarter this update; bit 1: skip the next one's ore
+export const FLEET_SIZE = 45;
 export const FLAG_THRUSTING = 0x02;
 export const FLAG_TOUGH = 0x02; // an asteroid only the plough breaks
 
@@ -251,3 +257,16 @@ export const TOUGH_ALERT = 3; // 1 for the update in which the time ran out (the
 export const TOUGH_PLINK = 4; // 1 for an update in which a blast was over a tough asteroid
 export const TOUGH_LATER = 5; // 1 once a tough wave has been cleared this level: the longer gap applies
 export const TOUGH_SIZE = 6;
+
+// The figures of the zone being played, and each zone's level counters (progression/zone-parameters.md).
+export const ZONE_CEILING = 0; // the most difficulty steps a level in it reaches
+export const ZONE_SPEED = 1; // quarters of speed added to new asteroids
+export const ZONE_WAVE = 2; // asteroids in a wave at the lowest difficulty
+export const ZONE_DELAY = 3; // updates the screen stays clear before the next wave
+export const ZONE_DRIFT = 4; // ore drifts at sine value >> this
+export const ZONE_LIFE = 5; // updates before loose ore disappears
+export const ZONE_PAY = 6; // times CREDITS_PER_ORE
+export const ZONE_FIGURES = 7; // bytes of a row of ZONE_TABLE, copied here when a zone is entered
+export const ZONE_LEVEL = 7; // 6 bytes: the level of each zone, as 2 decimal digits
+export const ZONE_STEP = 13; // 6 bytes: the difficulty steps reached in each zone
+export const ZONE_SIZE = 19;

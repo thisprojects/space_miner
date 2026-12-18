@@ -49,22 +49,23 @@ export function levelComplete(stats) {
   return true;
 }
 
-export function nextLevel(stats, random) {
+// `ceiling` is the zone's: difficulty stops there and the levels go on.
+export function nextLevel(stats, random, ceiling = DIFFICULTY_MAX) {
   const level = stats.u8(STATS_LEVEL);
   if (level !== LAST_LEVEL) stats.set8(STATS_LEVEL, nextDigits(level));
   const step = stats.u8(STATS_DIFFICULTY);
-  if (step !== DIFFICULTY_MAX) stats.set8(STATS_DIFFICULTY, step + 1);
+  if (step < ceiling) stats.set8(STATS_DIFFICULTY, step + 1);
   startLevel(stats, random);
 }
 
-// Asteroids in each wave: one more every second level.
-export function waveSize(stats) {
-  const size = WAVE_SIZE_MIN + (stats.u8(STATS_DIFFICULTY) >> 1);
+// Asteroids in each wave: one more every second level, from the zone's least.
+export function waveSize(stats, least = WAVE_SIZE_MIN) {
+  const size = least + (stats.u8(STATS_DIFFICULTY) >> 1);
   return size < WAVE_SIZE_MAX ? size : WAVE_SIZE_MAX;
 }
 
-// Quarters to add to the speed of new asteroids: one more every fourth level.
-export function speedSteps(stats) {
+// Quarters to add to the speed of new asteroids: one more every fourth level, and the zone's own.
+export function speedSteps(stats, zoneSteps = 0) {
   const steps = stats.u8(STATS_DIFFICULTY) >> 2;
-  return steps < SPEED_STEPS_MAX ? steps : SPEED_STEPS_MAX;
+  return (steps < SPEED_STEPS_MAX ? steps : SPEED_STEPS_MAX) + zoneSteps;
 }

@@ -115,7 +115,7 @@ function drawPlay() {
   for (let i = 0; i < rockets.count; i++) {
     if (rockets.records[i].active) drawRocket(screen, rockets.records[i]);
   }
-  if (ship.active) drawTarget(screen, laser, explosions.activeCount() === 0);
+  if (ship.active) drawTarget(screen, laser, explosions.activeCount() === 0, game.fleet.blastSize);
   for (let i = 0; i < explosions.count; i++) {
     if (explosions.records[i].active) drawExplosion(screen, explosions.records[i]);
   }

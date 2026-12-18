@@ -19,7 +19,7 @@ SHIP_HAULER         EQU 1
 SHIP_TANK           EQU 2
 SHIP_FIGHTER        EQU 3
 SHIP_TYPES          EQU 4
-SHIP_TYPE_SIZE      EQU 36      ; a type's turning, burn and reach, its 32 thrust values and its plough flag
+SHIP_TYPE_SIZE      EQU 39      ; a type's turning, burn and reach, 32 thrust values, the plough flag, and its rocket's speed, range and blast size
 SHIP_OUTLINE_SIZE   EQU 320     ; 32 angles of 5 points
 SHIP_RADIUS         EQU 10
 
@@ -40,7 +40,11 @@ SPLIT_PUSH_SHIFT    EQU 1
 
 ; The basic rocket
 ROCKET_SPEED        EQU 4       ; pixels along its path in each update
-ROCKET_RANGE        EQU 120     ; pixels, at most 127
+ROCKET_RANGE        EQU 90      ; the Scout's, in pixels; no ship's can pass ROCKET_RANGE_MAX
+ROCKET_SPEED_MAX    EQU 7       ; no ship's rocket, with the munitions factory, goes faster
+ROCKET_RANGE_MAX    EQU 127     ; a byte of fuel, in half pixels
+BLAST_SIZE_MAX      EQU 3       ; blast sizes 0 to 3, radii 9, 12, 15 and 18
+BLAST_RINGS_MIN     EQU 3       ; rings the smallest blast shows (each is 3 pixels wider than the last); a bigger one shows one more for each size
 STRIKE_REACH        EQU 19      ; ROCKET_SPEED pixels plus the 15 of an asteroid
 ASTEROID_HIT_RADIUS EQU 14      ; at most 15
 QUARTER_CENTRE_DISTANCE EQU 9   ; what a blast reaches

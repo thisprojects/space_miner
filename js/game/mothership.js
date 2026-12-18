@@ -8,15 +8,16 @@ import { ORE_TYPES } from './tables.js';
 import { deliver, levelComplete } from './level.js';
 import { addDigits, subtractDigits, nextDigits } from './bcd.js';
 
-// Delivers everything carried, paying for every piece, needed or not. The bonus is for
+// Delivers everything carried, paying for every piece, needed or not: `pay` times the usual (the
+// zone's). The bonus is for
 // finishing the whole level on the first trip back. Returns true if it was paid.
-export function deliverCargo(stats, cargo) {
+export function deliverCargo(stats, cargo, pay = 1) {
   const first = stats.u8(STATS_TRIPS) === 0;
   for (let type = 0; type < ORE_TYPES; type++) {
     // One piece at a time, so there is no multiply. The count is at most 9999.
     for (let paid = 0; paid !== cargo.digits(type); paid = nextDigits(paid)) {
       deliver(stats, type);
-      stats.credits = addDigits(stats.credits, CREDITS_PER_ORE);
+      for (let times = 0; times < pay; times++) stats.credits = addDigits(stats.credits, CREDITS_PER_ORE);
     }
   }
   cargo.clear();

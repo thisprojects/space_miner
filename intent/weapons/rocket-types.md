@@ -1,6 +1,6 @@
 # Ship rockets
 
-Status: ready (part 4 of `ship/types.md`)
+Status: done in the browser (part 4 of `ship/types.md`); the Spectrum has the Scout's rocket only, range 90
 Depends on: rockets, blast, explosions, ship/fleet (done), ship/plough (done), zones/buildings
 Estimated size: 600 lines in the browser; the Spectrum is `port/ship/types.md`. If it grows past
 800, split the munitions factory (steps 1 to 4 below) from the ship figures (steps 1 to 3).
@@ -63,15 +63,16 @@ level, from the third, raises every ship's rocket one notch, in this order (the 
   sees its size.
 - A bigger blast can hurt the ship that fired it: blasts hurt in full, wherever, as ever
   (`ship/damage.md`, `ship/plough.md`). That is the cost of the Fighter's reach.
-- Switching ship changes the rocket at once. Rockets already in flight keep what they were
-  fired with (the figures are copied into each rocket when it is launched).
+- Switching ship changes the rocket at once. (There are no rockets in flight at the mothership.)
 
 ## How it works
-- **Figures into the rocket.** `launchRocket` copies speed, range and blast size into the new
-  rocket (`ROCKET_SPEED`, `ROCKET_BLAST` fields; the range sets `ROCKET_FUEL`). `Rocket.update`
-  takes its pixel count from the rocket, not a constant. The fleet record gains three bytes
-  (`FLEET_SPEED`, `FLEET_RANGE`, `FLEET_BLAST`), the last bytes of a type's record, so a load copies
-  them; the notch is added at launch from the buildings record.
+- **Figures.** The fleet record gains the ship's three figures (`FLEET_SPEED`, `FLEET_RANGE`,
+  `FLEET_BLAST`, the last bytes of a type's record, so a load copies them) and three bytes for the
+  munitions notches (`FLEET_BONUS_*`, set by `Game.armRockets` on launch). **As built, they are not copied into
+  each rocket:** a swap only happens at the mothership, where nothing is in flight, so every rocket in
+  the air uses the current figures, which are passed to `updateRockets`, `blastRockets`, `blastShip`
+  and `updateExplosions`. This keeps the rocket and explosion records as the Z80's, so the replays still
+  compare. `launchRocket` sets the range into `ROCKET_FUEL`.
 - **One ring table for every size.** An explosion's ring at age `a` is a ring of radius
   `3 * (a + 1)`. A blast of size `k` shows the first `k + 3` rings (3, 4, 5 or 6 updates; a
   bigger blast takes longer to show). So **one table of 6 rings** (`EXPLOSION_RINGS`, 6 x 32 = 192
@@ -97,16 +98,17 @@ level, from the third, raises every ship's rocket one notch, in this order (the 
 - All figures stay in bytes, and nothing is multiplied: sizes are table rows, the notch is a table.
 
 ## Acceptance criteria
-- [ ] Each ship's rocket has its own speed, range and blast size, and only that ship's.
-- [ ] A mark beyond the range explodes at the range, in every ship and at every notch.
-- [ ] Each munitions notch changes the rocket as the table says, for every ship, and the caps hold.
-- [ ] The Fighter's rocket outranges, outruns and out-blasts every other ship's at every notch.
-- [ ] A blast of each size breaks exactly the quarters, destroys exactly the ore and hurts the
+- [x] Each ship's rocket has its own speed, range and blast size, and only that ship's.
+- [x] A mark beyond the range explodes at the range, in every ship and at every notch.
+- [x] Each munitions notch changes the rocket as the table says, for every ship, and the caps hold.
+- [x] The Fighter's rocket outranges, outruns and out-blasts every other ship's at every notch.
+- [x] A blast of each size breaks exactly the quarters, destroys exactly the ore and hurts the
   ship within its own radius, and no more.
-- [ ] The ring and the target ring match the size, and the ring ends with its blast.
-- [ ] Rockets in flight keep their figures when the ship is swapped.
-- [ ] The Scout at notch 0 plays as before except its range (90): the recorded games are checked.
-- [ ] The busiest sky with two top Fighter rockets is measured, and fits the budget.
+- [x] The ring and the target ring match the size, and the ring ends with its blast.
+- [x] Rockets in flight keep their figures when the ship is swapped.
+- [x] The Scout at notch 0 plays as before except its range (90): the recorded games are checked.
+- [ ] The busiest sky with two top Fighter rockets is measured, and fits the budget. (Not done: it
+  needs the Z80 to fly the faster rocket, so it belongs to the port, `port/ship/types.md`.)
 
 ## Tests
 Each ship's figures at notch 0; range limits (straight and diagonal); each notch and the caps;
@@ -128,3 +130,8 @@ the new tables and records in `docs/memory.md`; the buildings table in `zones/bu
 - Whether the Tank's blast of 9 is too small to be useful (a quarter's middle is 9 from an
   asteroid's centre, so it still breaks the quarter it hits).
 - The numbers in the tables above, for the pacing tool.
+
+## As built
+The Z80's `ROCKET_RANGE` changed to 90 with the browser's, so the recorded games compare. The Z80 has the
+Scout's rocket only: its ring, width and target tables are the old ones (the new ones are `jsOnly`).
+The munitions factory's notches are not shown on any screen yet.

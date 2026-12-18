@@ -12,7 +12,7 @@
 - The cursor wraps at the edges of the playfield.
 - With the laser on the ship cannot turn or thrust. It goes on drifting.
 - While the laser is on, the mark is shown as a cross, with 8 dots around it for the blast
-  radius (`BLAST_RADIUS`, 12 pixels, from the generated `TARGET_RING` table).
+  radius of the ship flown (every second dot of its ring in `BLAST_RINGS`; the Scout's is 12 pixels).
 - The cross is red and the ring yellow. Colour is per 8x8 cell, so anything else in those
   cells takes the same colour while the target is over it.
 - With the laser off both are hidden. The mark is still kept, and Space fires at it.
@@ -26,9 +26,10 @@ can be in flight.
 
 - The rocket flies from the ship in a straight line, the shorter way, across an edge if
   that is shorter. Moving the ship or the mark afterwards does not change it.
-- It moves `ROCKET_SPEED` (4) pixels per update, checking every pixel.
-- It goes off at the first asteroid quarter in its path, at the mark, or at the end of
-  `ROCKET_RANGE` (120 pixels), whichever comes first.
+- It moves its ship's speed in pixels per update (the Scout's is `ROCKET_SPEED`, 4), checking every
+  pixel.
+- It goes off at the first asteroid quarter in its path, at the mark, or at the end of its ship's
+  range (the Scout's is `ROCKET_RANGE`, 90 pixels), whichever comes first.
 - A diagonal step costs half as much range again, so the range is about the same every way.
 - A missing quarter does not stop it.
 
@@ -39,14 +40,39 @@ A hit is within `ASTEROID_HIT_RADIUS` (14) of an asteroid's centre. `HIT_TABLE`,
 `|dy| * 16 + |dx|`, gives both the answer and the angle that picks the quarter
 (`quarterAt` in `js/game/collision.js`).
 
+## Each ship's rocket
+
+Rockets belong to the ship (`intent/weapons/rocket-types.md`): `Fleet.rocketSpeed`, `rocketRange` and
+`blastSize` (in `js/game/shiptype.js`), from the type's figures and the munitions factory's notches.
+A swap happens only at the mothership, where nothing is in flight, so every rocket in the air uses the
+current figures: `updateRockets`, `blastRockets`, `blastShip` and `updateExplosions` are passed them.
+
+| | Scout | Hauler | Tank | Fighter |
+|---|---|---|---|---|
+| Speed, pixels an update | 4 | 4 | 3 | 6 |
+| Range, pixels (127 is the most a byte of fuel allows) | 90 | 90 | 60 | 127 |
+| Blast size (radius in pixels) | 1 (12) | 1 (12) | 0 (9) | 2 (15) |
+
+**The munitions factory** adds a notch for every third level built in all (0 to 18), in `MUNITIONS_STEPS`:
+levels 3 and 6 add 1 to the speed, 9, 12 and 15 add 10, 20 and 30 to the range, and 18 adds 1 to the
+blast size. Speed stops at 7, range at 127 and blast size at 3, so the Scout ends at 6, 120 and size 2
+and the Fighter at 7, 127 and size 3, and the Fighter is ahead of every other ship in all three at
+every notch. `Game.armRockets` sets the notches when a game or level starts and on launch.
+
+**Blast sizes** 0 to 3 have radii 9, 12, 15 and 18 (`BLAST_RADII`); `BLAST_WIDTHS` has a row of
+widths for each (at `BLAST_WIDTH_AT`). The explosion draws the rings of `BLAST_RINGS` (6, each 3
+pixels wider than the last) and a blast of size k shows k + 3 of them. The Z80 still has the old
+tables (`BLAST_WIDTH`, `EXPLOSION_RINGS`, `TARGET_RING`) and the Scout's rocket, whose figures are the
+same as the new tables' except that the range is 90, not 120, in both.
+
 ## Blast
 
-Where a rocket goes off, every quarter whose middle is within `BLAST_RADIUS` (12) breaks, on
-every asteroid, including across edges.
+Where a rocket goes off, every quarter whose middle is within the blast's radius (the Scout's is
+`BLAST_RADIUS`, 12) breaks, on every asteroid, including across edges.
 
 - A quarter's middle is `QUARTER_CENTRE_DISTANCE` (9) from the asteroid's centre
   (`QUARTER_CENTRE` table). An edge inside the dotted ring is not enough.
-- `BLAST_WIDTH`, by `|dy|`, gives the circle. At most 32 quarters are tested.
+- `BLAST_WIDTHS`, by size and then `|dy|`, gives the circle (size 1 is `BLAST_WIDTH`). At most 32 quarters are tested.
 - A rocket that strikes a quarter always breaks it, and a neighbour too if it lands near
   where they join.
 
@@ -60,8 +86,8 @@ A ring of 16 dots shows where a rocket went off, growing over `EXPLOSION_UPDATES
 blast radius: 3, 6, 9, then 12 pixels. It is for show only.
 
 - `js/game/explosion.js` holds up to 4. Each records its centre and age.
-- `EXPLOSION_RINGS` has one ring for each age, 32 bytes each. Other rocket types will need
-  their own rings and a type in the record.
+- `EXPLOSION_RINGS` (the Z80's) has one ring for each age, 32 bytes each. The browser's `BLAST_RINGS`
+  has 6, so a bigger blast shows more of them.
 - The dots are erased like the target's, without boxes.
 
 The Z80 version is `render_explosion`; a ring costs about 10,800 T-states (`docs/spectrum.md`, "The blast and its ring").

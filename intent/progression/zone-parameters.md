@@ -1,6 +1,6 @@
 # Zone parameters
 
-Status: draft
+Status: done in the browser; the Spectrum is not ported (its levels play as ALPHA's)
 Depends on: progression (overview), game-flow (level-requirements, waves), ore (ore-pieces)
 Estimated size: 300 lines
 
@@ -15,14 +15,22 @@ real and not a name.
   (`pacing-tool.md` sets those numbers).
 
 ## The table (first guesses, to tune with the pacing tool and by play)
-| Zone | Ceiling | Asteroid speed | Wave | Ore drift | Ore life | Ore pay | Turrets | Tough after |
-|---|---|---|---|---|---|---|---|---|
-| ALPHA | 6 | slow | 2 | normal | 250 | x1 | 0 | never |
-| BETA | 8 | normal | 2 | fast: ore is flung far | 200 | x1 | 0 | never |
-| GAMMA | 12 | fast | 3, back sooner | normal | 250 | x2 | 0 | 60 s, then 3 min between (built: `TOUGH_AFTER`, `TOUGH_GAP`) |
-| ZETA | 10 | normal | 2 | normal | 250 | x2 | 1 | never |
-| EPSILON | 14 | fast | 2 | normal | 250 | x3 | 2 | never |
-| DELTA | 16 | fast | 2 | fast | 200 | x3 | 2 | never |
+As built, in `tools/tables.js` (`ZONE_TABLE`: one row of 7 bytes for each zone, by zone number,
+ALPHA 0, BETA 1, GAMMA 2, DELTA 3, EPSILON 4, ZETA 5; the spine order is ALPHA BETA GAMMA ZETA
+EPSILON DELTA):
+
+| Zone | Ceiling | Speed: quarters added | Wave at the lowest difficulty | Wave delay (updates) | Ore drift shift | Ore life | Ore pay | Turrets | Tough after |
+|---|---|---|---|---|---|---|---|---|---|
+| ALPHA | 6 | 0 (slow) | 2 | 25 | 2 | 250 | x1 | 0 | never |
+| BETA | 8 | 1 (normal) | 2 | 25 | 1 (flung twice as fast) | 200 | x1 | 0 | never |
+| GAMMA | 12 | 2 (fast) | 3 | 10 (back sooner) | 2 | 250 | x2 | 0 | 60 s, then 3 min between (`TOUGH_AFTER`, `TOUGH_GAP`) |
+| ZETA | 10 | 1 | 2 | 25 | 2 | 250 | x2 | 1 (not built) | never |
+| EPSILON | 14 | 2 | 2 | 25 | 2 | 250 | x3 | 2 (not built) | never |
+| DELTA | 16 | 2 | 2 | 25 | 1 | 200 | x3 | 2 (not built) | never |
+
+ALPHA's row is what the game always did, except its ceiling (it was 15 for all): a level's difficulty
+step is its number up to the ceiling, so levels go on past it. The speed adds to the quarters the
+difficulty gives (up to 3), so the most is 5.
 
 - "Dense" in GAMMA does **not** mean more than 3 asteroids: a wave stays at most 3 and the sky
   at most 3 whole asteroids, the limit the budget gives (`CLAUDE.md`). GAMMA is dense because the
@@ -34,7 +42,12 @@ real and not a name.
   table gains a column, "Tough after", in seconds, 0 for none: GAMMA 60, the others 0 until a later
   zone calls for it.
 - BETA's ore is flung fast and fades sooner, so the Hauler's wide pickup matters.
-- The level counter is kept for each zone: 6 bytes. Difficulty is the level up to the ceiling.
+- The level counter is kept for each zone (`ZONE_LEVEL`, as 2 decimal digits) with the difficulty steps
+  reached there (`ZONE_STEP`): 12 bytes of the `Zone` record, which also holds the row of the zone played.
+  Entering a zone (`Zone.enter`) loads its row and its level; completing a level keeps them. A new game
+  forgets them all. Travelling to a zone starts a fresh level there, as it always did.
+- The pay multiplies what a piece pays, at delivery and in the ore count on the way to the mothership
+  (`deliverCargo`, `updateTally`). The mission bonus is not multiplied.
 - Turret zones have smaller waves, as `contested-zones.md` says.
 
 ## Target hardware
@@ -42,11 +55,12 @@ real and not a name.
 a zone is entered. The play loop reads the same constants as now, so it costs nothing extra.
 
 ## Acceptance criteria
-- [ ] Each zone's figures take effect in its levels, and only there.
-- [ ] Each zone's level counter is kept when the player leaves and returns.
-- [ ] Difficulty stops at the zone's ceiling and levels go on.
-- [ ] Every zone and level can be completed (as `level-requirements.md`).
-- [ ] No zone's sky goes over the update budget more than the busiest sky does now.
+- [x] Each zone's figures take effect in its levels, and only there.
+- [x] Each zone's level counter is kept when the player leaves and returns.
+- [x] Difficulty stops at the zone's ceiling and levels go on.
+- [ ] Every zone and level can be completed (as `level-requirements.md`): not checked by play yet.
+- [ ] No zone's sky goes over the update budget more than the busiest sky does now: needs the Z80
+  to have the table; the waves stay at most 3 asteroids, so the sky is the same size.
 
 ## Tests
 The table against the figures used; counters per zone; the ceiling; a recorded game in GAMMA
@@ -54,3 +68,10 @@ and in DELTA, timed in Fuse.
 
 ## Documentation
 The table and how to tune it, in `docs/game-flow.md`.
+
+## As built
+`js/game/zone.js` (the `Zone` record and `ZONE_*`), read by `waves.js`, `level.js`, `ore.js`, `mothership.js`,
+`tally.js` and `game.js` through an optional `zone` argument: with none, the old constants apply, so the
+Z80's own tests and recorded games, which have no zone, are unchanged (`tests/zone-parameters.test.js`).
+The Spectrum has none of it: its levels play as ALPHA's, apart from the ceiling, which is 15 there.
+The turrets column is for `enemies/`.

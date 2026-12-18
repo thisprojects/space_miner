@@ -41,7 +41,7 @@ export const createOre = () => new Pool(Ore, MAX_ORE, ORE_SIZE);
 
 // One piece of a random type at x, y, drifting slowly. Returns null, and uses no random
 // numbers, if the pool is full.
-export function spawnOre(pool, random, x, y) {
+export function spawnOre(pool, random, x, y, drift = ORE_DRIFT_SHIFT, life = ORE_LIFETIME) {
   const ore = pool.allocate();
   if (ore === null) return null;
   const bits = random.next16();
@@ -50,15 +50,15 @@ export function spawnOre(pool, random, x, y) {
   ore.set8(ORE_TYPE, bits & (ORE_TYPES - 1));
   ore.set16(ORE_X, x << 8);
   ore.set16(ORE_Y, y << 8);
-  ore.set16(ORE_DX, shiftDown(SIN_TABLE[heading], ORE_DRIFT_SHIFT));
-  ore.set16(ORE_DY, shiftDown(up, ORE_DRIFT_SHIFT));
-  ore.set8(ORE_TIMER, ORE_LIFETIME);
+  ore.set16(ORE_DX, shiftDown(SIN_TABLE[heading], drift));
+  ore.set16(ORE_DY, shiftDown(up, drift));
+  ore.set8(ORE_TIMER, life);
   return ore;
 }
 
 // One piece from the middle of each quarter in the mask `removed`, which has just been
-// broken off this asteroid.
-export function releaseOre(pool, random, asteroid, removed) {
+// broken off this asteroid. With a `zone` (a Zone) the ore drifts and lasts as it says.
+export function releaseOre(pool, random, asteroid, removed, zone = null) {
   for (let position = 0; position < 4; position++) {
     if (!(removed & (1 << position))) continue;
     const heading = (asteroid.angle + (position << 3) + 4) & ANGLE_MASK;
@@ -66,7 +66,8 @@ export function releaseOre(pool, random, asteroid, removed) {
     let y = asteroid.y + QUARTER_CENTRE[(heading << 1) + 1];
     if (y < 0) y += PLAYFIELD_HEIGHT;
     if (y >= PLAYFIELD_HEIGHT) y -= PLAYFIELD_HEIGHT;
-    spawnOre(pool, random, x, y);
+    if (zone === null) spawnOre(pool, random, x, y);
+    else spawnOre(pool, random, x, y, zone.drift, zone.life);
   }
 }
 
@@ -77,10 +78,10 @@ export function updateOre(pool) {
   }
 }
 
-export function blastOre(pool, x, y) {
+export function blastOre(pool, x, y, size = 1) {
   for (let i = 0; i < pool.count; i++) {
     const ore = pool.records[i];
-    if (ore.active && inBlast(x, y, ore.x, ore.y)) pool.free(ore);
+    if (ore.active && inBlast(x, y, ore.x, ore.y, size)) pool.free(ore);
   }
 }
 

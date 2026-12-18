@@ -47,8 +47,14 @@ FLEET_BURN          EQU 3       ; halves of fuel burned an update of thrust
 FLEET_REACH         EQU 4       ; pixels from which ore is picked up
 FLEET_THRUST        EQU 5       ; 32 signed bytes, by angle: the thrust along x
 FLEET_PLOUGH        EQU 37      ; 1 if the ship has a plough (the last byte of a type's record)
-FLEET_PLOUGHED      EQU 38      ; bit 0: the plough broke a quarter this update; bit 1: skip the next one's ore
-FLEET_SIZE          EQU 39
+FLEET_SPEED         EQU 38      ; the ship's rocket: pixels an update
+FLEET_RANGE         EQU 39      ; pixels, at most 127
+FLEET_BLAST         EQU 40      ; blast size 0 to 3
+FLEET_BONUS_SPEED   EQU 41      ; the munitions factory's notches, added to those (set on launch)
+FLEET_BONUS_RANGE   EQU 42
+FLEET_BONUS_BLAST   EQU 43
+FLEET_PLOUGHED      EQU 44      ; bit 0: the plough broke a quarter this update; bit 1: skip the next one's ore
+FLEET_SIZE          EQU 45
 FLAG_THRUSTING      EQU 0x02
 
 ; The targeting laser
@@ -213,3 +219,17 @@ TOUGH_ALERT         EQU 3       ; 1 for the update in which the time ran out (th
 TOUGH_PLINK         EQU 4       ; 1 for an update in which a blast was over a tough asteroid
 TOUGH_LATER         EQU 5       ; 1 once a tough wave has been cleared this level: the longer gap applies
 TOUGH_SIZE          EQU 6
+
+; The figures of the zone being played, and each zone's level counters (js/game/zone.js): not on
+; the Spectrum yet.
+ZONE_CEILING        EQU 0       ; the most difficulty steps a level in it reaches
+ZONE_SPEED          EQU 1       ; quarters of speed added to new asteroids
+ZONE_WAVE           EQU 2       ; asteroids in a wave at the lowest difficulty
+ZONE_DELAY          EQU 3       ; updates the screen stays clear before the next wave
+ZONE_DRIFT          EQU 4       ; ore drifts at sine value >> this
+ZONE_LIFE           EQU 5       ; updates before loose ore disappears
+ZONE_PAY            EQU 6       ; times CREDITS_PER_ORE
+ZONE_FIGURES        EQU 7       ; bytes of a row of ZONE_TABLE, copied here when a zone is entered
+ZONE_LEVEL          EQU 7       ; 6 bytes: the level of each zone, as 2 decimal digits
+ZONE_STEP           EQU 13      ; 6 bytes: the difficulty steps reached in each zone
+ZONE_SIZE           EQU 19

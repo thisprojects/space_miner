@@ -3,9 +3,13 @@
 // collision read, so nothing else needs to know about types. Fleet.load is the only writer of
 // SHIP_SHAPE, as the Z80 will be.
 import {
-  Struct, FLEET_OWNED, FLEET_SHIP, FLEET_TURN, FLEET_BURN, FLEET_REACH, FLEET_THRUST, FLEET_PLOUGH, FLEET_PLOUGHED, FLEET_SIZE,
+  Struct, FLEET_OWNED, FLEET_SHIP, FLEET_TURN, FLEET_BURN, FLEET_REACH, FLEET_THRUST, FLEET_PLOUGH, FLEET_PLOUGHED, FLEET_SIZE, FLEET_SPEED, FLEET_RANGE, FLEET_BLAST,
+  FLEET_BONUS_SPEED, FLEET_BONUS_RANGE, FLEET_BONUS_BLAST,
 } from './structs.js';
-import { SHIP_SCOUT, SHIP_TYPES, SHIP_TYPE_SIZE, SHIP_OUTLINE_SIZE } from './constants.js';
+import {
+  SHIP_SCOUT, SHIP_TYPES, SHIP_TYPE_SIZE, SHIP_OUTLINE_SIZE, ROCKET_SPEED_MAX, ROCKET_RANGE_MAX,
+  BLAST_SIZE_MAX, BLAST_RINGS_MIN,
+} from './constants.js';
 import { SHIP_TYPE_TABLE, SHIP_OUTLINES, SHIP_SHAPE } from './tables.js';
 
 export class Fleet extends Struct {
@@ -43,6 +47,35 @@ export class Fleet extends Struct {
 
   get reach() {
     return this.u8(FLEET_REACH);
+  }
+
+  // The rocket the ship fires: its own figures and the munitions factory's notches, capped, so
+  // the Fighter's is ahead of every other ship's at every notch.
+  get rocketSpeed() {
+    const speed = this.u8(FLEET_SPEED) + this.u8(FLEET_BONUS_SPEED);
+    return speed > ROCKET_SPEED_MAX ? ROCKET_SPEED_MAX : speed;
+  }
+
+  get rocketRange() {
+    const range = this.u8(FLEET_RANGE) + this.u8(FLEET_BONUS_RANGE);
+    return range > ROCKET_RANGE_MAX ? ROCKET_RANGE_MAX : range;
+  }
+
+  get blastSize() {
+    const size = this.u8(FLEET_BLAST) + this.u8(FLEET_BONUS_BLAST);
+    return size > BLAST_SIZE_MAX ? BLAST_SIZE_MAX : size;
+  }
+
+  // How many rings the explosion of the ship's blast shows: its size and 3.
+  get rings() {
+    return this.blastSize + BLAST_RINGS_MIN;
+  }
+
+  // The munitions factory's notches: set when the ship launches.
+  setNotches(speed, range, blast) {
+    this.set8(FLEET_BONUS_SPEED, speed);
+    this.set8(FLEET_BONUS_RANGE, range);
+    this.set8(FLEET_BONUS_BLAST, blast);
   }
 
   get plough() {

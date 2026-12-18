@@ -114,6 +114,29 @@ W and S move the arrow and Space picks the line. It starts on launch.
 The price of a press is shown after each line, and falls as buildings go up (below). A TRAVEL
 line follows, to the zone map (below), and a SHIPS line last, to the ships for sale (below).
 
+### Zone parameters
+
+Each zone plays differently from one row of `ZONE_TABLE` (`js/game/zone.js`,
+`intent/progression/zone-parameters.md`), copied into the `Zone` record when the zone is entered:
+
+| Zone | Ceiling | Speed (quarters added) | Wave | Wave delay | Ore drift shift | Ore life | Pay |
+|---|---|---|---|---|---|---|---|
+| ALPHA | 6 | 0 | 2 | 25 | 2 | 250 | x1 |
+| BETA | 8 | 1 | 2 | 25 | 1 | 200 | x1 |
+| GAMMA | 12 | 2 | 3 | 10 | 2 | 250 | x2 |
+| ZETA | 10 | 1 | 2 | 25 | 2 | 250 | x2 |
+| EPSILON | 14 | 2 | 2 | 25 | 2 | 250 | x3 |
+| DELTA | 16 | 2 | 2 | 25 | 1 | 200 | x3 |
+
+A level's difficulty step is its number, up to the zone's ceiling (the levels go on). The speed adds
+quarters to new asteroids on top of those the difficulty gives; the wave is its size at the lowest
+difficulty (one more every second step, at most 3); the delay is how long the screen stays clear before
+the next wave; the drift shift makes loose ore drift at the sine value >> it (1 is twice as fast as 2);
+the life is how many updates loose ore lasts; and the pay multiplies what each piece pays at delivery and
+in the count (not the mission bonus). Each zone keeps its own level and steps: leaving and returning
+resumes them, and a new game forgets them. To tune a zone, change its row in `tools/tables.js` and run
+`node tools/tables.js`. The Spectrum does not have the table yet.
+
 ### The ships for sale
 
 `js/game/shop.js` and `js/platform/shop.js`. SHIPS opens a second page of the building screen (the

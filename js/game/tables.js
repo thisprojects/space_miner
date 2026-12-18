@@ -217,26 +217,28 @@ export const SHIP_OUTLINES = new Int8Array([
   5, 7, 0, 2, -2, 9, -2, -9,
 ]);
 
-// each ship: turning, fuel burn, ore reach, the thrust along x at each angle step, then 1 if it has a plough
+// each ship: turning, fuel burn, ore reach, the thrust along x at each angle step, then 1 if it has a plough, then the speed, range and blast size of its rocket
 export const SHIP_TYPE_TABLE = new Int8Array([
   4, 2, 7, 0, 6, 12, 17, 22,
   26, 29, 31, 31, 31, 29, 26, 22,
   17, 12, 6, 0, -6, -12, -17, -22,
   -26, -29, -31, -31, -31, -29, -26, -22,
-  -17, -12, -6, 0, 3, 1, 16, 0,
-  4, 9, 13, 16, 19, 21, 23, 23,
-  23, 21, 19, 16, 13, 9, 4, 0,
-  -4, -9, -13, -16, -19, -21, -23, -23,
-  -23, -21, -19, -16, -13, -9, -4, 0,
-  2, 3, 7, 0, 1, 3, 5, 7,
-  8, 9, 9, 9, 9, 9, 8, 7,
-  5, 3, 1, 0, -1, -3, -5, -7,
-  -8, -9, -9, -9, -9, -9, -8, -7,
-  -5, -3, -1, 1, 6, 4, 7, 0,
-  9, 18, 26, 33, 39, 43, 46, 47,
-  46, 43, 39, 33, 26, 18, 9, 0,
-  -9, -18, -26, -33, -39, -43, -46, -47,
-  -46, -43, -39, -33, -26, -18, -9, 0,
+  -17, -12, -6, 0, 4, 90, 1, 3,
+  1, 16, 0, 4, 9, 13, 16, 19,
+  21, 23, 23, 23, 21, 19, 16, 13,
+  9, 4, 0, -4, -9, -13, -16, -19,
+  -21, -23, -23, -23, -21, -19, -16, -13,
+  -9, -4, 0, 4, 90, 1, 2, 3,
+  7, 0, 1, 3, 5, 7, 8, 9,
+  9, 9, 9, 9, 8, 7, 5, 3,
+  1, 0, -1, -3, -5, -7, -8, -9,
+  -9, -9, -9, -9, -8, -7, -5, -3,
+  -1, 1, 3, 60, 0, 6, 4, 7,
+  0, 9, 18, 26, 33, 39, 43, 46,
+  47, 46, 43, 39, 33, 26, 18, 9,
+  0, -9, -18, -26, -33, -39, -43, -46,
+  -47, -46, -43, -39, -33, -26, -18, -9,
+  0, 6, 127, 2,
 ]);
 
 // asteroid quarter edges: each outline at each angle step, as x, y pairs
@@ -569,6 +571,78 @@ export const SHIP_PRICES = new Uint8Array([
   0, 37, 8, 0, 0, 37, 0, 68,
   35, 0, 136, 33, 0, 49, 32, 0,
   117, 24, 0, 25, 23, 0,
+]);
+
+// each zone (by number: ALPHA BETA GAMMA DELTA EPSILON ZETA): difficulty ceiling, asteroid speed quarters, wave size, wave delay, ore drift shift, ore life, pay multiplier
+export const ZONE_TABLE = new Uint8Array([
+  6, 0, 2, 25, 2, 250, 1, 8,
+  1, 2, 25, 1, 200, 1, 12, 2,
+  3, 10, 2, 250, 2, 16, 2, 2,
+  25, 1, 200, 3, 14, 2, 2, 25,
+  2, 250, 3, 10, 1, 2, 25, 2,
+  250, 2,
+]);
+
+// the radius of each blast size, in pixels
+export const BLAST_RADII = new Uint8Array([
+  9, 12, 15, 18,
+]);
+
+// by blast size, then |dy| from the blast: the largest |dx| that is inside it
+export const BLAST_WIDTHS = new Int8Array([
+  9, 9, 9, 9, 8, 8, 7, 6,
+  5, 3, 12, 12, 12, 12, 11, 11,
+  10, 10, 9, 8, 7, 5, 3, 15,
+  15, 15, 15, 14, 14, 14, 13, 13,
+  12, 11, 10, 9, 8, 6, 3, 18,
+  18, 18, 18, 18, 17, 17, 17, 16,
+  16, 15, 14, 14, 13, 12, 10, 9,
+  7, 4,
+]);
+
+// where each blast size starts in BLAST_WIDTHS
+export const BLAST_WIDTH_AT = new Uint8Array([
+  0, 10, 23, 39,
+]);
+
+// the rings of an explosion, 3 pixels wider each, as x, y pairs around the centre: a blast of size k shows the first k + 3
+export const BLAST_RINGS = new Int8Array([
+  0, -3, 1, -3, 2, -2, 3, -1,
+  3, 0, 3, 1, 2, 2, 1, 3,
+  0, 3, -1, 3, -2, 2, -3, 1,
+  -3, 0, -3, -1, -2, -2, -1, -3,
+  0, -6, 2, -6, 4, -4, 6, -2,
+  6, 0, 6, 2, 4, 4, 2, 6,
+  0, 6, -2, 6, -4, 4, -6, 2,
+  -6, 0, -6, -2, -4, -4, -2, -6,
+  0, -9, 3, -8, 6, -6, 8, -3,
+  9, 0, 8, 3, 6, 6, 3, 8,
+  0, 9, -3, 8, -6, 6, -8, 3,
+  -9, 0, -8, -3, -6, -6, -3, -8,
+  0, -12, 5, -11, 8, -8, 11, -5,
+  12, 0, 11, 5, 8, 8, 5, 11,
+  0, 12, -5, 11, -8, 8, -11, 5,
+  -12, 0, -11, -5, -8, -8, -5, -11,
+  0, -15, 6, -14, 11, -11, 14, -6,
+  15, 0, 14, 6, 11, 11, 6, 14,
+  0, 15, -6, 14, -11, 11, -14, 6,
+  -15, 0, -14, -6, -11, -11, -6, -14,
+  0, -18, 7, -17, 13, -13, 17, -7,
+  18, 0, 17, 7, 13, 13, 7, 17,
+  0, 18, -7, 17, -13, 13, -17, 7,
+  -18, 0, -17, -7, -13, -13, -7, -17,
+]);
+
+// by the munitions factory levels built in all (0 to 18): the rocket speed, range and blast size added
+export const MUNITIONS_STEPS = new Uint8Array([
+  0, 0, 0, 0, 0, 0, 0, 0,
+  0, 1, 0, 0, 1, 0, 0, 1,
+  0, 0, 2, 0, 0, 2, 0, 0,
+  2, 0, 0, 2, 10, 0, 2, 10,
+  0, 2, 10, 0, 2, 20, 0, 2,
+  20, 0, 2, 20, 0, 2, 30, 0,
+  2, 30, 0, 2, 30, 0, 2, 30,
+  1,
 ]);
 
 // seconds of play in each zone (by number) after which its asteroids first turn tough in a level, or 0 for never

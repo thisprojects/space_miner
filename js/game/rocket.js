@@ -27,8 +27,9 @@ export class Rocket extends Struct {
     return (this.u8(ROCKET_FLAGS) & FLAG_EXPLODED) !== 0;
   }
 
-  // Sets the path from x, y to the mark, the shorter way, across an edge if need be.
-  aim(x, y, markX, markY) {
+  // Sets the path from x, y to the mark, the shorter way, across an edge if need be. `range` is
+  // in pixels, at most 127.
+  aim(x, y, markX, markY, range = ROCKET_RANGE) {
     this.set8(ROCKET_X, x);
     this.set8(ROCKET_Y, y);
     let dx = (markX - x) & 0xff;
@@ -47,7 +48,7 @@ export class Rocket extends Struct {
     this.set8(ROCKET_MINOR, steep ? across : down);
     this.set8(ROCKET_ERROR, major >> 1);
     this.set8(ROCKET_LEFT, major);
-    this.set8(ROCKET_FUEL, ROCKET_RANGE << 1);
+    this.set8(ROCKET_FUEL, range << 1);
   }
 
   // One pixel along the path. Returns false if there is not enough range left for it. A
@@ -76,9 +77,9 @@ export class Rocket extends Struct {
     this.set8(ROCKET_FLAGS, this.u8(ROCKET_FLAGS) | FLAG_EXPLODED);
   }
 
-  // Every pixel is checked, so nothing is jumped over.
-  update(asteroids, ore) {
-    for (let i = 0; i < ROCKET_SPEED; i++) {
+  // Every pixel is checked, so nothing is jumped over. `speed` is the ship's rocket's, in pixels.
+  update(asteroids, ore, speed = ROCKET_SPEED) {
+    for (let i = 0; i < speed; i++) {
       if (this.u8(ROCKET_LEFT) === 0 || !this.step() || this.strikes(asteroids, ore)) {
         this.explode();
         return;
@@ -102,20 +103,22 @@ export class Rocket extends Struct {
 
 export const createRockets = () => new Pool(Rocket, MAX_ROCKETS, ROCKET_SIZE);
 
-// Fires from the ship at the laser's mark. Returns null without a mark or a free rocket.
-export function launchRocket(rockets, ship, laser) {
+// Fires from the ship at the laser's mark, as far as `range` pixels. Returns null without a mark
+// or a free rocket.
+export function launchRocket(rockets, ship, laser, range = ROCKET_RANGE) {
   if (!ship.active || !laser.marked) return null;
   const rocket = rockets.allocate();
-  if (rocket !== null) rocket.aim(ship.x, ship.y, laser.x, laser.y);
+  if (rocket !== null) rocket.aim(ship.x, ship.y, laser.x, laser.y, range);
   return rocket;
 }
 
-export function updateRockets(rockets, asteroids, ore) {
+// `speed` is the flown ship's rocket's: no swap can happen with a rocket in flight.
+export function updateRockets(rockets, asteroids, ore, speed = ROCKET_SPEED) {
   for (let i = 0; i < rockets.count; i++) {
     const rocket = rockets.records[i];
     if (!rocket.active) continue;
     if (rocket.exploded) rockets.free(rocket);
-    else rocket.update(asteroids, ore);
+    else rocket.update(asteroids, ore, speed);
   }
 }
 
@@ -123,11 +126,11 @@ export function updateRockets(rockets, asteroids, ore) {
 // every quarter within reach, releasing its ore. Call it once after updateRockets: an
 // exploded rocket lasts one update, so each blast happens once.
 // A blast over a tough asteroid breaks nothing of it; `tough` (if given) is told, for the sound.
-export function blastRockets(rockets, asteroids, ore, random, tough = null) {
+export function blastRockets(rockets, asteroids, ore, random, tough = null, size = 1, zone = null) {
   // All the loose ore first, so no blast destroys what another has just released.
   for (let i = 0; i < rockets.count; i++) {
     const rocket = rockets.records[i];
-    if (rocket.active && rocket.exploded) blastOre(ore, rocket.x, rocket.y);
+    if (rocket.active && rocket.exploded) blastOre(ore, rocket.x, rocket.y, size);
   }
   for (let i = 0; i < rockets.count; i++) {
     const rocket = rockets.records[i];
@@ -135,9 +138,9 @@ export function blastRockets(rockets, asteroids, ore, random, tough = null) {
     for (let j = 0; j < asteroids.count; j++) {
       const asteroid = asteroids.records[j];
       if (!asteroid.active) continue;
-      const hit = quartersWithin(asteroid, rocket.x, rocket.y);
+      const hit = quartersWithin(asteroid, rocket.x, rocket.y, size);
       if (hit !== 0 && asteroid.tough && tough !== null) tough.set8(TOUGH_PLINK, 1);
-      releaseOre(ore, random, asteroid, damageAsteroid(asteroids, asteroid, hit));
+      releaseOre(ore, random, asteroid, damageAsteroid(asteroids, asteroid, hit), zone);
     }
   }
 }

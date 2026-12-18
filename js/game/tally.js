@@ -80,12 +80,14 @@ function nextType(tally) {
 
 // Counts one lot: a piece, or after the last piece the bonus. Marks the tally done when nothing
 // is left.
-function countLot(tally) {
+function countLot(tally, pay) {
   let type = nextType(tally);
   if (type < ORE_TYPES) {
     tally.set16(TALLY_COUNTS + (type << 1), subtractDigits(tally.count(type), 1));
-    tally.addTo(TALLY_CREDITS + (type << 1) + type, CREDITS_PER_ORE);
-    tally.addTo(TALLY_TOTAL, CREDITS_PER_ORE);
+    for (let times = 0; times < pay; times++) {
+      tally.addTo(TALLY_CREDITS + (type << 1) + type, CREDITS_PER_ORE);
+      tally.addTo(TALLY_TOTAL, CREDITS_PER_ORE);
+    }
     const last = tally.count(type) === 0;
     tally.set8(TALLY_TIMER, last ? TALLY_PAUSE : TALLY_STEP);
     if (last) type = nextType(tally);
@@ -99,18 +101,18 @@ function countLot(tally) {
 
 // One update. Space during the count jumps to the final figures; Space after it returns true,
 // to move on. TALLY_LOT is set on the updates that count a lot, for its beep.
-export function updateTally(tally, input) {
+export function updateTally(tally, input, pay = 1) {
   tally.set8(TALLY_LOT, 0);
   if (tally.done) return input.wasPressed(ACTION_FIRE);
   if (input.wasPressed(ACTION_FIRE)) {
     // At most 9999 pieces of each type, and the bonus, as the delivery itself.
-    while (!tally.done) countLot(tally);
+    while (!tally.done) countLot(tally, pay);
     return false;
   }
   const left = tally.u8(TALLY_TIMER) - 1;
   tally.set8(TALLY_TIMER, left);
   if (left === 0) {
-    countLot(tally);
+    countLot(tally, pay);
     tally.set8(TALLY_LOT, 1);
   }
   return false;

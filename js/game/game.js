@@ -1,5 +1,5 @@
 // The whole game: its records, and what one update does in each state.
-import { GAME_OVER_DELAY, RETURN_SECONDS, UPDATE_HZ } from './constants.js';
+import { GAME_OVER_DELAY, RETURN_SECONDS, UPDATE_HZ, BUILD_FACTORY } from './constants.js';
 import {
   STATS_FUEL, STATS_HULL, STATS_COUNTDOWN, STATE_TICKS, STATE_CURSOR, BUILD_ZONE, BUILD_CURSOR,
   BUILD_TRAVEL, BUILD_PAGE,
@@ -32,6 +32,8 @@ import { spawnWave, updateWaves } from './waves.js';
 import { Effects } from './effects.js';
 import { Heard } from './events.js';
 import { Tough, updateTough } from './tough.js';
+import { Zone } from './zone.js';
+import { MUNITIONS_STEPS } from './tables.js';
 import { Music } from './music.js';
 import { Tally, startTally, tallyBonus, updateTally } from './tally.js';
 
@@ -56,6 +58,7 @@ export class Game {
     this.ore = createOre();
     this.effects = new Effects(); // the sound effects now playing
     this.effects.reset();
+    this.zone = new Zone(); // the figures of the zone played, and the level reached in each
     this.tough = new Tough(); // the tough asteroids' cycle (asteroids/tough.md)
     this.heard = new Heard(); // what the sound events saw at the last update
     this.music = new Music(); // the title tune
@@ -70,7 +73,16 @@ export class Game {
     this.stats.reset();
     this.cargo.clear();
     this.buildings.reset();
+    this.zone.reset();
+    this.armRockets();
     this.clearSpace();
+  }
+
+  // The munitions factory's notches, for the levels built in all, go to the ship's rocket.
+  armRockets() {
+    const levels = this.buildings.total(BUILD_FACTORY);
+    const at = (levels << 1) + levels; // 3 bytes for each
+    this.fleet.setNotches(MUNITIONS_STEPS[at], MUNITIONS_STEPS[at + 1], MUNITIONS_STEPS[at + 2]);
   }
 
   // A fresh sky with a wave in it, and nothing in flight.
@@ -81,7 +93,7 @@ export class Game {
     this.explosions.clear();
     this.debris.clear();
     this.ore.clear();
-    spawnWave(this.asteroids, this.random, this.ship, this.stats, this.tough);
+    spawnWave(this.asteroids, this.random, this.ship, this.stats, this.tough, this.zone);
     this.showShip();
   }
 
@@ -96,7 +108,7 @@ export class Game {
       if (!this.ship.active) this.wreck();
       else this.countDown();
     } else if (current === STATE_TALLY) {
-      if (updateTally(this.tally, input)) this.state.change(STATE_MENU);
+      if (updateTally(this.tally, input, this.zone.pay)) this.state.change(STATE_MENU);
     } else if (current === STATE_MENU) {
       this.mothership(input);
       this.showShip();
@@ -122,8 +134,10 @@ export class Game {
   }
 
   begin() {
+    this.zone.enter(this.buildings.zone, this.stats); // its figures, and the level reached there
     startLevel(this.stats, this.random);
     this.tough.reset();
+    this.armRockets();
     this.state.change(STATE_PLAYING);
   }
 
@@ -186,7 +200,7 @@ export class Game {
     const counting = startTally(this.tally, this.cargo);
     const before = this.stats.credits;
     this.buildings.addStock(this.cargo);
-    this.bonusPaid = deliverCargo(this.stats, this.cargo);
+    this.bonusPaid = deliverCargo(this.stats, this.cargo, this.zone.pay);
     this.paid = subtractDigits(this.stats.credits, before);
     giveFreeFuel(this.ship);
     this.showShip();
@@ -198,9 +212,11 @@ export class Game {
   // Leaves the mothership, for the next level if this one is done.
   launch() {
     if (levelComplete(this.stats)) {
-      nextLevel(this.stats, this.random);
+      nextLevel(this.stats, this.random, this.zone.ceiling);
+      this.zone.save(this.buildings.zone, this.stats);
       this.tough.reset(); // a new level starts with normal asteroids
     }
+    this.armRockets();
     this.ship.relaunch();
     this.clearSpace();
     this.state.change(STATE_PLAYING);
@@ -218,15 +234,15 @@ export class Game {
     updateTough(this.tough, this.buildings.zone);
     updateAsteroids(asteroids);
     debris.update();
-    if (collideShip(ship, asteroids, cargo, this.fleet, ore, this.random)) debris.start(ship.x, ship.y);
-    if (!locked && input.wasPressed(ACTION_FIRE)) launchRocket(rockets, ship, laser);
-    updateExplosions(explosions);
+    if (collideShip(ship, asteroids, cargo, this.fleet, ore, this.random, this.zone)) debris.start(ship.x, ship.y);
+    if (!locked && input.wasPressed(ACTION_FIRE)) launchRocket(rockets, ship, laser, this.fleet.rocketRange);
+    updateExplosions(explosions, this.fleet.rings);
     updateOre(ore);
     collectOre(ore, ship, cargo, this.fleet.reach);
-    updateRockets(rockets, asteroids, ore);
-    blastRockets(rockets, asteroids, ore, this.random, this.tough);
-    blastShip(ship, rockets, cargo);
-    updateWaves(this.state, asteroids, this.random, ship, this.stats, this.tough);
+    updateRockets(rockets, asteroids, ore, this.fleet.rocketSpeed);
+    blastRockets(rockets, asteroids, ore, this.random, this.tough, this.fleet.blastSize, this.zone);
+    blastShip(ship, rockets, cargo, this.fleet.blastSize);
+    updateWaves(this.state, asteroids, this.random, ship, this.stats, this.tough, this.zone);
     startExplosions(explosions, rockets);
     if (alive && !ship.active) explodeAt(explosions, ship.x, ship.y);
     this.showShip();

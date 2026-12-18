@@ -22,13 +22,14 @@ export class Explosion extends Struct {
 
 export const createExplosions = () => new Pool(Explosion, MAX_EXPLOSIONS, EXPLOSION_SIZE);
 
-// Ages every ring and frees those that have been shown in full.
-export function updateExplosions(explosions) {
+// Ages every ring and frees those that have been shown in full: `rings` is how many a blast of
+// the flown ship's size shows (its size and 3).
+export function updateExplosions(explosions, rings = EXPLOSION_UPDATES) {
   for (let i = 0; i < explosions.count; i++) {
     const explosion = explosions.records[i];
     if (!explosion.active) continue;
     const age = explosion.age + 1;
-    if (age === EXPLOSION_UPDATES) explosions.free(explosion);
+    if (age === rings) explosions.free(explosion);
     else explosion.set8(EXPLOSION_AGE, age);
   }
 }

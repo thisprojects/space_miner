@@ -5,7 +5,7 @@ import {
 } from '../game/constants.js';
 import {
   SHIP_SHAPE, SHIP_SHAPE_VERTICES, ASTEROID_SHAPE, ASTEROID_VERTICES,
-  TARGET_RING, TARGET_RING_DOTS, BLAST_RING_DOTS, EXPLOSION_RINGS, ORE_SHAPE, ORE_DOTS,
+  TARGET_RING_DOTS, BLAST_RING_DOTS, BLAST_RINGS, ORE_SHAPE, ORE_DOTS,
   DEBRIS, DEBRIS_DOTS,
 } from '../game/tables.js';
 import { drawLine, drawShape } from './line.js';
@@ -79,13 +79,17 @@ const TARGET_ARM = 3; // pixels of each arm of the cross
 // yellow. With it off nothing shows, though the mark is kept and can still be fired at. The
 // ring is left out (`ring` false) while an explosion ring is showing, which takes its place
 // and saves the drawing time.
-export function drawTarget(screen, laser, ring = true) {
+export function drawTarget(screen, laser, ring = true, size = 1) {
   if (!laser.on) return;
   const { x, y } = laser;
   if (ring) {
-    for (let i = 0; i < TARGET_RING_DOTS << 1; i += 2) {
-      screen.plotDot(x + TARGET_RING[i], y + TARGET_RING[i + 1]);
-      screen.tintCell(x + TARGET_RING[i], y + TARGET_RING[i + 1], YELLOW);
+    // Every second dot of the ring the blast of this size ends in (3 pixels wider for each ring,
+    // so the ring of size k is the one numbered k + 2).
+    const first = (size + 2) << 5; // ring * BLAST_RING_DOTS * 2
+    for (let i = 0; i < TARGET_RING_DOTS; i++) {
+      const at = first + (i << 2);
+      screen.plotDot(x + BLAST_RINGS[at], y + BLAST_RINGS[at + 1]);
+      screen.tintCell(x + BLAST_RINGS[at], y + BLAST_RINGS[at + 1], YELLOW);
     }
   }
   // The cross last, so that a cell shared with the ring is red.
@@ -111,7 +115,7 @@ function drawRing(screen, x, y, table, first) {
 
 export function drawExplosion(screen, explosion) {
   // age * BLAST_RING_DOTS * 2, which is 32
-  drawRing(screen, explosion.x, explosion.y, EXPLOSION_RINGS, explosion.age << 5);
+  drawRing(screen, explosion.x, explosion.y, BLAST_RINGS, explosion.age << 5);
 }
 
 // A 2x2 block of dots.

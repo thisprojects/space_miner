@@ -48,9 +48,10 @@ function enter(asteroids, random, ship, steps, hard) {
 
 // A wave of the size and speed the level calls for. With `tough` armed or out, every asteroid
 // of it is tough, and the tough wave is out.
-export function spawnWave(asteroids, random, ship, stats, tough = null) {
-  const size = waveSize(stats);
-  const steps = speedSteps(stats);
+// With a `zone` (a Zone), its wave size and speed.
+export function spawnWave(asteroids, random, ship, stats, tough = null, zone = null) {
+  const size = zone === null ? waveSize(stats) : waveSize(stats, zone.wave);
+  const steps = zone === null ? speedSteps(stats) : speedSteps(stats, zone.speed);
   const hard = tough !== null && tough.state !== TOUGH_OFF;
   for (let i = 0; i < size; i++) enter(asteroids, random, ship, steps, hard);
   if (hard) tough.set8(TOUGH_ARMED, TOUGH_OUT);
@@ -59,17 +60,17 @@ export function spawnWave(asteroids, random, ship, stats, tough = null) {
 // Sends the next wave once there has been no asteroid for WAVE_DELAY updates.
 // When the screen clears after a tough wave, the cycle ends: normal asteroids, and the time
 // starts over.
-export function updateWaves(state, asteroids, random, ship, stats, tough = null) {
+export function updateWaves(state, asteroids, random, ship, stats, tough = null, zone = null) {
   if (asteroids.activeCount() !== 0) {
     state.set8(STATE_WAVE, 0);
     return;
   }
   const clear = state.u8(STATE_WAVE) + 1;
-  if (clear < WAVE_DELAY) {
+  if (clear < (zone === null ? WAVE_DELAY : zone.delay)) {
     state.set8(STATE_WAVE, clear);
     return;
   }
   state.set8(STATE_WAVE, 0);
   if (tough !== null && tough.state === TOUGH_OUT) tough.restart();
-  spawnWave(asteroids, random, ship, stats, tough);
+  spawnWave(asteroids, random, ship, stats, tough, zone);
 }
