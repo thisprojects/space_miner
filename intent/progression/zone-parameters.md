@@ -1,6 +1,6 @@
 # Zone parameters
 
-Status: done in the browser; the Spectrum is not ported (its levels play as ALPHA's)
+Status: done in the browser and on the Spectrum (`port/game-flow/zone-parameters.md`)
 Depends on: progression (overview), game-flow (level-requirements, waves), ore (ore-pieces)
 Estimated size: 300 lines
 
@@ -73,5 +73,6 @@ The table and how to tune it, in `docs/game-flow.md`.
 `js/game/zone.js` (the `Zone` record and `ZONE_*`), read by `waves.js`, `level.js`, `ore.js`, `mothership.js`,
 `tally.js` and `game.js` through an optional `zone` argument: with none, the old constants apply, so the
 Z80's own tests and recorded games, which have no zone, are unchanged (`tests/zone-parameters.test.js`).
-The Spectrum has none of it: its levels play as ALPHA's, apart from the ceiling, which is 15 there.
+The Spectrum has all of it except the turrets column: the table is in the slow block and the `zone` record
+is read directly (`port/game-flow/zone-parameters.md`).
 The turrets column is for `enemies/`.

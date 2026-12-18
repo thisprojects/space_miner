@@ -7,10 +7,11 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  build, tape, SLOW_START, CODE_START,
+  build, tape, SLOW_START, CODE_START, HIGH_START,
 } from '../../tools/build-spectrum.js';
 import { runTape, fuseMissing } from '../../tools/fuse/harness.js';
 import { FONT, FONT_FIRST } from '../../js/platform/font.js';
+import { SHIP_OUTLINES, SHIP_TYPE_TABLE } from '../../js/game/tables.js';
 
 const skip = fuseMissing;
 
@@ -24,13 +25,14 @@ const lastUpdateOfReturn = `ld a, STATE_RETURNING
 
 // Builds the tape, with `code` added to run once after start-up.
 function patched(folder, code) {
-  const { slow } = build(folder);
+  const { slow, high } = build(folder);
   const image = readFileSync(join(folder, 'space_miner.bin'));
   const symbols = readFileSync(join(folder, 'space_miner.sym'), 'utf8');
   const symbol = (name) => parseInt(symbols.match(new RegExp(`^${name}\\s+EQU\\s+([0-9A-F]+)H`, 'm'))[1], 16);
   const blocks = {
     slow: image.subarray(0, slow),
     fast: image.subarray(CODE_START - SLOW_START, symbol('FAST_END') - SLOW_START),
+    high: image.subarray(HIGH_START - SLOW_START, HIGH_START - SLOW_START + high),
   };
   // Assembled where it will run: at the end of the slow block, with the game's symbols.
   const at = SLOW_START + slow;
@@ -44,7 +46,7 @@ function patched(folder, code) {
   assert.ok(jump >= 0 && jump < 64, 'the jump at the end of start-up');
   added.writeUInt16LE(at, jump + 1);
   const path = join(folder, 'patched.tap');
-  writeFileSync(path, tape(added, blocks.fast, symbol('start')));
+  writeFileSync(path, tape(added, blocks.fast, blocks.high, symbol('start')));
   return path;
 }
 
@@ -77,6 +79,21 @@ function shows(ink, column, row, text) {
 test('the tape loads both blocks and shows the title', { skip }, async () => {
   await played('', (ink) => (
     shows(ink, 10, 6, 'SPACE MINER') && shows(ink, 10, 12, 'PRESS SPACE')));
+});
+
+// The ships' tables are in the high block, in bank 7 above screen B, which the loader pages in
+// for the third block. The patch compares the end of each table with what JavaScript has, and
+// shows the zone map only if all of it matches.
+test('the tape loads the high block, with the ships tables in it', { skip }, async () => {
+  const check = (label, table, bytes) => bytes.map((byte, i) => `
+    ld a, (${label} + ${table.length - bytes.length + i})
+    cp ${byte & 0xff}
+    jp nz, wrong`).join('');
+  await played(`${check('SHIP_OUTLINES', SHIP_OUTLINES, [...SHIP_OUTLINES.slice(-8)])}
+    ${check('SHIP_TYPE_TABLE', SHIP_TYPE_TABLE, [...SHIP_TYPE_TABLE.slice(-8)])}
+    ld a, STATE_MAP
+    ld (state), a
+wrong:`, (ink) => shows(ink, 9, 1, 'CHOOSE A ZONE'));
 });
 
 // No keys can be pressed, so these add a few instructions to the tape, run once after

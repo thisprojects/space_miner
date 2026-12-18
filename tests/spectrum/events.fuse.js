@@ -22,7 +22,7 @@ const skip = fuseMissing;
 const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/state.asm', 'game/tables.asm', 'game/pool.asm',
   'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm',
-  'game/asteroid.asm', 'game/level.asm', 'game/waves.asm', 'game/effects.asm',
+  'game/asteroid.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/effects.asm',
   'game/events.asm', '../tests/spectrum/events-records.asm',
 ];
 const STEPS = 5;
@@ -51,11 +51,17 @@ function records() {
     sound: new Uint8Array(SND_SIZE),
     tally: new Uint8Array(s.TALLY_SIZE),
     buildings: new Uint8Array(s.BUILD_SIZE),
+    fleet: new Uint8Array(s.FLEET_SIZE),
+    tough: new Uint8Array(s.TOUGH_SIZE),
+    zone: new Uint8Array(s.ZONE_SIZE),
   };
   r.state[0] = random(8);
   r.buildings[s.BUILD_CURSOR] = random(6);
   r.buildings[s.BUILD_BUILT] = random(3);
   r.tally[s.TALLY_LOT] = random(2);
+  r.fleet[s.FLEET_PLOUGHED] = pick([0, 1, 2, 3]);
+  r.tough[s.TOUGH_ALERT] = random(2);
+  r.tough[s.TOUGH_PLINK] = random(2);
   r.ship[s.SHIP_FLAGS] = pick([0, 1, 3]);
   r.ship[s.SHIP_HULL] = random(81);
   r.laser[s.LASER_FLAGS] = pick([0, 1, 3]);
@@ -89,8 +95,8 @@ function gameOf(r) {
     buildings: new Struct(r.buildings, 0),
     rockets: pool(r.rockets, 2, s.ROCKET_SIZE),
     explosions: pool(r.explosions, 4, s.EXPLOSION_SIZE),
-    fleet: new Fleet(), // the plough's crunch is not ported yet: its flag stays 0
-    tough: new Tough(), // nor the tough asteroids' sounds
+    fleet: new Fleet(r.fleet, 0),
+    tough: new Tough(r.tough, 0),
   };
 }
 
@@ -111,6 +117,9 @@ function change() {
     ['cargo', random(8), random(3)],
     ['rockets', pick([0, s.ROCKET_SIZE]), random(2)],
     ['explosions', random(4) * s.EXPLOSION_SIZE, random(2)],
+    ['fleet', s.FLEET_PLOUGHED, pick([0, 1, 2, 3])],
+    ['tough', s.TOUGH_ALERT, random(2)],
+    ['tough', s.TOUGH_PLINK, random(2)],
   ]);
 }
 

@@ -110,7 +110,7 @@ The tough asteroid and its timer in `docs/asteroids.md`; the zone table column i
 
 ## As built
 Colour is bright blue (`tintAsteroid`); the panel shows TOUGH in the DOCK field while the cycle is
-not off (DOCK wins while docking); the Spectrum has none of it (`port/ship/types.md`).
+not off (DOCK wins while docking); the Spectrum has all of it, including the blue colour, the panel text and both sounds (`port/ship/plough.md`).
 
 ## Open questions
 - The times in GAMMA (first guess: 60 seconds for the first wave of a level, 180 between the rest), set with the pacing tool. Whether the short wait should be once a game rather than once a level.

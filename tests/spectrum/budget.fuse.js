@@ -8,15 +8,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fuseMissing, runZ80 } from '../../tools/fuse/harness.js';
 import { recordCase } from '../../tools/fuse/records.js';
-import { scenarios, busiest, everyPool, playJs, NEW_GAME_SEED } from './recordings.js';
+import { scenarios, busiest, busiestFast, everyPool, playJs, NEW_GAME_SEED } from './recordings.js';
 import { INPUT_HELD, INPUT_PRESSED } from '../../js/game/input.js';
 
 const skip = fuseMissing || (process.env.REPLAY_JS_ONLY ? 'JavaScript only' : false);
 const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/input.asm', 'game/pool.asm',
   'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
-  'game/ore.asm', 'game/ship.asm', 'game/shiptype.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
-  'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/waves.asm', 'game/stats.asm',
+  'game/ore.asm', 'game/ship.asm', 'game/shiptype.asm', 'game/zone.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
+  'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/stats.asm',
   'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/tally.asm', 'game/map.asm', 'game/game.asm',
   'platform/screen.asm', 'platform/line.asm', 'platform/render.asm', 'platform/text.asm',
   'platform/font.asm', 'platform/panel.asm', 'platform/tally.asm', 'platform/draw.asm', 'platform/map.asm', 'platform/build.asm',
@@ -137,7 +137,7 @@ const stats = (taken) => {
   };
 };
 
-for (const scenario of [...scenarios, busiest, everyPool]) {
+for (const scenario of [...scenarios, busiest, busiestFast, everyPool]) {
   test(`budget: ${scenario.name}`, { skip }, async (t) => {
     const keys = scenario.keys.slice(0, MOST_UPDATES);
     const js = playJs(scenario, keys); // the same game, for what was going on

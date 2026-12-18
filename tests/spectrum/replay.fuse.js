@@ -18,8 +18,8 @@ const skip = fuseMissing || (process.env.REPLAY_JS_ONLY ? 'JavaScript only' : fa
 const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/input.asm', 'game/pool.asm',
   'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
-  'game/ore.asm', 'game/ship.asm', 'game/shiptype.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
-  'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/waves.asm', 'game/stats.asm',
+  'game/ore.asm', 'game/ship.asm', 'game/shiptype.asm', 'game/zone.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
+  'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/stats.asm',
   'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/tally.asm', 'game/map.asm', 'game/game.asm',
   '../tests/spectrum/game-records.asm', 'game/ship-tables.asm', // all four ships: a recording can fly any
 ];
@@ -126,10 +126,12 @@ async function replay(scenario, length) {
 }
 
 // Where each game must have gone, or the recording no longer shows what it should.
-function assertWentEverywhere({ name, states, paid, waves = 0, built = 0, ore = 6 }, seen) {
+function assertWentEverywhere({ name, states, paid, waves = 0, built = 0, ore = 6, rockets = 6, ploughs = 0, tough = 0, plinks = 0 }, seen) {
   assert.ok(seen.waves >= waves, `${name}: ${seen.waves} waves came in`);
   assert.ok(paid === 0 || seen.carried > 0, `${name}: nothing was ever carried`);
-  assert.ok(seen.rockets > 5 && seen.rings > 5, `${name}: rockets ${seen.rockets}, rings ${seen.rings}`);
+  assert.ok(seen.rockets >= rockets && seen.rings >= rockets, `${name}: rockets ${seen.rockets}, rings ${seen.rings}`);
+  assert.ok(seen.toughUpdates >= tough && seen.plinks >= plinks, `${name}: tough for ${seen.toughUpdates} updates, ${seen.plinks} plinks`);
+  assert.ok(seen.ploughed >= ploughs, `${name}: ploughed ${seen.ploughed} updates`);
   assert.ok(seen.ore >= ore, `${name}: ore ${seen.ore}`);
   assert.ok(seen.built >= built, `${name}: ${seen.built} levels were built`);
   assert.ok(seen.paid >= paid, `${name}: the most paid was ${seen.paid.toString(16)}`);

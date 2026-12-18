@@ -21,4 +21,5 @@ After the JavaScript prototype. The plan is in `intent/port/`.
 
 ## Later
 - `slow-ram.md`: screens and data that are not needed in play, loaded below `0x8000`.
+- `banked-data.md`: a third tape block in bank 7 above screen B (done, step 1: the ships' tables); paged banks 0, 4 and 6 (step 2: `bank-loader.md` and `bank-paging.md`, drafts, built only if the high block runs out).
 - `optimisation.md`: moves the rest of what need not be in fast memory, and uses its empty top.

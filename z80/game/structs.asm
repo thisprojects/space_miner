@@ -50,10 +50,10 @@ FLEET_PLOUGH        EQU 37      ; 1 if the ship has a plough (the last byte of a
 FLEET_SPEED         EQU 38      ; the ship's rocket: pixels an update
 FLEET_RANGE         EQU 39      ; pixels, at most 127
 FLEET_BLAST         EQU 40      ; blast size 0 to 3
-FLEET_BONUS_SPEED   EQU 41      ; the munitions factory's notches, added to those (set on launch)
-FLEET_BONUS_RANGE   EQU 42
-FLEET_BONUS_BLAST   EQU 43
-FLEET_PLOUGHED      EQU 44      ; bit 0: the plough broke a quarter this update; bit 1: skip the next one's ore
+FLEET_PLOUGHED      EQU 41      ; bit 0: the plough broke a quarter this update; bit 1: skip the next one's ore
+FLEET_BONUS_SPEED   EQU 42      ; the munitions factory's notches, added to those (set on launch)
+FLEET_BONUS_RANGE   EQU 43
+FLEET_BONUS_BLAST   EQU 44
 FLEET_SIZE          EQU 45
 FLAG_THRUSTING      EQU 0x02
 

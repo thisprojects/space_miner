@@ -1,6 +1,6 @@
 # Mothership shop: ships
 
-Status: done in the browser (the Spectrum shows the SHIPS line; the shop is `port/ship/types.md`)
+Status: done in the browser (the Spectrum shows the SHIPS line; the shop is `port/ship/shop.md`)
 Depends on: mothership-menu, ship (`fleet.md`, done), zones (buildings, choose-zone, zone opening), progression
 Estimated size: 300 lines
 

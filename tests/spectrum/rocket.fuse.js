@@ -39,8 +39,9 @@ test('every path to the mark is set as in JavaScript, across the edges too', { s
   const cases = [];
   for (let at = 0; at < all.length; at += 60) {
     const list = all.slice(at, at + 60);
+    const range = [90, 127, 30, 1][(at / 60) % 4];
     cases.push({
-      name: `aims ${at} to ${at + list.length}`,
+      name: `aims ${at} to ${at + list.length}, range ${range}`,
       records: {
         points: Uint8Array.from(list.flat()),
         rockets: new Uint8Array(list.length * s.ROCKET_SIZE),
@@ -60,6 +61,7 @@ t_next:
         ld d, (hl)
         inc hl
         ld e, (hl)
+        ld a, ${range}
         call rocket_aim
         ld de, ${s.ROCKET_SIZE}
         add ix, de
@@ -71,7 +73,7 @@ t_next:
         jr nz, t_next`,
       js: (records) => {
         list.forEach(([x, y, mx, my], i) => {
-          new Rocket(records.rockets, i * s.ROCKET_SIZE).aim(x, y, mx, my);
+          new Rocket(records.rockets, i * s.ROCKET_SIZE).aim(x, y, mx, my, range);
         });
       },
     });
@@ -80,7 +82,7 @@ t_next:
 });
 
 // Rockets from the ship at marks, flying among asteroids and ore.
-function flight(name, ship, updates) {
+function flight(name, ship, updates, speed = 4, range = 90) {
   const rockets = createRockets();
   const asteroids = createAsteroids();
   const ore = createOre();
@@ -106,10 +108,10 @@ function flight(name, ship, updates) {
     rocket.set8(s.ROCKET_FLAGS, 1);
     // Half at something, half anywhere.
     const [cx, cy] = i < 2 ? centres[random(centres.length)] : [random(256), random(160)];
-    rocket.aim(ship[0], ship[1], (cx + random(5) - 2) & 255, (cy + random(5) - 2 + 160) % 160);
+    rocket.aim(ship[0], ship[1], (cx + random(5) - 2) & 255, (cy + random(5) - 2 + 160) % 160, range);
   }
   return {
-    name: `${name}, ${updates} updates`,
+    name: `${name}, ${updates} updates, speed ${speed}, range ${range}`,
     records: {
       rockets: rockets.bytes, asteroids: asteroids.bytes, ore: ore.bytes, fate: new Uint8Array(12),
     },
@@ -121,6 +123,7 @@ t_start:
         ld a, 1
         ld (t_n), a
 t_round:
+        ld a, ${speed}
         ld hl, ${a.rockets}
         ld de, ${a.asteroids}
         ld bc, ${a.ore}
@@ -166,7 +169,7 @@ t_skip:
       a.bytes.set(records.asteroids);
       o.bytes.set(records.ore);
       for (let n = 1; n <= updates; n++) {
-        updateRockets(r, a, o);
+        updateRockets(r, a, o, speed);
         for (let i = 0; i < MAX_ROCKETS; i++) {
           const rocket = r.records[i];
           if (rocket.active && rocket.exploded && records.fate[i * 3] === 0) {
@@ -187,6 +190,18 @@ test('rockets fly, strike and go off as in JavaScript', { skip }, async () => {
     for (let i = 0; i < 8; i++) cases.push(flight(`from ${ship}`, ship, 45));
   }
   cases.push(flight('part way', [128, 80], 3), flight('part way', [100, 100], 7));
+  await compareRecords(cases, { includes });
+});
+
+// Every speed a ship's rocket can have, and every range up to the most (the fuel is in half
+// pixels, so 127 is a whole byte less one): the pre-filter's reach moves with the speed.
+test('rockets of every speed and range fly as in JavaScript', { skip }, async () => {
+  const cases = [];
+  for (const speed of [1, 2, 3, 5, 6, 7]) {
+    for (const ship of [[128, 80], [250, 155], [3, 3]]) {
+      for (let i = 0; i < 4; i++) cases.push(flight(`from ${ship}`, ship, 40, speed, [127, 30, 90, 1][i]));
+    }
+  }
   await compareRecords(cases, { includes });
 });
 
@@ -216,6 +231,7 @@ test('launching needs a live ship, a mark and a free rocket', { skip }, async ()
     name: `launch ${i}`,
     records: { craft, beam, rockets },
     code: (a) => `
+        ld a, ${[90, 127, 40][i % 3]}
         ld ix, ${a.craft}
         ld de, ${a.beam}
         ld hl, ${a.rockets}
@@ -223,7 +239,7 @@ test('launching needs a live ship, a mark and a free rocket', { skip }, async ()
     js: (records) => {
       const r = createRockets();
       r.bytes.set(records.rockets);
-      launchRocket(r, new Ship(records.craft, 0), new Laser(records.beam, 0));
+      launchRocket(r, new Ship(records.craft, 0), new Laser(records.beam, 0), [90, 127, 40][i % 3]);
       records.rockets.set(r.bytes);
     },
   })), { includes });
@@ -257,8 +273,11 @@ test('T-states for the rockets in flight among asteroids and ore', { skip }, asy
     return [rockets.bytes, asteroids.bytes, ore.bytes];
   };
   const tries = [['only putting the rockets back', 0, 0, false], ['3 asteroids, 3 ore', 3, 3, true],
-    ['8 asteroids, 8 ore', 8, 8, true]];
-  const results = await runZ80(tries.map(([, asteroidCount, oreCount, update]) => {
+    ['8 asteroids, 8 ore', 8, 8, true],
+    // the Fighter's rocket at the top speed, which checks 7 pixels an update to the Scout's 4
+    ['3 asteroids, 3 ore, speed 7', 3, 3, true, 7], ['3 asteroids, 8 ore, speed 7', 3, 8, true, 7],
+    ['3 asteroids, 8 ore, speed 4', 3, 8, true, 4]];
+  const results = await runZ80(tries.map(([, asteroidCount, oreCount, update, speed = 4]) => {
     const [rockets, asteroids, ore] = scene(asteroidCount, oreCount);
     return {
       code: `        LOCAL again, over, template, field, stones, loose
@@ -278,7 +297,8 @@ again:  push bc
         ld de, stones
         ld bc, ${s.ROCKET_SIZE * MAX_ROCKETS}
         ldir
-${update ? `        ld hl, stones
+${update ? `        ld a, ${speed}
+        ld hl, stones
         ld de, field
         ld bc, loose
         call rocket_update_all` : ''}
@@ -296,4 +316,5 @@ ${update ? `        ld hl, stones
     t.diagnostic(`${tries[i][0]}: ${frames} frames, about ${each[i].toFixed(0)} T-states${i ? `, ${(each[i] - each[0]).toFixed(0)} more than the copy` : ''}`);
   });
   assert.ok(each[2] - each[0] < FRAME, 'the rockets must take less than half an update');
+  assert.ok(each[tries.length - 3] - each[0] < FRAME, 'and at speed 7, with 2 rockets, less than half an update');
 });

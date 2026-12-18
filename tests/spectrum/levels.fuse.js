@@ -6,6 +6,7 @@ import {
   startLevel, deliver, levelComplete, nextLevel, waveSize, speedSteps,
 } from '../../js/game/level.js';
 import { spawnWave, updateWaves } from '../../js/game/waves.js';
+import { Tough, updateTough } from '../../js/game/tough.js';
 import { createAsteroids } from '../../js/game/asteroid.js';
 import { Stats } from '../../js/game/stats.js';
 import { State } from '../../js/game/state.js';
@@ -20,7 +21,7 @@ const skip = fuseMissing;
 const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/pool.asm', 'game/bcd.asm',
   'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
-  'game/level.asm', 'game/waves.asm',
+  'game/level.asm', 'game/tough.asm', 'game/waves.asm', '../tests/spectrum/scout.asm',
 ];
 
 let seed = 2024;
@@ -217,6 +218,104 @@ test('the next wave comes once the sky has been clear for the delay', { skip }, 
         updateWaves(new State(records.state, 0), rocks, generator(records.random),
           new Ship(records.craft, 0), new Stats(records.stats, 0));
         records.asteroids.set(rocks.bytes);
+      },
+    });
+  }
+  await compareRecords(cases, { includes });
+});
+
+// The tough asteroids' record goes into the program's `tough` before the code, and comes back after.
+const withTough = (at, code) => `
+        ld hl, ${at.tough}
+        ld de, tough
+        ld bc, ${s.TOUGH_SIZE}
+        ldir
+${code}
+        ld hl, tough
+        ld de, ${at.tough}
+        ld bc, ${s.TOUGH_SIZE}
+        ldir`;
+
+function toughOf(armed, later = 0) {
+  const tough = new Tough();
+  tough.set8(s.TOUGH_ARMED, armed);
+  tough.set8(s.TOUGH_LATER, later);
+  return tough.bytes;
+}
+
+test('a tough wave is all tough, and goes out; the cleared one starts normal waves again', { skip }, async () => {
+  const cases = [];
+  for (let c = 0; c < 18; c++) {
+    const armed = c % 3; // normal, the next wave is tough, the tough wave is out
+    cases.push({
+      name: `armed ${armed}, difficulty ${(c * 5) % 16} (${c})`,
+      records: {
+        craft: craft(random(256), random(160)), asteroids: createAsteroids().bytes, stats: statsAt((c * 5) % 16),
+        random: rnd(), tough: toughOf(armed, c & 1),
+      },
+      code: (a) => withTough(a, `
+        ld ix, ${a.craft}
+        ld hl, ${a.asteroids}
+        ld de, ${a.random}
+        ld bc, ${a.stats}
+        call waves_spawn`),
+      js: (records) => {
+        const rocks = createAsteroids();
+        rocks.bytes.set(records.asteroids);
+        const tough = new Tough(records.tough, 0);
+        spawnWave(rocks, generator(records.random), new Ship(records.craft, 0), new Stats(records.stats, 0), tough);
+        records.asteroids.set(rocks.bytes);
+      },
+    });
+    // The sky clear for the whole delay: a tough wave that was out is over.
+    const state = new State(new Uint8Array(s.STATE_SIZE), 0);
+    state.set8(s.STATE_WAVE, WAVE_DELAY - 1);
+    cases.push({
+      name: `clear after armed ${armed} (${c})`,
+      records: {
+        state: state.bytes, asteroids: createAsteroids().bytes, stats: statsAt(c % 16), craft: craft(random(256), random(160)),
+        random: rnd(), tough: toughOf(armed, c & 1),
+      },
+      code: (a) => withTough(a, `
+        ld hl, ${a.state}
+        ld de, ${a.asteroids}
+        ld bc, ${a.stats}
+        ld ix, ${a.craft}
+        ld iy, ${a.random}
+        call waves_update`),
+      js: (records) => {
+        const rocks = createAsteroids();
+        rocks.bytes.set(records.asteroids);
+        updateWaves(new State(records.state, 0), rocks, generator(records.random),
+          new Ship(records.craft, 0), new Stats(records.stats, 0), new Tough(records.tough, 0));
+        records.asteroids.set(rocks.bytes);
+      },
+    });
+  }
+  await compareRecords(cases, { includes });
+});
+
+test('the time to the tough asteroids runs out as in JavaScript, in every zone', { skip }, async () => {
+  const cases = [];
+  // 60 seconds, then 180 after a tough wave, in GAMMA; never elsewhere. Long enough to run out.
+  for (const [zone, later, updates] of [[2, 0, 1600], [2, 1, 4600], [0, 0, 1700], [5, 1, 300], [2, 0, 1475], [2, 0, 1476]]) {
+    cases.push({
+      name: `zone ${zone}, ${later ? 'after a tough wave' : 'first'}, ${updates} updates`,
+      records: { tough: toughOf(0, later), log: new Uint8Array(1) },
+      code: (a) => withTough(a, `
+        LOCAL again
+        ld bc, ${updates}
+again:  push bc
+        ld a, ${zone}
+        call tough_update
+        pop bc
+        dec bc
+        ld a, b
+        or c
+        jr nz, again`),
+      js: (records) => {
+        const tough = new Tough(records.tough, 0);
+        for (let i = 0; i < updates; i++) updateTough(tough, zone);
       },
     });
   }

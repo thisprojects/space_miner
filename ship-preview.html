@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ship outlines: old and new</title>
+<style>
+  body { background: #111; color: #ddd; font: 14px monospace; margin: 16px; }
+  .row { display: flex; gap: 24px; align-items: flex-end; margin: 12px 0; flex-wrap: wrap; }
+  figure { margin: 0; text-align: center; }
+  canvas { background: #fff; image-rendering: pixelated; display: block; }
+  label { margin-right: 16px; }
+  h2 { font-size: 14px; margin: 18px 0 4px; }
+</style>
+</head>
+<body>
+<p>Throwaway preview, not part of the game. Outlines are nose first, closed by repeating the nose, drawn
+with a plain Bresenham line into a 1-bit grid (as the game does). Dotted ring = SHIP_RADIUS 10.</p>
+<label>Angle step (0-31) <input id="angle" type="range" min="0" max="31" value="0"> <span id="angleValue">0</span></label>
+<label>Zoom <input id="zoom" type="range" min="4" max="14" value="8"> <span id="zoomValue">8</span></label>
+<label><input id="ring" type="checkbox" checked> radius ring</label>
+<div id="out"></div>
+<script>
+// Edit these; reload. y is down, nose up, 6 points for the new ones.
+const SHIPS = [
+  { name: 'Scout',
+    old: [[0, -8], [6, 7], [0, 4], [-6, 7]],
+    // a swept-wing jet: leading edges sweep back to the wing tips, the trailing edges come back in
+    // to a small forked tail (8 points)
+    new: [[0, -9], [8, 5], [3, 3], [2, 8], [0, 6], [-2, 8], [-3, 3], [-8, 5]] },
+  { name: 'Hauler',
+    old: [[0, -6], [8, 6], [0, 4], [-8, 6]],
+    // bulkier: a wide fuselage with broad wings that start well forward, and a stepped tail (8 points)
+    new: [[0, -9], [4, -4], [9, 3], [4, 9], [0, 7], [-4, 9], [-9, 3], [-4, -4]] },
+  { name: 'Tank',
+    old: [[-4, -7], [4, -7], [7, 7], [-7, 7]],
+    new: [[-4, -7], [4, -7], [9, 3], [5, 8], [-5, 8], [-9, 3]] },
+  { name: 'Fighter',
+    old: [[0, -9], [4, 8], [0, 2], [-4, 8]],
+    // a modern jet fighter seen from above: a long slim nose, wings swept back with clipped tips, a
+    // tailplane at each side of the back and a small notch between them (8 points)
+    new: [[0, -9], [2, -4], [9, 6], [5, 9], [0, 7], [-5, 9], [-9, 6], [-2, -4]] },
+];
+const ANGLE_STEPS = 32;
+const SIZE = 33; // pixels square, centre at 16, 16
+const C = 16;
+
+function rotate([x, y], step) {
+  const r = (2 * Math.PI * step) / ANGLE_STEPS;
+  const s = Math.sin(r), c = Math.cos(r);
+  const q = (v) => Math.sign(v) * Math.round(Math.abs(v)) || 0;
+  return [q(x * c - y * s), q(x * s + y * c)];
+}
+
+function line(grid, x0, y0, x1, y1) {
+  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0);
+  const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let err = dx + dy;
+  for (;;) {
+    if (x0 >= 0 && x0 < SIZE && y0 >= 0 && y0 < SIZE) grid[y0 * SIZE + x0] = 1;
+    if (x0 === x1 && y0 === y1) break;
+    const e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x0 += sx; }
+    if (e2 <= dx) { err += dx; y0 += sy; }
+  }
+}
+
+function pixels(points, step) {
+  const grid = new Uint8Array(SIZE * SIZE);
+  const p = [...points, points[0]].map((pt) => rotate(pt, step));
+  for (let i = 0; i < p.length - 1; i++) line(grid, C + p[i][0], C + p[i][1], C + p[i + 1][0], C + p[i + 1][1]);
+  return { grid, count: grid.reduce((a, b) => a + b, 0) };
+}
+
+function canvasFor(points, step, zoom, ring) {
+  const { grid, count } = pixels(points, step);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = SIZE * zoom;
+  const g = canvas.getContext('2d');
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, canvas.width, canvas.height);
+  if (ring) {
+    g.fillStyle = '#c8c8ff';
+    for (let a = 0; a < 64; a++) {
+      const r = (a / 64) * 2 * Math.PI;
+      g.fillRect(Math.round(C + 10 * Math.cos(r)) * zoom, Math.round(C + 10 * Math.sin(r)) * zoom, zoom, zoom);
+    }
+  }
+  g.fillStyle = '#000';
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) if (grid[y * SIZE + x]) g.fillRect(x * zoom, y * zoom, zoom, zoom);
+  return { canvas, count };
+}
+
+function figure(label, points, step, zoom, ring) {
+  const f = document.createElement('figure');
+  const { canvas, count } = canvasFor(points, step, zoom, ring);
+  f.append(canvas, `${label}: ${count} px`);
+  return f;
+}
+
+function render() {
+  const step = +document.getElementById('angle').value;
+  const zoom = +document.getElementById('zoom').value;
+  const ring = document.getElementById('ring').checked;
+  document.getElementById('angleValue').textContent = step;
+  document.getElementById('zoomValue').textContent = zoom;
+  const out = document.getElementById('out');
+  out.replaceChildren();
+  for (const ship of SHIPS) {
+    const h = document.createElement('h2');
+    h.textContent = `${ship.name}: old ${ship.old.length} points, new ${ship.new.length}`;
+    out.append(h);
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.append(figure('old', ship.old, step, zoom, ring), figure('new', ship.new, step, zoom, ring));
+    // real size (1x) at eight angles, old then new
+    const small = document.createElement('div');
+    small.className = 'row';
+    for (const which of ['old', 'new']) {
+      for (let a = 0; a < 32; a += 4) small.append(figure(`${which} ${a}`, ship[which], a, 3, false));
+    }
+    out.append(row, small);
+  }
+}
+for (const id of ['angle', 'zoom', 'ring']) document.getElementById(id).addEventListener('input', render);
+render();
+</script>
+</body>
+</html>

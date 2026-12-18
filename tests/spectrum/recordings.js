@@ -78,7 +78,7 @@ export function playJs(scenario, keys) {
   const start = recordsOf(game, generator, input);
   const sums = [];
   const context = []; // what was going on in each update, for saying why one was slow
-  const seen = { states: new Set(), levels: new Set(), rockets: 0, rings: 0, ore: 0, crashes: 0, bought: 0, carried: 0, paid: 0, waves: 0, built: 0 };
+  const seen = { ploughed: 0, toughUpdates: 0, plinks: 0, alerts: 0, states: new Set(), levels: new Set(), rockets: 0, rings: 0, ore: 0, crashes: 0, bought: 0, carried: 0, paid: 0, waves: 0, built: 0 };
   let asteroids = game.asteroids.activeCount();
   let previous = 0;
   let hull = game.ship.hull;
@@ -100,6 +100,10 @@ export function playJs(scenario, keys) {
     seen.states.add(game.state.current);
     seen.built = Math.max(seen.built, game.buildings.total(0) + game.buildings.total(1));
     seen.levels.add(game.stats.u8(s.STATS_LEVEL));
+    if (game.fleet.ploughed) seen.ploughed++;
+    if (game.tough.state !== 0) seen.toughUpdates++;
+    if (game.tough.u8(s.TOUGH_PLINK)) seen.plinks++;
+    if (game.tough.u8(s.TOUGH_ALERT)) seen.alerts++;
     if (game.rockets.activeCount()) seen.rockets++;
     if (game.explosions.activeCount()) seen.rings++;
     if (game.ore.activeCount()) seen.ore++;
@@ -191,8 +195,6 @@ export const picks = {
 };
 
 // 2b. The same game in the Hauler: its own turning, thrust, burn and ore reach, and its outline.
-//     (The Tank's and the Fighter's rockets differ from the Scout's, which the Z80 has only, so they
-//     wait for `port/weapons/rocket-types.md`; the plough for `port/ship/plough.md`.)
 export const hauler = {
   ...picks,
   name: 'the same game in the Hauler',
@@ -203,6 +205,135 @@ export const hauler = {
     game.fleet.own(1);
     game.fleet.fly(1);
   },
+};
+
+// 2c. The Tank among rocks, with no rocket fired (the Z80 has the Scout's rocket only): it ploughs
+//     quarters for nothing, ore falls from every other one, and a hit from the side hurts it.
+export const plough = {
+  name: 'the Tank ploughs through asteroids',
+  states: [STATE_PLAYING],
+  paid: 0,
+  rockets: 0,
+  ore: 1,
+  ploughs: 3,
+  setUp(game, generator) {
+    startGame(game, generator);
+    game.fleet.own(2);
+    game.fleet.fly(2);
+    game.asteroids.clear();
+    for (const [x, y] of [[128, 52], [100, 88], [160, 40]]) spawnAsteroid(game.asteroids, generator, x, y);
+    game.ship.set16(s.SHIP_FUEL, 1200);
+  },
+  keys: [
+    ...Array(60).fill(ACTION_UP), ...Array(8).fill(ACTION_UP | ACTION_LEFT), ...Array(80).fill(ACTION_UP),
+    ...Array(12).fill(ACTION_UP | ACTION_RIGHT), ...Array(100).fill(ACTION_UP), ...Array(10).fill(ACTION_LEFT),
+    ...Array(100).fill(ACTION_UP), ...Array(30).fill(0),
+  ],
+};
+
+// 2d. GAMMA, a second from the time running out: the next wave is tough, and the Scout's rockets
+//     cannot break it (they plink), while the sky stays full.
+export const toughWave = {
+  name: 'a tough wave that rockets cannot break',
+  states: [STATE_PLAYING],
+  paid: 0,
+  tough: 1,
+  plinks: 1,
+  ore: 0, // nothing breaks, so nothing falls
+  setUp(game, generator) {
+    startGame(game, generator);
+    game.buildings.set8(s.BUILD_ZONE, 2);
+    game.tough.set8(s.TOUGH_SECONDS, 59);
+    game.tough.set8(s.TOUGH_TICKS, 20);
+    game.asteroids.clear();
+    game.ship.set8(s.SHIP_HULL, 80);
+  },
+  keys: player(31, 600),
+};
+
+// 2e. The Tank among tough asteroids, which only its plough breaks; when they are all gone the
+//     normal waves come back and the time starts over (the longer gap).
+export const toughPlough = {
+  name: 'the Tank ploughs tough asteroids',
+  states: [STATE_PLAYING],
+  paid: 0,
+  rockets: 0,
+  ore: 1,
+  ploughs: 2,
+  tough: 1,
+  fits: false, // 3 whole tough asteroids and the ore they drop: as busy as the busiest sky (14 of 800 updates over)
+  setUp(game, generator) {
+    startGame(game, generator);
+    game.buildings.set8(s.BUILD_ZONE, 2);
+    game.fleet.own(2);
+    game.fleet.fly(2);
+    game.tough.set8(s.TOUGH_ARMED, 2); // the tough wave is out
+    game.asteroids.clear();
+    for (const [x, y] of [[128, 52], [100, 88], [160, 40]]) {
+      spawnAsteroid(game.asteroids, generator, x, y).makeTough();
+    }
+    game.ship.set16(s.SHIP_FUEL, 1200);
+  },
+  keys: plough.keys.concat(plough.keys),
+};
+
+// 2f. Rockets of other ships and the munitions factory: the Fighter's, with every level built, flies
+//     at the top speed and range and goes off in the biggest blast; the Scout's, with some levels,
+//     is bigger and further than it was. Rockets in flight, rings and blasts are all compared.
+const withFactory = (levels) => (game) => {
+  for (let zone = 0; zone < 6; zone++) {
+    game.buildings.set8(s.BUILD_LEVELS + zone * 3 + 2, Math.min(3, Math.max(0, levels - zone * 3)));
+  }
+  game.armRockets();
+};
+export const munitions = {
+  name: 'the Fighter with every munitions level',
+  states: [STATE_PLAYING],
+  paid: 0,
+  rockets: 12,
+  setUp(game, generator) {
+    startGame(game, generator);
+    game.fleet.own(3);
+    game.fleet.fly(3);
+    withFactory(18)(game);
+    game.ship.set16(s.SHIP_FUEL, 1200);
+    game.ship.set8(s.SHIP_HULL, 80);
+  },
+  keys: player(41, 600),
+};
+export const munitionsScout = {
+  name: 'the Scout with some munitions levels',
+  states: [STATE_PLAYING],
+  paid: 0,
+  rockets: 12,
+  setUp(game, generator) {
+    startGame(game, generator);
+    withFactory(7)(game);
+    game.ship.set16(s.SHIP_FUEL, 1200);
+    game.ship.set8(s.SHIP_HULL, 80);
+  },
+  keys: player(43, 600),
+};
+
+// 2g. The same game in another zone, entered at the start of the level (as the map does): its
+//     asteroids' speed, wave size and wait (the sky is empty, so the next wave comes after the zone's
+//     wait), how far its ore flings and how long it lasts, and what
+//     the ore pays at delivery and in the countdown. BETA, GAMMA (twice the pay) and DELTA (three times).
+const inZone = (zone, name) => ({
+  ...picks,
+  name,
+  setUp(game, generator) {
+    picks.setUp(game, generator);
+    game.buildings.set8(s.BUILD_ZONE, zone);
+    game.zone.enter(zone, game.stats);
+    game.ship.set16(s.SHIP_FUEL, 400);
+  },
+});
+export const beta = inZone(1, 'the same game in BETA');
+export const gamma = inZone(2, 'the same game in GAMMA, which pays double');
+export const delta = {
+  ...inZone(3, 'the same game in DELTA, which pays triple'),
+  states: [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY, STATE_MAP], // its fast asteroids wreck the ship
 };
 
 // 3. A rich start: ore enough to finish the level on the first trip home, a low tank and
@@ -247,6 +378,19 @@ export const busiest = {
   keys: player(21, 700),
 };
 
+// 4b. The same sky with the Fighter's rocket at the top speed (7, with every munitions level): a
+//     rocket checks every pixel it moves, so this costs the most. Same keys as the Scout's sky.
+export const busiestFast = {
+  ...busiest,
+  name: 'the busiest sky, with the Fighter at rocket speed 7',
+  setUp(game, generator) {
+    busiest.setUp(game, generator);
+    game.fleet.own(3);
+    game.fleet.fly(3);
+    withFactory(18)(game);
+  },
+};
+
 // 5. Further than the rules allow, to see how far it is over: all 8 asteroid records in use, whole.
 export const everyPool = {
   name: 'every asteroid record in use',
@@ -275,4 +419,4 @@ function fillOre(game) {
   }
 }
 
-export const scenarios = [fresh, picks, hauler, rich];
+export const scenarios = [fresh, picks, hauler, plough, toughWave, toughPlough, munitions, munitionsScout, beta, gamma, delta, rich];

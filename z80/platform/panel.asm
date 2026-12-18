@@ -1,13 +1,13 @@
 ; The status panel, as js/platform/panel.js: 4 rows below the playfield, never erased. A
 ; field is redrawn only when its value differs from what that screen last showed.
-; Needs constants.asm, structs.asm, tables.asm, screen.asm, text.asm and game/level.asm.
+; Needs constants.asm, structs.asm, tables.asm, screen.asm, text.asm and game/level.asm, and the
+; program defines `tough`.
 
 PANEL_ROW       EQU PLAYFIELD_HEIGHT / 8
 BAR_CELLS       EQU 10
 PANEL_FIELDS    EQU 9
 CYAN            EQU 5
 GREEN           EQU 4
-BRIGHT          EQU 0x40
 LAMP_CELLS      EQU 15                  ; a bar's label, the gap and the bar
 
 ; How a field's value is read and drawn
@@ -138,6 +138,14 @@ field:
 byte:
         ld a, (hl)
         ld (panel_value), a
+        ld a, (ix + 2)
+        cp PANEL_DOCKING
+        jr nz, fetched
+        ld a, (tough + TOUGH_ARMED)     ; TOUGH shows in its place when not docking
+        or a
+        jr z, fetched
+        ld a, 1
+        ld (panel_value + 1), a
         jr fetched
 needed:
         ld a, (ix + 3)                  ; the offset is the ore type
@@ -186,9 +194,13 @@ bar:
 docking:
         ld a, (panel_value)
         or a
-        ld hl, panel_blank
-        jr z, blank
         ld hl, panel_dock
+        jr nz, blank
+        ld hl, panel_blank
+        ld a, (panel_value + 1)
+        or a
+        jr z, blank
+        ld hl, panel_tough
 blank:
         call text_draw                  ; C moves past it
         ld a, (panel_value)
@@ -409,6 +421,7 @@ panel_labels:
         DEFB 17, PANEL_ROW + 1, "HULL", 0
         IN_FAST_RAM
 panel_dock:     DEFB "DOCK ", 0
+panel_tough:    DEFB "TOUGH ", 0
 panel_blank:    DEFB "      ", 0
 
 panel_stats:    DEFW 0

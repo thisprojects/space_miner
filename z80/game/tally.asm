@@ -116,12 +116,10 @@ timed:
         add a, c                        ; 3 bytes of credits for each type
         add a, TALLY_CREDITS
         call tally_at
-        ld de, mothership_price
-        call bcd_add
+        call mothership_add_ore
         ld a, TALLY_TOTAL
         call tally_at
-        ld de, mothership_price
-        call bcd_add
+        call mothership_add_ore
         call tally_next                 ; on to the next type, if this one is used up
         jr finished
 bonus:

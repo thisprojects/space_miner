@@ -55,7 +55,10 @@ ${code}
         ldir
         ld (h_next), de`).join('\n');
   const total = cases.reduce((sum, { result }) => sum + result[1], 0);
-  const sections = slowBlock ? '        INCLUDE "memory.asm"' : `IN_SLOW_RAM     MACRO
+  // The high block (bank 7 above 0xDB00) is where results go here, so its contents join the slow block.
+  const sections = slowBlock ? 'HIGH_IN_SLOW    EQU 1\n        INCLUDE "memory.asm"' : `IN_SLOW_RAM     MACRO
+        ENDM
+IN_HIGH_RAM     MACRO
         ENDM
 IN_FAST_RAM     MACRO
         ENDM`;

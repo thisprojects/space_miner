@@ -31,8 +31,6 @@ FLASH_REACH         EQU 9       ; the ship's outline is never further than this 
 ; IX = the ship. Until it can be hit again after a collision: colours red every colour cell it
 ; may be in, for 4 updates in each 8. Changes AF, BC, DE and HL.
 render_flash:
-        PROC
-        LOCAL column, row, on_screen, row_ok
         ld a, (ix + SHIP_SAFE)
         or a
         ret z
@@ -41,6 +39,17 @@ render_flash:
         sub b
         and FLASH_BIT
         ret nz
+        ld a, RED
+        ld b, FLASH_REACH
+; IX = an object whose x and y are whole bytes at offsets 1 and 3 (the ship, an asteroid), A = an
+; ink, B = how far from its centre it is drawn. Colours every colour cell it may be in. Changes AF,
+; BC, DE and HL.
+render_tint_cells:
+        PROC
+        LOCAL column, row, on_screen, row_ok
+        ld (render_ink), a
+        ld a, b
+        ld (render_reach), a
         ld a, (ix + SHIP_X + 1)
         call render_flash_span
         ld a, b
@@ -68,7 +77,7 @@ column:
         sub PLAYFIELD_HEIGHT
 on_screen:
         ld d, a
-        ld a, RED
+        ld a, (render_ink)
         push de
         call screen_tint_cell
         pop de
@@ -91,11 +100,13 @@ on_screen:
 ; hold the outline, C = how many cells in a row it may reach, and the carry set if the start went
 ; below 0. Changes AF, BC and D.
 render_flash_span:
-        sub FLASH_REACH
+        ld hl, render_reach
+        sub (hl)
         push af
         ld d, a
         and 7
-        add a, FLASH_REACH * 2
+        add a, (hl)
+        add a, (hl)
         rrca
         rrca
         rrca
@@ -108,6 +119,9 @@ render_flash_span:
         pop af
         ret
 
+render_size:           DEFB 0              ; the blast size, for the target's ring
+render_ink:             DEFB 0
+render_reach:           DEFB 0
 render_flash_left:      DEFB 0
 render_flash_columns:   DEFB 0
 
@@ -192,7 +206,12 @@ next_quarter:
 
         ld de, (render_centre)
         ld a, ASTEROID_RADIUS
-        jp screen_add_box
+        call screen_add_box
+        bit 1, (ix + AST_FLAGS)         ; FLAG_TOUGH: its lines are bright blue
+        ret z
+        ld a, BLUE | BRIGHT
+        ld b, ASTEROID_RADIUS
+        jp render_tint_cells
         ENDP
 
 ; A line from the centre to the vertex at HL.
@@ -203,17 +222,38 @@ render_cut:
         ld de, (render_centre)
         jp line_draw
 
-; IX = the laser record. While the laser is on: the blast radius as a yellow ring of dots,
-; then the mark as a red cross. Changes AF, BC, DE and HL.
+; IX = the laser record, A = the blast size. While the laser is on: the blast radius as a yellow
+; ring of dots, then the mark as a red cross. Changes AF, BC, DE and HL.
 render_target:
+        ld (render_size), a
         bit 0, (ix + LASER_FLAGS)       ; FLAG_LASER_ON
         ret z
         ld e, (ix + LASER_X)
         ld d, (ix + LASER_Y)
         ld (render_centre), de
-        ld hl, TARGET_RING
+        ld a, (render_size)
+        add a, 2                        ; every second dot of the ring the blast of this size ends in
+        rlca
+        rlca
+        rlca
+        rlca
+        rlca                            ; 32 bytes of ring for each
+        ld e, a
+        ld d, 0
+        ld hl, BLAST_RINGS
+        add hl, de
         ld b, TARGET_RING_DOTS
+        PROC
+        LOCAL dot
+dot:
+        push bc
+        ld b, 1
         call render_yellow_dots
+        pop bc
+        inc hl
+        inc hl                          ; and past the dot between
+        djnz dot
+        ENDP
         jr render_cross
 
 ; IX = the laser record. As render_target, but only the cross: used while an explosion ring is
@@ -288,7 +328,7 @@ render_explosion:
         add a, a
         ld e, a
         ld d, 0
-        ld hl, EXPLOSION_RINGS
+        ld hl, BLAST_RINGS
         add hl, de
         ld b, BLAST_RING_DOTS
         jp render_dots

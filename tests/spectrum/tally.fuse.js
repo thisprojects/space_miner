@@ -24,7 +24,7 @@ const includes = [
 const screenIncludes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/bcd.asm', 'game/random.asm',
   'game/level.asm', 'platform/screen.asm', 'platform/text.asm', 'platform/font.asm',
-  'platform/panel.asm', 'platform/tally.asm', '../tests/spectrum/tally-records.asm',
+  'platform/panel.asm', 'platform/tally.asm', '../tests/spectrum/tally-records.asm', '../tests/spectrum/scout.asm',
 ];
 
 // Each entry: the digits aboard of each type, whether the bonus is due, and the updates on
@@ -48,7 +48,7 @@ function cargoOf(counts) {
 
 test('the countdown matches JavaScript, update by update', { skip }, async () => {
   const cases = GAMES.map(([counts, bonus, presses], c) => ({
-    name: `game ${c}`,
+    name: `game ${c}, pay ${1 + (c % 3)}`,
     records: {
       tally: new Uint8Array(s.TALLY_SIZE).fill(0xaa),
       cargo: cargoOf(counts).bytes,
@@ -56,6 +56,8 @@ test('the countdown matches JavaScript, update by update', { skip }, async () =>
       out: new Uint8Array(1 + UPDATES * 2),
     },
     code: (a) => `
+        ld a, ${1 + (c % 3)}
+        ld (zone + ${s.ZONE_PAY}), a
         ld hl, ${a.tally}
         ld de, ${a.cargo}
         call tally_start
@@ -81,7 +83,7 @@ ${Array.from({ length: UPDATES }, (_, i) => `
       if (bonus) tallyBonus(tally);
       for (let i = 0; i < UPDATES; i++) {
         input.set8(INPUT_PRESSED, presses.includes(i) ? ACTION_FIRE : 0);
-        r.out[1 + i * 2] = updateTally(tally, input) ? 1 : 0;
+        r.out[1 + i * 2] = updateTally(tally, input, 1 + (c % 3)) ? 1 : 0;
         r.out[2 + i * 2] = tally.u8(s.TALLY_LOT);
       }
     },

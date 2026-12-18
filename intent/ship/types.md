@@ -21,6 +21,7 @@ time, chosen at the mothership (`game-flow/mothership-shop.md`).
 3. The Tank's plough (below).
 4. The ships' rockets (`weapons/rocket-types.md`).
 Each has a Spectrum port in `port/ship/types.md`.
+A later visual change, new outlines from the reference pictures, is `remodel.md` (agreed, not built).
 
 ## The ships
 Scout is today's ship and behaves exactly as now. The others are first guesses, to tune by play.

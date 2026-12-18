@@ -118,6 +118,8 @@ visit:          DEFS 4                  ; at the mothership: the bonus paid, and
 tally:          DEFS TALLY_SIZE         ; the ore countdown
 buildings:      DEFS BUILD_SIZE         ; what is built in each zone, and the ore stock
 fleet:          DEFS FLEET_SIZE         ; the ships owned, the one flown and its figures
+tough:          DEFS TOUGH_SIZE         ; the tough asteroids' cycle
+zone:           DEFS ZONE_SIZE          ; the figures of the zone played, and the level reached in each
 heard:          DEFS HEARD_SIZE         ; what the sound events saw at the last update
 sound:          DEFS SND_SIZE           ; the effects now playing, and the AY registers they set
         INCLUDE "platform/screen.asm"
@@ -136,6 +138,7 @@ sound:          DEFS SND_SIZE           ; the effects now playing, and the AY re
         INCLUDE "game/map.asm"
         INCLUDE "game/tally.asm"
         INCLUDE "game/level.asm"
+        INCLUDE "game/tough.asm"
         INCLUDE "game/waves.asm"
         INCLUDE "game/state.asm"
         INCLUDE "game/mothership.asm"
@@ -145,6 +148,7 @@ sound:          DEFS SND_SIZE           ; the effects now playing, and the AY re
         INCLUDE "game/motion.asm"
         INCLUDE "game/ship.asm"
         INCLUDE "game/shiptype.asm"
+        INCLUDE "game/zone.asm"
         INCLUDE "game/asteroid.asm"
         INCLUDE "game/collision.asm"
         INCLUDE "game/laser.asm"
@@ -161,14 +165,15 @@ sound:          DEFS SND_SIZE           ; the effects now playing, and the AY re
         INCLUDE "game/game.asm"
         INCLUDE "game/bcd.asm"
         INCLUDE "game/tables.asm"
-        IN_SLOW_RAM
+        IN_HIGH_RAM
         INCLUDE "game/ship-tables.asm"
         IN_FAST_RAM
 
-        IF in_slow
-        .ERROR a slow section was left open
+        IF in_section
+        .ERROR a section was left open
         ENDIF
 SLOW_END        EQU slow_at
 FAST_END        EQU $
+HIGH_END        EQU high_at
 
         END start

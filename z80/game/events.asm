@@ -20,6 +20,31 @@ clear:
         ENDP
         IN_FAST_RAM
 
+; What the ship and the asteroids did that has a sound of its own: the Tank's plough breaking a
+; quarter, the asteroids turning tough, and a blast over a tough one.
+; Changes AF, BC, DE and HL.
+events_marks:
+        PROC
+        LOCAL no_plough, no_alert
+        ld a, (fleet + FLEET_PLOUGHED)
+        and 1
+        jr z, no_plough
+        ld a, EFFECT_PLOUGH
+        call events_ask
+no_plough:
+        ld a, (tough + TOUGH_ALERT)
+        or a
+        jr z, no_alert
+        ld a, EFFECT_TOUGH
+        call events_ask
+no_alert:
+        ld a, (tough + TOUGH_PLINK)
+        or a
+        ret z
+        ld a, EFFECT_PLINK
+        jp events_ask
+        ENDP
+
 ; One update, after the game's own. Changes AF, BC, DE, HL and IX.
 events_update:
         PROC
@@ -101,8 +126,12 @@ no_boom:
         jr nc, no_hit                   ; not lower
         ld a, EFFECT_HIT
         call events_ask
+        call events_marks
         jr no_pickup                    ; a hurt ship loses ore, which is not a pickup
 no_hit:
+        push af
+        call events_marks
+        pop af
         jr nz, no_pickup                ; the hull went up
         ld hl, cargo
         ld de, heard + HEARD_CARGO

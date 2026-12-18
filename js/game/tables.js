@@ -344,7 +344,6 @@ export const ASTEROID_SHAPE = new Int8Array([
 ]);
 
 // the target's ring: dots marking the blast radius, as x, y pairs around the mark
-export const TARGET_RING_DOTS = 8;
 export const TARGET_RING = new Int8Array([
   0, -12, 8, -8, 12, 0, 8, 8,
   0, 12, -8, 8, -12, 0, -8, -8,
@@ -375,7 +374,6 @@ export const SPLIT_TABLE = new Int8Array([
 ]);
 
 // one ring for each age, growing to the blast radius: x, y pairs around the centre
-export const BLAST_RING_DOTS = 16;
 export const EXPLOSION_RINGS = new Int8Array([
   0, -3, 1, -3, 2, -2, 3, -1,
   3, 0, 3, 1, 2, 2, 1, 3,
@@ -606,6 +604,8 @@ export const BLAST_WIDTH_AT = new Uint8Array([
 ]);
 
 // the rings of an explosion, 3 pixels wider each, as x, y pairs around the centre: a blast of size k shows the first k + 3
+export const BLAST_RING_DOTS = 16;
+export const TARGET_RING_DOTS = 8;
 export const BLAST_RINGS = new Int8Array([
   0, -3, 1, -3, 2, -2, 3, -1,
   3, 0, 3, 1, 2, 2, 1, 3,

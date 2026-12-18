@@ -29,6 +29,9 @@ game_start:
         call cargo_clear
         ld iy, buildings
         call buildings_reset
+        call tough_reset
+        call zone_reset
+        call game_arm_rockets
         jp game_clear_space
         IN_FAST_RAM
 
@@ -197,9 +200,14 @@ game_map:
         ld (state + STATE_CURSOR), a
         ret
 begin:
+        ld a, (buildings + BUILD_ZONE)
+        ld hl, stats
+        call zone_enter                 ; its figures, and the level reached there
         ld hl, stats
         ld de, random
         call level_start
+        call tough_reset                ; a level starts with normal asteroids
+        call game_arm_rockets
         ld hl, state
         ld a, STATE_PLAYING
         jp state_change
@@ -312,6 +320,24 @@ open:
         IN_FAST_RAM
 
         IN_SLOW_RAM
+; The munitions factory's notches, for the levels built in all, go to the ship's rocket (each row
+; of MUNITIONS_STEPS is 3 bytes: speed, range, blast). Changes AF, BC, DE, HL and IY.
+game_arm_rockets:
+        ld iy, buildings
+        ld a, BUILD_FACTORY
+        call buildings_total
+        ld c, a
+        add a, a
+        add a, c                        ; 3 bytes for each level
+        ld e, a
+        ld d, 0
+        ld hl, MUNITIONS_STEPS
+        add hl, de
+        ld de, fleet + FLEET_BONUS_SPEED
+        ld bc, 3
+        ldir
+        ret
+
 ; Leaves the mothership, for the next level if this one is done. Changes AF, BC, DE, HL and IX.
 game_launch:
         PROC
@@ -322,7 +348,12 @@ game_launch:
         ld hl, stats
         ld de, random
         call level_next
+        ld a, (buildings + BUILD_ZONE)
+        ld hl, stats
+        call zone_save
+        call tough_reset
 same:
+        call game_arm_rockets
         ld ix, ship
         call ship_relaunch
         call game_clear_space
@@ -369,6 +400,8 @@ unlocked:
         or (hl)
         ld hl, input
         call ship_update
+        ld a, (buildings + BUILD_ZONE)
+        call tough_update
         ld hl, asteroids
         call asteroid_update_all
         ld hl, debris
@@ -376,6 +409,8 @@ unlocked:
         ld ix, ship
         ld hl, asteroids
         ld de, cargo
+        ld bc, ore
+        ld iy, random
         call damage_collide_ship        ; flying into an asteroid breaks a quarter and hurts
         jr nc, no_crash
         ld hl, debris                   ; and throws pieces off the ship
@@ -390,11 +425,13 @@ no_crash:
         ld a, (input + INPUT_PRESSED)
         and ACTION_FIRE
         jr z, no_fire
+        call fleet_range                ; A = how far its rocket flies
         ld hl, rockets
         ld ix, ship
         ld de, laser
         call rocket_launch
 no_fire:
+        call fleet_rings
         ld hl, explosions
         call explosion_update_all
         ld hl, ore
@@ -403,15 +440,18 @@ no_fire:
         ld ix, ship
         ld de, cargo
         call ore_collect                ; flying into ore picks it up
+        call fleet_speed                ; A = pixels a rocket moves in an update
         ld hl, rockets
         ld de, asteroids
         ld bc, ore
         call rocket_update_all
+        call fleet_blast                ; A = the blast size
         ld hl, rockets
         ld de, asteroids
         ld bc, ore
         ld ix, random
         call rocket_blast_all           ; breaks what each rocket that went off reaches
+        call fleet_blast
         ld ix, ship
         ld hl, rockets
         ld de, cargo

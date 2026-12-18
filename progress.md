@@ -2,7 +2,7 @@
 
 As of 2026-12-18: all 25 port features are built, with buildings and the zone map
 ported since. The browser game is playable, and has gone ahead of the Spectrum with zone opening,
-four ships and their shop, the Tank's plough and tough asteroids (none of those are ported yet). `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
+four ships and their shop, the ships page and readout and zone opening's screens (the ships, plough, tough asteroids, rockets and zone parameters are ported; the rest not yet). `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
 `intent/port/overview.md` the plan for the port. Each intent file has its own `Status:` line.
 
 ## Picking up
@@ -11,7 +11,7 @@ four ships and their shop, the Tank's plough and tough asteroids (none of those 
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game, ?cheat=1 opens it all)
 python3 tools/serve.py        # the same, but the browser keeps no copies of the modules
 node --test                   # 406 tests passed
-npm run test:spectrum         # 154 tests passed, in Fuse
+npm run test:spectrum         # 183 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
 node tools/icons.js           # regenerate the 16x16 building icons
@@ -132,10 +132,14 @@ the effects.
 | `port/game-flow/` | states, mothership, menu, levels and waves |
 | `port/proof/` | replay, budget |
 | `zones/` | buildings, choose-zone, big-icons |
-| In the browser only | `progression/zone-opening`, `ship/fleet`, `ship/plough`, `asteroids/tough`, `game-flow/mothership-shop`, `foundation/cheat` |
+| In the browser only | `progression/zone-opening` (screens), `game-flow/mothership-shop`, `weapons/rocket-readout`, `foundation/cheat` |
 
 ## Next
 
+0. **Ship remodel (agreed, not built):** new 8-point outlines for the four ships from the reference pictures
+   (`intent/ship/remodel.md`, preview in `ship-preview.html`). The room it needs is there (the high block,
+   `intent/spectrum/banked-data.md` step 1, done). Paging banks 0, 4 and 6 (`bank-loader.md`, `bank-paging.md`)
+   is written but not built: nothing planned needs it.
 1. Play the Spectrum build through: title, a level, the mothership (buy, launch), game over.
    Much of this code is in slow memory.
 2. ~~The ore countdown screen~~ Done, in the browser and on the Spectrum. Buildings, discounts and the
@@ -145,11 +149,11 @@ the effects.
    passwords, enemies, victory.
 4. The Spectrum port of what the browser has gained, planned in five parts
    (`intent/port/ship/types.md` is the plan): the fleet (`port/ship/fleet.md`, done), the plough and tough
-   asteroids (`port/ship/plough.md`), ship rockets with the Fighter timing
-   (`port/weapons/rocket-types.md`), zone parameters (`port/game-flow/zone-parameters.md`), then the
+   asteroids (`port/ship/plough.md`, done), ship rockets with the Fighter timing
+   (`port/weapons/rocket-types.md`, done), zone parameters (`port/game-flow/zone-parameters.md`, done), then the
    ships page and readout (`port/ship/shop.md`); zone opening's screens
-   (`intent/port/game-flow/zone-opening.md`) are separate. Slow memory has 1,644 bytes left,
-   fast memory 1,920.
+   (`intent/port/game-flow/zone-opening.md`) are separate. Slow memory has 2,800 bytes left (after the ship tables moved to the high block),
+   fast memory 1,122.
 5. The C64.
 
 ## Things to know first
@@ -170,8 +174,8 @@ the effects.
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Space.** 13,184 of 15,104 bytes used in bank 2, so **1,920 are free**, and the slow block
-  at `0x6000` has 1,644 more for what does not run in play (the ships' tables took 1,550) (`docs/memory.md`).
+- **Space.** 13,982 of 15,104 bytes used in bank 2, so **1,122 are free**, and the slow block
+  at `0x6000` has 2,800 more for what does not run in play, and the new high block (bank 7 above screen B) 8,036 (the ships' tables, 1,436, are in it) (`docs/memory.md`).
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.
 - **Fuse tests need the Mac awake and unlocked.** "Did not finish" failures on 2026-12-16 came

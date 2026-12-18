@@ -100,4 +100,7 @@ Launching from the mothership clears the sky and sends a wave, so launching whil
 a tough wave at once. A new level or a new game resets the cycle. A blast over a tough asteroid
 sets `TOUGH_PLINK` for that update (the sound). A tough asteroid is drawn with bright blue lines
 (`tintAsteroid` in `js/platform/render.js`), and the panel says TOUGH while the cycle is not off.
-The Spectrum has none of it yet: the cycle's table is `jsOnly` and the Z80 asteroids are all normal.
+On the Spectrum (`z80/game/tough.asm`, `waves.asm`, `rocket.asm`, `render.asm`, `panel.asm`, `events.asm`) it is all
+the same: the 6-byte `tough` record, `tough_update` once an update from `game_play`, the tough flag in
+`waves_enter`, the plink in `rocket_blast_all`, the blue tint in `render_asteroid` and TOUGH in the panel's DOCK
+field. `TOUGH_AFTER` and `TOUGH_GAP` are in `tables.asm`.

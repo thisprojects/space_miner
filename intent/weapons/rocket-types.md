@@ -1,6 +1,6 @@
 # Ship rockets
 
-Status: done in the browser (part 4 of `ship/types.md`); the Spectrum has the Scout's rocket only, range 90
+Status: done in the browser (part 4 of `ship/types.md`); the Spectrum has each ship's rocket and the munitions factory (`port/weapons/rocket-types.md`); its readout is `port/ship/shop.md`
 Depends on: rockets, blast, explosions, ship/fleet (done), ship/plough (done), zones/buildings
 Estimated size: 600 lines in the browser; the Spectrum is `port/ship/types.md`. If it grows past
 800, split the munitions factory (steps 1 to 4 below) from the ship figures (steps 1 to 3).

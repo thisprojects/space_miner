@@ -2,11 +2,12 @@
 ; damage is done by rocket_blast_all, once.
 ; Needs constants.asm, structs.asm and pool.asm.
 
-; HL = the pool of explosions. Ages every ring and frees those that have been shown in full.
-; Changes AF, B, DE, HL and IX.
+; HL = the pool of explosions, A = how many rings the flown ship's blast shows (fleet_rings).
+; Ages every ring and frees those that have been shown in full. Changes AF, BC, DE, HL and IX.
 explosion_update_all:
         PROC
         LOCAL next, skip, free
+        ld c, a
         ld b, MAX_EXPLOSIONS
         ld de, EXPLOSION_SIZE
 next:
@@ -16,7 +17,7 @@ next:
         pop ix
         ld a, (ix + EXPLOSION_AGE)
         inc a
-        cp EXPLOSION_UPDATES
+        cp c
         jr z, free
         ld (ix + EXPLOSION_AGE), a
         jr skip

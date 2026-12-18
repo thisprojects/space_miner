@@ -55,11 +55,12 @@ miss:
         ret
         ENDP
 
-; B, C = x, y of a blast; D, E = x2, y2. Returns carry set if the point is within the blast.
-; Changes AF, BC and HL.
+; B, C = x, y of a blast; D, E = x2, y2; A = the blast size (0 to BLAST_SIZE_MAX). Returns carry
+; set if the point is within the blast. Changes AF, BC, DE and HL.
 collision_in_blast:
         PROC
         LOCAL miss
+        ld l, a                         ; L = the size
         ld a, d
         sub b
         call collision_abs
@@ -68,11 +69,20 @@ collision_in_blast:
         ld c, e
         call collision_down
         call collision_abs
-        cp BLAST_RADIUS + 1
-        jr nc, miss
-        ld c, a
-        ld b, 0
-        ld hl, BLAST_WIDTH
+        ld e, a                         ; E = down
+        ld c, l
+        ld b, 0                         ; BC = the size
+        ld hl, BLAST_RADII
+        add hl, bc
+        ld a, (hl)
+        cp e
+        jr c, miss                      ; further down than the radius
+        ld hl, BLAST_WIDTH_AT
+        add hl, bc
+        ld a, (hl)
+        add a, e
+        ld c, a                         ; BC = where its width for this height is
+        ld hl, BLAST_WIDTHS
         add hl, bc
         ld a, (hl)                      ; the widest across at this height
         cp d
@@ -190,11 +200,12 @@ placed:
         ret
         ENDP
 
-; IX = an asteroid, B, C = x, y of a blast. Returns A = a mask of the quarters whose middle
-; is within it. Changes AF, BC, DE, HL.
+; IX = an asteroid, B, C = x, y of a blast, A = its size. Returns A = a mask of the quarters
+; whose middle is within it. Changes AF, BC, DE, HL.
 collision_quarters_within:
         PROC
         LOCAL next, bit_loop, bit_done, skip, shift_up
+        ld (collision_size), a
         ld (collision_blast), bc
         xor a
         ld (collision_hit), a
@@ -212,6 +223,7 @@ bit_loop:
         ld a, c
         call collision_quarter_centre
         ld bc, (collision_blast)
+        ld a, (collision_size)
         call collision_in_blast
         jr nc, skip
         ld a, (collision_position)
@@ -239,4 +251,5 @@ skip:
 
 collision_blast:    DEFW 0              ; arguments and results of quarters_within
 collision_hit:      DEFB 0
+collision_size:     DEFB 0
 collision_position: DEFB 0

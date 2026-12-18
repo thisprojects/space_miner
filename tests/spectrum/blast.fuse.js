@@ -72,7 +72,7 @@ test('a blast breaks quarters, splits and releases ore as in JavaScript', { skip
       (x + random(25) - 12) & 255, (y + random(25) - 12 + 160) % 160]);
     if (c % 7 === 0) spots[0] = [random(2) * 255, random(2) * 159];
     cases.push({
-      name: `blast ${c}`,
+      name: `blast ${c}, size ${c % 4}`,
       records: {
         rockets: rocketsAt(spots, c % 5 !== 4),
         asteroids: asteroids.bytes,
@@ -84,6 +84,7 @@ test('a blast breaks quarters, splits and releases ore as in JavaScript', { skip
         ld de, ${a.asteroids}
         ld bc, ${a.ore}
         ld ix, ${a.random}
+        ld a, ${c % 4}
         call rocket_blast_all`,
       js: (records) => {
         const r = createRockets();
@@ -94,7 +95,7 @@ test('a blast breaks quarters, splits and releases ore as in JavaScript', { skip
         o.bytes.set(records.ore);
         const generator = new Random(records.random, 0); // which resets the state,
         generator.seed(0x1234); // so set it again
-        blastRockets(r, a, o, generator);
+        blastRockets(r, a, o, generator, null, c % 4);
         records.asteroids.set(a.bytes);
         records.ore.set(o.bytes);
       },
@@ -119,7 +120,7 @@ test('rings start, age and are freed as in JavaScript', { skip }, async () => {
     const spots = [[random(256), random(160)], [random(256), random(160)]];
     const updates = c % 6;
     cases.push({
-      name: `rings ${c}: ${busy} busy, ${updates} updates`,
+      name: `rings ${c}: ${busy} busy, ${updates} updates, ${3 + (c % 4)} rings`,
       records: { explosions: explosions.bytes, rockets: rocketsAt(spots, c % 3 !== 2) },
       code: (a) => `
         LOCAL t_next, t_done
@@ -132,6 +133,7 @@ test('rings start, age and are freed as in JavaScript', { skip }, async () => {
 t_next:
         push af
         ld hl, ${a.explosions}
+        ld a, ${3 + (c % 4)}
         call explosion_update_all
         pop af
         dec a
@@ -143,7 +145,7 @@ t_done:`,
         e.bytes.set(records.explosions);
         r.bytes.set(records.rockets);
         startExplosions(e, r);
-        for (let i = 0; i < updates; i++) updateExplosions(e);
+        for (let i = 0; i < updates; i++) updateExplosions(e, 3 + (c % 4));
         records.explosions.set(e.bytes);
       },
     });

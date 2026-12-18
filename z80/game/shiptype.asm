@@ -103,3 +103,37 @@ no:
         ENDP
 
         IN_FAST_RAM
+; The rocket the ship fires: its own figures and the munitions factory's notches, capped, as
+; js/game/shiptype.js. Each returns A, and changes F and HL.
+fleet_speed:
+        ld a, (fleet + FLEET_SPEED)
+        ld hl, fleet + FLEET_BONUS_SPEED
+        add a, (hl)
+        cp ROCKET_SPEED_MAX + 1
+        ret c
+        ld a, ROCKET_SPEED_MAX
+        ret
+
+fleet_range:
+        ld a, (fleet + FLEET_RANGE)
+        ld hl, fleet + FLEET_BONUS_RANGE
+        add a, (hl)
+        cp ROCKET_RANGE_MAX + 1
+        ret c
+        ld a, ROCKET_RANGE_MAX
+        ret
+
+fleet_blast:
+        ld a, (fleet + FLEET_BLAST)
+        ld hl, fleet + FLEET_BONUS_BLAST
+        add a, (hl)
+        cp BLAST_SIZE_MAX + 1
+        ret c
+        ld a, BLAST_SIZE_MAX
+        ret
+
+; How many rings the explosion of the ship's blast shows: its size and BLAST_RINGS_MIN.
+fleet_rings:
+        call fleet_blast
+        add a, BLAST_RINGS_MIN
+        ret

@@ -66,6 +66,6 @@ that flies each ship in turn. `fleet` added to `game-records.js`.
 - `game-records.js` compares the first 41 bytes of the fleet (not the notches and the plough's flag).
 - The replays have a Hauler game. The Tank and Fighter have rockets the Z80 does not (part 3) and the plough (part 2), so
   their ships are tested in routine tests (`ship.fuse.js`, `fleet.fuse.js`) and not in a replay.
-- Costs: 85 bytes of the fast block (13,184 used, 1,920 free) and 1,550 of the slow block (6,548 used, **1,644 free**),
-  which is now the tighter of the two for the shop and the plough: see `types.md`.
+- Costs: 85 bytes of the fast block (13,184 used, 1,920 free) and 1,550 of the slow block (6,548 used, 1,644 free then; the tables have since moved to the high block,
+  `spectrum/banked-data.md`).
 - The thrust table replaced the shift in `ship_push`, which is a few T-states cheaper.

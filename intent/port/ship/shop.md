@@ -28,8 +28,8 @@ see each ship's rocket with the notches, and see what the munitions factory's ne
 - All of it is slow block code and data; the page redraws when the arrow moves or something is bought.
 
 ## Target hardware
-No play cost. About 600 bytes of the slow block (1,644 free after the fleet's 1,550, so check the
-sum in `port/ship/types.md`; if over, the outlines' angle-0 copies are drawn from `SHIP_OUTLINES`
+No play cost. About 600 bytes of the slow block (2,800 free since the ship tables moved to the high block,
+`spectrum/banked-data.md`; if over, the outlines' angle-0 copies are drawn from `SHIP_OUTLINES`
 already there, costing nothing extra).
 
 ## Acceptance criteria

@@ -45,7 +45,7 @@ ROCKET_SPEED_MAX    EQU 7       ; no ship's rocket, with the munitions factory, 
 ROCKET_RANGE_MAX    EQU 127     ; a byte of fuel, in half pixels
 BLAST_SIZE_MAX      EQU 3       ; blast sizes 0 to 3, radii 9, 12, 15 and 18
 BLAST_RINGS_MIN     EQU 3       ; rings the smallest blast shows (each is 3 pixels wider than the last); a bigger one shows one more for each size
-STRIKE_REACH        EQU 19      ; ROCKET_SPEED pixels plus the 15 of an asteroid
+STRIKE_ASTEROID     EQU 15      ; what an asteroid adds to a rocket's speed for the Z80 pre-filter
 ASTEROID_HIT_RADIUS EQU 14      ; at most 15
 QUARTER_CENTRE_DISTANCE EQU 9   ; what a blast reaches
 

@@ -44,8 +44,7 @@ count:
         ld hl, (mothership_stats)
         ld de, STATS_CREDITS
         add hl, de
-        ld de, mothership_price
-        call bcd_add
+        call mothership_add_ore
         ld hl, (mothership_paid)
         call bcd_next
         ld (mothership_paid), hl
@@ -81,6 +80,26 @@ none:
         add hl, de
         ld (hl), 1
         or a
+        ret
+        ENDP
+
+; HL = an amount in 3 digits. Adds what a piece of ore pays there, as many times as the zone's pay
+; says. Changes AF, BC, DE and HL.
+mothership_add_ore:
+        PROC
+        LOCAL again
+        ld a, (zone + ZONE_PAY)
+        or a
+        ret z
+        ld b, a
+again:
+        push bc
+        push hl
+        ld de, mothership_price
+        call bcd_add
+        pop hl
+        pop bc
+        djnz again
         ret
         ENDP
 

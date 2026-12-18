@@ -2,8 +2,8 @@
 
 This is a guide for someone new to the machine. It explains what memory the Spectrum 128K has,
 why some of it is slower than the rest, how our game is laid out in it, and how much fast
-memory is left. Figures are from the build of `build/space_miner.tap`: 13,184 bytes in bank 2
-and 4,983 in the slow block.
+memory is left. Figures are from the build of `build/space_miner.tap`: 13,982 bytes in bank 2
+5,392 in the slow block and 1,436 in the high block (bank 7 above screen B).
 
 ## 1. The basics
 
@@ -73,17 +73,17 @@ other bank (see section 7).
        │ system variables and │  1,280 bytes (used while loading)
        │ the BASIC loader     │
 0x6000 ├──────────────────────┤  <- the slow block: contended
-       │ Start-up, menus,     │  6,548 bytes
+       │ Start-up, menus,     │  5,392 bytes
        │ title and its music  │
-       │ FREE                 │  1,644 bytes
+       │ FREE                 │  2,800 bytes
 0x8000 ├──────────────────────┤  <- everything below here is bank 2, not contended
        │ Game records         │  about 350 bytes   (ship, asteroids, rockets, ore ...)
        │ Code                 │  about 7,800 bytes (all that runs in play)
        │ Erase lists          │  about 900 bytes   (what to wipe on each screen)
        │ Font                 │  472 bytes
        │ Lookup tables        │  1,949 bytes       (sine, shapes, hit tables, sound effects ...)
-0xB380 ├──────────────────────┤  <- end of the block: 13,184 bytes
-       │ FREE for code        │  1,920 bytes
+0xB69E ├──────────────────────┤  <- end of the block: 13,982 bytes
+       │ FREE for code        │  1,122 bytes
 0xBB00 ├──────────────────────┤
        │ Empty buffers        │  481 bytes, either side of the interrupt jump at 0xBBBB
 0xBD00 │ Interrupt table      │  257 bytes
@@ -91,7 +91,8 @@ other bank (see section 7).
 0xC000 ├──────────────────────┤
        │ Screen B  (bank 7)   │  6,912 bytes, contended
 0xDB00 ├──────────────────────┤
-       │ free, contended      │  9,472 bytes (the tests use it for results)
+       │ The high block       │  1,436 bytes: the ships' tables (loaded here by the tape)
+       │ FREE, contended      │  8,036 bytes (the tests use it for results)
 0xFFFF └──────────────────────┘
 ```
 
@@ -158,13 +159,13 @@ All fast memory (not contended) that the game can use is **bank 2**, 16,384 byte
 | Use | Bytes | Left over |
 |---|---|---|
 | Bank 2, total | 16,384 | |
-| The fast block: records, code, erase lists, font, tables | 13,184 | |
-| **Free for code and tables, `0xB380-0xBAFF`** | | **1,920** |
+| The fast block: records, code, erase lists, font, tables | 13,982 | |
+| **Free for code and tables, `0xB69E-0xBAFF`** | | **1,122** |
 | `0xBB00-0xBFFF`: interrupt jump and table, empty buffers, stack | 1,280 | the stack needs its part |
 
-**The answer is 1,920 bytes** of free fast RAM for code and tables, **13% of the space we
-gave ourselves** (15,104 bytes, `0x8000-0xBAFF`). There are also **1,644 bytes** free in the
-slow block, for anything that does not run in play.
+**The answer is 1,122 bytes** of free fast RAM for code and tables, **8% of the space we
+gave ourselves** (15,104 bytes, `0x8000-0xBAFF`). There are also **2,800 bytes** free in the
+slow block and **8,036** in the high block (below), for anything that does not run in play.
 
 The growth: 12,176 bytes before the mothership menu, 12,645 after the port, 13,077 with the
 sound effects player, 14,312 with all of sound and 14,496 with the alarm and beeps, which left
@@ -176,7 +177,7 @@ the buildings and zone map 75. The port averaged about 500 bytes a feature.
 | Where | Bytes free | Contended | Use |
 |---|---|---|---|
 | `0x7377-0x7FFF` (the rest of the slow block) | about 3,209 | yes | Menus, screens, music, anything with time to spare |
-| `0xDB00-0xFFFF` (bank 7) | 9,472 | yes | Data read rarely. The tests use `0xDC00` and above |
+| `0xDB00-0xFFFF` (bank 7) | 8,036 | yes | The high block: loaded by the tape, never paged out. Ship tables are in it; room for data read rarely. The tests use `0xDC00` and above, so in them its contents go to the slow block (`HIGH_IN_SLOW`) |
 | Banks 0, 1, 3, 4, 6 | 80K | 0, 4, 6 no; 1, 3 yes | Not used at all yet. Reachable only by paging into `0xC000` |
 
 ## 7. What happens when we run out
@@ -188,7 +189,7 @@ In order of cost:
 2. **Shrink tables.** The 32-angle shape tables are the biggest block (about 1,100 bytes); the
    asteroid outlines could be rotated at run time from fewer entries if bank 2 gets tight, at
    a cost in speed.
-3. **Use the extra banks.** Banks 0, 4 and 6 are uncontended, but they appear only at
+3. **Page the extra banks** (step 2 of `intent/spectrum/banked-data.md`; the high block above was step 1). Banks 0, 4 and 6 are uncontended, but they appear only at
    `0xC000`, where bank 7 (the second screen) normally sits. To use one, we would page it
    in for the moment we read it, and put bank 7 back before drawing. Each switch is a port
    write plus a little care: an interrupt that arrives while the wrong bank is in must not
@@ -200,10 +201,10 @@ In order of cost:
 ### Browser-only tables, not counted above
 
 Some tables are marked `jsOnly` in `tools/tables.js`: the JavaScript files hold them and the Z80 files
-do not, until their features are ported. They are the ship prices (54), the tough asteroids' times (12), the zones' figures (42), and the rockets' blast tables (the widths 58,
-the rings 192, the notches 57 and a few more). The zone record (19 bytes) and the tough asteroids' cycle (6) are records the Z80 does not have yet
-(`intent/port/ship/types.md`). The ships' outlines and figures (1,420 bytes) are on the Z80 now, in
-`ship-tables.asm` in the slow block, and so is the 45-byte fleet record.
+do not, until their features are ported. They are the ship prices (54) and the old blast tables the new ones replaced
+(`BLAST_WIDTH`, `EXPLOSION_RINGS`, `TARGET_RING`, 157 bytes). The ships' outlines and figures (1,420 bytes) are on the Z80 now, in
+`ship-tables.asm` in the high block (bank 7, above screen B; step 1 of `intent/spectrum/banked-data.md`), and the 45-byte fleet record is in fast memory. The zones' table (42 bytes) is in the slow block, with the 19-byte zone record in fast memory. The rocket's tables are on it too: the blast
+tables (258 bytes) in the fast block, the munitions notches (57) in the slow one.
 
 ## 8. Words used here
 

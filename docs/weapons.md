@@ -61,9 +61,9 @@ every notch. `Game.armRockets` sets the notches when a game or level starts and 
 
 **Blast sizes** 0 to 3 have radii 9, 12, 15 and 18 (`BLAST_RADII`); `BLAST_WIDTHS` has a row of
 widths for each (at `BLAST_WIDTH_AT`). The explosion draws the rings of `BLAST_RINGS` (6, each 3
-pixels wider than the last) and a blast of size k shows k + 3 of them. The Z80 still has the old
-tables (`BLAST_WIDTH`, `EXPLOSION_RINGS`, `TARGET_RING`) and the Scout's rocket, whose figures are the
-same as the new tables' except that the range is 90, not 120, in both.
+pixels wider than the last) and a blast of size k shows k + 3 of them. The Z80 has the same tables and
+the same figures (`docs/spectrum.md`, "Ship rockets and the munitions factory"); the old `BLAST_WIDTH`, `EXPLOSION_RINGS` and
+`TARGET_RING` are kept in the browser's tables only, for the test that the new ones reproduce them.
 
 ## Blast
 
@@ -72,7 +72,7 @@ Where a rocket goes off, every quarter whose middle is within the blast's radius
 
 - A quarter's middle is `QUARTER_CENTRE_DISTANCE` (9) from the asteroid's centre
   (`QUARTER_CENTRE` table). An edge inside the dotted ring is not enough.
-- `BLAST_WIDTHS`, by size and then `|dy|`, gives the circle (size 1 is `BLAST_WIDTH`). At most 32 quarters are tested.
+- `BLAST_WIDTHS`, by size and then `|dy|`, gives the circle (size 1 is the old `BLAST_WIDTH`). At most 32 quarters are tested.
 - A rocket that strikes a quarter always breaks it, and a neighbour too if it lands near
   where they join.
 
@@ -86,8 +86,8 @@ A ring of 16 dots shows where a rocket went off, growing over `EXPLOSION_UPDATES
 blast radius: 3, 6, 9, then 12 pixels. It is for show only.
 
 - `js/game/explosion.js` holds up to 4. Each records its centre and age.
-- `EXPLOSION_RINGS` (the Z80's) has one ring for each age, 32 bytes each. The browser's `BLAST_RINGS`
-  has 6, so a bigger blast shows more of them.
+- `BLAST_RINGS` has one ring for each age, 32 bytes each, 6 in all, so a bigger blast shows more of
+  them (the Z80 uses it too).
 - The dots are erased like the target's, without boxes.
 
 The Z80 version is `render_explosion`; a ring costs about 10,800 T-states (`docs/spectrum.md`, "The blast and its ring").

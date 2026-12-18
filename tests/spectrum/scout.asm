@@ -8,3 +8,8 @@ fleet:
         DEFB -17, -22, -26, -29, -31, -31, -31, -29
         DEFB -26, -22, -17, -12, -6, 0, 4, 90
         DEFB 1, 0, 0, 0, 0
+tough:
+        DEFB 0, 0, 0, 0, 0, 0
+; a zone with the old constants (as a routine test that passes no zone has them), at level 1
+zone:
+        DEFB 15, 0, 2, 25, 2, 250, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0

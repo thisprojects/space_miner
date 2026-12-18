@@ -17,7 +17,7 @@ const includes = [
   'game/random.asm', 'game/motion.asm', 'game/asteroid.asm',
 ];
 // What game.asm needs, besides what `includes` has.
-const GAME_MODULES = ['game/pool.asm', 'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm', 'game/ore.asm', 'game/ship.asm', 'game/shiptype.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm', 'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/waves.asm', 'game/stats.asm', 'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/input.asm', 'game/tally.asm', 'game/map.asm', 'game/game.asm'].filter((name) => !includes.includes(name));
+const GAME_MODULES = ['game/pool.asm', 'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm', 'game/ore.asm', 'game/ship.asm', 'game/shiptype.asm', 'game/zone.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm', 'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/stats.asm', 'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/input.asm', 'game/tally.asm', 'game/map.asm', 'game/game.asm'].filter((name) => !includes.includes(name));
 const POOL = MAX_ASTEROIDS * s.AST_SIZE;
 
 // Spawns at each place in turn, then updates the pool `updates` times. `out` takes the carry
@@ -198,11 +198,14 @@ again:  push bc
         ld ix, craft
         ld hl, field
         ld de, hold
+        ld bc, ore
+        ld iy, random
         call damage_collide_ship
         ld hl, volley
         ld de, stones
         ld bc, ${s.ROCKET_SIZE * MAX_ROCKETS}
         ldir
+        ld a, 4
         ld hl, stones
         ld de, field
         ld bc, loose
@@ -245,6 +248,7 @@ lode_none:
         ld ix, pieces
         call render_debris
         ld ix, beam
+        ld a, 1
         call render_target${ringCount > 0 ? '_cross' : ''}
         ld hl, rings                    ; two rings at once, which two rockets can make
         ld b, ${MAX_EXPLOSIONS}
@@ -293,6 +297,7 @@ dart_none:
     includes: [...includes, 'platform/screen.asm', 'platform/line.asm', 'platform/render.asm',
       'platform/input.asm', 'platform/text.asm', 'platform/font.asm', 'platform/panel.asm',
       ...GAME_MODULES, '../tests/spectrum/game-records.asm', '../tests/spectrum/scout-tables.asm'],
+    slowBlock: true, // the whole game no longer fits in bank 2 with the slow code in it
   });
   return frames;
 }

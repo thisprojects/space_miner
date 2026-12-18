@@ -21,9 +21,11 @@ DOT_LIST_SIZE   EQU 1 + MAX_DOTS * 2
 TINT_LIST_SIZE  EQU 1 + MAX_TINTS * 2
 
 ; Inks, on black paper
+BLUE            EQU 1
 RED             EQU 2
 YELLOW          EQU 6
 WHITE           EQU 7
+BRIGHT          EQU 0x40
 
 ; Interrupt mode 2: whatever the bus holds, the vector read from the table is 0xBBBB.
 IM2_TABLE       EQU 0xBD00              ; 257 bytes

@@ -44,7 +44,7 @@ export const ROCKET_SPEED_MAX = 7; // no ship's rocket, with the munitions facto
 export const ROCKET_RANGE_MAX = 127; // a byte of fuel, in half pixels
 export const BLAST_SIZE_MAX = 3; // blast sizes 0 to 3, radii 9, 12, 15 and 18 (BLAST_RADII)
 export const BLAST_RINGS_MIN = 3; // rings the smallest blast shows (each is 3 pixels wider than the last); a bigger one shows one more for each size
-export const STRIKE_REACH = 19; // ROCKET_SPEED pixels plus the 15 of an asteroid: used by the Z80 pre-filter
+export const STRIKE_ASTEROID = 15; // what an asteroid adds to a rocket's speed: the reach of the Z80 pre-filter
 export const ASTEROID_HIT_RADIUS = 14; // at most 15
 export const QUARTER_CENTRE_DISTANCE = 9; // from an asteroid's centre: what a blast reaches
 

@@ -28,18 +28,21 @@ ore_spawn:
         rrca
         and ANGLE_STEPS - 1             ; the heading is bits 2-6
         ld c, a
-        ld b, ORE_DRIFT_SHIFT
+        ld hl, zone + ZONE_DRIFT        ; the zone's
+        ld b, (hl)
         call motion_sine_down
         ld (ix + ORE_DX), e
         ld (ix + ORE_DX + 1), d
         ld a, c
         add a, ANGLE_STEPS / 4
         and ANGLE_STEPS - 1
-        ld b, ORE_DRIFT_SHIFT
+        ld hl, zone + ZONE_DRIFT
+        ld b, (hl)
         call motion_sine_down
         ld (ix + ORE_DY), e
         ld (ix + ORE_DY + 1), d
-        ld (ix + ORE_TIMER), ORE_LIFETIME
+        ld a, (zone + ZONE_LIFE)
+        ld (ix + ORE_TIMER), a
         or a
         ret
 
@@ -112,11 +115,12 @@ skip:
         ret
         ENDP
 
-; HL = the pool of ore, B, C = x, y of a blast. Destroys every piece within it. Changes AF, BC,
-; DE and HL.
+; HL = the pool of ore, B, C = x, y of a blast, A = its size. Destroys every piece within it.
+; Changes AF, BC, DE and HL.
 ore_blast:
         PROC
         LOCAL next, skip
+        ld (ore_size), a
         ld (ore_place), bc
         ld b, MAX_ORE
 next:
@@ -131,6 +135,7 @@ next:
         inc hl
         ld e, (hl)                      ; D, E = x, y of the piece
         ld bc, (ore_place)
+        ld a, (ore_size)
         call collision_in_blast
         pop hl
         pop bc
@@ -266,6 +271,7 @@ skip:
         ENDP
 
 ore_place:          DEFW 0              ; arguments, while a record is made
+ore_size:           DEFB 0              ; the blast size, for ore_blast
 ore_random:         DEFW 0
 ore_pool:           DEFW 0
 ore_position:       DEFB 0

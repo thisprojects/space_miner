@@ -10,7 +10,7 @@ Room for screens and data that are not needed in play. Bank 2 had 608 bytes free
 ## Scope
 - In: a second block in the tape at `0x6000-0x7FFF` (8,192 bytes, contended), a loader that loads
   both, a size limit for each, and the title tune moved there as the first thing in it.
-- Out: the extra 128K banks, and `0xDB00` upwards.
+- Out: the extra 128K banks, and `0xDB00` upwards (now `banked-data.md`).
 
 ## Target hardware
 `0x5B00-0x5FFF` is left to the system variables and the BASIC loader. pasmo's `--tapbas` makes a

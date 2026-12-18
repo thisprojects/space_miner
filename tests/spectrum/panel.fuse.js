@@ -10,13 +10,14 @@ import { FLASH_FUEL, FLASH_HULL } from '../../js/game/constants.js';
 import { Stats } from '../../js/game/stats.js';
 import { Cargo } from '../../js/game/ore.js';
 import { stillNeeded } from '../../js/game/level.js';
+import { Tough } from '../../js/game/tough.js';
 import * as s from '../../js/game/structs.js';
 
 const skip = fuseMissing;
 const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/bcd.asm',
   'game/level.asm', 'game/random.asm', 'platform/screen.asm', 'platform/text.asm', 'platform/font.asm',
-  'platform/panel.asm',
+  'platform/panel.asm', '../tests/spectrum/scout.asm', // which defines `tough`
 ];
 const FRAME_T_STATES = 70908;
 
@@ -49,7 +50,7 @@ test('what is still needed matches JavaScript', { skip }, async () => {
 });
 
 // Runs steps in Z80 and JavaScript and compares both screens and what each update redrew.
-// A step is 'update', 'swap', ['flash', bits] or ['stats' or 'cargo', offset, byte].
+// A step is 'update', 'swap', ['flash', bits] or ['stats', 'cargo' or 'tough', offset, byte].
 async function compare(steps) {
   const stats = new Stats();
   stats.reset();
@@ -83,12 +84,12 @@ over:
   const [drawnFirst, other] = [screen.drawing, screen.shown];
   const panel = new Panel();
   panel.reset(screen);
-  const records = { stats, cargo };
+  const records = { stats, cargo, tough: new Tough() };
   const counts = [];
   let flash = 0;
   for (const step of steps) {
     if (step === 'swap') screen.swap();
-    else if (step === 'update') counts.push(panel.update(screen, stats, cargo, flash));
+    else if (step === 'update') counts.push(panel.update(screen, stats, cargo, flash, records.tough.state !== 0));
     else if (step[0] === 'flash') [, flash] = step;
     else records[step[0]].set8(step[1], step[2]);
   }
@@ -128,6 +129,15 @@ test('bars fill to any pixel, and the countdown comes and goes', { skip }, async
     ...bar(7, 8), ['stats', s.STATS_COUNTDOWN, 3], 'update',
     ['stats', s.STATS_COUNTDOWN, 0], 'update',
   ]);
+});
+
+test('TOUGH takes the docking field when the asteroids are tough, and DOCK wins', { skip }, async () => {
+  const counts = await compare([
+    'update', 'swap', 'update', ['tough', 0, 1], 'update', 'swap', 'update',
+    ['stats', s.STATS_COUNTDOWN, 3], 'update', ['stats', s.STATS_COUNTDOWN, 0], 'update',
+    ['tough', 0, 2], 'update', ['tough', 0, 0], 'update', 'swap', 'update',
+  ]);
+  assert.deepEqual(counts.slice(2), [1, 1, 1, 1, 0, 1, 1]);
 });
 
 test('a low bar and its label go red and back', { skip }, async () => {

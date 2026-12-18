@@ -107,7 +107,8 @@ t_next:
 test('a blast destroys the ore within it, as in JavaScript', { skip }, async () => {
   const cases = [];
   for (const [x, y] of [[128, 80], [0, 0], [255, 159], [3, 157], [200, 5]]) {
-    for (let c = 0; c < 3; c++) {
+    for (let c = 0; c < 8; c++) {
+      const size = c % 4;
       const ore = createOre();
       for (let i = 0; i < MAX_ORE; i++) {
         const piece = ore.records[i];
@@ -116,16 +117,17 @@ test('a blast destroys the ore within it, as in JavaScript', { skip }, async () 
         piece.set8(s.ORE_Y + 1, (y + random(30) - 15 + 160) % 160);
       }
       cases.push({
-        name: `blast at ${x}, ${y} (${c})`,
+        name: `blast at ${x}, ${y}, size ${size} (${c})`,
         records: { ore: ore.bytes },
         code: (a) => `
         ld hl, ${a.ore}
         ld bc, ${(x << 8) | y}
+        ld a, ${size}
         call ore_blast`,
         js: (records) => {
           const o = createOre();
           o.bytes.set(records.ore);
-          blastOre(o, x, y);
+          blastOre(o, x, y, size);
           records.ore.set(o.bytes);
         },
       });

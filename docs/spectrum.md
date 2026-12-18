@@ -48,25 +48,31 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 |---|---|
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
-| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 4,983 of 8,192 bytes used |
-| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 13,184 of 15,104 bytes used |
+| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 5,392 of 8,192 bytes used |
+| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 13,982 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
 | up to `0xBFFF` | Stack, growing down |
-| `0xC000-0xFFFF` | Paged area: the second screen (bank 7), no code |
+| `0xC000-0xDAFF` | Paged area: the second screen (bank 7), no code |
+| `0xDB00-0xFFFF` | The high block (bank 7, contended, always paged in): the ships' tables, 1,436 of 9,472 bytes used. Data read rarely; no code runs in play from it |
 
-The build fails if the slow block would reach `0x8000`, or the fast one `0xBB00`. Loading extra
-128K banks is not handled yet. `docs/memory.md` explains this layout for a beginner, and how much
+The build fails if the slow block would reach `0x8000`, the fast one `0xBB00`, or the high block `0x10000`. Paging
+the other 128K banks (0, 4 and 6) is not done: `intent/spectrum/banked-data.md`, step 2. `docs/memory.md` explains this layout for a beginner, and how much
 room is left.
 
 ## The tape
 
 `tools/build-spectrum.js` assembles `z80/main.asm` once, cuts the image into the two blocks, and
 writes the `.tap` itself: pasmo's own loader takes only one block. The tape is a BASIC line,
-`CLEAR 24575: LOAD ""CODE : LOAD ""CODE : RANDOMIZE USR <start>`, then the slow block and the fast
-one. `tests/spectrum/tape.fuse.js` loads it in Fuse and reads the screen: the title, and, with a few
+`CLEAR 24575: LOAD ""CODE : LOAD ""CODE : POKE 23388,23: OUT 32765,23 : LOAD ""CODE : RANDOMIZE USR <start>`, then the slow, fast and
+high blocks. The `OUT` pages bank 7 in at `0xC000`, where the third block loads; the `POKE` sets the 128K ROM's copy of the port
+(`BANKM`), because the ROM writes that copy back to the port after its own routines run, and the paging would be undone
+(this was found in Fuse: the block loaded into bank 0). `tests/spectrum/tape.fuse.js` loads it in Fuse and reads the screen: the title, and, with a few
 instructions added to run after start-up, the end of the countdown, a launch and game over.
+
+To put data that nothing in play reads in the high block, set it between `IN_HIGH_RAM` and `IN_FAST_RAM`; the Fuse test programs
+put it in the slow block instead (`HIGH_IN_SLOW`), because their results use bank 7 above `0xDC00`.
 
 To put a routine or data in the slow block, set it between `IN_SLOW_RAM` and `IN_FAST_RAM`
 (`z80/memory.asm`). Only do this with what never runs in play. A routine that ran on into the
@@ -238,7 +244,7 @@ box for each object.
 
 | Routine | Takes | Draws |
 |---|---|---|
-| `render_target` | `IX` the laser record | with the laser on, a yellow ring of 8 dots and a red cross |
+| `render_target` | `IX` the laser record, `A` the blast size | with the laser on, a yellow ring of 8 dots (every second dot of ring `size + 2` of `BLAST_RINGS`) and a red cross |
 | `render_explosion` | `IX` an explosion record | the ring for its age |
 | `render_rocket` | `IX` a rocket record | a 2x2 block of dots |
 | `render_ore` | `IX` an ore record | its type's bitmap, with one box |
@@ -346,7 +352,7 @@ of `collectOre` from the `fleet` record, the ship flown.
 
 ### The fleet
 
-`z80/game/shiptype.asm` behaves as `js/game/shiptype.js` (the class `Fleet`), and is all in the slow block.
+`z80/game/shiptype.asm` behaves as `js/game/shiptype.js` (the class `Fleet`), and is all in the slow block (its tables are in the high block).
 
 | Routine | Takes | Does |
 |---|---|---|
@@ -357,7 +363,7 @@ of `collectOre` from the `fleet` record, the ship flown.
 | `fleet_fly` | `A` a type | flies it if owned, the carry set; else nothing changes and the carry is clear |
 
 The four ships' figures and outlines (`SHIP_TYPE_TABLE`, `SHIP_OUTLINES`, 1,420 bytes) are in
-`game/ship-tables.asm`, which `main.asm` puts in the slow block. A test that only starts a game uses
+`game/ship-tables.asm`, which `main.asm` puts in the high block. A test that only starts a game uses
 `tests/spectrum/scout-tables.asm` (the Scout's alone), and one that needs a `fleet` without the records
 uses `tests/spectrum/scout.asm`; both are generated. `FLEET_BONUS_*` and `FLEET_PLOUGHED` are in the record
 but nothing reads them yet, and `tests/spectrum/game-records.js` compares only the first 41 bytes of it.
@@ -414,16 +420,16 @@ ring") then breaks what is in its radius, and the next update frees the rocket.
 
 | Routine | Takes | Does |
 |---|---|---|
-| `rocket_aim` | `IX` rocket, `B, C` ship x, y, `D, E` mark x, y | the path to the mark, the shorter way round |
+| `rocket_aim` | `IX` rocket, `B, C` ship x, y, `D, E` mark x, y, `A` range in pixels | the path to the mark, the shorter way round; the fuel is the range in half pixels |
 | `rocket_step` | `IX` rocket | one pixel along it; carry set if it moved, clear if out of range |
 | `rocket_update` | `IX` rocket | up to 4 pixels, each checked; goes off at the first thing in the way |
-| `rocket_update_all` | `HL` rockets, `DE` asteroids, `BC` ore | updates or frees each rocket in use |
-| `rocket_launch` | `HL` rockets, `IX` ship, `DE` laser | fires at the mark; carry set if it could not, else `IX` the rocket |
+| `rocket_update_all` | `HL` rockets, `DE` asteroids, `BC` ore, `A` speed | updates or frees each rocket in use; each moves up to `A` pixels |
+| `rocket_launch` | `HL` rockets, `IX` ship, `DE` laser, `A` range | fires at the mark; carry set if it could not, else `IX` the rocket |
 
 Each pixel is checked, so nothing is jumped over, but checking every pixel against every
 asteroid and ore piece was the dearest thing so far (94,000 T-states for four rockets among
 full pools). `rocket_gather` now lists, once per update, only the records within
-`STRIKE_REACH` (19: the 4 pixels flown plus the 15 of an asteroid); only those are checked
+the speed plus `STRIKE_ASTEROID` (15: what an asteroid adds; 19 for the Scout, 22 at the top speed 7); only those are checked
 pixel by pixel. The answers are exactly the same as JavaScript's.
 
 Cost of four rockets in flight, none about to hit anything, from the frame counter (measured
@@ -443,9 +449,9 @@ update: see "Budget" in `progress.md`.
 
 | Routine | Takes | Does |
 |---|---|---|
-| `rocket_blast_all` | `HL` rockets, `DE` asteroids | for each rocket that has just gone off, breaks every quarter within its blast (`collision_quarters_within`, then `asteroid_damage`) |
+| `rocket_blast_all` | `HL` rockets, `DE` asteroids, `A` blast size | for each rocket that has just gone off, breaks every quarter within its blast (`collision_quarters_within`, then `asteroid_damage`) |
 | `explosion_start` | `HL` explosions, `DE` rockets | a ring for each rocket that has just gone off; none if the pool is full, though the blast still happens |
-| `explosion_update_all` | `HL` explosions | ages every ring; freed after `EXPLOSION_UPDATES` |
+| `explosion_update_all` | `HL` explosions, `A` rings | ages every ring; freed after `A` (`fleet_rings`: the blast size and 3) |
 | `explosion_at` | `HL` explosions, `B, C` x, y | one ring |
 
 Asteroids are visited in order, so a piece that a split makes further along the pool is
@@ -467,7 +473,7 @@ frames for 100 updates: right at the limit, with perhaps one late update in a hu
 | `ore_spawn` | `HL` pool, `DE` random state, `B, C` x, y | one piece of a random type, drifting slowly; carry set, and no random numbers used, if the pool is full; else `IX` the record |
 | `ore_release` | `IX` asteroid, `A` mask, `HL` pool, `DE` random state | a piece from the middle of each broken quarter |
 | `ore_update_all` | `HL` pool | drifts each piece and frees those out of time (`ORE_LIFETIME` updates) |
-| `ore_blast` | `HL` pool, `B, C` x, y | destroys every piece within a blast |
+| `ore_blast` | `HL` pool, `B, C` x, y, `A` size | destroys every piece within a blast |
 | `ore_collect` | `HL` pool, `IX` ship, `DE` cargo | picks up every piece within `ORE_COLLECT_RADIUS` (7) of the ship's centre |
 | `cargo_add` | `HL` cargo, `A` type | one more, in decimal digits, stopping at 9999 |
 | `cargo_clear` | `HL` cargo | empties the hold |
@@ -488,8 +494,8 @@ The shared parts are `collision_quarter_centre` and `motion_sine_down`.
 
 | Routine | Takes | Does |
 |---|---|---|
-| `damage_collide_ship` | `IX` ship, `HL` asteroids, `DE` cargo | if the ship is alive and not in its safe time, the first quarter it touches (centre, nose or either tail corner) is broken off with no ore, the hull takes `COLLISION_DAMAGE`, one of each ore is lost and the safe time starts; carry set if it crashed |
-| `damage_blast_ship` | `IX` ship, `HL` rockets, `DE` cargo | the hull takes `BLAST_DAMAGE` and one of each ore is lost, once for each rocket that has just gone off in reach |
+| `damage_collide_ship` | `IX` ship, `HL` asteroids, `DE` cargo, `BC` ore, `IY` random | if the ship is alive and not in its safe time, the first quarter it touches (centre, nose or either tail corner; a plough ship's body is the centre and the two tail corners) is broken off with no ore, the hull takes `COLLISION_DAMAGE`, one of each ore is lost and the safe time starts; carry set if it crashed. A plough ship's front corners alone break a quarter for nothing (also in the safe time), drop ore on every other one, the first included, and set `FLEET_PLOUGHED` for the sound; a tough asteroid is broken only that way |
+| `damage_blast_ship` | `IX` ship, `HL` rockets, `DE` cargo, `A` blast size | the hull takes `BLAST_DAMAGE` and one of each ore is lost, once for each rocket that has just gone off in reach |
 | `damage_harm` | `IX` ship, `HL` cargo, `A` amount | one hit |
 | `cargo_lose_one` | `HL` cargo | one off each count above zero, in decimal (`bcd_previous`) |
 | `debris_start`, `debris_update` | `HL` debris, `B, C` x, y | the pieces thrown off, aged for `DEBRIS_UPDATES` |
@@ -670,9 +676,9 @@ including the exact edge, at 8 angle and mask combinations.
 |---|---|---|
 | `collision_down` | `B` from, `C` to | `A` signed distance down, the shorter way round |
 | `collision_near` | `B, C` x, y; `D, E` x2, y2; `H` radius | carry set if within the radius across and down |
-| `collision_in_blast` | `B, C` blast x, y; `D, E` point | carry set if inside the blast |
+| `collision_in_blast` | `B, C` blast x, y; `D, E` point; `A` size | carry set if inside the blast (`BLAST_RADII`, `BLAST_WIDTH_AT`, `BLAST_WIDTHS`) |
 | `collision_quarter_at` | `IX` asteroid, `B, C` point | `A` position 0-3, or 255 for a miss |
-| `collision_quarters_within` | `IX` asteroid, `B, C` blast | `A` mask of quarters whose middle is in it |
+| `collision_quarters_within` | `IX` asteroid, `B, C` blast, `A` size | `A` mask of quarters whose middle is in it |
 
 Cost, from the frame counter (contention included, about 70 T-states of loop in each):
 
@@ -793,3 +799,73 @@ A wave is at most 3 asteroids, which can split into 6 pieces.
 The first measurement, with five points to a quarter, was 200-240 T-states per pixel, and 4
 whole asteroids took 94% of an update. Quarters now have three points, and the line setup
 finds the screen address itself and writes its values straight into the loops.
+
+## The plough and the tough asteroids
+
+`z80/game/damage.asm` has the plough (`damage_near`, `damage_touching`, `damage_points`, `damage_plough_quarter`) and
+`asteroid_damage` breaks nothing of a tough asteroid (`asteroid_break` is the plough's way in). `z80/game/tough.asm`
+holds the cycle, as `js/game/tough.js`:
+
+| Routine | Takes | Does |
+|---|---|---|
+| `tough_reset` | | not armed, time at nothing (a new game, level or zone) |
+| `tough_restart` | | `tough_reset`, then `TOUGH_LATER` set: the next time is the longer gap |
+| `tough_update` | `A` the zone number | one update: counts seconds in a zone that has a time; sets `TOUGH_ARMED` and `TOUGH_ALERT` when it runs out; clears `TOUGH_PLINK` |
+
+`waves_spawn` makes every asteroid of a wave tough while the cycle is armed or out, and marks it out; `waves_update`
+restarts the cycle when the sky clears after a tough wave. `rocket_blast_all` sets `TOUGH_PLINK` for a blast over a tough
+asteroid and breaks nothing. `render_asteroid` tints a tough asteroid's cells bright blue (`render_tint_cells`, which the
+ship's red flash uses too), and the panel's DOCK field says TOUGH when nothing is docking. `events_update` asks for
+`EFFECT_PLOUGH`, `EFFECT_TOUGH` and `EFFECT_PLINK` (`events_marks`). Tests: `tests/spectrum/harm.fuse.js` (the plough, against
+JavaScript in 360 placements), `levels.fuse.js` (the cycle and the waves), `panel.fuse.js`, `events.fuse.js`, and replays of the
+Tank among asteroids, a tough wave, and the Tank among tough asteroids.
+
+## Ship rockets and the munitions factory
+
+The rocket's three figures are the flown ship's own (`FLEET_SPEED`, `FLEET_RANGE`, `FLEET_BLAST`) plus the munitions
+factory's notches (`FLEET_BONUS_*`), each capped (`ROCKET_SPEED_MAX` 7, `ROCKET_RANGE_MAX` 127, `BLAST_SIZE_MAX` 3).
+`fleet_speed`, `fleet_range`, `fleet_blast` and `fleet_rings` (in `z80/game/shiptype.asm`, in fast memory) return them in
+`A`; `game_play` calls each once before the routine that needs it, and the routines take the figure in `A`, as
+the JavaScript functions take it as an argument (`updateRockets(..., speed)`, `launchRocket(..., range)`,
+`blastRockets(..., size)`, `updateExplosions(..., rings)`, `drawTarget(..., size)`). `game_arm_rockets` (slow, in `game.asm`)
+copies row `buildings_total(BUILD_FACTORY)` of `MUNITIONS_STEPS` (3 bytes a row, in `build-tables.asm`) into the notches,
+at a new game, a level and a launch.
+
+`rocket_update_all` works out the pre-filter's limits once an update (`rocket_limits`: the reach, twice it plus one, one
+more, and the height less the reach), so `rocket_gather` is the same code at any speed. The blast tables are
+`BLAST_RADII`, `BLAST_WIDTH_AT`, `BLAST_WIDTHS` (58 bytes) and `BLAST_RINGS` (192); the old `BLAST_WIDTH`, `EXPLOSION_RINGS`
+and `TARGET_RING` are `jsOnly` now (the browser's `ship-rockets.test.js` still checks the new ones reproduce them).
+
+**Timing of the top rocket.** Two rockets in flight among full pools, from the frame counter
+(`rocket.fuse.js`, "T-states for the rockets in flight"): 3 asteroids and 8 ore take about 9,970 T-states at speed 4
+and **13,300 at speed 7**, 3,300 (2.3% of an update) more. The busiest sky (3 asteroids, 8 ore, laser, a hurt ship) over 700
+updates, with the Scout's rocket and with the Fighter at speed 7 and every munitions level (`budget.fuse.js`):
+typical 114,500 and 114,200 T-states, 95th percentile 143,900 and 142,900, 50 and 39 updates over the budget
+(7% and 6%, nearly all with 5 or more pieces of ore, as before). Speed 7 is **kept**: its cost is within the noise of
+how busy the sky happens to be.
+
+## Zone parameters
+
+The zone played is a 19-byte record, `zone` (a global in `main.asm`, after `tough`): its seven figures (`ZONE_CEILING`,
+`ZONE_SPEED`, `ZONE_WAVE`, `ZONE_DELAY`, `ZONE_DRIFT`, `ZONE_LIFE`, `ZONE_PAY`), then the level and the difficulty steps
+reached in each of the six zones. `ZONE_TABLE` (42 bytes, one row of 7 for each zone) is in the slow block with the other tables
+that only a screen reads. `z80/game/zone.asm` (slow) is `js/game/zone.js`:
+
+| Routine | Takes | Does |
+|---|---|---|
+| `zone_reset` | | every zone at level 1 and no steps, the figures of zone 0 (a new game) |
+| `zone_load` | `A` zone | copies its row (zone x 7 as `(z << 3) - z`) |
+| `zone_enter` | `A` zone, `HL` stats | `zone_load`, then the level and steps reached there go to the stats |
+| `zone_save` | `A` zone, `HL` stats | keeps the stats' level and steps in the zone |
+
+`game_start` resets, the start of a level (`begin`, from the map) enters the zone chosen, and a launch that begins the next level
+saves the new level and steps. The play loop reads the record itself, with no argument, wherever JavaScript passes
+`zone`: `level_next` stops difficulty at `ZONE_CEILING`; `level_wave_size` starts from `ZONE_WAVE` and `level_speed_steps` adds
+`ZONE_SPEED`; `waves_update` waits `ZONE_DELAY`; `ore_spawn` drifts at `ZONE_DRIFT` and lasts `ZONE_LIFE`; and
+`mothership_add_ore` adds what a piece pays `ZONE_PAY` times, at delivery and twice in each lot of the countdown (the mission
+bonus is not multiplied). The test programs that include these without the game get a `zone` of the old constants from
+`tests/spectrum/scout.asm`, which is what JavaScript's defaults are.
+
+Nothing is read in play that was not before, and nothing runs each update: the cost is a few more memory reads where a constant
+was. Whole-game timing of the first level in BETA, GAMMA and DELTA (`budget.fuse.js`, 807 updates): typical 83,000, 96,000 and
+77,000 T-states, 95th percentile 100,000, 116,000 and 102,000, and the only updates over the budget are those that open a screen.

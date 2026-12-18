@@ -1,6 +1,6 @@
 # Ship rockets and the munitions factory: port
 
-Status: draft
+Status: done
 Depends on: port/ship/fleet, weapons/rocket-types, port/weapons/rockets, port/weapons/blast, port/budget
 Estimated size: 600 lines
 
@@ -39,14 +39,14 @@ and the cost of the fastest rocket is measured, so the speed cap is decided by t
   becomes a range notch; the data decides, and that change is made in both trees together.
 
 ## Acceptance criteria
-- [ ] For each ship and each of the 19 notch levels, the rocket's speed, range and blast reach match
+- [x] For each ship and each of the 19 notch levels, the rocket's speed, range and blast reach match
   JavaScript after every update of a replay (rockets, explosions and the fleet compared).
-- [ ] A blast of each size breaks the same quarters, destroys the same ore and hurts the ship as
+- [x] A blast of each size breaks the same quarters, destroys the same ore and hurts the ship as
   JavaScript, at, inside and outside the radius, across edges.
-- [ ] The explosion shows `size + 3` rings and the target ring matches the size.
-- [ ] The timing of two top Fighter rockets in the busiest sky is recorded, and the cap is kept or
+- [x] The explosion shows `size + 3` rings and the target ring matches the size.
+- [x] The timing of two top Fighter rockets in the busiest sky is recorded, and the cap is kept or
   lowered because of it.
-- [ ] The Scout's recorded games still match.
+- [x] The Scout's recorded games still match.
 
 ## Tests
 Fuse: `rocket-types.fuse.js` (each ship and notch), the blast at each size, ring counts, a replay that
@@ -54,3 +54,26 @@ builds munitions levels and fires from the Fighter; the timing test added to `bu
 
 ## Documentation
 `docs/spectrum.md` (the new busiest sky and its timing), `docs/weapons.md`, `docs/memory.md`.
+
+## As built
+About 750 lines with the tests, over the 600 estimated: the test changes (every routine that takes a blast size,
+a range or a speed was called from several tests) were most of it.
+- The figures travel in `A`, as JavaScript's arguments do: `rocket_aim` and `rocket_launch` take the range,
+  `rocket_update_all` the speed, `rocket_blast_all`, `ore_blast`, `damage_blast_ship`, `collision_quarters_within`
+  and `collision_in_blast` the blast size, `explosion_update_all` the ring count, `render_target` the size. Only
+  `game_play` knows the fleet: it calls `fleet_speed`, `fleet_range`, `fleet_blast` and `fleet_rings` (fast, in
+  `shiptype.asm`) before each. `game_arm_rockets` (slow) is `Game.armRockets`.
+- `STRIKE_REACH` (19) became `STRIKE_ASTEROID` (15) in both trees: `rocket_update_all` adds the speed to it and
+  fills `rocket_limits`, which `rocket_gather` compares with.
+- The target ring takes every second dot of `BLAST_RINGS` ring `size + 2` in a loop, so there is no table for it.
+- The new tables are `BLAST_RADII`, `BLAST_WIDTH_AT`, `BLAST_WIDTHS` and `BLAST_RINGS` in the fast block (258 bytes)
+  and `MUNITIONS_STEPS` in the slow block (`build-tables.asm`). They stay fast because a blast reads them in play;
+  the old three are `jsOnly` (157 bytes saved).
+- Cost: 294 bytes of the fast block (13,945 used, 1,159 free) and 94 of the slow (6,651 used, 1,541 free).
+- **Timing.** Two rockets at speed 7 among 3 asteroids and 8 ore take about 13,300 T-states against 9,970 at speed 4.
+  In the busiest sky the Fighter at speed 7 with every level went over in 6% of updates against the Scout's 7%. The
+  cap of 7 stays (`docs/spectrum.md`, "Ship rockets and the munitions factory").
+- The whole fleet record is compared in the replays now, and two new ones (`munitions`, `munitionsScout`) fire the
+  Fighter with 18 levels and the Scout with 7. Fixing `tough`'s address in `game-records.asm` showed that it had been
+  pointing 3 bytes early.
+- The busiest-sky and whole-game timing tests run with `slowBlock`, as the whole game no longer fits in bank 2 without it.

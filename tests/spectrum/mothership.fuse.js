@@ -36,17 +36,20 @@ function hold(counts) {
   return cargo.bytes;
 }
 
-const deliverCase = (name, record, cargo) => ({
-  name,
+// `pay` is the zone's multiple (1 to 3), which the delivery reads from the zone record.
+const deliverCase = (name, record, cargo, pay = 1) => ({
+  name: `${name}${pay > 1 ? `, pay ${pay}` : ''}`,
   records: { stats: record, cargo, out: new Uint8Array(1) },
   code: (a) => `
+        ld a, ${pay}
+        ld (zone + ${s.ZONE_PAY}), a
         ld hl, ${a.stats}
         ld de, ${a.cargo}
         call mothership_deliver_cargo
         ld a, 0
         rla
         ld (${a.out}), a`,
-  js: (r) => { r.out[0] = deliverCargo(new Stats(r.stats, 0), new Cargo(r.cargo, 0)) ? 1 : 0; },
+  js: (r) => { r.out[0] = deliverCargo(new Stats(r.stats, 0), new Cargo(r.cargo, 0), pay) ? 1 : 0; },
 });
 
 test('delivering pays for every piece, and the bonus only for a whole level on the first trip', { skip }, async () => {
@@ -71,8 +74,10 @@ test('delivering pays for every piece, and the bonus only for a whole level on t
         required: [0, 1, 2, 3].map(() => 1 + random(6)),
         delivered: [0, 1, 2, 3].map(() => random(7)),
       }),
-      hold([0, 1, 2, 3].map(() => random(8)))));
+      hold([0, 1, 2, 3].map(() => random(8))), 1 + (c % 3)));
   }
+  cases.push(deliverCase('999 pieces', stats(), hold([0x0999, 0, 0, 0]), 3));
+  cases.push(deliverCase('rich, so credits stop at 999999', stats({ credits: 0x999990 }), hold([3, 0, 1, 0]), 2));
   await compareRecords(cases, { includes });
 });
 

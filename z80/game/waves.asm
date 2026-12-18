@@ -1,7 +1,7 @@
 ; A new group of asteroids comes in from the edges each time the screen is clear, as
 ; js/game/waves.js.
 ; Needs constants.asm, structs.asm, tables.asm, pool.asm, random.asm, motion.asm, collision.asm,
-; asteroid.asm and level.asm.
+; asteroid.asm, level.asm and tough.asm, and the program defines `tough` and `zone`.
 
 ; DE = a signed speed, A = steps. Returns DE with a quarter of the speed added for each step.
 ; Changes AF, B, C and HL.
@@ -28,7 +28,7 @@ next:
 ; near the ship. IX is kept. Changes AF, BC, DE and HL.
 waves_enter:
         PROC
-        LOCAL top, place, away, drift, drift2, finish, clear
+        LOCAL top, place, away, drift, drift2, finish, clear, soft
         ld (waves_pool), hl
         ld (waves_random), de
         ld (waves_steps), a
@@ -80,6 +80,11 @@ clear:
         ld de, (waves_random)
         call asteroid_spawn
         jr c, finish
+        ld a, (waves_hard)              ; a tough wave: every asteroid of it is
+        or a
+        jr z, soft
+        set 1, (ix + AST_FLAGS)         ; FLAG_TOUGH
+soft:
         ld e, (ix + AST_DX)
         ld d, (ix + AST_DX + 1)
         ld a, (waves_steps)
@@ -101,7 +106,9 @@ finish:
 ; the size and speed the level calls for. Changes AF, BC, DE and HL.
 waves_spawn:
         PROC
-        LOCAL next
+        LOCAL next, soft
+        ld a, (tough + TOUGH_ARMED)     ; with the tough wave armed or out, all of this wave is tough
+        ld (waves_hard), a
         ld (waves_pool_all), hl
         ld (waves_random_all), de
         ld (waves_stats), bc
@@ -121,6 +128,11 @@ next:
         dec a
         ld (waves_left), a
         jr nz, next
+        ld a, (waves_hard)
+        or a
+        ret z
+        ld a, TOUGH_OUT                 ; and the tough wave is out
+        ld (tough + TOUGH_ARMED), a
         ret
         ENDP
 
@@ -148,9 +160,16 @@ waves_update:
 clear:
         ld a, (hl)
         inc a
-        cp WAVE_DELAY
+        ld b, a
+        ld a, (zone + ZONE_DELAY)       ; the zone's wait
+        ld c, a
+        ld a, b
+        cp c
         jr c, wait
         ld (hl), 0
+        ld a, (tough + TOUGH_ARMED)     ; a tough wave was cleared: normal asteroids again
+        cp TOUGH_OUT
+        call z, tough_restart
         ld hl, (waves_pool_u)
         ld de, (waves_random_u)
         ld bc, (waves_stats_u)
@@ -160,6 +179,7 @@ wait:
         ret
         ENDP
 
+waves_hard:         DEFB 0              ; not 0 while a tough wave is being sent
 waves_pool:         DEFW 0
 waves_random:       DEFW 0
 waves_steps:        DEFB 0

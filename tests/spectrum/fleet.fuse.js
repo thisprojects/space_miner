@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { fuseMissing } from '../../tools/fuse/harness.js';
 import { compareRecords } from '../../tools/fuse/records.js';
 import { Fleet } from '../../js/game/shiptype.js';
-import { SHIP_SHAPE } from '../../js/game/tables.js';
+import { SHIP_SHAPE, MUNITIONS_STEPS } from '../../js/game/tables.js';
 import { SHIP_OUTLINE_SIZE, SHIP_TYPES } from '../../js/game/constants.js';
 import * as s from '../../js/game/structs.js';
 
@@ -15,7 +15,7 @@ const includes = [
   'game/shiptype.asm', '../tests/spectrum/scout.asm',
 ];
 // Everything a case leaves: the fleet, the outline that drawing reads, and what a routine returned.
-const COMPARED = s.FLEET_BONUS_SPEED; // as game-records.js: not the notches, which are not ported
+const COMPARED = s.FLEET_SIZE;
 
 function fleetOf(fill) {
   const fleet = new Fleet();
@@ -97,5 +97,41 @@ test('owning and flying: only a ship that is owned can be flown', { skip }, asyn
   }
   cases.push(fleetCase('fly a ship that does not exist', fleetOf(0xff),
     '        ld a, 4\n        call fleet_fly\n        ld a, 0\n        rla', (fleet) => (fleet.fly(4) ? 1 : 0)));
+  await compareRecords(cases, { includes });
+});
+
+// The rocket's speed, range, blast size and rings from each ship's figures and each row of the
+// munitions table (the notches a factory of 0 to 18 levels gives), with the caps reached.
+test('each ship and munitions level gives the rocket JavaScript does', { skip }, async () => {
+  const cases = [];
+  for (let ship = 0; ship < SHIP_TYPES; ship++) {
+    for (let levels = 0; levels <= 18; levels++) {
+      const fleet = fleetOf();
+      fleet.load(ship);
+      fleet.setNotches(MUNITIONS_STEPS[levels * 3], MUNITIONS_STEPS[levels * 3 + 1], MUNITIONS_STEPS[levels * 3 + 2]);
+      cases.push({
+        name: `ship ${ship}, ${levels} levels`,
+        records: { figures: Uint8Array.from(fleet.bytes), out: new Uint8Array(4) },
+        code: (at) => `
+        ld hl, ${at.figures}
+        ld de, fleet
+        ld bc, ${s.FLEET_SIZE}
+        ldir
+        call fleet_speed
+        ld (${at.out}), a
+        call fleet_range
+        ld (${at.out} + 1), a
+        call fleet_blast
+        ld (${at.out} + 2), a
+        call fleet_rings
+        ld (${at.out} + 3), a`,
+        js: (records) => {
+          const made = new Fleet();
+          made.bytes.set(records.figures);
+          records.out.set([made.rocketSpeed, made.rocketRange, made.blastSize, made.rings]);
+        },
+      });
+    }
+  }
   await compareRecords(cases, { includes });
 });

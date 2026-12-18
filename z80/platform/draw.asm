@@ -95,7 +95,9 @@ play:
         jr nz, cross_only
         ld a, (ship + SHIP_FLAGS)
         and FLAG_ACTIVE
-        call nz, render_target
+        jr z, target_done
+        call fleet_blast
+        call render_target
         jr target_done
 cross_only:
         ld a, (ship + SHIP_FLAGS)

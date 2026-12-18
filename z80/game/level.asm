@@ -181,9 +181,10 @@ last:
         push hl
         ld bc, STATS_DIFFICULTY
         add hl, bc
-        ld a, (hl)
-        cp DIFFICULTY_MAX
+        ld a, (zone + ZONE_CEILING)     ; difficulty stops at the zone's ceiling, and the levels go on
+        cp (hl)
         jr z, hardest
+        jr c, hardest
         inc (hl)
 hardest:
         pop hl
@@ -198,7 +199,8 @@ level_wave_size:
         add hl, de
         ld a, (hl)
         srl a
-        add a, WAVE_SIZE_MIN
+        ld hl, zone + ZONE_WAVE         ; from the zone's least
+        add a, (hl)
         cp WAVE_SIZE_MAX
         ret c
         ld a, WAVE_SIZE_MAX
@@ -213,8 +215,11 @@ level_speed_steps:
         srl a
         srl a
         cp SPEED_STEPS_MAX
-        ret c
+        jr c, zoned
         ld a, SPEED_STEPS_MAX
+zoned:
+        ld hl, zone + ZONE_SPEED        ; and the zone's own
+        add a, (hl)
         ret
 
 level_random:   DEFW 0

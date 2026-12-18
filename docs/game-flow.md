@@ -144,7 +144,8 @@ the next wave; the drift shift makes loose ore drift at the sine value >> it (1 
 the life is how many updates loose ore lasts; and the pay multiplies what each piece pays at delivery and
 in the count (not the mission bonus). Each zone keeps its own level and steps: leaving and returning
 resumes them, and a new game forgets them. To tune a zone, change its row in `tools/tables.js` and run
-`node tools/tables.js`. The Spectrum does not have the table yet.
+`node tools/tables.js`. The Spectrum has the same table (in the slow block) and record
+(`z80/game/zone.asm`, `docs/spectrum.md`, "Zone parameters").
 
 ### The ships for sale
 

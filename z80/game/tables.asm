@@ -152,17 +152,6 @@ ASTEROID_SHAPE:
         DEFB -2, -14, 13, -9, -6, -15, 1, -14
         DEFB 15, -6, -3, -16, 3, -14, 16, -3
 
-; the target's ring: dots marking the blast radius, as x, y pairs around the mark
-TARGET_RING_DOTS EQU 8
-TARGET_RING:
-        DEFB 0, -12, 8, -8, 12, 0, 8, 8
-        DEFB 0, 12, -8, 8, -12, 0, -8, -8
-
-; by |dy| from a blast: the largest |dx| that is inside it
-BLAST_WIDTH:
-        DEFB 12, 12, 12, 12, 11, 11, 10, 10
-        DEFB 9, 8, 7, 5, 3
-
 ; x, y from an asteroid to the middle of a quarter, by the angle towards it
 QUARTER_CENTRE:
         DEFB 0, -9, 2, -9, 3, -8, 5, -7
@@ -178,26 +167,6 @@ QUARTER_CENTRE:
 SPLIT_TABLE:
         DEFB 0, 0, 0, 0, 0, 4, 0, 0
         DEFB 0, 0, 8, 0, 0, 0, 0, 0
-
-; one ring for each age, growing to the blast radius: x, y pairs around the centre
-BLAST_RING_DOTS EQU 16
-EXPLOSION_RINGS:
-        DEFB 0, -3, 1, -3, 2, -2, 3, -1
-        DEFB 3, 0, 3, 1, 2, 2, 1, 3
-        DEFB 0, 3, -1, 3, -2, 2, -3, 1
-        DEFB -3, 0, -3, -1, -2, -2, -1, -3
-        DEFB 0, -6, 2, -6, 4, -4, 6, -2
-        DEFB 6, 0, 6, 2, 4, 4, 2, 6
-        DEFB 0, 6, -2, 6, -4, 4, -6, 2
-        DEFB -6, 0, -6, -2, -4, -4, -2, -6
-        DEFB 0, -9, 3, -8, 6, -6, 8, -3
-        DEFB 9, 0, 8, 3, 6, 6, 3, 8
-        DEFB 0, 9, -3, 8, -6, 6, -8, 3
-        DEFB -9, 0, -8, -3, -6, -6, -3, -8
-        DEFB 0, -12, 5, -11, 8, -8, 11, -5
-        DEFB 12, 0, 11, 5, 8, 8, 5, 11
-        DEFB 0, 12, -5, 11, -8, 8, -11, 5
-        DEFB -12, 0, -11, -5, -8, -8, -5, -11
 
 ; the dots of each ore type, as x, y pairs
 ORE_TYPES EQU 4
@@ -350,3 +319,59 @@ HIT_TABLE:
         DEFB -1, -1, -1, -1, -1, -1, -1, -1
         DEFB -1, -1, -1, -1, -1, -1, -1, -1
         DEFB -1, -1, -1, -1, -1, -1, -1, -1
+
+; the radius of each blast size, in pixels
+BLAST_RADII:
+        DEFB 9, 12, 15, 18
+
+; by blast size, then |dy| from the blast: the largest |dx| that is inside it
+BLAST_WIDTHS:
+        DEFB 9, 9, 9, 9, 8, 8, 7, 6
+        DEFB 5, 3, 12, 12, 12, 12, 11, 11
+        DEFB 10, 10, 9, 8, 7, 5, 3, 15
+        DEFB 15, 15, 15, 14, 14, 14, 13, 13
+        DEFB 12, 11, 10, 9, 8, 6, 3, 18
+        DEFB 18, 18, 18, 18, 17, 17, 17, 16
+        DEFB 16, 15, 14, 14, 13, 12, 10, 9
+        DEFB 7, 4
+
+; where each blast size starts in BLAST_WIDTHS
+BLAST_WIDTH_AT:
+        DEFB 0, 10, 23, 39
+
+; the rings of an explosion, 3 pixels wider each, as x, y pairs around the centre: a blast of size k shows the first k + 3
+BLAST_RING_DOTS EQU 16
+TARGET_RING_DOTS EQU 8
+BLAST_RINGS:
+        DEFB 0, -3, 1, -3, 2, -2, 3, -1
+        DEFB 3, 0, 3, 1, 2, 2, 1, 3
+        DEFB 0, 3, -1, 3, -2, 2, -3, 1
+        DEFB -3, 0, -3, -1, -2, -2, -1, -3
+        DEFB 0, -6, 2, -6, 4, -4, 6, -2
+        DEFB 6, 0, 6, 2, 4, 4, 2, 6
+        DEFB 0, 6, -2, 6, -4, 4, -6, 2
+        DEFB -6, 0, -6, -2, -4, -4, -2, -6
+        DEFB 0, -9, 3, -8, 6, -6, 8, -3
+        DEFB 9, 0, 8, 3, 6, 6, 3, 8
+        DEFB 0, 9, -3, 8, -6, 6, -8, 3
+        DEFB -9, 0, -8, -3, -6, -6, -3, -8
+        DEFB 0, -12, 5, -11, 8, -8, 11, -5
+        DEFB 12, 0, 11, 5, 8, 8, 5, 11
+        DEFB 0, 12, -5, 11, -8, 8, -11, 5
+        DEFB -12, 0, -11, -5, -8, -8, -5, -11
+        DEFB 0, -15, 6, -14, 11, -11, 14, -6
+        DEFB 15, 0, 14, 6, 11, 11, 6, 14
+        DEFB 0, 15, -6, 14, -11, 11, -14, 6
+        DEFB -15, 0, -14, -6, -11, -11, -6, -14
+        DEFB 0, -18, 7, -17, 13, -13, 17, -7
+        DEFB 18, 0, 17, 7, 13, 13, 7, 17
+        DEFB 0, 18, -7, 17, -13, 13, -17, 7
+        DEFB -18, 0, -17, -7, -13, -13, -7, -17
+
+; seconds of play in each zone (by number) after which its asteroids first turn tough in a level, or 0 for never
+TOUGH_AFTER:
+        DEFB 0, 0, 60, 0, 0, 0
+
+; seconds of play between a tough wave being cleared and the next one, by zone (3 minutes in GAMMA)
+TOUGH_GAP:
+        DEFB 0, 0, 180, 0, 0, 0

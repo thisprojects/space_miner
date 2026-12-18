@@ -1,6 +1,6 @@
 // Code in the slow block is assembled somewhere else from the code around it in the source
 // (z80/memory.asm). So nothing may run on across the start or the end of a section: the
-// instruction before each IN_SLOW_RAM and IN_FAST_RAM must go somewhere itself. The Fuse test
+// instruction before each IN_SLOW_RAM, IN_HIGH_RAM and IN_FAST_RAM must go somewhere itself. The Fuse test
 // programs keep everything together, so they cannot show this.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,10 +28,10 @@ test('nothing runs on into or out of a slow section', () => {
       .replace(/^\w+\s+MACRO\b[\s\S]*?\bENDM\b/gm, (macro) => macro.replace(/[^\n]+/g, ''))
       .split('\n');
     lines.forEach((line, at) => {
-      if (!/^\s+IN_(SLOW|FAST)_RAM\b/.test(line)) return;
+      if (!/^\s+IN_(SLOW|HIGH|FAST)_RAM\b/.test(line)) return;
       sections++;
       const before = lines.slice(0, at).map(instruction).reverse()
-        .find((code) => code && !/^(ENDP|PROC|LOCAL\b.*|INCLUDE\b.*|ORG\b.*|IN_(SLOW|FAST)_RAM)$/.test(code)
+        .find((code) => code && !/^(ENDP|PROC|LOCAL\b.*|INCLUDE\b.*|ORG\b.*|IN_(SLOW|HIGH|FAST)_RAM)$/.test(code)
           && !/\bEQU\b/.test(code));
       // Nothing before it in this file: the section holds the whole of it.
       if (before !== undefined && !goes(before)) wrong.push(`${file}:${at + 1} after "${before}"`);

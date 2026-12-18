@@ -104,13 +104,13 @@ test('near gives the same answer as JavaScript, on the radius and across edges',
   )), { includes });
 });
 
-test('in a blast gives the same answer as JavaScript', { skip }, async () => {
-  await compareRecords(scenarios(
-    'blast',
-    (a, x, y, px, py) => inBlast(x, y, px, py) ? 1 : 0,
-    (x, y) => `        ld d, b\n        ld e, c\n        ld b, ${x}\n        ld c, ${y}\n        call collision_in_blast\n${carry}`,
+test('in a blast gives the same answer as JavaScript, for every size', { skip }, async () => {
+  await compareRecords([0, 1, 2, 3].flatMap((size) => scenarios(
+    `blast of size ${size}`,
+    (a, x, y, px, py) => inBlast(x, y, px, py, size) ? 1 : 0,
+    (x, y) => `        ld d, b\n        ld e, c\n        ld b, ${x}\n        ld c, ${y}\n        ld a, ${size}\n        call collision_in_blast\n${carry}`,
     [[0, 15]],
-  ), { includes });
+  )), { includes });
 });
 
 const SHAPES = [[0, 15], [5, 15], [10, 7], [15, 5], [20, 10], [25, 15], [31, 8], [13, 1]];
@@ -124,13 +124,13 @@ test('the quarter at a point matches JavaScript, at every angle', { skip }, asyn
   ), { includes });
 });
 
-test('the quarters within a blast match JavaScript', { skip }, async () => {
-  await compareRecords(scenarios(
-    'quarters within',
-    (a, x, y, px, py) => quartersWithin(a, px, py),
-    () => '        call collision_quarters_within',
+test('the quarters within a blast match JavaScript, for every size', { skip }, async () => {
+  await compareRecords([0, 1, 2, 3].flatMap((size) => scenarios(
+    `quarters within, size ${size}`,
+    (a, x, y, px, py) => quartersWithin(a, px, py, size),
+    () => `        ld a, ${size}\n        call collision_quarters_within`,
     SHAPES,
-  ), { includes });
+  )), { includes });
 });
 
 // Each call is timed with the frame counter, contention included: 4,096 of each, in a loop.
@@ -141,8 +141,8 @@ test('T-states for a miss and a hit', { skip }, async (t) => {
     ['near, a hit', 'ld d, 12\n ld e, 12\n ld b, 10\n ld c, 10\n ld h, 14\n call collision_near'],
     ['quarter at, a miss by the box', 'ld b, 200\n ld c, 150\n call collision_quarter_at'],
     ['quarter at, a hit', 'ld b, 130\n ld c, 78\n call collision_quarter_at'],
-    ['quarters within, a miss', 'ld b, 10\n ld c, 10\n call collision_quarters_within'],
-    ['quarters within, all four', 'ld b, 128\n ld c, 80\n call collision_quarters_within'],
+    ['quarters within, a miss', 'ld b, 10\n ld c, 10\n ld a, 1\n call collision_quarters_within'],
+    ['quarters within, all four', 'ld b, 128\n ld c, 80\n ld a, 1\n call collision_quarters_within'],
   ];
   const results = await runZ80(tries.map(([, call]) => ({
     code: `        LOCAL again, over, rock, outer, count

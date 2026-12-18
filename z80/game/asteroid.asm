@@ -223,6 +223,12 @@ pos:
 ; were there. An asteroid with nothing left is freed; one in two parts splits in two. Changes
 ; AF, BC, DE, HL; IX is kept.
 asteroid_damage:
+        bit 1, (ix + AST_FLAGS)         ; FLAG_TOUGH: only the Tank's plough breaks it
+        jr z, asteroid_break
+        xor a
+        ret
+; As asteroid_damage, for the plough, which breaks a tough one too.
+asteroid_break:
         PROC
         LOCAL split, done
         ld c, a

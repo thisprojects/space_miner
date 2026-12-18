@@ -135,7 +135,7 @@ js/
     screen.js  line.js  text.js  font.js  icons.js  input.js  clock.js  seed.js  pixels.js  render.js  panel.js  sound.js  tally.js  build.js  map.js  shop.js  cheat.js
 z80/
   main.asm
-  memory.asm         which code goes in the slow block (below)
+  memory.asm         which code goes in the slow and high blocks (below)
   game/              same module names as js/game
   platform/          same module names as js/platform (plus draw.asm, which holds the
                      drawing JavaScript keeps in render.js and main.js)
@@ -203,6 +203,8 @@ AST_SIZE    EQU 16
 - Double buffer with the two screens (banks 5 and 7), switched through port `0x7FFD`.
 - Banks 1, 3, 5 and 7 are contended. Keep hot code and tables in uncontended memory
   (bank 2, `0x8000-0xBFFF`), and keep code out of the paged area at `0xC000`.
+- Data that no code reads in play (so far, the ships' tables) goes in the high block at `0xDB00` (bank 7, above
+  screen B, always paged in), between `IN_HIGH_RAM` and `IN_FAST_RAM`. The tape loads it as a third block.
 - Code and data that never run in play (start-up, title, mothership, new game and level) go in the
   slow block at `0x6000`, between `IN_SLOW_RAM` and `IN_FAST_RAM` (`z80/memory.asm`).
   Nothing may run on into or out of a section: end each way in with a `jp`. The Fuse routine tests
@@ -221,4 +223,4 @@ python3 -m http.server 8000
 
 - Hazards beyond asteroid collision.
 - Kempston joystick mapping (keyboard comes first).
-- How the `.tap` loads extra 128K banks, once the game needs them.
+- How the `.tap` pages and loads the extra banks 0, 4 and 6, once the high block runs out (`intent/spectrum/bank-loader.md` and `bank-paging.md`: written, not built).

@@ -1,6 +1,6 @@
 # Ore pieces
 
-Status: in progress
+Status: done
 Depends on: foundation (pools, random numbers), display
 Estimated size: 250 lines
 
@@ -16,7 +16,7 @@ Type is 2 random bits. The lifetime is a countdown set from the constant `ORE_LI
 (250 updates, 10 seconds). Each shape is a few pixels, copied or plotted, not rotated.
 
 ## Acceptance criteria
-- [ ] All four types can be told apart at actual size.
+- [x] All four types can be told apart at actual size.
 - [x] A rocket that strikes a piece destroys it and explodes there.
 - [x] Each quarter shot off an asteroid releases one piece.
 - [x] A blast destroys loose ore within its radius, but not the ore it has just released.

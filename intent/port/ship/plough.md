@@ -1,6 +1,6 @@
 # The plough and the tough asteroids: port
 
-Status: draft
+Status: done
 Depends on: port/ship/fleet, ship/plough, asteroids/tough, port/asteroids/damage, port/ship/harm, sound/effects
 Estimated size: 800 lines; split in two (plough, then tough) if it passes 700
 
@@ -38,16 +38,16 @@ by nothing else, and they arrive on GAMMA's timer.
   re-measured.
 
 ## Acceptance criteria
-- [ ] A Tank collision from the front breaks quarters with no damage and ore on every other one; from
+- [x] A Tank collision from the front breaks quarters with no damage and ore on every other one; from
   the side or behind it damages as any ship.
-- [ ] A tough asteroid survives a rocket, a blast and a body hit of any other ship, and breaks to the
+- [x] A tough asteroid survives a rocket, a blast and a body hit of any other ship, and breaks to the
   plough with ore.
-- [ ] In GAMMA the first tough wave comes 60 s into the level, later ones 180 s after the last cleared;
+- [x] In GAMMA the first tough wave comes 60 s into the level, later ones 180 s after the last cleared;
   nowhere else.
-- [ ] Blue tint, panel TOUGH and both sounds match the browser.
-- [ ] A recorded game in the Tank in GAMMA (cheat start) matches JavaScript after every update,
+- [x] Blue tint, panel TOUGH and both sounds match the browser.
+- [x] A recorded game in the Tank in GAMMA (cheat start) matches JavaScript after every update,
   with the tough record compared.
-- [ ] Fast memory stays within budget, and the sound budget is re-measured.
+- [x] Fast memory stays within budget, and the sound budget is re-measured.
 
 ## Tests
 Fuse: `plough.fuse.js` (front, side, rear, with and without ore; the every-other rule), `tough.fuse.js`
@@ -56,3 +56,16 @@ Fuse: `plough.fuse.js` (front, side, rear, with and without ore; the every-other
 
 ## Documentation
 `docs/spectrum.md`, `docs/sound.md` (17 effects), `docs/memory.md`, `docs/asteroids.md`, `progress.md`.
+
+## As built
+Done as one part, in about 700 lines with the tests (the split into A and B was not needed).
+- The plough is in `damage.asm`: `damage_collide_ship` now takes the pool of ore in `BC` and the random generator in `IY`
+  (for the ore a ploughed quarter drops), and reads `FLEET_PLOUGH` and `FLEET_PLOUGHED` from `fleet`. `FLEET_PLOUGHED` moved to byte
+  41 in both trees, before the munitions notches, so `game-records.js` now compares it (the first 42 bytes of the fleet record).
+- The cycle is `tough.asm` (`tough_update` takes the zone number, so it needs no `buildings`); `TOUGH_AFTER` and `TOUGH_GAP`
+  are in `tables.asm` (12 bytes). There is no zone on the Z80 yet, so GAMMA is zone number 2 of the table.
+- The tint reuses the ship flash's cell loop (`render_tint_cells`).
+- Tests: the plough against JavaScript in 360 placements with ore and random numbers compared (`harm.fuse.js`), the cycle and waves
+  (`levels.fuse.js`), the panel and the events, and three replays (the Tank among asteroids, a tough wave under the Scout's rockets,
+  the Tank among tough asteroids). The tough record is compared in every replay.
+- Cost: 467 bytes of the fast block (13,651 used, 1,453 free) and 9 of the slow block (6,557 used, 1,635 free).

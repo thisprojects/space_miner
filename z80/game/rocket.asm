@@ -2,12 +2,16 @@
 ; js/game/rocket.js. The blast itself comes later: a rocket that has gone off is only marked
 ; (FLAG_EXPLODED), and freed by the next update.
 ; Needs constants.asm, structs.asm, pool.asm, collision.asm, tables.asm, asteroid.asm and ore.asm.
+; The ship's rocket's figures (speed, range, blast size) come in registers: fleet_speed, fleet_range
+; and fleet_blast read them from the fleet record.
 
-; IX = a new rocket, B, C = x, y of the ship, D, E = x, y of the mark. Sets the path to the
-; mark, the shorter way round, across an edge if need be. Changes AF, BC, DE and HL.
+; IX = a new rocket, B, C = x, y of the ship, D, E = x, y of the mark, A = its range in pixels
+; (up to ROCKET_RANGE_MAX). Sets the path to the mark, the shorter way round, across an edge if
+; need be. Changes AF, BC, DE and HL.
 rocket_aim:
         PROC
         LOCAL right, down, flat, both
+        ld (rocket_range), a
         ld (ix + ROCKET_X), b
         ld (ix + ROCKET_Y), c
         ld a, d
@@ -49,7 +53,9 @@ flat:
         ld a, b
         srl a
         ld (ix + ROCKET_ERROR), a
-        ld (ix + ROCKET_FUEL), ROCKET_RANGE * 2
+        ld a, (rocket_range)
+        add a, a                        ; the fuel is in half pixels
+        ld (ix + ROCKET_FUEL), a
         ret
         ENDP
 
@@ -117,9 +123,10 @@ fail:
         ENDP
 
 ; HL = a pool, B = how many records (1 or more), C = the size of each, DE = a list. Writes the
-; address of each record in use that may be within STRIKE_REACH of rocket_point (B, C = x, y),
-; then a zero word: a cheap test, which lets through every record that could be struck. Records
-; of asteroids and ore keep their whole pixels at the same offsets. Changes AF, BC, DE, HL.
+; address of each record in use that may be within the strike reach (rocket_limits) of
+; rocket_point (B, C = x, y), then a zero word: a cheap test, which lets through every record
+; that could be struck. Records of asteroids and ore keep their whole pixels at the same
+; offsets. Changes AF, BC, DE, HL.
 rocket_gather:
         PROC
         LOCAL next, below, hit, step
@@ -128,29 +135,33 @@ rocket_gather:
         push ix
         push hl
         pop ix
-        ld h, b                         ; H = how many are left
+        ld a, b
+        ld (rocket_count), a
         ld b, 0                         ; BC = the size of a record
 next:
         bit 0, (ix + 0)
         jr z, step
+        ld hl, rocket_limits
         ld a, (ix + MOVE_X + 1)         ; within the reach across, wrapping at 256
         sub d
-        add a, STRIKE_REACH
-        cp STRIKE_REACH * 2 + 1
+        add a, (hl)                     ; + the reach
+        inc hl
+        cp (hl)                         ; the reach * 2 + 1
         jr nc, step
         ld a, (ix + MOVE_Y + 1)         ; down: near, or so far that it wraps round
         sub e
         jr nc, below
         neg
 below:
-        cp STRIKE_REACH + 1
+        inc hl
+        cp (hl)                         ; the reach + 1
         jr c, hit
-        cp PLAYFIELD_HEIGHT - STRIKE_REACH
+        inc hl
+        cp (hl)                         ; the height less the reach
         jr c, step
 hit:
-        push hl
-        ld (rocket_hit), ix
         ld hl, (rocket_cursor)
+        ld (rocket_hit), ix
         ld a, (rocket_hit)
         ld (hl), a
         inc hl
@@ -158,10 +169,10 @@ hit:
         ld (hl), a
         inc hl
         ld (rocket_cursor), hl
-        pop hl
 step:
         add ix, bc
-        dec h
+        ld hl, rocket_count
+        dec (hl)
         jr nz, next
         ld hl, (rocket_cursor)
         xor a
@@ -232,10 +243,10 @@ none:
         ret
         ENDP
 
-; IX = a rocket. Up to ROCKET_SPEED pixels along the path, each checked so that nothing is
+; IX = a rocket. Up to (rocket_speed) pixels along the path, each checked so that nothing is
 ; jumped over. The rocket goes off at the end of its path, when it runs out of range, or at
-; the first thing in the way. Only what is within STRIKE_REACH of where it starts can be struck
-; in that time, so that is listed first. Changes AF, BC, DE and HL.
+; the first thing in the way. Only what is within the speed and 15 (an asteroid's reach) of
+; where it starts can be struck in that time, so that is listed first. Changes AF, BC, DE and HL.
 rocket_update:
         PROC
         LOCAL next, boom, gone, clear
@@ -259,7 +270,8 @@ rocket_update:
         or d
         or e
         ld (rocket_near), a
-        ld b, ROCKET_SPEED
+        ld a, (rocket_speed)
+        ld b, a
 next:
         push bc
         ld a, (ix + ROCKET_LEFT)
@@ -286,11 +298,31 @@ gone:
         ret
         ENDP
 
-; HL = the pool of rockets, DE = the pool of asteroids, BC = the pool of ore: a rocket that has
-; gone off is freed; any other flies on. Changes AF, BC, DE, HL and IX.
+; HL = the pool of rockets, DE = the pool of asteroids, BC = the pool of ore, A = the ship's
+; rocket's speed: a rocket that has gone off is freed; any other flies on. Changes AF, BC, DE, HL
+; and IX.
 rocket_update_all:
         PROC
         LOCAL next, skip, free
+        ld (rocket_speed), a
+        push hl
+        add a, STRIKE_ASTEROID          ; A = the reach: how far from where it starts it can strike
+        ld hl, rocket_limits
+        ld (hl), a
+        inc hl
+        add a, a
+        inc a
+        ld (hl), a                      ; the reach * 2 + 1, for the test across
+        inc hl
+        ld a, (rocket_limits)
+        inc a
+        ld (hl), a                      ; the reach + 1, for the test down
+        inc hl
+        ld a, PLAYFIELD_HEIGHT
+        ld hl, rocket_limits
+        sub (hl)
+        ld (rocket_limits + 3), a       ; and the height less the reach, for what wraps round
+        pop hl
         ld (rocket_asteroids), de
         ld (rocket_ore), bc
         ld b, MAX_ROCKETS
@@ -316,12 +348,14 @@ skip:
         ret
         ENDP
 
-; HL = the pool of rockets, IX = the ship, DE = the laser. Fires from the ship at the mark.
+; HL = the pool of rockets, IX = the ship, DE = the laser, A = the rocket's range in pixels. Fires
+; from the ship at the mark.
 ; Returns carry set, and changes nothing, if the ship is gone, there is no mark or no free
 ; rocket; otherwise IX = the new rocket. Changes AF, BC, DE, HL and IX.
 rocket_launch:
         PROC
         LOCAL none
+        ld (rocket_range), a
         bit 0, (ix + SHIP_FLAGS)        ; FLAG_ACTIVE
         jr z, none
         ld a, (de)
@@ -345,6 +379,7 @@ rocket_launch:
         pop ix
         ld bc, (rocket_point)
         ld de, (rocket_mark)
+        ld a, (rocket_range)
         call rocket_aim
         or a
         ret
@@ -354,14 +389,15 @@ none:
         ENDP
 
 ; HL = the pool of rockets, DE = the pool of asteroids, BC = the pool of ore, IX = the random
-; generator. For each rocket that has just gone off (call it once after rocket_update_all: an
+; generator, A = the blast size (0 to BLAST_SIZE_MAX). For each rocket that has just gone off (call it once after rocket_update_all: an
 ; exploded rocket lasts one update): destroys the loose ore within its blast, then breaks every
 ; quarter within reach, releasing ore from each. All the loose ore goes first, so that no blast
 ; destroys what another has just released. Asteroids are visited in order, including any that a
 ; split has just made further along. Changes AF, BC, DE, HL and IX.
 rocket_blast_all:
         PROC
-        LOCAL ore_rocket, ore_skip, next_rocket, next_rock, skip_rock, skip, nothing
+        LOCAL ore_rocket, ore_skip, next_rocket, next_rock, skip_rock, skip, nothing, soft_rock
+        ld (rocket_size), a
         ld (rocket_list), hl
         ld (rocket_asteroids), de
         ld (rocket_ore), bc
@@ -379,6 +415,7 @@ ore_rocket:
         inc hl
         ld c, (hl)                      ; ROCKET_Y
         ld hl, (rocket_ore)
+        ld a, (rocket_size)
         call ore_blast
 ore_skip:
         pop hl
@@ -410,9 +447,16 @@ next_rock:
         push hl
         pop ix
         ld bc, (rocket_point)
+        ld a, (rocket_size)
         call collision_quarters_within
         or a
         jr z, skip_rock
+        bit 1, (ix + AST_FLAGS)         ; FLAG_TOUGH: the blast breaks nothing of it, and plinks
+        jr z, soft_rock
+        ld a, 1
+        ld (tough + TOUGH_PLINK), a
+        jr skip_rock
+soft_rock:
         ld hl, (rocket_asteroids)
         call asteroid_damage            ; A = the quarters that were there
         or a
@@ -443,6 +487,11 @@ rocket_asteroids:   DEFW 0              ; the pools a rocket can strike
 rocket_ore:         DEFW 0
 rocket_cursor:      DEFW 0              ; where rocket_gather writes next
 rocket_hit:         DEFW 0
+rocket_count:       DEFB 0              ; records left for rocket_gather
+rocket_speed:       DEFB 0              ; pixels a rocket moves in an update, and how far it flies, in pixels
+rocket_range:       DEFB 0
+rocket_size:        DEFB 0              ; the blast size
+rocket_limits:      DEFS 4              ; the strike reach (speed + 15) and what the tests of it compare with
 rocket_near:        DEFB 0              ; not 0 if anything was listed
 rocket_ore_list:    DEFS MAX_ORE * 2 + 2        ; what is near the rocket: addresses, then 0
 rocket_ast_list:    DEFS MAX_ASTEROIDS * 2 + 2

@@ -3,7 +3,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  ANGLE_STEPS, BLAST_RADIUS, ASTEROID_HIT_RADIUS, QUARTER_CENTRE_DISTANCE,
+  ANGLE_STEPS, DIFFICULTY_MAX, BLAST_RADIUS, ASTEROID_HIT_RADIUS, QUARTER_CENTRE_DISTANCE,
   EXPLOSION_UPDATES, DEBRIS_UPDATES, SHIP_TYPES, EFFECT_COUNT, EFFECT_ENGINE, EFFECT_LASER_ON, EFFECT_PICKUP,
   EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION, EFFECT_HIT, EFFECT_LEVEL_COMPLETE,
   EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF, EFFECT_COIN, EFFECT_PING, EFFECT_FANFARE,
@@ -194,13 +194,14 @@ export const TABLES = [
   {
     name: 'TARGET_RING',
     comment: "the target's ring: dots marking the blast radius, as x, y pairs around the mark",
-    scalars: { TARGET_RING_DOTS: TARGET_DOTS },
+    jsOnly: true, // the Z80 uses every second dot of BLAST_RINGS
     values: Array.from({ length: TARGET_DOTS }, (_, i) =>
       rotate([0, -BLAST_RADIUS], (i * ANGLE_STEPS) / TARGET_DOTS)).flat(),
   },
   {
     name: 'BLAST_WIDTH',
     comment: 'by |dy| from a blast: the largest |dx| that is inside it',
+    jsOnly: true, // the Z80 uses BLAST_WIDTHS
     values: Array.from({ length: BLAST_RADIUS + 1 }, (_, dy) =>
       Math.floor(Math.sqrt((BLAST_RADIUS + 0.5) ** 2 - dy * dy))),
   },
@@ -222,7 +223,7 @@ export const TABLES = [
   {
     name: 'EXPLOSION_RINGS',
     comment: 'one ring for each age, growing to the blast radius: x, y pairs around the centre',
-    scalars: { BLAST_RING_DOTS: BLAST_DOTS },
+    jsOnly: true, // the Z80 uses BLAST_RINGS
     values: Array.from({ length: EXPLOSION_UPDATES }, (_, age) => {
       const radius = Math.round((BLAST_RADIUS * (age + 1)) / EXPLOSION_UPDATES);
       return Array.from({ length: BLAST_DOTS }, (__, i) =>
@@ -299,7 +300,7 @@ export const TABLES = [
     name: 'ZONE_TABLE',
     comment: 'each zone (by number: ALPHA BETA GAMMA DELTA EPSILON ZETA): difficulty ceiling, asteroid speed quarters, wave size, wave delay, ore drift shift, ore life, pay multiplier',
     unsigned: true,
-    jsOnly: true,
+    slow: true, // entering a zone reads it
     // Spine order is ALPHA BETA GAMMA ZETA EPSILON DELTA, but the numbers are 0 1 2 5 4 3.
     values: [
       [6, 0, 2, 25, 2, 250, 1], // ALPHA: slow
@@ -314,35 +315,32 @@ export const TABLES = [
     name: 'BLAST_RADII',
     comment: 'the radius of each blast size, in pixels',
     unsigned: true,
-    jsOnly: true,
-    values: BLAST_RADII,
+        values: BLAST_RADII,
   },
   {
     name: 'BLAST_WIDTHS',
     comment: 'by blast size, then |dy| from the blast: the largest |dx| that is inside it',
-    jsOnly: true,
-    values: BLAST_RADII.flatMap((radius) => Array.from({ length: radius + 1 }, (_, dy) =>
+        values: BLAST_RADII.flatMap((radius) => Array.from({ length: radius + 1 }, (_, dy) =>
       Math.floor(Math.sqrt((radius + 0.5) ** 2 - dy * dy)))),
   },
   {
     name: 'BLAST_WIDTH_AT',
     comment: 'where each blast size starts in BLAST_WIDTHS',
     unsigned: true,
-    jsOnly: true,
-    values: BLAST_RADII.map((_, size) => BLAST_RADII.slice(0, size).reduce((sum, radius) => sum + radius + 1, 0)),
+        values: BLAST_RADII.map((_, size) => BLAST_RADII.slice(0, size).reduce((sum, radius) => sum + radius + 1, 0)),
   },
   {
     name: 'BLAST_RINGS',
     comment: 'the rings of an explosion, 3 pixels wider each, as x, y pairs around the centre: a blast of size k shows the first k + 3',
-    jsOnly: true,
-    values: Array.from({ length: RING_COUNT }, (_, age) => Array.from({ length: BLAST_DOTS }, (__, i) =>
+    scalars: { BLAST_RING_DOTS: BLAST_DOTS, TARGET_RING_DOTS: TARGET_DOTS },
+        values: Array.from({ length: RING_COUNT }, (_, age) => Array.from({ length: BLAST_DOTS }, (__, i) =>
       rotate([0, -3 * (age + 1)], (i * ANGLE_STEPS) / BLAST_DOTS)).flat()).flat(),
   },
   {
     name: 'MUNITIONS_STEPS',
     comment: 'by the munitions factory levels built in all (0 to 18): the rocket speed, range and blast size added',
     unsigned: true,
-    jsOnly: true,
+    slow: true, // only a launch reads it
     values: Array.from({ length: 19 }, (_, levels) => {
       const got = MUNITIONS_NOTCHES.filter(([at]) => levels >= at);
       const speed = got.filter(([, range, blast]) => range === 0 && blast === 0).length; // notches 1 and 2
@@ -355,7 +353,6 @@ export const TABLES = [
     name: 'TOUGH_AFTER',
     comment: 'seconds of play in each zone (by number) after which its asteroids first turn tough in a level, or 0 for never',
     unsigned: true,
-    jsOnly: true,
     // GAMMA (2) only, for now: the zone that calls for the Tank. A short wait, to introduce it.
     values: [0, 0, 60, 0, 0, 0],
   },
@@ -363,7 +360,6 @@ export const TABLES = [
     name: 'TOUGH_GAP',
     comment: 'seconds of play between a tough wave being cleared and the next one, by zone (3 minutes in GAMMA)',
     unsigned: true,
-    jsOnly: true,
     values: [0, 0, 180, 0, 0, 0],
   },
   {
@@ -433,7 +429,7 @@ const FLEET_SUFFIX = [0, 0, 0, 0]; // the munitions notches, and FLEET_PLOUGHED
 export function toScoutFleet(tables) {
   const row = tables.find((table) => table.name === 'SHIP_TYPE_TABLE').values.slice(0, SHIP_FIGURES[0].length + ANGLE_STEPS + 1 + SHIP_ROCKETS[0].length);
   const bytes = [...FLEET_PREFIX, ...row, ...FLEET_SUFFIX];
-  return `; ${NOTICE}\n\n; the fleet of a new game: the Scout\nfleet:\n${rows(bytes).map((line) => `        DEFB ${line}`).join('\n')}\n`;
+  return `; ${NOTICE}\n\n; the fleet of a new game: the Scout\nfleet:\n${rows(bytes).map((line) => `        DEFB ${line}`).join('\n')}\ntough:\n        DEFB 0, 0, 0, 0, 0, 0\n; a zone with the old constants (as a routine test that passes no zone has them), at level 1\nzone:\n        DEFB ${DIFFICULTY_MAX}, 0, 2, 25, 2, 250, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0\n`;
 }
 
 // Only the Scout's figures and outline, under the names of the ships' tables: for the Fuse test

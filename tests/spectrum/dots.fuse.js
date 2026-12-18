@@ -32,8 +32,9 @@ function thing(kind, Type, size, fields) {
   for (const [offset, value] of fields) record.set8(offset, value);
   return { kind, Type, bytes: record.bytes };
 }
-const target = (x, y, on = true) => thing('target', Laser, s.LASER_SIZE, [
-  [s.LASER_FLAGS, on ? 3 : 2], [s.LASER_X, x], [s.LASER_Y, y]]);
+// `size` is the blast size of the ship's rocket, which sets the radius of the target's ring.
+const target = (x, y, on = true, size = 1) => ({ ...thing('target', Laser, s.LASER_SIZE, [
+  [s.LASER_FLAGS, on ? 3 : 2], [s.LASER_X, x], [s.LASER_Y, y]]), size });
 const cross = (x, y) => thing('target_cross', Laser, s.LASER_SIZE, [
   [s.LASER_FLAGS, 3], [s.LASER_X, x], [s.LASER_Y, y]]);
 const craft = (x, y, angle, safe) => thing('ship', Ship, s.SHIP_SIZE, [
@@ -48,14 +49,14 @@ const ore = (x, y, type) => thing('ore', Ore, s.ORE_SIZE, [
   [s.ORE_X + 1, x], [s.ORE_Y + 1, y], [s.ORE_TYPE, type]]);
 
 const DRAW = {
-  ship: drawShip, debris: drawDebris, target: drawTarget, target_cross: (screen, laser) => drawTarget(screen, laser, false), explosion: drawExplosion, rocket: drawRocket, ore: drawOre,
+  ship: drawShip, debris: drawDebris, target: (screen, laser, size) => drawTarget(screen, laser, true, size), target_cross: (screen, laser) => drawTarget(screen, laser, false), explosion: drawExplosion, rocket: drawRocket, ore: drawOre,
 };
 const draw = (screen, things) => things.forEach(
-  ({ kind, Type, bytes }) => DRAW[kind](screen, new Type(bytes, 0)),
+  ({ kind, Type, bytes, size }) => DRAW[kind](screen, new Type(bytes, 0), size),
 );
 
 let labels = 0; // each call needs its own
-const call = (things) => things.map(({ kind, bytes }) => {
+const call = (things) => things.map(({ kind, bytes, size = 1 }) => {
   const n = labels++;
   return `
         LOCAL over${n}, data${n}
@@ -63,6 +64,7 @@ const call = (things) => things.map(({ kind, bytes }) => {
 data${n}: DEFB ${Array.from(bytes).join(', ')}
 over${n}:
         ld ix, data${n}
+        ld a, ${size}
         call render_${kind}`;
 }).join('');
 
@@ -106,7 +108,10 @@ test('the target and rings match JavaScript, over the edges too', { skip }, asyn
     ['crosses across the thirds', [58, 61, 63, 64, 66, 125, 128, 131].map((y, k) => cross(12 + k * 31, y))],
     ['crosses just inside and outside', [[3, 3], [250, 156], [251, 70], [2, 40], [100, 2], [140, 157]]
       .map(([x, y]) => cross(x, y))],
+    ['target rings of every size', [0, 1, 2, 3].map((size) => target(40 + size * 60, 60, true, size))],
+    ['target rings of every size at the edges', EDGES.slice(0, 4).map(([x, y], i) => target(x, y, true, i))],
     ['rings', [0, 1, 2, 3].map((age) => explosion(30 + age * 50, 50, age))],
+    ['the larger rings', [4, 5].map((age) => explosion(40 + age * 60, 60, age))],
     ['rings at the edges', EDGES.map(([x, y], i) => explosion(x, y, i & 3))],
   ]);
 });

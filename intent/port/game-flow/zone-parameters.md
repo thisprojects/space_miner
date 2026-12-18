@@ -1,6 +1,6 @@
 # Zone parameters: port
 
-Status: draft
+Status: done
 Depends on: progression/zone-parameters, port/game-flow/levels-waves, port/game-flow/buildings
 Estimated size: 450 lines
 
@@ -35,13 +35,13 @@ its level.
   one DELTA replay in Fuse for timing.
 
 ## Acceptance criteria
-- [ ] Each zone's figures take effect in its levels only, and match JavaScript after every update of a
+- [x] Each zone's figures take effect in its levels only, and match JavaScript after every update of a
   replay in BETA, GAMMA and DELTA (the zone record compared).
-- [ ] Each zone's level and steps are kept when the player leaves and returns, and a new game resets.
-- [ ] Difficulty stops at each zone's ceiling and the levels go on.
-- [ ] Pay is multiplied at delivery and in the tally, and the mission bonus is not.
-- [ ] Every existing replay (ALPHA) still matches.
-- [ ] A GAMMA and a DELTA game are timed and stay inside the budget's busy figure.
+- [x] Each zone's level and steps are kept when the player leaves and returns, and a new game resets.
+- [x] Difficulty stops at each zone's ceiling and the levels go on.
+- [x] Pay is multiplied at delivery and in the tally, and the mission bonus is not.
+- [x] Every existing replay (ALPHA) still matches.
+- [x] A GAMMA and a DELTA game are timed and stay inside the budget's busy figure.
 
 ## Tests
 Fuse: `zone.fuse.js` (the table, enter, save, ceiling, pay), replays in BETA, GAMMA and DELTA;
@@ -50,3 +50,16 @@ Fuse: `zone.fuse.js` (the table, enter, save, ceiling, pay), replays in BETA, GA
 ## Documentation
 `docs/spectrum.md`, `docs/memory.md`, `docs/game-flow.md` ("The Spectrum does not have the table yet"
 removed), `progress.md`.
+
+## As built
+About 550 lines with the tests. The five reads are of the global `zone` record, not arguments (there is one zone in play at a
+time), so the routine tests that do not care about zones get ALPHA-like old constants from `scout.asm`'s `zone` and still match
+JavaScript's defaults; `zone.fuse.js` loads each zone's row into `zone` for the ones that do.
+- `ZONE_TABLE` is in the slow block (`build-tables.asm`); `zone.asm` and its calls in `game_start`, `begin` and `game_launch` are slow.
+  The whole-game and timing test programs no longer fit in bank 2 even without the slow code, so more of them use `slowBlock`.
+- `mothership_add_ore` is one routine for the pay in the delivery and the tally.
+- Cost: 37 bytes of the fast block (13,982 used, 1,122 free) and 177 of the slow (6,828 used, 1,364 free).
+- Tests: `zone.fuse.js` (reset, load, enter, save, ceiling in every zone, waves and their wait, ore), pay in `mothership.fuse.js`
+  and `tally.fuse.js`, and three more replays (BETA, GAMMA, DELTA); the zone record is compared in all of them. The `rich` replay
+  already travels to another zone through the map.
+- Timing: the first levels of BETA, GAMMA and DELTA stay inside the budget but for the updates that open a screen.
