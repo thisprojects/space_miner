@@ -124,15 +124,15 @@ Planned layout (partly built; see `README.md`):
 index.html
 intent/              intent.md, then one folder per section
 tests/               node --test files
-tools/               development scripts (tables, font, building icons, title tune, Spectrum tape)
+tools/               development scripts (tables, font, building icons, title tune, Spectrum tape, a no-cache server)
 js/
   main.js            25 Hz loop
   game/              portable logic: no DOM, no canvas
     constants.js  structs.js  pool.js  tables.js  random.js  input.js
     ship.js  shiptype.js  shop.js  motion.js  asteroid.js  rocket.js  explosion.js  laser.js  ore.js  collision.js  damage.js  debris.js  stats.js  level.js  waves.js  mothership.js  buildings.js  map.js  menu.js  bcd.js  state.js  game.js
-    effects.js  events.js  music.js  tune.js  tally.js
+    effects.js  events.js  music.js  tune.js  tally.js  tough.js
   platform/          machine-specific: the only code that touches the browser
-    screen.js  line.js  text.js  font.js  icons.js  input.js  clock.js  seed.js  pixels.js  render.js  panel.js  sound.js  tally.js  build.js  map.js  shop.js
+    screen.js  line.js  text.js  font.js  icons.js  input.js  clock.js  seed.js  pixels.js  render.js  panel.js  sound.js  tally.js  build.js  map.js  shop.js  cheat.js
 z80/
   main.asm
   memory.asm         which code goes in the slow block (below)

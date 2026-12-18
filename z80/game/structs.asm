@@ -211,4 +211,5 @@ TOUGH_TICKS         EQU 1
 TOUGH_SECONDS       EQU 2
 TOUGH_ALERT         EQU 3       ; 1 for the update in which the time ran out (the warning sound)
 TOUGH_PLINK         EQU 4       ; 1 for an update in which a blast was over a tough asteroid
-TOUGH_SIZE          EQU 5
+TOUGH_LATER         EQU 5       ; 1 once a tough wave has been cleared this level: the longer gap applies
+TOUGH_SIZE          EQU 6

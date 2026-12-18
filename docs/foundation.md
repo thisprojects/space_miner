@@ -60,6 +60,13 @@ masked result is very slightly less likely to be zero. A seed of 0 is replaced b
 Add `?seed=1234` (0 to 65535) to the page address. Without it a seed is taken from the
 clock. The page shows the seed in use, so a game can be repeated.
 
+### Testing shortcut
+
+`?cheat=1` (`js/platform/cheat.js`, `intent/foundation/cheat.md`) starts each new game with every
+zone open, every ship on sale, 999,999 credits and 9,999 of each ore in stock, and the page says
+CHEAT. It is the page's doing alone: the game's rules and the Spectrum do not know of it. It combines
+with the seed: `?seed=1234&cheat=1`.
+
 ## Lookup tables
 
 `tools/tables.js` writes `js/game/tables.js` and `z80/game/tables.asm` with the same signed

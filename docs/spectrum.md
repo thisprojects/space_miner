@@ -23,7 +23,8 @@ asteroid, or into your own blast, wears down the hull and costs one of each ore;
 flashes the ship and throws debris. **M** brings the ship home: after a countdown of 5 seconds, with the controls locked and the
 ship still vulnerable, the ore is delivered and paid for, a low tank is topped up, and Space
 shows the mothership screen: W and S move the arrow, Space on BUY FUEL or REPAIR HULL buys a
-tenth of a bar for a credit a step, and Space on LAUNCH starts the next level. Four crashes destroy the
+tenth of a bar for a credit a step, and Space on LAUNCH starts the next level. (The menu has the
+SHIPS line too, as in the browser, but Space on it does nothing on the Spectrum yet.) Four crashes destroy the
 ship; after a moment GAME OVER appears, and Space brings back the
 title and Space again starts a new game.
 

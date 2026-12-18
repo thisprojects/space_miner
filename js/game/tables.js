@@ -571,9 +571,14 @@ export const SHIP_PRICES = new Uint8Array([
   117, 24, 0, 25, 23, 0,
 ]);
 
-// seconds of play in each zone (by number) after which its asteroids turn tough, or 0 for never
+// seconds of play in each zone (by number) after which its asteroids first turn tough in a level, or 0 for never
 export const TOUGH_AFTER = new Uint8Array([
   0, 0, 60, 0, 0, 0,
+]);
+
+// seconds of play between a tough wave being cleared and the next one, by zone (3 minutes in GAMMA)
+export const TOUGH_GAP = new Uint8Array([
+  0, 0, 180, 0, 0, 0,
 ]);
 
 // the zone that completing each one opens (the spine: ALPHA BETA GAMMA ZETA EPSILON DELTA), or 255

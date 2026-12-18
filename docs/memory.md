@@ -197,6 +197,14 @@ In order of cost:
 4. **Single-screen drawing.** Dropping double buffering would give back 6,912 bytes of bank 7,
    but the player would see the screen being drawn and flicker. Not recommended.
 
+### Browser-only tables, not counted above
+
+Some tables are marked `jsOnly` in `tools/tables.js`: the JavaScript files hold them and the Z80 files
+do not, until their features are ported. They are the ships' outlines (1,280 bytes) and figures
+(144), the ship prices (54) and the tough asteroids' times (12). The ships' ones would take about
+1,480 bytes of the slow block when ported, which has about 3,200 free. The fleet is 39 bytes and the
+tough asteroids' cycle 6, both records the Z80 does not have yet (`intent/port/ship/types.md`).
+
 ## 8. Words used here
 
 - **Bank:** one 16K piece of RAM. The 128K has eight.

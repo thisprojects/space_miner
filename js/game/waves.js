@@ -70,6 +70,6 @@ export function updateWaves(state, asteroids, random, ship, stats, tough = null)
     return;
   }
   state.set8(STATE_WAVE, 0);
-  if (tough !== null && tough.state === TOUGH_OUT) tough.reset();
+  if (tough !== null && tough.state === TOUGH_OUT) tough.restart();
   spawnWave(asteroids, random, ship, stats, tough);
 }

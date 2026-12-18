@@ -289,11 +289,18 @@ export const TABLES = [
   },
   {
     name: 'TOUGH_AFTER',
-    comment: 'seconds of play in each zone (by number) after which its asteroids turn tough, or 0 for never',
+    comment: 'seconds of play in each zone (by number) after which its asteroids first turn tough in a level, or 0 for never',
     unsigned: true,
     jsOnly: true,
-    // GAMMA (2) only, for now: the zone that calls for the Tank.
+    // GAMMA (2) only, for now: the zone that calls for the Tank. A short wait, to introduce it.
     values: [0, 0, 60, 0, 0, 0],
+  },
+  {
+    name: 'TOUGH_GAP',
+    comment: 'seconds of play between a tough wave being cleared and the next one, by zone (3 minutes in GAMMA)',
+    unsigned: true,
+    jsOnly: true,
+    values: [0, 0, 180, 0, 0, 0],
   },
   {
     name: 'ZONE_NEXT',

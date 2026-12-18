@@ -1,19 +1,21 @@
 # Progress
 
-As of 2026-12-16: all 25 port features are built, with buildings and the zone map
-ported since. The browser game is playable. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
+As of 2026-12-18: all 25 port features are built, with buildings and the zone map
+ported since. The browser game is playable, and has gone ahead of the Spectrum with zone opening,
+four ships and their shop, the Tank's plough and tough asteroids (none of those are ported yet). `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
 `intent/port/overview.md` the plan for the port. Each intent file has its own `Status:` line.
 
 ## Picking up
 
 ```sh
-python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 376 tests passed
+python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game, ?cheat=1 opens it all)
+python3 tools/serve.py        # the same, but the browser keeps no copies of the modules
+node --test                   # 377 tests passed
 npm run test:spectrum         # 148 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
 node tools/icons.js           # regenerate the 16x16 building icons
-node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 13074 of 15104; slow: 4983 of 8192)
+node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 13099 of 15104; slow: 4998 of 8192)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -30,6 +32,18 @@ shows a countdown of it into credits.
 A new game starts in a zone picked on the map. At the mothership, BUILD spends delivered ore on
 three buildings for cheaper fuel and repairs, and TRAVEL moves between the six zones.
 P pauses, full stop steps one update, O adds asteroids to go over budget.
+
+**Ahead of the Spectrum, in the browser only:**
+- **Zone opening.** The six zones open in order as each is completed (a notice screen says which).
+- **Ships.** Scout, Hauler, Tank and Fighter, each with its own turning, thrust, fuel burn, ore reach
+  and outline (`intent/ship/fleet.md`). The SHIPS line of the mothership menu is the shop: buy a ship
+  once its zone is complete, and fly any you own (`intent/game-flow/mothership-shop.md`).
+- **The Tank's plough.** Its flat front breaks asteroid quarters at no cost and mines every other
+  one; rockets still hurt it (`intent/ship/plough.md`).
+- **Tough asteroids.** In GAMMA, 60 seconds into a level and then 3 minutes after each one is cleared,
+  the next wave is blue and only the plough breaks it (`intent/asteroids/tough.md`).
+- **`?cheat=1`** starts a game with the zones open, the ships on sale and plenty of credits and ore.
+- The ping and fanfare on the zone map, and a colour for each zone name.
 
 **On the Spectrum:** a title screen; Space opens the zone map, and a game starts in the zone
 picked. The mothership also builds and travels, as in the browser. Fly the ship (A and D turn,
@@ -86,6 +100,8 @@ the effects.
   mark is kept, and Space still fires at it.
 - A collision throws debris and flashes the ship red.
 - Each hit on the ship loses one of each ore aboard. Delivered ore is safe.
+- The mothership menu has a SHIPS line, so the other lines moved up two rows (the Spectrum matches).
+- Ships' figures, the plough and the tough asteroids (above).
 
 ## Done
 
@@ -109,6 +125,7 @@ the effects.
 | `port/game-flow/` | states, mothership, menu, levels and waves |
 | `port/proof/` | replay, budget |
 | `zones/` | buildings, choose-zone, big-icons |
+| In the browser only | `progression/zone-opening`, `ship/fleet`, `ship/plough`, `asteroids/tough`, `game-flow/mothership-shop`, `foundation/cheat` |
 
 ## Next
 
@@ -116,9 +133,13 @@ the effects.
    Much of this code is in slow memory.
 2. ~~The ore countdown screen~~ Done, in the browser and on the Spectrum. Buildings, discounts and the
    zone map are done, in the browser and on the Spectrum.
-3. Then choose between: passwords (`intent/zones/passwords.md`), enemies (`intent/enemies/`, after making the
-   busiest sky fit), ship types with their shop (`intent/ship/types.md`, intents written), rocket types, or
-   the C64.
+3. The ships' rockets and the munitions factory (`intent/weapons/rocket-types.md`, ready), then the rest
+   of the progression build order (`intent/progression/overview.md`): zone parameters, the pacing
+   tool, zone screens, passwords, enemies, victory.
+4. The Spectrum port of what the browser has gained: zone opening's screens
+   (`intent/port/game-flow/zone-opening.md`), then ships, the shop, the plough and the tough
+   asteroids (`intent/port/ship/types.md`). Slow memory has about 3,200 bytes left, fast memory 2,005.
+5. The C64.
 
 ## Things to know first
 

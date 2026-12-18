@@ -87,13 +87,14 @@ rockets, blasts and ships' bodies break none of its quarters, and only the Tank'
 (`ship/plough`). A ploughed tough quarter always drops a piece of ore. A body hitting one still
 hurts the ship as for any asteroid.
 
-The cycle is the `Tough` record (`TOUGH_*`, 5 bytes), one byte of state and two of time:
+The cycle is the `Tough` record (`TOUGH_*`, 6 bytes): a byte of state, two of time, two one-update
+sound flags and `TOUGH_LATER` (1 once a tough wave has been cleared in the level):
 
 | `TOUGH_ARMED` | Meaning |
 |---|---|
-| 0 off | Normal asteroids. In a zone with a time (`TOUGH_AFTER`, in seconds: GAMMA 60, the rest none) the seconds of play are counted, in `play`, from the level's start |
+| 0 off | Normal asteroids. In a zone with a time the seconds of play are counted, in `play`, from the level's start: `TOUGH_AFTER` for the first tough wave of a level (GAMMA 60, to introduce them), then `TOUGH_GAP` after each one is cleared (GAMMA 180). The rest of the zones have none |
 | 1 next | The time ran out (`TOUGH_ALERT` is 1 for that update: the warning). Asteroids on the screen stay normal; the next wave, which comes when the screen is clear, is tough |
-| 2 out | The tough wave has been sent. When the screen clears again the cycle resets: a normal wave, and the time starts over |
+| 2 out | The tough wave has been sent. When the screen clears again the cycle restarts (`Tough.restart`): a normal wave, and the time starts over at the longer gap |
 
 Launching from the mothership clears the sky and sends a wave, so launching while armed or out meets
 a tough wave at once. A new level or a new game resets the cycle. A blast over a tough asteroid

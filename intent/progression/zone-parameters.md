@@ -19,7 +19,7 @@ real and not a name.
 |---|---|---|---|---|---|---|---|---|
 | ALPHA | 6 | slow | 2 | normal | 250 | x1 | 0 | never |
 | BETA | 8 | normal | 2 | fast: ore is flung far | 200 | x1 | 0 | never |
-| GAMMA | 12 | fast | 3, back sooner | normal | 250 | x2 | 0 | 60 s (built: `TOUGH_AFTER`) |
+| GAMMA | 12 | fast | 3, back sooner | normal | 250 | x2 | 0 | 60 s, then 3 min between (built: `TOUGH_AFTER`, `TOUGH_GAP`) |
 | ZETA | 10 | normal | 2 | normal | 250 | x2 | 1 | never |
 | EPSILON | 14 | fast | 2 | normal | 250 | x3 | 2 | never |
 | DELTA | 16 | fast | 2 | fast | 200 | x3 | 2 | never |
@@ -29,7 +29,7 @@ real and not a name.
   asteroids are fast and the next wave comes as soon as the screen clears, so there is no
   quiet moment. Anything that needed more on screen at once is a wrong feature until the budget
   grows.
-- GAMMA gives the Tank's plough its reason to exist: a time (first guess 60 seconds into a level)
+- GAMMA gives the Tank's plough its reason to exist: a time (first guess 60 seconds into a level, then 3 minutes between waves)
   after which its asteroids turn tough and only the plough breaks them (`asteroids/tough.md`). The
   table gains a column, "Tough after", in seconds, 0 for none: GAMMA 60, the others 0 until a later
   zone calls for it.

@@ -50,7 +50,9 @@ every asteroid, including across edges.
 - A rocket that strikes a quarter always breaks it, and a neighbour too if it lands near
   where they join.
 
-A ship inside the blast is damaged (`docs/ship.md`).
+A ship inside the blast is damaged (`docs/ship.md`). A tough asteroid (`docs/asteroids.md`) is the one
+thing a blast does not break: `damageAsteroid` removes nothing from it unless the Tank's plough is the
+caller, and `TOUGH_PLINK` is set for the sound.
 
 ## Explosion ring
 

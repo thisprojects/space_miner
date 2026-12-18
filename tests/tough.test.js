@@ -19,7 +19,7 @@ import { Screen, BLUE, BRIGHT } from '../js/platform/screen.js';
 import { drawAsteroid } from '../js/platform/render.js';
 import { Panel, FIELDS } from '../js/platform/panel.js';
 import { FONT, FONT_FIRST } from '../js/platform/font.js';
-import { TOUGH_AFTER, EFFECT_TABLE } from '../js/game/tables.js';
+import { TOUGH_AFTER, TOUGH_GAP, EFFECT_TABLE } from '../js/game/tables.js';
 import { STATE_PLAYING } from '../js/game/state.js';
 import * as s from '../js/game/structs.js';
 import {
@@ -37,8 +37,9 @@ const put = (asteroids, x, y, hard = true) => {
 const toughCount = (asteroids) => asteroids.records.filter((a) => a.active && a.tough).length;
 const activeCount = (asteroids) => asteroids.records.filter((a) => a.active).length;
 
-test('only GAMMA has a time, 60 seconds', () => {
+test('only GAMMA has a time: 60 seconds for the first tough wave, 3 minutes between the rest', () => {
   assert.deepEqual(Array.from(TOUGH_AFTER), [0, 0, 60, 0, 0, 0]);
+  assert.deepEqual(Array.from(TOUGH_GAP), [0, 0, 180, 0, 0, 0]);
 });
 
 test('the time arms after its seconds of play, once, and a zone without one never arms', () => {
@@ -186,6 +187,7 @@ test('the cycle: normal ones stay until broken, then a tough wave, then normal w
   for (let n = 0; n < WAVE_DELAY; n++) updateWaves(state, asteroids, generator, ship, stats, tough);
   assert.ok(activeCount(asteroids) > 0 && toughCount(asteroids) === 0, 'normal again');
   assert.deepEqual([tough.state, tough.u8(s.TOUGH_SECONDS)], [TOUGH_OFF, 0], 'and the time starts over');
+  assert.equal(tough.u8(s.TOUGH_LATER), 1, 'at the longer gap');
 });
 
 test('in play: GAMMA arms after its time, and a return keeps it armed; a new level starts normal', () => {
@@ -266,4 +268,19 @@ test('the panel says TOUGH when armed, and DOCK wins while docking', () => {
   stats.set8(s.STATS_COUNTDOWN, 0);
   panel.update(screen, stats, cargo, 0, false);
   assert.ok(shows('      '));
+});
+
+test('after the first tough wave, the next one takes 3 minutes of play, not 60 seconds', () => {
+  const tough = new Tough();
+  tough.restart(); // a tough wave has just been cleared
+  let armedAt = -1;
+  for (let update = 1; update <= 190 * UPDATE_HZ; update++) {
+    if (updateTough(tough, GAMMA)) armedAt = update;
+  }
+  assert.equal(armedAt, 180 * UPDATE_HZ);
+  const fresh = new Tough(); // a new level starts at the short wait again
+  fresh.restart();
+  fresh.reset();
+  for (let update = 1; update < 60 * UPDATE_HZ; update++) updateTough(fresh, GAMMA);
+  assert.equal(updateTough(fresh, GAMMA), true);
 });

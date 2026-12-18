@@ -249,4 +249,5 @@ export const TOUGH_TICKS = 1; // updates counted towards the next second
 export const TOUGH_SECONDS = 2; // seconds of play since the level began or the last tough wave
 export const TOUGH_ALERT = 3; // 1 for the update in which the time ran out (the warning sound)
 export const TOUGH_PLINK = 4; // 1 for an update in which a blast was over a tough asteroid
-export const TOUGH_SIZE = 5;
+export const TOUGH_LATER = 5; // 1 once a tough wave has been cleared this level: the longer gap applies
+export const TOUGH_SIZE = 6;

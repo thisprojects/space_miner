@@ -28,7 +28,9 @@ in a Tank finds the sky full of rocks they cannot clear, and returns to the moth
     normal asteroid's quarter drops one every other time, for the Tank): the tough wave is where
     the Tank earns.
 - **The timer.** Each zone has a time, in seconds, after which its asteroids turn tough, or none
-  (`progression/zone-parameters.md`: only the zones that call for the Tank, GAMMA first). It
+  (`progression/zone-parameters.md`: only the zones that call for the Tank, GAMMA first). The
+  first tough wave of a level comes after a short wait (`TOUGH_AFTER`, GAMMA 60 s) to introduce the
+  idea; after each one is cleared, the next comes after a long one (`TOUGH_GAP`, GAMMA 3 minutes). It
   counts only while playing in that zone, from the start of a level, and keeps counting through the
   whole level. When it runs out the zone is **armed**: a short rising warning sounds and the
   status panel says TOUGH.
@@ -37,7 +39,7 @@ in a Tank finds the sky full of rocks they cannot clear, and returns to the moth
   now, so the first tough wave arrives only after every normal asteroid has been broken; the
   tough wave then replaces all the asteroids on the map. It has the zone's wave size (at most 3), speed and everything else.
 - **Cleared.** When the last tough asteroid is gone, the zone is **disarmed**: normal waves come
-  again and the timer starts over.
+  again and the timer starts over, at the long gap. A new level starts at the short wait again.
 - **Returning to the mothership while armed** keeps it armed: the player swaps ship, launches, and
   meets a tough wave at once (launching clears the sky and sends a wave, as now). Level progress
   is kept, as for any return. A new level or a new zone starts disarmed with the timer at zero.
@@ -64,9 +66,9 @@ not, colour only the middle cells.
 - **One place for the rule.** `damageAsteroid(asteroids, asteroid, hit, plough = false)` removes
   nothing from a tough asteroid unless `plough`. Rocket blasts, collisions and the plough all go
   through it, so the rule is in one test. (The collision code still hurts the ship, as now.)
-- **The cycle record** (`Tough`, `TOUGH_*`, 5 bytes, kept out of the game's compared records): the
+- **The cycle record** (`Tough`, `TOUGH_*`, 6 bytes, kept out of the game's compared records): the
   state (0 off, 1 next, 2 out), the updates counted towards a second, the seconds, and two
-  one-update flags for the sounds (`TOUGH_ALERT`, `TOUGH_PLINK`). The time is counted in
+  one-update flags for the sounds (`TOUGH_ALERT`, `TOUGH_PLINK`) and `TOUGH_LATER`, which says the long gap applies. The time is counted in
   seconds, a byte, so nothing is multiplied: 25 updates make a second.
 - **Spawning.** `spawnWave` makes every asteroid of the wave tough when the state is not off.
   A split piece copies its parent's flags, so it stays tough.
@@ -81,8 +83,8 @@ not, colour only the middle cells.
 
 ## Target hardware
 Per update: one flag test in `damageAsteroid`, one timer add and compare in the waves routine.
-Per spawn: one flag write. No new objects, no new tables except the per-zone time (`TOUGH_AFTER`, 6 bytes) and two effect rows. The sky is the same, at most 3 whole asteroids, so the
-drawing budget is untouched. Spectrum port: about 60 bytes of code, 5 bytes of state.
+Per spawn: one flag write. No new objects, no new tables except the per-zone time (`TOUGH_AFTER` and `TOUGH_GAP`, 6 bytes each) and two effect rows. The sky is the same, at most 3 whole asteroids, so the
+drawing budget is untouched. Spectrum port: about 60 bytes of code, 6 bytes of state.
 
 ## Acceptance criteria
 - [x] A rocket strikes a tough asteroid and explodes, and no quarter of it breaks; a blast over it
@@ -111,7 +113,7 @@ Colour is bright blue (`tintAsteroid`); the panel shows TOUGH in the DOCK field 
 not off (DOCK wins while docking); the Spectrum has none of it (`port/ship/types.md`).
 
 ## Open questions
-- The timer in GAMMA (first guess: 60 seconds into a level), set with the pacing tool.
+- The times in GAMMA (first guess: 60 seconds for the first wave of a level, 180 between the rest), set with the pacing tool. Whether the short wait should be once a game rather than once a level.
 - Whether a tough asteroid ploughs for every quarter's ore (proposed), or every other like the
   normal ones.
 - A mixed phase before the full tough wave (one tough asteroid in each wave) as a warning: not in
