@@ -22,7 +22,7 @@ import { FUEL_MAX, HULL_MAX, FREE_FUEL } from '../../js/game/constants.js';
 const skip = fuseMissing;
 const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/input.asm', 'game/bcd.asm',
-  'game/motion.asm', 'game/ship.asm', 'game/random.asm', 'game/level.asm', 'game/ore.asm',
+  'game/motion.asm', 'game/ship.asm', 'game/random.asm', 'game/level.asm', 'game/ore.asm', '../tests/spectrum/scout.asm',
   'game/pool.asm', 'game/collision.asm', 'game/asteroid.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm',
 ];
 

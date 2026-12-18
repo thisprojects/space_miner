@@ -2,7 +2,7 @@
 
 This is a guide for someone new to the machine. It explains what memory the Spectrum 128K has,
 why some of it is slower than the rest, how our game is laid out in it, and how much fast
-memory is left. Figures are from the build of `build/space_miner.tap`: 13,099 bytes in bank 2
+memory is left. Figures are from the build of `build/space_miner.tap`: 13,184 bytes in bank 2
 and 4,983 in the slow block.
 
 ## 1. The basics
@@ -73,17 +73,17 @@ other bank (see section 7).
        │ system variables and │  1,280 bytes (used while loading)
        │ the BASIC loader     │
 0x6000 ├──────────────────────┤  <- the slow block: contended
-       │ Start-up, menus,     │  4,983 bytes
+       │ Start-up, menus,     │  6,548 bytes
        │ title and its music  │
-       │ FREE                 │  3,415 bytes
+       │ FREE                 │  1,644 bytes
 0x8000 ├──────────────────────┤  <- everything below here is bank 2, not contended
        │ Game records         │  about 350 bytes   (ship, asteroids, rockets, ore ...)
        │ Code                 │  about 7,800 bytes (all that runs in play)
        │ Erase lists          │  about 900 bytes   (what to wipe on each screen)
        │ Font                 │  472 bytes
        │ Lookup tables        │  1,949 bytes       (sine, shapes, hit tables, sound effects ...)
-0xB32B ├──────────────────────┤  <- end of the block: 13,099 bytes
-       │ FREE for code        │  2,005 bytes
+0xB380 ├──────────────────────┤  <- end of the block: 13,184 bytes
+       │ FREE for code        │  1,920 bytes
 0xBB00 ├──────────────────────┤
        │ Empty buffers        │  481 bytes, either side of the interrupt jump at 0xBBBB
 0xBD00 │ Interrupt table      │  257 bytes
@@ -158,12 +158,12 @@ All fast memory (not contended) that the game can use is **bank 2**, 16,384 byte
 | Use | Bytes | Left over |
 |---|---|---|
 | Bank 2, total | 16,384 | |
-| The fast block: records, code, erase lists, font, tables | 13,099 | |
-| **Free for code and tables, `0xB32B-0xBAFF`** | | **2,005** |
+| The fast block: records, code, erase lists, font, tables | 13,184 | |
+| **Free for code and tables, `0xB380-0xBAFF`** | | **1,920** |
 | `0xBB00-0xBFFF`: interrupt jump and table, empty buffers, stack | 1,280 | the stack needs its part |
 
-**The answer is 2,005 bytes** of free fast RAM for code and tables, **17% of the space we
-gave ourselves** (15,104 bytes, `0x8000-0xBAFF`). There are also **3,415 bytes** free in the
+**The answer is 1,920 bytes** of free fast RAM for code and tables, **13% of the space we
+gave ourselves** (15,104 bytes, `0x8000-0xBAFF`). There are also **1,644 bytes** free in the
 slow block, for anything that does not run in play.
 
 The growth: 12,176 bytes before the mothership menu, 12,645 after the port, 13,077 with the
@@ -200,11 +200,10 @@ In order of cost:
 ### Browser-only tables, not counted above
 
 Some tables are marked `jsOnly` in `tools/tables.js`: the JavaScript files hold them and the Z80 files
-do not, until their features are ported. They are the ships' outlines (1,280 bytes) and figures
-(156), the ship prices (54), the tough asteroids' times (12), the zones' figures (42), and the rockets' blast tables (the widths 58,
-the rings 192, the notches 57 and a few more). The ships' ones would take about
-1,480 bytes of the slow block when ported, which has about 3,200 free. The fleet is 45 bytes, the zone
-record 19 and the tough asteroids' cycle 6, all records the Z80 does not have yet (`intent/port/ship/types.md`).
+do not, until their features are ported. They are the ship prices (54), the tough asteroids' times (12), the zones' figures (42), and the rockets' blast tables (the widths 58,
+the rings 192, the notches 57 and a few more). The zone record (19 bytes) and the tough asteroids' cycle (6) are records the Z80 does not have yet
+(`intent/port/ship/types.md`). The ships' outlines and figures (1,420 bytes) are on the Z80 now, in
+`ship-tables.asm` in the slow block, and so is the 45-byte fleet record.
 
 ## 8. Words used here
 

@@ -11,7 +11,7 @@ four ships and their shop, the Tank's plough and tough asteroids (none of those 
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game, ?cheat=1 opens it all)
 python3 tools/serve.py        # the same, but the browser keeps no copies of the modules
 node --test                   # 406 tests passed
-npm run test:spectrum         # 148 tests passed, in Fuse
+npm run test:spectrum         # 154 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
 node tools/icons.js           # regenerate the 16x16 building icons
@@ -140,12 +140,16 @@ the effects.
    Much of this code is in slow memory.
 2. ~~The ore countdown screen~~ Done, in the browser and on the Spectrum. Buildings, discounts and the
    zone map are done, in the browser and on the Spectrum.
-3. The ships' rockets and the munitions factory (`intent/weapons/rocket-types.md`, ready), then the rest
-   of the progression build order (`intent/progression/overview.md`): zone parameters, the pacing
-   tool, zone screens, passwords, enemies, victory.
-4. The Spectrum port of what the browser has gained: zone opening's screens
-   (`intent/port/game-flow/zone-opening.md`), then ships, the shop, the plough and the tough
-   asteroids (`intent/port/ship/types.md`). Slow memory has about 3,200 bytes left, fast memory 2,005.
+3. ~~The ships' rockets and the munitions factory, and zone parameters~~ Done in the browser. What is left
+   of the progression build order (`intent/progression/overview.md`): the pacing tool, zone screens,
+   passwords, enemies, victory.
+4. The Spectrum port of what the browser has gained, planned in five parts
+   (`intent/port/ship/types.md` is the plan): the fleet (`port/ship/fleet.md`, done), the plough and tough
+   asteroids (`port/ship/plough.md`), ship rockets with the Fighter timing
+   (`port/weapons/rocket-types.md`), zone parameters (`port/game-flow/zone-parameters.md`), then the
+   ships page and readout (`port/ship/shop.md`); zone opening's screens
+   (`intent/port/game-flow/zone-opening.md`) are separate. Slow memory has 1,644 bytes left,
+   fast memory 1,920.
 5. The C64.
 
 ## Things to know first
@@ -166,8 +170,8 @@ the effects.
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Space.** 13,099 of 15,104 bytes used in bank 2, so **2,005 are free**, and the slow block
-  at `0x6000` has about 5,500 more for what does not run in play (`docs/memory.md`).
+- **Space.** 13,184 of 15,104 bytes used in bank 2, so **1,920 are free**, and the slow block
+  at `0x6000` has 1,644 more for what does not run in play (the ships' tables took 1,550) (`docs/memory.md`).
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.
 - **Fuse tests need the Mac awake and unlocked.** "Did not finish" failures on 2026-12-16 came

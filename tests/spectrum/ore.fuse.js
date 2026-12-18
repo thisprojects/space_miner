@@ -13,7 +13,7 @@ import { MAX_ORE } from '../../js/game/constants.js';
 const skip = fuseMissing;
 const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/pool.asm',
-  'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/ore.asm', 'game/bcd.asm',
+  'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/ore.asm', '../tests/spectrum/scout.asm', 'game/bcd.asm',
 ];
 
 let seed = 99;

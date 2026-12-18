@@ -1,44 +1,61 @@
-# Ship types and shop: port
+# Ships, plough, rockets and zones: the port (plan)
 
-Status: draft
-Depends on: ship/types, weapons/rocket-types, game-flow/mothership-shop, spectrum/slow-ram
-Estimated size: 700 lines, in two parts: ships and weapons, then the shop screen
+Status: draft (the plan; each part has its own intent)
+Depends on: ship/types, weapons/rocket-types, game-flow/mothership-shop, progression/zone-parameters, asteroids/tough, spectrum/slow-ram
+Estimated size: five parts of 300 to 700 lines each; this file is only the plan
 
 ## Intent
-The four ships and their shop on the Spectrum, matching the prototype.
+Everything the browser has built since the Spectrum's last port step is moved to the Z80, in parts
+small enough to review, each leaving the replays passing. The browser is ahead on: the four ships and
+the fleet record, the shop, the plough, the tough asteroids, ship rockets and the munitions factory,
+the rocket readout and the zone table.
 
-## Scope
-- In: the type records and outlines in the slow block, loading one into fast memory, the figures
-  in the Z80 ship, damage (the Tank's plough and its ore, and the crunch sound), ore and rocket
-  routines, and the shop screen, with the ships owned (one byte). The tough asteroids
-  (`asteroids/tough.md`: the flag in `damageAsteroid`, the cycle record, the tough wave, the blue
-  tint, the two sounds and the panel's TOUGH) are a part of this port, or a port intent of their own.
-- Out: the C64.
+## The parts, in order
+1. `port/ship/fleet.md` (done): the type tables, the fleet record, loading a ship, and the figures taking
+   effect (turning, thrust, burn, ore reach). Scout only in the replays.
+2. `port/ship/plough.md`: the plough, and the tough asteroids that give it a job.
+3. `port/weapons/rocket-types.md`: each ship's rocket, the munitions factory's notches, the new
+   tables, and the **timing of two Fighter rockets**, which decides the speed cap.
+4. `port/game-flow/zone-parameters.md`: the zone table, the `Zone` record and each zone's level.
+5. `port/ship/shop.md`: the ships page, the readout and the munitions line on the building screen.
 
-## Target hardware
-- Four types of about 360 bytes (and 3 more each for the rocket: speed, range, blast size,
-  `weapons/rocket-types.md`, whose blast and ring tables replace those in fast memory), about 1,450 bytes of the slow block (about 3,200 free: the prototype's
-  `SHIP_OUTLINES`, `SHIP_TYPE_TABLE` and `SHIP_PRICES` are marked `jsOnly` in `tools/tables.js` until
-  this port; the routine tests keep everything in bank 2, so the port must put them in the slow block).
-- The current outline is `SHIP_SHAPE`, already in bank 2, so a load is an `LDIR` over it, and one
-  over the current figures. About 8,000 T-states, on the shop screen.
-- Fast memory: the current figures and the code that reads them, about 100 bytes of 2,005 free.
-- The load and the shop run from the slow block. Play never reads the slow copies.
+Order matters: 1 before 2 and 3 (they read the fleet); 3 before 5 (the readout shows its figures);
+4 stands alone and can move before 2 if wanted. The shop is last because it is the only part the
+replays do not need.
+
+## What every part must do
+- Add its records to `tests/spectrum/game-records.js` (the fleet, the zone and the tough cycle are
+  not compared today, so a mistake in them is invisible to the replays). Each part names the records
+  it adds. Where a part changes a field a replay already compares, JavaScript and the Z80 land in the
+  same change.
+- Keep the new tables out of fast memory unless play reads them: the Fuse routine tests keep
+  everything in bank 2 (`docs/memory.md`), which is why the ship tables are `jsOnly` today. Each part
+  that ports a table removes its `jsOnly` and says where it goes (slow block, copied to fast when
+  needed).
+- Record the memory used and left (fast block 13,184 of 15,104; slow block 6,548 of 8,192 after the fleet) and the whole-game timing in `docs/spectrum.md`, as the earlier ports did.
+
+## Budget summary
+| Part | Fast block | Slow block | Per update |
+|---|---|---|---|
+| fleet (done) | 85 | 1,550 | a few reads |
+| plough and tough | about 300 | 50 | a few hundred T-states; the tough wave costs nothing extra |
+| rockets | about 250 (blast and ring tables replace the old 141) | 60 | speed 7 is 75% more checking: **the thing to time** |
+| zones | about 60 | 42 and the screen text | none: figures are copied on entering a zone |
+| shop | none | about 600 (code and text) | none in play |
+Fast memory now has 1,920 free and the slow block only **1,644**: the shop (about 600), the plough and the
+zone table's text must fit there, so the slow block is the tight one after the fleet. If the sum is over, the
+first things to move out are the readout and the shop (already slow), then the blast width table
+(read only when a rocket goes off, so it can live in the slow block and be copied).
 
 ## Acceptance criteria
-- [ ] `STRIKE_REACH` (the rocket's pre-filter) is the ship's speed plus 15, not the constant 19, once a
-  faster rocket flies on the Z80.
-- [ ] Two Fighter rockets at speed 7 with the laser, in the busiest sky, are timed in Fuse and fit the
-  budget (`weapons/rocket-types.md`); if not, the speed cap comes down.
-- [ ] Every record matches JavaScript after every update, in each ship.
-- [ ] The type records, the load and the shop are between `0x6000` and `0x8000`.
-- [ ] The shop screen matches the prototype's picture.
-- [ ] Space on the menu's SHIPS line opens it (the line is there already; Space on it does nothing).
+- [ ] Each part is done and ticked in its own file.
+- [ ] A full game in the Fighter, with the munitions factory built, in GAMMA, replays on the Z80
+  with every record matching.
+- [ ] The whole-game timing is recorded for the new busiest sky.
+- [ ] `docs/spectrum.md`, `docs/memory.md` and `progress.md` are up to date.
 
-## Tests
-Fuse: each ship against JavaScript, the screen against its picture, a replay that buys and flies
-a second ship, the Tank's plough from front, side and back, and the cost of two Fighter
-rockets.
-
-## Documentation
-The routines in `docs/spectrum.md`; sizes in `docs/memory.md`.
+## Open questions
+- Whether the tough asteroids' timer and the zone table should be one part (they are linked: GAMMA's
+  row says when tough starts). Kept apart here so the first can land without the second.
+- If the budget forces a cut, which: the speed cap (7), the wave of 3 in GAMMA, or the number of
+  blast sizes. Decide from the timing, not before.

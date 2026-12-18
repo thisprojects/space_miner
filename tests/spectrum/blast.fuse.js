@@ -16,7 +16,7 @@ const skip = fuseMissing;
 const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/pool.asm',
   'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm', 'game/rocket.asm',
-  'game/explosion.asm', 'game/ore.asm', 'game/bcd.asm',
+  'game/explosion.asm', 'game/ore.asm', '../tests/spectrum/scout.asm', 'game/bcd.asm',
 ];
 
 let seed = 4242;

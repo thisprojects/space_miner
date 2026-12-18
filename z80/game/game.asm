@@ -22,6 +22,7 @@ game_show_ship:
 game_start:
         ld ix, ship
         call ship_reset
+        call fleet_reset
         ld hl, stats
         call stats_reset
         ld hl, cargo

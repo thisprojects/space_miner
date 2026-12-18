@@ -1,5 +1,6 @@
-; The player's ship: turning, thrust, drag, speed limit and wrapping, as js/game/ship.js.
-; Needs constants.asm, structs.asm, input.asm, motion.asm and tables.asm.
+; The player's ship: turning, thrust, drag, speed limit and wrapping, as js/game/ship.js. Turning,
+; thrust and fuel burn are those of the ship flown, in the `fleet` record (shiptype.asm).
+; Needs constants.asm, structs.asm, input.asm and motion.asm; the program defines `fleet`.
 
 ; IX = a ship record: at rest in the middle of the playfield, pointing up, with a full tank
 ; and hull. Changes AF, BC, DE and HL.
@@ -71,7 +72,7 @@ ship_fuel_bar:
 ; keys belong to its cursor, so the ship only drifts. Changes AF, BC, DE and HL.
 ship_update:
         PROC
-        LOCAL unlocked, safe_done, not_left, not_right, coast, fuel_left, move_it
+        LOCAL unlocked, safe_done, turned, steps_left, steps_done, coast, fuel_left, move_it
         bit 0, (ix + SHIP_FLAGS)        ; FLAG_ACTIVE
         ret z
         or a
@@ -84,26 +85,51 @@ unlocked:
         jr z, safe_done
         dec (ix + SHIP_SAFE)
 safe_done:
+        ld a, c                         ; both keys together cancel, and keep the quarter steps
+        and ACTION_LEFT | ACTION_RIGHT
+        jr z, turned
+        cp ACTION_LEFT | ACTION_RIGHT
+        jr z, turned
+        ld a, (ix + SHIP_TURN)          ; the ship's turning is in quarter steps, a step for each 4
+        ld hl, fleet + FLEET_TURN
+        add a, (hl)
+        ld b, a
+        and 3
+        ld (ix + SHIP_TURN), a
+        ld a, b
+        rrca
+        rrca
+        and 0x3F                        ; A = whole steps, 0 to 2
+        ld b, a
         ld a, (ix + SHIP_ANGLE)
         bit 2, c                        ; ACTION_LEFT
-        jr z, not_left
-        dec a
-not_left:
-        bit 3, c                        ; ACTION_RIGHT
-        jr z, not_right
-        inc a
-not_right:
+        jr z, steps_left
+        sub b
+        jr steps_done
+steps_left:
+        add a, b
+steps_done:
         and ANGLE_STEPS - 1
         ld (ix + SHIP_ANGLE), a
+turned:
 
         bit 0, c                        ; ACTION_UP
         jr z, coast
         ld a, (ix + SHIP_FUEL)          ; with the tank empty the engine does nothing
         or (ix + SHIP_FUEL + 1)
         jr z, coast
+        ld a, (ix + SHIP_BURN)          ; halves of fuel: a unit for each 2, the odd half kept
+        ld hl, fleet + FLEET_BURN
+        add a, (hl)
+        ld b, a
+        and 1
+        ld (ix + SHIP_BURN), a
+        ld a, b
+        srl a
+        ld e, a
+        ld d, 0
         ld l, (ix + SHIP_FUEL)
         ld h, (ix + SHIP_FUEL + 1)
-        ld de, FUEL_THRUST_USE
         or a
         sbc hl, de
         jr nc, fuel_left
@@ -154,19 +180,18 @@ move_it:
         jp motion_move
         ENDP
 
-; DE = the thrust from the sine of angle step A. Changes AF, B and HL.
+; DE = the thrust of the ship flown (the fleet's table) at angle step A. Changes AF and HL.
 ship_push:
         ld e, a
         ld d, 0
-        ld hl, SIN_TABLE
+        ld hl, fleet + FLEET_THRUST
         add hl, de
         ld e, (hl)
         ld a, e                         ; DE = the signed byte
         rla
         sbc a, a
         ld d, a
-        ld b, SHIP_THRUST_SHIFT
-        jp motion_shift_down
+        ret
 
 ; Slows the speed in HL by a fraction of itself, and by at least 1 so that it reaches zero.
 ; Changes AF, B and DE.

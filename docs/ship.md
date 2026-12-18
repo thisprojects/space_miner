@@ -84,9 +84,9 @@ Every outline has 5 points, the nose first and the last the same, within `SHIP_R
 game owns the Scout alone. To add a ship: a row in the figures and shapes of `tools/tables.js`,
 `SHIP_TYPES` one higher, and a number for it in the constants.
 
-The fleet is not on the Spectrum yet (`intent/port/ship/types.md`): its tables are marked `jsOnly` in
-`tools/tables.js`, so the Z80 files do not hold them (they would be 1,420 bytes of the slow block, and
-the routine tests put everything in bank 2), and there the Scout flies as before.
+The fleet is on the Spectrum (`z80/game/shiptype.asm`, `docs/spectrum.md`): the four ships' figures and
+outlines are in `ship-tables.asm` in the slow block, and turning, thrust, fuel burn and ore reach read the
+ship flown. The plough, the rocket's figures and the shop are not ported yet (`intent/port/ship/types.md`).
 
 ## Fuel
 

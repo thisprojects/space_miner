@@ -49,7 +49,7 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
 | `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 4,983 of 8,192 bytes used |
-| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 13,099 of 15,104 bytes used |
+| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 13,184 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
@@ -339,6 +339,28 @@ browser catches those.
 | `ship_damage` | `IX` ship, `A` amount | takes hull; at none the ship is destroyed |
 | `ship_relaunch` | `IX` ship | back to the middle, same fuel and hull |
 | `ship_fuel_bar` | `IX` ship | `A` the tank as a panel bar, 0-80 |
+
+`ship_update` takes its turning (quarter steps, a step for each 4, kept in `SHIP_TURN`), its fuel burn (halves,
+the odd one kept in `SHIP_BURN`), its thrust (a table of 32 signed bytes, so no shifting) and the ore reach
+of `collectOre` from the `fleet` record, the ship flown.
+
+### The fleet
+
+`z80/game/shiptype.asm` behaves as `js/game/shiptype.js` (the class `Fleet`), and is all in the slow block.
+
+| Routine | Takes | Does |
+|---|---|---|
+| `fleet_reset` | | a new game: the Scout alone, owned and flown |
+| `fleet_load` | `A` a type, 0-3 | makes it the ship flown: its 39 bytes of figures to `FLEET_TURN`, its outline to `SHIP_SHAPE` |
+| `fleet_own` | `A` a type | adds it to those owned |
+| `fleet_owns` | `A` a type | `A` not 0 if owned |
+| `fleet_fly` | `A` a type | flies it if owned, the carry set; else nothing changes and the carry is clear |
+
+The four ships' figures and outlines (`SHIP_TYPE_TABLE`, `SHIP_OUTLINES`, 1,420 bytes) are in
+`game/ship-tables.asm`, which `main.asm` puts in the slow block. A test that only starts a game uses
+`tests/spectrum/scout-tables.asm` (the Scout's alone), and one that needs a `fleet` without the records
+uses `tests/spectrum/scout.asm`; both are generated. `FLEET_BONUS_*` and `FLEET_PLOUGHED` are in the record
+but nothing reads them yet, and `tests/spectrum/game-records.js` compares only the first 41 bytes of it.
 | `stats_reset` | `HL` stats | the values of a new game |
 | `game_show_ship` | `IX` ship, `HL` stats | copies fuel and hull for the panel |
 

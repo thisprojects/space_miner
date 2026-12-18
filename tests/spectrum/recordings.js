@@ -190,6 +190,21 @@ export const picks = {
   ],
 };
 
+// 2b. The same game in the Hauler: its own turning, thrust, burn and ore reach, and its outline.
+//     (The Tank's and the Fighter's rockets differ from the Scout's, which the Z80 has only, so they
+//     wait for `port/weapons/rocket-types.md`; the plough for `port/ship/plough.md`.)
+export const hauler = {
+  ...picks,
+  name: 'the same game in the Hauler',
+  ore: 1, // its wide pickup takes the pieces as they come
+  states: [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY, STATE_MAP], // and it ends in a wreck
+  setUp(game, generator) {
+    picks.setUp(game, generator);
+    game.fleet.own(1);
+    game.fleet.fly(1);
+  },
+};
+
 // 3. A rich start: ore enough to finish the level on the first trip home, a low tank and
 //    hull, so that docking pays the bonus and the next level is harder, and the ship is wrecked.
 export const rich = {
@@ -260,4 +275,4 @@ function fillOre(game) {
   }
 }
 
-export const scenarios = [fresh, picks, rich];
+export const scenarios = [fresh, picks, hauler, rich];

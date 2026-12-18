@@ -1,13 +1,18 @@
 // The game's records as main.asm lays them out, and as tests/spectrum/game-records.asm gives
 // their addresses: the names in order, and a JavaScript game's records by name.
+import { FLEET_BONUS_SPEED } from '../../js/game/structs.js';
+
+export const FLEET_COMPARED = FLEET_BONUS_SPEED;
 export const NAMES = ['state', 'ship', 'laser', 'stats', 'cargo', 'debris', 'asteroids', 'rockets',
-  'explosions', 'ore', 'random', 'input', 'visit', 'tally', 'buildings'];
+  'explosions', 'ore', 'random', 'input', 'visit', 'tally', 'buildings', 'fleet'];
 
 export function parts(game) {
   return {
     state: game.state, ship: game.ship, laser: game.laser, stats: game.stats, cargo: game.cargo,
     debris: game.debris, asteroids: game.asteroids, rockets: game.rockets,
     explosions: game.explosions, ore: game.ore, tally: game.tally, buildings: game.buildings,
+    // Only what the Z80 has: not the munitions notches or the plough's flag, until they are ported.
+    fleet: { bytes: game.fleet.bytes.subarray(0, FLEET_COMPARED) },
   };
 }
 

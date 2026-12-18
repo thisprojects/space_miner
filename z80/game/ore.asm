@@ -240,7 +240,8 @@ next:
         inc hl
         ld e, (hl)                      ; D, E = x, y of the piece
         ld bc, (ore_place)
-        ld h, ORE_COLLECT_RADIUS
+        ld a, (fleet + FLEET_REACH)     ; the ship's own reach
+        ld h, a
         call collision_near
         pop hl
         pop bc

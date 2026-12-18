@@ -10,7 +10,7 @@ import { MAX_ORE, ORE_COLLECT_RADIUS } from '../../js/game/constants.js';
 const skip = fuseMissing;
 const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/pool.asm',
-  'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/ore.asm',
+  'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/ore.asm', '../tests/spectrum/scout.asm',
 ];
 
 let seed = 31;

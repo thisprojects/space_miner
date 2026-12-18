@@ -145,7 +145,8 @@ const DEBRIS_PIECES = [
 ];
 
 // Every table holds signed bytes. Add new tables to this list. `scalars` are single values
-// that go with a table. `jsOnly` keeps a table out of the Z80 files until that version uses it.
+// that go with a table. `jsOnly` keeps a table out of the Z80 files until that version uses it. `ship` puts it in
+// its own Z80 file, which `main.asm` includes in the slow block.
 export const TABLES = [
   {
     name: 'SIN_TABLE',
@@ -163,14 +164,14 @@ export const TABLES = [
   {
     name: 'SHIP_OUTLINES',
     comment: 'the outline of each ship at each angle step, as x, y pairs: Scout, Hauler, Tank, Fighter',
-    jsOnly: true,
+    ship: true,
     values: SHIP_POINTS.flatMap((points) => Array.from({ length: ANGLE_STEPS }, (_, angle) => (
       outlineOf(points).flatMap((point) => rotate(point, angle)))).flat()),
   },
   {
     name: 'SHIP_TYPE_TABLE',
     comment: 'each ship: turning, fuel burn, ore reach, the thrust along x at each angle step, then 1 if it has a plough, then the speed, range and blast size of its rocket',
-    jsOnly: true,
+    ship: true,
     values: Array.from({ length: SHIP_TYPES }, (_, type) => [
       ...SHIP_FIGURES[type],
       ...Array.from({ length: ANGLE_STEPS }, (__, angle) => Math.trunc(
@@ -423,12 +424,35 @@ export function toZ80(tables) {
   return `; ${NOTICE}\n\n${blocks.join('\n\n')}\n`;
 }
 
-// The Z80 gets two files: what play reads, which goes in fast memory, and the tables marked
-// `slow`, which only screens read.
+// The Z80 gets three files: what play reads, which goes in fast memory, the tables marked
+// `slow`, which only screens read, and the ships' tables, which only loading a ship reads.
+// The fleet record of a new game (the Scout, owned and flown), for the Fuse test programs that need
+// a `fleet` and do not lay the game's records out (tests/spectrum/scout.asm).
+const FLEET_PREFIX = [1, 0]; // FLEET_OWNED, FLEET_SHIP
+const FLEET_SUFFIX = [0, 0, 0, 0]; // the munitions notches, and FLEET_PLOUGHED
+export function toScoutFleet(tables) {
+  const row = tables.find((table) => table.name === 'SHIP_TYPE_TABLE').values.slice(0, SHIP_FIGURES[0].length + ANGLE_STEPS + 1 + SHIP_ROCKETS[0].length);
+  const bytes = [...FLEET_PREFIX, ...row, ...FLEET_SUFFIX];
+  return `; ${NOTICE}\n\n; the fleet of a new game: the Scout\nfleet:\n${rows(bytes).map((line) => `        DEFB ${line}`).join('\n')}\n`;
+}
+
+// Only the Scout's figures and outline, under the names of the ships' tables: for the Fuse test
+// programs that start a game (`fleet_reset` loads ship 0) but would not fit all four in bank 2.
+export function toScoutTables(tables) {
+  const first = (name, size) => tables.find((table) => table.name === name).values.slice(0, size);
+  const type = first('SHIP_TYPE_TABLE', SHIP_FIGURES[0].length + ANGLE_STEPS + 1 + SHIP_ROCKETS[0].length);
+  const outline = first('SHIP_OUTLINES', ANGLE_STEPS * SHIP_OUTLINE.length * 2);
+  const block = (name, values) => `${name}:\n${rows(values).map((line) => `        DEFB ${line}`).join('\n')}`;
+  return `; ${NOTICE}\n\n; the Scout's, in place of the four ships'\n${block('SHIP_TYPE_TABLE', type)}\n${block('SHIP_OUTLINES', outline)}\n`;
+}
+
 export const OUTPUTS = [
   { path: '../js/game/tables.js', render: toJavaScript },
-  { path: '../z80/game/tables.asm', render: (tables) => toZ80(tables.filter((table) => !table.slow && !table.jsOnly)) },
-  { path: '../z80/game/build-tables.asm', render: (tables) => toZ80(tables.filter((table) => table.slow && !table.jsOnly)) },
+  { path: '../z80/game/tables.asm', render: (tables) => toZ80(tables.filter((table) => !table.slow && !table.ship && !table.jsOnly)) },
+  { path: '../z80/game/build-tables.asm', render: (tables) => toZ80(tables.filter((table) => table.slow && !table.ship && !table.jsOnly)) },
+  { path: '../tests/spectrum/scout.asm', render: toScoutFleet },
+  { path: '../tests/spectrum/scout-tables.asm', render: toScoutTables },
+  { path: '../z80/game/ship-tables.asm', render: (tables) => toZ80(tables.filter((table) => table.ship && !table.jsOnly)) },
 ];
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

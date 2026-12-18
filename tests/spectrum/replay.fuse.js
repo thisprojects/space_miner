@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { fuseMissing, runZ80 } from '../../tools/fuse/harness.js';
 import { recordCase, layout } from '../../tools/fuse/records.js';
 import { INPUT_HELD, INPUT_PRESSED } from '../../js/game/input.js';
+import * as s from '../../js/game/structs.js';
 import {
   STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER,
 } from '../../js/game/state.js';
@@ -17,10 +18,10 @@ const skip = fuseMissing || (process.env.REPLAY_JS_ONLY ? 'JavaScript only' : fa
 const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/input.asm', 'game/pool.asm',
   'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
-  'game/ore.asm', 'game/ship.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
+  'game/ore.asm', 'game/ship.asm', 'game/shiptype.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
   'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/waves.asm', 'game/stats.asm',
   'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/tally.asm', 'game/map.asm', 'game/game.asm',
-  '../tests/spectrum/game-records.asm',
+  '../tests/spectrum/game-records.asm', 'game/ship-tables.asm', // all four ships: a recording can fly any
 ];
 
 const SUMS = 0xdc00; // the harness's results area, so that it reads them where they are
@@ -72,6 +73,8 @@ r_over:
         ld (r_left), hl
         xor a
         ld (r_previous), a
+        ld a, (${a.fleet + s.FLEET_SHIP})        ; the outline of the ship flown, which is not a record
+        call fleet_load
 r_again:
         ld hl, (r_script_at)
         ld a, (hl)
@@ -123,11 +126,11 @@ async function replay(scenario, length) {
 }
 
 // Where each game must have gone, or the recording no longer shows what it should.
-function assertWentEverywhere({ name, states, paid, waves = 0, built = 0 }, seen) {
+function assertWentEverywhere({ name, states, paid, waves = 0, built = 0, ore = 6 }, seen) {
   assert.ok(seen.waves >= waves, `${name}: ${seen.waves} waves came in`);
   assert.ok(paid === 0 || seen.carried > 0, `${name}: nothing was ever carried`);
   assert.ok(seen.rockets > 5 && seen.rings > 5, `${name}: rockets ${seen.rockets}, rings ${seen.rings}`);
-  assert.ok(seen.ore > 5, `${name}: ore ${seen.ore}`);
+  assert.ok(seen.ore >= ore, `${name}: ore ${seen.ore}`);
   assert.ok(seen.built >= built, `${name}: ${seen.built} levels were built`);
   assert.ok(seen.paid >= paid, `${name}: the most paid was ${seen.paid.toString(16)}`);
   assert.deepEqual([...seen.states].sort(), states, `${name}: states`);

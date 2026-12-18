@@ -117,6 +117,7 @@ cargo:          DEFS CARGO_SIZE
 visit:          DEFS 4                  ; at the mothership: the bonus paid, and what it paid
 tally:          DEFS TALLY_SIZE         ; the ore countdown
 buildings:      DEFS BUILD_SIZE         ; what is built in each zone, and the ore stock
+fleet:          DEFS FLEET_SIZE         ; the ships owned, the one flown and its figures
 heard:          DEFS HEARD_SIZE         ; what the sound events saw at the last update
 sound:          DEFS SND_SIZE           ; the effects now playing, and the AY registers they set
         INCLUDE "platform/screen.asm"
@@ -143,6 +144,7 @@ sound:          DEFS SND_SIZE           ; the effects now playing, and the AY re
         INCLUDE "game/random.asm"
         INCLUDE "game/motion.asm"
         INCLUDE "game/ship.asm"
+        INCLUDE "game/shiptype.asm"
         INCLUDE "game/asteroid.asm"
         INCLUDE "game/collision.asm"
         INCLUDE "game/laser.asm"
@@ -159,6 +161,9 @@ sound:          DEFS SND_SIZE           ; the effects now playing, and the AY re
         INCLUDE "game/game.asm"
         INCLUDE "game/bcd.asm"
         INCLUDE "game/tables.asm"
+        IN_SLOW_RAM
+        INCLUDE "game/ship-tables.asm"
+        IN_FAST_RAM
 
         IF in_slow
         .ERROR a slow section was left open
