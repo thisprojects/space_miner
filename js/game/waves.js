@@ -7,6 +7,8 @@ import { spawnAsteroid } from './asteroid.js';
 import { near } from './collision.js';
 import { waveSize, speedSteps } from './level.js';
 import { shiftDown } from './motion.js';
+import { TOUGH_ARMED } from './structs.js';
+import { TOUGH_OFF, TOUGH_OUT } from './tough.js';
 
 // Adds a quarter of the speed for each step.
 function faster(speed, steps) {
@@ -17,7 +19,7 @@ function faster(speed, steps) {
 }
 
 // One asteroid centred on the left (also the right) or top (also the bottom) edge.
-function enter(asteroids, random, ship, steps) {
+function enter(asteroids, random, ship, steps, hard) {
   const bits = random.next16();
   const side = (bits & 0x100) !== 0;
   let x = 0;
@@ -39,19 +41,25 @@ function enter(asteroids, random, ship, steps) {
   }
   const asteroid = spawnAsteroid(asteroids, random, x, y);
   if (asteroid === null) return;
+  if (hard) asteroid.makeTough();
   asteroid.set16(AST_DX, faster(asteroid.s16(AST_DX), steps));
   asteroid.set16(AST_DY, faster(asteroid.s16(AST_DY), steps));
 }
 
-// A wave of the size and speed the level calls for.
-export function spawnWave(asteroids, random, ship, stats) {
+// A wave of the size and speed the level calls for. With `tough` armed or out, every asteroid
+// of it is tough, and the tough wave is out.
+export function spawnWave(asteroids, random, ship, stats, tough = null) {
   const size = waveSize(stats);
   const steps = speedSteps(stats);
-  for (let i = 0; i < size; i++) enter(asteroids, random, ship, steps);
+  const hard = tough !== null && tough.state !== TOUGH_OFF;
+  for (let i = 0; i < size; i++) enter(asteroids, random, ship, steps, hard);
+  if (hard) tough.set8(TOUGH_ARMED, TOUGH_OUT);
 }
 
 // Sends the next wave once there has been no asteroid for WAVE_DELAY updates.
-export function updateWaves(state, asteroids, random, ship, stats) {
+// When the screen clears after a tough wave, the cycle ends: normal asteroids, and the time
+// starts over.
+export function updateWaves(state, asteroids, random, ship, stats, tough = null) {
   if (asteroids.activeCount() !== 0) {
     state.set8(STATE_WAVE, 0);
     return;
@@ -62,5 +70,6 @@ export function updateWaves(state, asteroids, random, ship, stats) {
     return;
   }
   state.set8(STATE_WAVE, 0);
-  spawnWave(asteroids, random, ship, stats);
+  if (tough !== null && tough.state === TOUGH_OUT) tough.reset();
+  spawnWave(asteroids, random, ship, stats, tough);
 }

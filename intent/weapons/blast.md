@@ -13,6 +13,7 @@ The explosion breaks asteroid quarters and endangers a ship that is too close.
 - Out: asteroid separation (`asteroids/damage.md`).
 
 ## Behaviour
+A tough asteroid (`asteroids/tough.md`) is the one exception: a blast breaks none of its quarters.
 The blast is centred where the rocket explodes. If it strikes something short of the mark,
 the danger area is around that point, not around the marked radius. The basic rocket has a
 small radius. Ore released by a blast is not destroyed by that same blast.

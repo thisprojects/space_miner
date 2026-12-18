@@ -11,7 +11,7 @@ export const MOVE_DX = 5; // signed 8.8
 export const MOVE_DY = 7; // signed 8.8
 
 // An asteroid
-export const AST_FLAGS = REC_FLAGS;
+export const AST_FLAGS = REC_FLAGS; // bit 0 active, bit 1 FLAG_TOUGH
 export const AST_X = MOVE_X;
 export const AST_Y = MOVE_Y;
 export const AST_DX = MOVE_DX;
@@ -49,6 +49,7 @@ export const FLEET_PLOUGH = 37; // 1 if the ship has a plough (the last byte of 
 export const FLEET_PLOUGHED = 38; // bit 0: the plough broke a quarter this update; bit 1: skip the next one's ore
 export const FLEET_SIZE = 39;
 export const FLAG_THRUSTING = 0x02;
+export const FLAG_TOUGH = 0x02; // an asteroid only the plough breaks
 
 // The targeting laser
 export const LASER_FLAGS = 0;
@@ -240,3 +241,12 @@ export const BUILD_SALE = 32; // a bit for each ship on sale (bit 1 Hauler, 2 Ta
 export const BUILD_NOTICE = 33; // 0, or the zone just completed + 1, until Space is pressed
 export const BUILD_PAGE = 34; // 0 the buildings, 1 the ships: the two pages of the building screen
 export const BUILD_SIZE = 35;
+
+// The tough asteroids' cycle (asteroids/tough.md): off, armed (the next wave is tough), or the
+// tough wave is out. The time counts seconds of play in a zone that has a time.
+export const TOUGH_ARMED = 0; // TOUGH_OFF, TOUGH_ARMED_NEXT or TOUGH_OUT
+export const TOUGH_TICKS = 1; // updates counted towards the next second
+export const TOUGH_SECONDS = 2; // seconds of play since the level began or the last tough wave
+export const TOUGH_ALERT = 3; // 1 for the update in which the time ran out (the warning sound)
+export const TOUGH_PLINK = 4; // 1 for an update in which a blast was over a tough asteroid
+export const TOUGH_SIZE = 5;

@@ -2,7 +2,7 @@
 import {
   Struct, ROCKET_FLAGS, ROCKET_X, ROCKET_Y, ROCKET_STEP_X, ROCKET_STEP_Y, ROCKET_MAJOR,
   ROCKET_MINOR, ROCKET_ERROR, ROCKET_LEFT, ROCKET_FUEL, ROCKET_SIZE, FLAG_STEEP,
-  FLAG_EXPLODED,
+  FLAG_EXPLODED, TOUGH_PLINK,
 } from './structs.js';
 import {
   PLAYFIELD_HEIGHT, MAX_ROCKETS, ROCKET_SPEED, ROCKET_RANGE, ORE_RADIUS,
@@ -122,7 +122,8 @@ export function updateRockets(rockets, asteroids, ore) {
 // For each rocket that has just gone off: destroys the loose ore within reach, then breaks
 // every quarter within reach, releasing its ore. Call it once after updateRockets: an
 // exploded rocket lasts one update, so each blast happens once.
-export function blastRockets(rockets, asteroids, ore, random) {
+// A blast over a tough asteroid breaks nothing of it; `tough` (if given) is told, for the sound.
+export function blastRockets(rockets, asteroids, ore, random, tough = null) {
   // All the loose ore first, so no blast destroys what another has just released.
   for (let i = 0; i < rockets.count; i++) {
     const rocket = rockets.records[i];
@@ -135,6 +136,7 @@ export function blastRockets(rockets, asteroids, ore, random) {
       const asteroid = asteroids.records[j];
       if (!asteroid.active) continue;
       const hit = quartersWithin(asteroid, rocket.x, rocket.y);
+      if (hit !== 0 && asteroid.tough && tough !== null) tough.set8(TOUGH_PLINK, 1);
       releaseOre(ore, random, asteroid, damageAsteroid(asteroids, asteroid, hit));
     }
   }

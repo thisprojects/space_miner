@@ -71,7 +71,8 @@ Each is a feature of its own, in the browser first, then its port.
 2. `ship/types.md`, `weapons/rocket-types.md` and `game-flow/mothership-shop.md`: ships, the
    Tank's plough, rockets in the ship record, the munitions factory's steps, buying.
    Done so far, in the browser: the four ships (`ship/fleet.md`) and buying and flying them
-   (`game-flow/mothership-shop.md`). Plough also done (`ship/plough.md`). To do: ship rockets, the munitions factory's steps.
+   (`game-flow/mothership-shop.md`). Plough also done (`ship/plough.md`), with the tough asteroids that give it a job (`asteroids/tough.md`).
+   To do: ship rockets, the munitions factory's steps.
 3. `zone-parameters.md`: each zone plays differently, with its own level counter.
 4. `pacing-tool.md`: sets the pay, the costs and the prices, which the steps above only guess.
 5. `zones/zone-screens.md`.

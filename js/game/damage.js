@@ -55,7 +55,7 @@ export function collideShip(ship, asteroids, cargo, fleet = null, ore = null, ra
     if (!near(ship.x, ship.y, asteroid.x, asteroid.y, ASTEROID_RADIUS + SHIP_RADIUS)) continue;
     let position = safe ? -1 : touching(ship, asteroid, plough ? PLOUGH_BODY : HULL_POINTS);
     if (position >= 0) {
-      damageAsteroid(asteroids, asteroid, 1 << position);
+      damageAsteroid(asteroids, asteroid, 1 << position); // a tough one stays whole
       ship.set8(SHIP_SAFE, SAFE_UPDATES);
       harm(ship, cargo, COLLISION_DAMAGE);
       return true;
@@ -63,11 +63,13 @@ export function collideShip(ship, asteroids, cargo, fleet = null, ore = null, ra
     if (!plough) continue;
     position = touchedBy(ship, asteroid, PLOUGH_FRONT);
     if (position >= 0) {
-      const removed = damageAsteroid(asteroids, asteroid, 1 << position);
-      // Bit 1 of the flag byte says to skip this quarter's ore; it alternates, so half drop.
+      const hard = asteroid.tough;
+      const removed = damageAsteroid(asteroids, asteroid, 1 << position, true);
+      // Bit 1 of the flag byte says to skip this quarter's ore; it alternates, so half drop. A
+      // tough asteroid's quarters always drop one.
       const skip = fleet.u8(FLEET_PLOUGHED) & PLOUGH_SKIP;
-      if (skip === 0 && ore !== null) releaseOre(ore, random, asteroid, removed);
-      fleet.set8(FLEET_PLOUGHED, (skip ^ PLOUGH_SKIP) | 1);
+      if ((hard || skip === 0) && ore !== null) releaseOre(ore, random, asteroid, removed);
+      fleet.set8(FLEET_PLOUGHED, (hard ? skip : skip ^ PLOUGH_SKIP) | 1);
     }
   }
   return false;

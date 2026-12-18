@@ -10,7 +10,7 @@ import {
 } from '../game/tables.js';
 import { drawLine, drawShape } from './line.js';
 import { drawText, drawNumber } from './text.js';
-import { RED, YELLOW } from './screen.js';
+import { RED, YELLOW, BLUE, BRIGHT } from './screen.js';
 import { SHIP_SAFE } from '../game/structs.js';
 import { levelComplete } from '../game/level.js';
 
@@ -56,6 +56,16 @@ export function drawAsteroid(screen, asteroid) {
     angle = (angle + (ANGLE_STEPS >> 2)) & (ANGLE_STEPS - 1);
   }
   screen.addBox(x, y, ASTEROID_RADIUS);
+  if (asteroid.tough) tintAsteroid(screen, x, y);
+}
+
+// A tough asteroid's lines are bright blue: every colour cell its outline may be in.
+function tintAsteroid(screen, x, y) {
+  for (let top = (y - ASTEROID_RADIUS) & ~7; top <= y + ASTEROID_RADIUS; top += 8) {
+    for (let left = (x - ASTEROID_RADIUS) & ~7; left <= x + ASTEROID_RADIUS; left += 8) {
+      screen.tintCell(left, top, BLUE | BRIGHT);
+    }
+  }
 }
 
 // From the centre to one vertex of the asteroid table.

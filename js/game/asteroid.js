@@ -1,7 +1,7 @@
 // Asteroid records: spawning, drifting and slow rotation.
 import {
   Struct, AST_X, AST_Y, AST_DX, AST_DY, AST_ANGLE, AST_SPIN_STEP, AST_SPIN_PERIOD,
-  AST_SPIN_TIMER, AST_MASK, AST_OUTLINES, AST_SIZE,
+  AST_SPIN_TIMER, AST_MASK, AST_OUTLINES, AST_SIZE, AST_FLAGS, FLAG_TOUGH,
 } from './structs.js';
 import {
   MAX_ASTEROIDS, ANGLE_STEPS, ASTEROID_SPIN_MIN, SPLIT_PUSH_SHIFT,
@@ -25,6 +25,15 @@ export class Asteroid extends Struct {
 
   get angle() {
     return this.u8(AST_ANGLE);
+  }
+
+  // Only the Tank's plough breaks it (asteroids/tough.md).
+  get tough() {
+    return (this.u8(AST_FLAGS) & FLAG_TOUGH) !== 0;
+  }
+
+  makeTough() {
+    this.set8(AST_FLAGS, this.u8(AST_FLAGS) | FLAG_TOUGH);
   }
 
   get mask() {
@@ -101,7 +110,9 @@ function separate(asteroids, asteroid) {
 
 // Breaks off the quarters in `hit` (a mask). Returns the mask of those that were there, so
 // the caller knows what was shot off. An asteroid with nothing left is freed.
-export function damageAsteroid(asteroids, asteroid, hit) {
+// A tough asteroid loses nothing unless `plough` (the Tank's front corner).
+export function damageAsteroid(asteroids, asteroid, hit, plough = false) {
+  if (asteroid.tough && !plough) return 0;
   const removed = asteroid.mask & hit;
   if (removed === 0) return 0;
   const left = asteroid.mask ^ removed;

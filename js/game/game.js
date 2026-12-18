@@ -31,6 +31,7 @@ import { subtractDigits } from './bcd.js';
 import { spawnWave, updateWaves } from './waves.js';
 import { Effects } from './effects.js';
 import { Heard } from './events.js';
+import { Tough, updateTough } from './tough.js';
 import { Music } from './music.js';
 import { Tally, startTally, tallyBonus, updateTally } from './tally.js';
 
@@ -55,6 +56,7 @@ export class Game {
     this.ore = createOre();
     this.effects = new Effects(); // the sound effects now playing
     this.effects.reset();
+    this.tough = new Tough(); // the tough asteroids' cycle (asteroids/tough.md)
     this.heard = new Heard(); // what the sound events saw at the last update
     this.music = new Music(); // the title tune
     this.start();
@@ -64,6 +66,7 @@ export class Game {
   start() {
     this.ship.reset();
     this.fleet.reset();
+    this.tough.reset();
     this.stats.reset();
     this.cargo.clear();
     this.buildings.reset();
@@ -78,7 +81,7 @@ export class Game {
     this.explosions.clear();
     this.debris.clear();
     this.ore.clear();
-    spawnWave(this.asteroids, this.random, this.ship, this.stats);
+    spawnWave(this.asteroids, this.random, this.ship, this.stats, this.tough);
     this.showShip();
   }
 
@@ -120,6 +123,7 @@ export class Game {
 
   begin() {
     startLevel(this.stats, this.random);
+    this.tough.reset();
     this.state.change(STATE_PLAYING);
   }
 
@@ -193,7 +197,10 @@ export class Game {
 
   // Leaves the mothership, for the next level if this one is done.
   launch() {
-    if (levelComplete(this.stats)) nextLevel(this.stats, this.random);
+    if (levelComplete(this.stats)) {
+      nextLevel(this.stats, this.random);
+      this.tough.reset(); // a new level starts with normal asteroids
+    }
     this.ship.relaunch();
     this.clearSpace();
     this.state.change(STATE_PLAYING);
@@ -208,6 +215,7 @@ export class Game {
     const alive = ship.active;
     if (!locked) laser.update(input, ship);
     ship.update(input, locked || laser.on, this.fleet);
+    updateTough(this.tough, this.buildings.zone);
     updateAsteroids(asteroids);
     debris.update();
     if (collideShip(ship, asteroids, cargo, this.fleet, ore, this.random)) debris.start(ship.x, ship.y);
@@ -216,9 +224,9 @@ export class Game {
     updateOre(ore);
     collectOre(ore, ship, cargo, this.fleet.reach);
     updateRockets(rockets, asteroids, ore);
-    blastRockets(rockets, asteroids, ore, this.random);
+    blastRockets(rockets, asteroids, ore, this.random, this.tough);
     blastShip(ship, rockets, cargo);
-    updateWaves(this.state, asteroids, this.random, ship, this.stats);
+    updateWaves(this.state, asteroids, this.random, ship, this.stats, this.tough);
     startExplosions(explosions, rockets);
     if (alive && !ship.active) explodeAt(explosions, ship.x, ship.y);
     this.showShip();

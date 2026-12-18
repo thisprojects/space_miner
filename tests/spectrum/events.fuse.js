@@ -7,6 +7,7 @@ import { compareRecords, layout } from '../../tools/fuse/records.js';
 import { Effects } from '../../js/game/effects.js';
 import { Heard, updateEvents } from '../../js/game/events.js';
 import { Fleet } from '../../js/game/shiptype.js';
+import { Tough } from '../../js/game/tough.js';
 import { EFFECT_TABLE } from '../../js/game/tables.js';
 import { Ship } from '../../js/game/ship.js';
 import { Laser } from '../../js/game/laser.js';
@@ -89,6 +90,7 @@ function gameOf(r) {
     rockets: pool(r.rockets, 2, s.ROCKET_SIZE),
     explosions: pool(r.explosions, 4, s.EXPLOSION_SIZE),
     fleet: new Fleet(), // the plough's crunch is not ported yet: its flag stays 0
+    tough: new Tough(), // nor the tough asteroids' sounds
   };
 }
 

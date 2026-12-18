@@ -9,8 +9,10 @@ The four ships and their shop on the Spectrum, matching the prototype.
 
 ## Scope
 - In: the type records and outlines in the slow block, loading one into fast memory, the figures
-  in the Z80 ship, damage (the Tank's plough), ore and rocket routines, and the shop screen,
-  with the ships owned (one byte).
+  in the Z80 ship, damage (the Tank's plough and its ore, and the crunch sound), ore and rocket
+  routines, and the shop screen, with the ships owned (one byte). The tough asteroids
+  (`asteroids/tough.md`: the flag in `damageAsteroid`, the cycle record, the tough wave, the blue
+  tint, the two sounds and the panel's TOUGH) are a part of this port, or a port intent of their own.
 - Out: the C64.
 
 ## Target hardware
@@ -20,7 +22,7 @@ The four ships and their shop on the Spectrum, matching the prototype.
   this port; the routine tests keep everything in bank 2, so the port must put them in the slow block).
 - The current outline is `SHIP_SHAPE`, already in bank 2, so a load is an `LDIR` over it, and one
   over the current figures. About 8,000 T-states, on the shop screen.
-- Fast memory: the current figures and the code that reads them, about 100 bytes of 2,030 free.
+- Fast memory: the current figures and the code that reads them, about 100 bytes of 2,005 free.
 - The load and the shop run from the slow block. Play never reads the slow copies.
 
 ## Acceptance criteria

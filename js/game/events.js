@@ -3,7 +3,7 @@
 // `Heard` record), and asks the effects player for a sound. So no game code has to know
 // about sound.
 import {
-  Struct, HEARD_STATE, HEARD_HULL, HEARD_ROCKETS, HEARD_EXPLOSIONS, HEARD_COUNTDOWN,
+  TOUGH_ALERT, TOUGH_PLINK, Struct, HEARD_STATE, HEARD_HULL, HEARD_ROCKETS, HEARD_EXPLOSIONS, HEARD_COUNTDOWN,
   HEARD_LASER, HEARD_LOW, HEARD_CREDITS, HEARD_CARGO, HEARD_WARN_TIMER, HEARD_FLASH,
   HEARD_CURSOR, HEARD_SIZE, STATS_FUEL, TALLY_LOT, BUILD_BUILT, BUILD_CURSOR,
   STATS_CREDITS, STATS_COUNTDOWN, CARGO_SIZE,
@@ -11,7 +11,7 @@ import {
 import {
   EFFECT_ENGINE, EFFECT_LASER_ON, EFFECT_PICKUP, EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION,
   EFFECT_HIT, EFFECT_LEVEL_COMPLETE, EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF, EFFECT_COIN, EFFECT_PING, EFFECT_FANFARE,
-  EFFECT_PLOUGH,
+  EFFECT_PLOUGH, EFFECT_TOUGH, EFFECT_PLINK,
   FUEL_LOW_BAR, HULL_LOW_BAR, WARNING_PERIOD, WARNING_FLASH, FLASH_FUEL, FLASH_HULL,
 } from './constants.js';
 import { STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_TALLY, STATE_BUILD, STATE_MAP } from './state.js';
@@ -92,6 +92,8 @@ export function updateEvents(heard, effects, table, game) {
       if (explosionCount > heard.u8(HEARD_EXPLOSIONS)) ask(EFFECT_EXPLOSION);
       if (hull < heard.u8(HEARD_HULL)) ask(EFFECT_HIT);
       if (game.fleet.ploughed) ask(EFFECT_PLOUGH);
+      if (game.tough.u8(TOUGH_ALERT)) ask(EFFECT_TOUGH);
+      if (game.tough.u8(TOUGH_PLINK)) ask(EFFECT_PLINK);
       // Ore changes hands only by being picked up, or when the ship is hurt.
       if (hull === heard.u8(HEARD_HULL)
         && !same(cargo, 0, heard, HEARD_CARGO, CARGO_SIZE)) ask(EFFECT_PICKUP);

@@ -203,3 +203,12 @@ BUILD_SALE          EQU 32      ; a bit for each ship on sale (bit 1 Hauler, 2 T
 BUILD_NOTICE        EQU 33      ; 0, or the zone just completed + 1, until Space is pressed
 BUILD_PAGE          EQU 34      ; 0 the buildings, 1 the ships: the two pages of the building screen
 BUILD_SIZE          EQU 35
+
+; The tough asteroids' cycle (js/game/tough.js): not on the Spectrum yet.
+FLAG_TOUGH          EQU 0x02    ; in AST_FLAGS: an asteroid only the plough breaks
+TOUGH_ARMED         EQU 0
+TOUGH_TICKS         EQU 1
+TOUGH_SECONDS       EQU 2
+TOUGH_ALERT         EQU 3       ; 1 for the update in which the time ran out (the warning sound)
+TOUGH_PLINK         EQU 4       ; 1 for an update in which a blast was over a tough asteroid
+TOUGH_SIZE          EQU 5

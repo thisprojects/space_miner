@@ -7,7 +7,7 @@ import {
   EXPLOSION_UPDATES, DEBRIS_UPDATES, SHIP_TYPES, EFFECT_COUNT, EFFECT_ENGINE, EFFECT_LASER_ON, EFFECT_PICKUP,
   EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION, EFFECT_HIT, EFFECT_LEVEL_COMPLETE,
   EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF, EFFECT_COIN, EFFECT_PING, EFFECT_FANFARE,
-  EFFECT_PLOUGH,
+  EFFECT_PLOUGH, EFFECT_TOUGH, EFFECT_PLINK,
 } from '../js/game/constants.js';
 import { FX_OCTAVE, FX_GAPS, FX_ECHO } from '../js/game/structs.js';
 
@@ -33,6 +33,12 @@ EFFECTS[EFFECT_FANFARE] = {
 };
 // The Tank's plough breaking a quarter: a short, dull crunch, below the pickup's priority.
 EFFECTS[EFFECT_PLOUGH] = { priority: 2, length: 5, period: 1400, volume: 12, fade: 2, noise: 20 };
+// The asteroids turn tough: a rising warning (the period falls), echoing. A blast that breaks
+// nothing of a tough asteroid: a short, high metallic plink.
+EFFECTS[EFFECT_TOUGH] = {
+  priority: 5, length: 16, period: 420, slope: -14, volume: 13, fade: 1, flags: FX_ECHO,
+};
+EFFECTS[EFFECT_PLINK] = { priority: 3, length: 3, period: 80, volume: 12, fade: 3 };
 EFFECTS[EFFECT_PICKUP] = { priority: 3, length: 6, period: 300, slope: -20, volume: 12, fade: 2 };
 EFFECTS[EFFECT_LAUNCH] = {
   priority: 4, length: 8, period: 120, slope: 10, volume: 13, fade: 2, noise: 6,
@@ -280,6 +286,14 @@ export const TABLES = [
       const text = String(credits).padStart(6, '0');
       return [2, 1, 0].map((pair) => Number.parseInt(text.slice(pair * 2, pair * 2 + 2), 16));
     })),
+  },
+  {
+    name: 'TOUGH_AFTER',
+    comment: 'seconds of play in each zone (by number) after which its asteroids turn tough, or 0 for never',
+    unsigned: true,
+    jsOnly: true,
+    // GAMMA (2) only, for now: the zone that calls for the Tank.
+    values: [0, 0, 60, 0, 0, 0],
   },
   {
     name: 'ZONE_NEXT',

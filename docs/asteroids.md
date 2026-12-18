@@ -78,3 +78,25 @@ own side, adding up to a quarter of a pixel per update on each axis (`SPLIT_PUSH
 Each goes on rotating about the old centre. With the pool full the pair stays joined.
 
 The rocket blast calls this, and ship collisions will. No ore is released yet.
+
+## Tough asteroids
+
+`js/game/tough.js`, `intent/asteroids/tough.md`. An asteroid with `FLAG_TOUGH` (bit 1 of its flags;
+the pieces of a split keep it) loses nothing in `damageAsteroid` unless the caller says `plough`:
+rockets, blasts and ships' bodies break none of its quarters, and only the Tank's front corners do
+(`ship/plough`). A ploughed tough quarter always drops a piece of ore. A body hitting one still
+hurts the ship as for any asteroid.
+
+The cycle is the `Tough` record (`TOUGH_*`, 5 bytes), one byte of state and two of time:
+
+| `TOUGH_ARMED` | Meaning |
+|---|---|
+| 0 off | Normal asteroids. In a zone with a time (`TOUGH_AFTER`, in seconds: GAMMA 60, the rest none) the seconds of play are counted, in `play`, from the level's start |
+| 1 next | The time ran out (`TOUGH_ALERT` is 1 for that update: the warning). Asteroids on the screen stay normal; the next wave, which comes when the screen is clear, is tough |
+| 2 out | The tough wave has been sent. When the screen clears again the cycle resets: a normal wave, and the time starts over |
+
+Launching from the mothership clears the sky and sends a wave, so launching while armed or out meets
+a tough wave at once. A new level or a new game resets the cycle. A blast over a tough asteroid
+sets `TOUGH_PLINK` for that update (the sound). A tough asteroid is drawn with bright blue lines
+(`tintAsteroid` in `js/platform/render.js`), and the panel says TOUGH while the cycle is not off.
+The Spectrum has none of it yet: the cycle's table is `jsOnly` and the Z80 asteroids are all normal.

@@ -1,6 +1,6 @@
 # Tough asteroids
 
-Status: draft
+Status: done in the browser
 Depends on: asteroids (damage, drawing), waves, ship/plough (done), progression/zone-parameters
 Estimated size: 500 lines in the browser; the Spectrum is a port intent of its own
 Replaces: the idea of walls only the plough breaks (dropped)
@@ -64,9 +64,14 @@ not, colour only the middle cells.
 - **One place for the rule.** `damageAsteroid(asteroids, asteroid, hit, plough = false)` removes
   nothing from a tough asteroid unless `plough`. Rocket blasts, collisions and the plough all go
   through it, so the rule is in one test. (The collision code still hurts the ship, as now.)
-- **Spawning.** `spawnAsteroid` takes the flag from a game state bit: `STATE_TOUGH` (one byte:
-  bit 0 armed) and a 16-bit timer, 2 bytes. At 25 updates a second, 16 bits is 43 minutes.
-- **The timer** is checked once an update in `updateWaves` (it already runs once an update),
+- **The cycle record** (`Tough`, `TOUGH_*`, 5 bytes, kept out of the game's compared records): the
+  state (0 off, 1 next, 2 out), the updates counted towards a second, the seconds, and two
+  one-update flags for the sounds (`TOUGH_ALERT`, `TOUGH_PLINK`). The time is counted in
+  seconds, a byte, so nothing is multiplied: 25 updates make a second.
+- **Spawning.** `spawnWave` makes every asteroid of the wave tough when the state is not off.
+  A split piece copies its parent's flags, so it stays tough.
+- **The timer** is counted once an update in play (`updateTough`) and the cycle is advanced in
+  `updateWaves` (it already runs once an update),
   adding one. When it reaches the zone's time, it sets armed. The wave that follows a cleared
   tough wave clears armed and zeroes the timer. No multiply, no divide: the time is a table
   entry in updates, made by `tools/tables.js`.
@@ -76,22 +81,21 @@ not, colour only the middle cells.
 
 ## Target hardware
 Per update: one flag test in `damageAsteroid`, one timer add and compare in the waves routine.
-Per spawn: one flag write. No new objects, no new tables except the per-zone timer (6 bytes
-of the zone table) and two effect rows. The sky is the same, at most 3 whole asteroids, so the
-drawing budget is untouched. Spectrum port: about 60 bytes of code, 2 bytes of state.
+Per spawn: one flag write. No new objects, no new tables except the per-zone time (`TOUGH_AFTER`, 6 bytes) and two effect rows. The sky is the same, at most 3 whole asteroids, so the
+drawing budget is untouched. Spectrum port: about 60 bytes of code, 5 bytes of state.
 
 ## Acceptance criteria
-- [ ] A rocket strikes a tough asteroid and explodes, and no quarter of it breaks; a blast over it
+- [x] A rocket strikes a tough asteroid and explodes, and no quarter of it breaks; a blast over it
   breaks none; ore is not released.
-- [ ] A ship's body colliding with a tough asteroid hurts as for any asteroid and breaks nothing.
-- [ ] The plough breaks a tough quarter at no cost, and it always drops a piece of ore.
-- [ ] A zone with a timer arms after that time of play and not before; one without never arms.
-- [ ] Armed: asteroids on the screen stay normal and can be broken; every new one is tough; the
+- [x] A ship's body colliding with a tough asteroid hurts as for any asteroid and breaks nothing.
+- [x] The plough breaks a tough quarter at no cost, and it always drops a piece of ore.
+- [x] A zone with a timer arms after that time of play and not before; one without never arms.
+- [x] Armed: asteroids on the screen stay normal and can be broken; every new one is tough; the
   first tough wave comes only when the screen is clear.
-- [ ] When the tough wave is cleared, normal asteroids enter again and the timer restarts.
-- [ ] Returning while armed keeps it armed; a new level or zone starts disarmed.
-- [ ] A normal zone plays exactly as before: recorded games unchanged.
-- [ ] The warning and the plink sound once each.
+- [x] When the tough wave is cleared, normal asteroids enter again and the timer restarts.
+- [x] Returning while armed keeps it armed; a new level or zone starts disarmed.
+- [x] A normal zone plays exactly as before: recorded games unchanged.
+- [x] The warning and the plink sound once each.
 
 ## Tests
 The flag through `damageAsteroid` with each source (rocket, blast, crash, plough); the timer in a
@@ -101,6 +105,10 @@ tough quarter; the record layout; the sounds.
 ## Documentation
 The tough asteroid and its timer in `docs/asteroids.md`; the zone table column in
 `progression/zone-parameters.md`; the colour in `CLAUDE.md` (done).
+
+## As built
+Colour is bright blue (`tintAsteroid`); the panel shows TOUGH in the DOCK field while the cycle is
+not off (DOCK wins while docking); the Spectrum has none of it (`port/ship/types.md`).
 
 ## Open questions
 - The timer in GAMMA (first guess: 60 seconds into a level), set with the pacing tool.

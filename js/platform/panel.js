@@ -14,6 +14,7 @@ import { ORE_SHAPE, ORE_DOTS, ORE_TYPES } from '../game/tables.js';
 export const BAR_CELLS = 10;
 const ORE_CELLS = 8; // columns given to each ore type
 const NEVER_DRAWN = -1; // no field can hold this
+const TOUGH_MARK = 256; // in the docking field's value: the asteroids are tough
 
 // How a field's value is read and drawn
 const NUMBER = 0; // 2 digits, from a byte
@@ -104,7 +105,7 @@ export class Panel {
 
   // Redraws the fields that have changed in the drawing buffer. Returns how many, counting a
   // change of the bars' colours as one. `flash` says which bars are shown red (FLASH_*).
-  update(screen, stats, cargo, flash = 0) {
+  update(screen, stats, cargo, flash = 0, tough = false) {
     const drawn = this.drawn[screen.drawing.index];
     let count = 0;
     for (let i = 0; i < FIELDS.length; i++) {
@@ -113,13 +114,15 @@ export class Panel {
       if (kind === CREDITS) value = stats.credits;
       else if (kind === NEEDED) value = stillNeeded(stats, cargo, offset);
       else value = stats.u8(offset);
+      if (kind === DOCKING && tough) value |= TOUGH_MARK; // TOUGH shows when not docking
       if (drawn[i] === value) continue;
       drawn[i] = value;
       count++;
       if (kind === BAR) drawBar(screen, column, row, value);
       else if (kind === DOCKING) {
-        drawText(screen, column, row, value ? 'DOCK ' : '      ');
-        if (value) drawNumber(screen, column + 5, row, value, 1);
+        const seconds = value & 255;
+        drawText(screen, column, row, seconds ? 'DOCK ' : (value ? 'TOUGH ' : '      '));
+        if (seconds) drawNumber(screen, column + 5, row, seconds, 1);
       } else drawNumber(screen, column, row, value, places);
     }
     if (this.red[screen.drawing.index] !== flash) {

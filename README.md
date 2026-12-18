@@ -12,7 +12,10 @@ python3 -m http.server 8000
 ```
 
 Then open <http://localhost:8000>. If the page is black after an update, reload it without the
-cache (Cmd+Shift+R).
+cache (Cmd+Shift+R). The game is many small modules, and a browser can keep an old copy of some of
+them, so a page can look updated but play as before (the panel shows a new thing while the old
+code runs). `python3 tools/serve.py` serves the same way but tells the browser to keep nothing; use
+it while developing.
 
 The title screen comes up first; Space opens the zone map, where W A S D choose and Space starts
 the game. W thrusts, and A and D turn the ship. P pauses, and full stop steps one update.

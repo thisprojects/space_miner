@@ -115,7 +115,9 @@ EFFECT_COIN         EQU 11
 EFFECT_PING         EQU 12      ; the map's frame moves to another zone
 EFFECT_FANFARE      EQU 13      ; a zone is completed
 EFFECT_PLOUGH       EQU 14      ; the Tank's plough breaks a quarter
-EFFECT_COUNT        EQU 15
+EFFECT_TOUGH        EQU 15      ; the asteroids turn tough
+EFFECT_PLINK        EQU 16      ; a blast over a tough asteroid
+EFFECT_COUNT        EQU 17
 FUEL_LOW_BAR        EQU 16      ; below this many steps of the fuel bar, a warning sounds
 HULL_LOW_BAR        EQU 24      ; and below this many of the hull
 WARNING_PERIOD      EQU 250     ; updates between warnings while either is low: 10 seconds

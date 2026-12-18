@@ -9,7 +9,7 @@ does.
   method, the result must still match.
 - Each routine's test runs it in Fuse against the JavaScript.
 - A logic routine that is called often has its T-states measured and recorded.
-- Play's code and records stay in bank 2 (`0x8000-0xBAFF`, 15,104 bytes, 13,083 used now); what
+- Play's code and records stay in bank 2 (`0x8000-0xBAFF`, 15,104 bytes, 13,099 used now); what
   runs only with time to spare is in the slow block (`spectrum/slow-ram.md`). If play's
   code will not fit, stop and plan the use of other banks before going on.
 - Sizes count added and removed lines of code, tests and documentation. A port that will

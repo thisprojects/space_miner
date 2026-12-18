@@ -15,14 +15,14 @@ real and not a name.
   (`pacing-tool.md` sets those numbers).
 
 ## The table (first guesses, to tune with the pacing tool and by play)
-| Zone | Ceiling | Asteroid speed | Wave | Ore drift | Ore life | Ore pay | Turrets |
-|---|---|---|---|---|---|---|---|
-| ALPHA | 6 | slow | 2 | normal | 250 | x1 | 0 |
-| BETA | 8 | normal | 2 | fast: ore is flung far | 200 | x1 | 0 |
-| GAMMA | 12 | fast | 3, back sooner | normal | 250 | x2 | 0 |
-| ZETA | 10 | normal | 2 | normal | 250 | x2 | 1 |
-| EPSILON | 14 | fast | 2 | normal | 250 | x3 | 2 |
-| DELTA | 16 | fast | 2 | fast | 200 | x3 | 2 |
+| Zone | Ceiling | Asteroid speed | Wave | Ore drift | Ore life | Ore pay | Turrets | Tough after |
+|---|---|---|---|---|---|---|---|---|
+| ALPHA | 6 | slow | 2 | normal | 250 | x1 | 0 | never |
+| BETA | 8 | normal | 2 | fast: ore is flung far | 200 | x1 | 0 | never |
+| GAMMA | 12 | fast | 3, back sooner | normal | 250 | x2 | 0 | 60 s (built: `TOUGH_AFTER`) |
+| ZETA | 10 | normal | 2 | normal | 250 | x2 | 1 | never |
+| EPSILON | 14 | fast | 2 | normal | 250 | x3 | 2 | never |
+| DELTA | 16 | fast | 2 | fast | 200 | x3 | 2 | never |
 
 - "Dense" in GAMMA does **not** mean more than 3 asteroids: a wave stays at most 3 and the sky
   at most 3 whole asteroids, the limit the budget gives (`CLAUDE.md`). GAMMA is dense because the

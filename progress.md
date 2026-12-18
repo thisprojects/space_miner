@@ -8,7 +8,7 @@ ported since. The browser game is playable. `CLAUDE.md` holds the rules and deci
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 361 tests passed
+node --test                   # 376 tests passed
 npm run test:spectrum         # 148 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
@@ -138,7 +138,7 @@ the effects.
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Space.** 13,083 of 15,104 bytes used in bank 2, so **2,030 are free**, and the slow block
+- **Space.** 13,099 of 15,104 bytes used in bank 2, so **2,005 are free**, and the slow block
   at `0x6000` has about 5,500 more for what does not run in play (`docs/memory.md`).
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.

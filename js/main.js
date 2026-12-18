@@ -153,7 +153,7 @@ function draw() {
   if (state === STATE_MENU) drawMenuCursor(screen, game.state.u8(STATE_CURSOR));
   if (state === STATE_BUILD) drawBuildValues(screen, game.buildings, game.state.u8(STATE_CURSOR), game.fleet, game.stats);
   if (state === STATE_TALLY) drawTallyNumbers(screen, game.tally);
-  else if (state !== STATE_BUILD && state !== STATE_MAP) panel.update(screen, game.stats, game.cargo, game.heard.u8(HEARD_FLASH));
+  else if (state !== STATE_BUILD && state !== STATE_MAP) panel.update(screen, game.stats, game.cargo, game.heard.u8(HEARD_FLASH), game.tough.state !== 0);
 }
 
 const keyboard = new Keyboard();
