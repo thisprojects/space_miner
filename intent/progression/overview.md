@@ -1,6 +1,6 @@
 # Progression: section overview
 
-Status: draft
+Status: draft (the plan; steps 1 to 3 of the build order are done in the browser)
 Depends on: zones, ship (types), game-flow (shop, levels), enemies
 Estimated size: planning only. The features below are each a few hundred lines.
 
@@ -42,8 +42,8 @@ Each ship has one job, and one weakness (`ship/types.md` has the figures).
 - A ship is bought once, anywhere, and kept. Swapping is free at any mothership.
 - Rockets belong to the ship (range, speed and blast radius are part of its record). There is
   no choice of rocket type, no ammunition and no R key. The Fighter's are the best.
-- The munitions factory raises the rockets of every ship a step per level (speed, then range,
-  then blast radius); the Fighter stays ahead. The shipyard cheapens repairs and ship prices.
+- The munitions factory raises the rockets of every ship a notch for every third level built in all
+  zones (speed twice, then range three times, then blast radius once); the Fighter stays ahead. The shipyard cheapens repairs and ship prices.
 
 ## Levels and farming
 - A zone has no last level. The level counter is kept for each zone, so a zone can be played as
@@ -73,7 +73,7 @@ Each is a feature of its own, in the browser first, then its port.
    Done so far, in the browser: the four ships (`ship/fleet.md`) and buying and flying them
    (`game-flow/mothership-shop.md`). Plough also done (`ship/plough.md`), with the tough asteroids that give it a job (`asteroids/tough.md`).
    Ship rockets and the munitions factory's notches are done too (`weapons/rocket-types.md`).
-3. `zone-parameters.md`: each zone plays differently, with its own level counter.
+3. `zone-parameters.md`: each zone plays differently, with its own level counter. Done in the browser.
 4. `pacing-tool.md`: sets the pay, the costs and the prices, which the steps above only guess.
 5. `zones/zone-screens.md`.
 6. `zones/passwords.md`, with ships and zones, and the title's PASSWORD line.
@@ -86,8 +86,8 @@ Not guessed: `tools/pacing.js` will print, from the cost and pay tables, how man
 zone takes, so the length of a zone is chosen on purpose. Target: about 20 to 30 minutes a zone.
 
 ## Decided
-- The munitions factory's three levels raise every ship's rocket in this order: speed, range,
-  blast radius.
+- The munitions factory's 18 levels raise every ship's rocket, a notch every third level, in this
+  order: speed, range, blast radius (`weapons/rocket-types.md`).
 - A zone's problem is a row of `zone-parameters.md`. "Dense" is fast and relentless, never more than
   3 asteroids: the budget limit stands.
 

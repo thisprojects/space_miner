@@ -114,6 +114,15 @@ W and S move the arrow and Space picks the line. It starts on launch.
 The price of a press is shown after each line, and falls as buildings go up (below). A TRAVEL
 line follows, to the zone map (below), and a SHIPS line last, to the ships for sale (below).
 
+### The rocket readout
+
+The ships page shows, under the list, the rocket of the ship at the arrow (the ship flown when it is on
+BACK): `SPD 4+2 RNG 90 BLAST 12`, speed in pixels an update, range in pixels and the blast radius, each with
+what the munitions factory has added after a `+`. The building page shows, under the munitions factory's
+name, what its next level adds (`NEXT +10 RANGE`, or `NEXT NONE` when that level gives no notch). Both read
+the figures through `js/game/readout.js`, from the tables the game fires from
+(`intent/weapons/rocket-readout.md`).
+
 ### Zone parameters
 
 Each zone plays differently from one row of `ZONE_TABLE` (`js/game/zone.js`,

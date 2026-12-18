@@ -5,10 +5,11 @@ import { drawText, drawNumber } from './text.js';
 import { drawIcon } from './panel.js';
 import { drawBuilding, ZONE_NAMES, ZONE_INKS } from './map.js';
 import { ORE_TYPES } from '../game/tables.js';
-import { BUILDINGS, BUILDING_LEVELS } from '../game/constants.js';
+import { BUILDINGS, BUILDING_LEVELS, BUILD_FACTORY } from '../game/constants.js';
 import { BUILD_BACK, NO_ZONE } from '../game/buildings.js';
 import { BUILD_NOTICE, BUILD_PAGE } from '../game/structs.js';
 import { drawShopScreen, drawShopValues } from './shop.js';
+import { FIGURE_SPEED, FIGURE_RANGE, FIGURE_BLAST, nextNotch } from '../game/readout.js';
 import { ZONE_NEXT } from '../game/tables.js';
 import { RED, GREEN, CYAN, YELLOW, BRIGHT } from './screen.js';
 
@@ -95,6 +96,7 @@ export function drawBuildValues(screen, buildings, cursor, fleet, stats) {
     const level = buildings.level(buildings.zone, building);
     drawText(screen, 21, ROWS[building], 'LEVEL');
     drawNumber(screen, 27, ROWS[building], level, 1);
+    if (building === BUILD_FACTORY) drawNextNotch(screen, buildings, level);
     const row = ROWS[building] + 2;
     if (level === BUILDING_LEVELS) {
       drawText(screen, 6, row, 'COMPLETE');
@@ -108,4 +110,21 @@ export function drawBuildValues(screen, buildings, cursor, fleet, stats) {
   for (let type = 0; type < ORE_TYPES; type++) {
     drawNumber(screen, ORE_COLUMN + type * ORE_CELLS, STOCK_ROW, buildings.stock(type), 4);
   }
+}
+
+// Under the munitions factory's name: what the next level adds to the rocket of every ship. Every
+// third level, counting all zones, gives a notch; the others say NONE; a finished factory says nothing.
+function drawNextNotch(screen, buildings, level) {
+  const row = ROWS[BUILD_FACTORY] + 1;
+  let text = '';
+  if (level !== BUILDING_LEVELS) {
+    const speed = nextNotch(buildings, FIGURE_SPEED);
+    const range = nextNotch(buildings, FIGURE_RANGE);
+    const blast = nextNotch(buildings, FIGURE_BLAST);
+    if (speed !== 0) text = `NEXT +${speed} SPEED`;
+    else if (range !== 0) text = `NEXT +${range} RANGE`;
+    else if (blast !== 0) text = `NEXT +${blast} BLAST`;
+    else text = 'NEXT NONE';
+  }
+  drawText(screen, 6, row, text.padEnd(20));
 }

@@ -75,20 +75,23 @@ level, from the third, raises every ship's rocket one notch, in this order (the 
   compare. `launchRocket` sets the range into `ROCKET_FUEL`.
 - **One ring table for every size.** An explosion's ring at age `a` is a ring of radius
   `3 * (a + 1)`. A blast of size `k` shows the first `k + 3` rings (3, 4, 5 or 6 updates; a
-  bigger blast takes longer to show). So **one table of 6 rings** (`EXPLOSION_RINGS`, 6 x 32 = 192
-  bytes) serves all four sizes; the explosion records the size, and ends after `size + 3` updates. The
-  target ring is every second dot of the ring of its size (8 dots, as now), so it needs no table.
-  A ring's radius is then a multiple of 3, a little off the exact radius (9, 12, 15, 18 are exact).
-- **Blast reach.** `BLAST_WIDTH` gets one row for each size (10 + 13 + 16 + 19 = 58 bytes),
-  and `inBlast` takes the size. Everything that asks "is it in the blast" (quarters, ore, the
-  ship) passes the rocket's size.
-- `STRIKE_REACH`, the pre-filter distance a rocket moves in an update, becomes the rocket's speed
-  plus 15, so it is no longer a constant: the pre-filter is a little less selective at speed 7.
+  bigger blast takes longer to show). So **one table of 6 rings** (`BLAST_RINGS`, 6 x 32 = 192
+  bytes) serves all four sizes; the ship's blast size gives how many rings `updateExplosions` shows
+  (`Fleet.rings`, size + 3), so the explosion record has no size field. The target ring is every
+  second dot of the ring of its size (8 dots, as now), so it needs no table. A ring's radius is a
+  multiple of 3 (9, 12, 15 and 18 are exact).
+- **Blast reach.** `BLAST_WIDTHS` has one row for each size (10 + 13 + 16 + 19 = 58 bytes, at
+  `BLAST_WIDTH_AT`), and `inBlast` takes the size. Everything that asks "is it in the blast" (quarters,
+  ore, the ship) passes the ship's size.
+- `STRIKE_REACH` (19, the Z80's pre-filter) is unchanged: the browser does not use a pre-filter, and the
+  Z80 still has only the Scout's rocket. The port will have to make it the speed plus 15
+  (`port/ship/types.md`).
 
 ## Target hardware
-- Three bytes in the fleet record and in each type's 36 bytes (39 in all), two in the rocket
-  (speed, blast), one in the explosion (its size). About 250 bytes of tables in all, replacing
-  the present 128-byte ring table and 13-byte width table.
+- Three bytes in each type's record (39 in all) and six in the fleet record (the figures and the
+  notches); none in the rocket or the explosion. About 330 bytes of tables in all (192 rings, 58
+  widths, 57 notches, and a few more), which would replace the present 128-byte ring table and
+  13-byte width table on the Z80.
 - **Time:** a rocket checks every pixel it moves against all the ore and asteroids, so a rocket
   of speed 7 does 7 checks to the Scout's 4: about 75% more work for a rocket in flight. This is
   the cost to measure first. Two Fighter rockets at speed 7, with the laser, in the busiest sky
@@ -105,7 +108,7 @@ level, from the third, raises every ship's rocket one notch, in this order (the 
 - [x] A blast of each size breaks exactly the quarters, destroys exactly the ore and hurts the
   ship within its own radius, and no more.
 - [x] The ring and the target ring match the size, and the ring ends with its blast.
-- [x] Rockets in flight keep their figures when the ship is swapped.
+- [x] Every rocket in flight uses the current ship's figures: a swap happens only at the mothership, where none is in flight.
 - [x] The Scout at notch 0 plays as before except its range (90): the recorded games are checked.
 - [ ] The busiest sky with two top Fighter rockets is measured, and fits the budget. (Not done: it
   needs the Z80 to fly the faster rocket, so it belongs to the port, `port/ship/types.md`.)
@@ -113,7 +116,7 @@ level, from the third, raises every ship's rocket one notch, in this order (the 
 ## Tests
 Each ship's figures at notch 0; range limits (straight and diagonal); each notch and the caps;
 the Fighter ahead at all 7 notches in every figure; each blast size at, inside and outside the
-radius, across edges; ring lengths; swapping mid-flight; the table lengths.
+radius, across edges; ring lengths; the table lengths.
 
 ## Documentation
 The figures, the notches and how to add a ship's rocket, in `docs/weapons.md` and `docs/ship.md`;
@@ -134,4 +137,4 @@ the new tables and records in `docs/memory.md`; the buildings table in `zones/bu
 ## As built
 The Z80's `ROCKET_RANGE` changed to 90 with the browser's, so the recorded games compare. The Z80 has the
 Scout's rocket only: its ring, width and target tables are the old ones (the new ones are `jsOnly`).
-The munitions factory's notches are not shown on any screen yet.
+The munitions factory's notches are shown on the ships and building pages (`rocket-readout.md`).

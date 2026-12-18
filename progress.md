@@ -10,7 +10,7 @@ four ships and their shop, the Tank's plough and tough asteroids (none of those 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game, ?cheat=1 opens it all)
 python3 tools/serve.py        # the same, but the browser keeps no copies of the modules
-node --test                   # 401 tests passed
+node --test                   # 406 tests passed
 npm run test:spectrum         # 148 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
@@ -38,6 +38,8 @@ P pauses, full stop steps one update, O adds asteroids to go over budget.
 - **Ships.** Scout, Hauler, Tank and Fighter, each with its own turning, thrust, fuel burn, ore reach
   and outline (`intent/ship/fleet.md`). The SHIPS line of the mothership menu is the shop: buy a ship
   once its zone is complete, and fly any you own (`intent/game-flow/mothership-shop.md`).
+- **Rocket readout.** The ships page shows each ship's rocket with the factory's notches, and the
+  building page what the factory's next level adds (`intent/weapons/rocket-readout.md`).
 - **Zone parameters.** Each zone has its own asteroid speed, wave size and delay, ore drift and life, pay
   and difficulty ceiling, and its own level counter (`intent/progression/zone-parameters.md`).
 - **Ship rockets.** Each ship's rocket has its own speed, range and blast size, and the munitions

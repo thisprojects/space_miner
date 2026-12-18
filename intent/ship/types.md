@@ -69,12 +69,12 @@ About 360 bytes for each type, in slow memory on the Spectrum, and about 45 byte
 figures in fast memory. A load copies about 360 bytes, once. Play costs a few reads more.
 
 ## Acceptance criteria
-- [ ] In the Scout, the recorded games play as before.
-- [ ] Each figure in the table takes effect for its ship, and only for it.
-- [ ] The Tank breaks a quarter with the plough and takes no damage; the same collision from the
+- [x] In the Scout, the recorded games play as before.
+- [x] Each figure in the table takes effect for its ship, and only for it.
+- [x] The Tank breaks a quarter with the plough and takes no damage; the same collision from the
   side or behind damages it.
-- [ ] Each outline is drawn, erased and hit correctly at all 32 angles.
-- [ ] A fifth type needs one table entry and an outline.
+- [x] Each outline is drawn, erased and hit correctly at all 32 angles.
+- [ ] A fifth type needs one table entry and an outline. (By design, but not tested.)
 
 ## Tests
 Each type's turning, thrust, burn, rockets and reach; the plough from the front, side and back; loading one after another; outlines within

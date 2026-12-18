@@ -4,6 +4,7 @@ import { drawText, drawNumber } from './text.js';
 import { drawShape } from './line.js';
 import { SHIP_OUTLINES } from '../game/tables.js';
 import { SHIP_TYPES, ANGLE_STEPS } from '../game/constants.js';
+import { FIGURE_SPEED, FIGURE_RANGE, FIGURE_BLAST, rocketBase, rocketAdded, blastRadius } from '../game/readout.js';
 import {
   SHOP_BACK, SHIP_FLYING, SHIP_OWNED, SHIP_ON_SALE, shipStatus, shipPrice,
 } from '../game/shop.js';
@@ -13,6 +14,7 @@ const ROWS = [6, 9, 12, 15, 19]; // the ships, then BACK
 const OUTLINE_X = 40; // where each outline is centred
 const NAME_COLUMN = 7;
 const STATUS_COLUMN = 18;
+const READOUT_ROW = 17; // under the ships, with a clear row above BACK
 const VERTICES = 5; // the points of an outline, the last being the nose again
 
 // What stays put.
@@ -31,6 +33,7 @@ export function drawShopScreen(screen) {
 // The credits, the arrow and what each ship says: drawn every update.
 export function drawShopValues(screen, buildings, cursor, fleet, stats) {
   drawNumber(screen, 17, 3, stats.credits, 6);
+  drawReadout(screen, buildings, cursor === SHOP_BACK ? fleet.ship : cursor);
   for (let line = 0; line <= SHOP_BACK; line++) {
     drawText(screen, 2, ROWS[line], line === cursor ? '>' : ' ');
   }
@@ -44,4 +47,27 @@ export function drawShopValues(screen, buildings, cursor, fleet, stats) {
       drawText(screen, STATUS_COLUMN, ROWS[ship], words.padEnd(7));
     }
   }
+}
+
+// A figure and what the factory added to it: `4+2`, or `4` when nothing was added. Returns where the
+// text ends.
+function drawFigure(screen, column, row, base, added) {
+  const text = added === 0 ? `${base}` : `${base}+${added}`;
+  drawText(screen, column, row, text);
+  return column + text.length;
+}
+
+// The rocket the ship at the arrow would fire: speed, range and blast radius, each with what the
+// munitions factory has added. On BACK it is the ship flown.
+function drawReadout(screen, buildings, ship) {
+  drawText(screen, 2, READOUT_ROW, ' '.repeat(28));
+  drawText(screen, 2, READOUT_ROW, 'SPD');
+  let at = 6;
+  at = drawFigure(screen, at, READOUT_ROW, rocketBase(ship, FIGURE_SPEED), rocketAdded(buildings, ship, FIGURE_SPEED));
+  drawText(screen, at + 1, READOUT_ROW, 'RNG');
+  at = drawFigure(screen, at + 5, READOUT_ROW, rocketBase(ship, FIGURE_RANGE), rocketAdded(buildings, ship, FIGURE_RANGE));
+  drawText(screen, at + 1, READOUT_ROW, 'BLAST');
+  const size = rocketBase(ship, FIGURE_BLAST);
+  const added = rocketAdded(buildings, ship, FIGURE_BLAST);
+  drawFigure(screen, at + 7, READOUT_ROW, blastRadius(size), blastRadius(size + added) - blastRadius(size));
 }

@@ -1,6 +1,6 @@
 # Showing the rocket and the munitions notches
 
-Status: draft
+Status: done in the browser; the Spectrum's screens are part of `port/ship/types.md`
 Depends on: weapons/rocket-types (done in the browser), game-flow/mothership-shop, zones/buildings
 Estimated size: 250 lines in the browser; the Spectrum is part of `port/ship/types.md`
 
@@ -16,8 +16,8 @@ They should be able to, before they spend ore on it and before they choose a shi
 - Out: changing any figure (`rocket-types.md` owns them); the status panel in play (it is full).
 
 ## Behaviour
-- **The ships screen** (`game-flow/mothership-shop.md`): under the ship list, a line for the ship
-  the arrow is on, as it would fire now: `ROCKET SPD 6 RNG 120 BLAST 15`. A figure the factory
+- **The ships screen** (`game-flow/mothership-shop.md`): under the ship list (row 17), a line for the ship
+  the arrow is on, as it would fire now: `SPD 6 RNG 127 BLAST 15`; on BACK, the ship flown. A figure the factory
   has raised is shown as its whole value with the added part after it in brackets, for example
   `SPD 4+2`. The blast is shown as its radius in pixels, the others as numbers. An unowned ship
   shows its figures too (they are what it would fire), so the player can compare before buying.
@@ -35,11 +35,11 @@ Words and digits only, drawn once when a screen opens or when the arrow moves: n
 no per-update cost in play. About 120 bytes of code and 60 of words in the slow block.
 
 ## Acceptance criteria
-- [ ] The ships screen shows each ship's rocket as it would fire now, including the notches.
-- [ ] The part the factory added is shown separately from the ship's own figure.
-- [ ] The building screen shows what the munitions factory's next level adds, or nothing at the top.
-- [ ] After building a notch level, both screens change at once.
-- [ ] The figures shown equal those of the rocket actually launched, at every level and ship.
+- [x] The ships screen shows each ship's rocket as it would fire now, including the notches.
+- [x] The part the factory added is shown separately from the ship's own figure.
+- [x] The building screen shows what the munitions factory's next level adds, or nothing at the top.
+- [x] After building a notch level, both screens change at once.
+- [x] The figures shown equal those of the rocket actually launched, at every level and ship.
 
 ## Tests
 Each ship at 0, 3, 6, 9, 12, 15 and 18 levels against `Fleet.rocketSpeed`/`rocketRange`/`blastSize`; the
@@ -52,3 +52,11 @@ The two screens, in `docs/game-flow.md`.
 - Whether the mothership menu should also show the flown ship's rocket (it has the room).
 - Whether the ships screen should show the other figures too (turning, thrust, fuel burn) so
   ships can be compared fully: probably a separate intent.
+
+## As built
+`js/game/readout.js` (`rocketBase`, `rocketTotal`, `rocketAdded`, `nextNotch`), drawn by `js/platform/shop.js` and
+`build.js`. The notches are read from the buildings, not the fleet, which takes them only at launch. The
+building screen's line is on the row under the factory's name: `NEXT +1 SPEED`, `+10 RANGE`, `+1 BLAST` or
+`NEXT NONE`; a factory finished in that zone says nothing. The numbers are written as plain text in the
+browser; the Z80 will turn binary to decimal (a small routine, no division: subtract 100 and 10).
+The colour of the added part is not done: it reads as `4+2` in white. `tests/rocket-readout.test.js`.

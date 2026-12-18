@@ -26,6 +26,8 @@ The four ships and their shop on the Spectrum, matching the prototype.
 - The load and the shop run from the slow block. Play never reads the slow copies.
 
 ## Acceptance criteria
+- [ ] `STRIKE_REACH` (the rocket's pre-filter) is the ship's speed plus 15, not the constant 19, once a
+  faster rocket flies on the Z80.
 - [ ] Two Fighter rockets at speed 7 with the laser, in the busiest sky, are timed in Fuse and fit the
   budget (`weapons/rocket-types.md`); if not, the speed cap comes down.
 - [ ] Every record matches JavaScript after every update, in each ship.
