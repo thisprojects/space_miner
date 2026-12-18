@@ -22,6 +22,10 @@ buy fuel and repair. After a return with ore, a screen counts it into credits: S
 Space again goes on. At the mothership, BUILD spends delivered ore on buildings, which make fuel
 and repairs cheaper, and TRAVEL moves to another zone.
 
+For testing, `http://localhost:8000/?cheat=1` starts each new game with every zone open, every ship
+on sale, 999,999 credits and 9,999 of each ore in stock (the page says CHEAT). `?seed=1234` repeats
+a game. Both can be used together: `?seed=1234&cheat=1`.
+
 `sound-test.html` plays the emulated AY chip. X mutes. The title tune is `music/title.asm`: after
 changing it, run `node tools/music.js`.
 

@@ -14,7 +14,8 @@ The four ships and their shop on the Spectrum, matching the prototype.
 - Out: the C64.
 
 ## Target hardware
-- Four types of about 360 bytes, about 1,450 bytes of the slow block (about 3,200 free: the prototype's
+- Four types of about 360 bytes (and 3 more each for the rocket: speed, range, blast size,
+  `weapons/rocket-types.md`, whose blast and ring tables replace those in fast memory), about 1,450 bytes of the slow block (about 3,200 free: the prototype's
   `SHIP_OUTLINES`, `SHIP_TYPE_TABLE` and `SHIP_PRICES` are marked `jsOnly` in `tools/tables.js` until
   this port; the routine tests keep everything in bank 2, so the port must put them in the slow block).
 - The current outline is `SHIP_SHAPE`, already in bank 2, so a load is an `LDIR` over it, and one

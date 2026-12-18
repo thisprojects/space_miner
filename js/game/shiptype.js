@@ -51,7 +51,7 @@ export class Fleet extends Struct {
 
   // Whether the plough broke a quarter in the last update (for its sound).
   get ploughed() {
-    return this.u8(FLEET_PLOUGHED) !== 0;
+    return (this.u8(FLEET_PLOUGHED) & 1) !== 0;
   }
 
   // The thrust along x at an angle; along y it is the same a quarter turn on.

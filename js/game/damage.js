@@ -7,6 +7,7 @@ import {
 import { SHIP_SHAPE } from './tables.js';
 import { near, quarterAt, inBlast } from './collision.js';
 import { damageAsteroid } from './asteroid.js';
+import { releaseOre } from './ore.js';
 
 // The nose and the two tail corners, as vertices of the ship outline. The centre is tested
 // as well.
@@ -14,6 +15,7 @@ const HULL_POINTS = new Uint8Array([0, 1, 3]);
 // A plough ship (the Tank) has a flat front: vertices 0 and 1 are the plough, 2 and 3 the tail.
 const PLOUGH_BODY = new Uint8Array([2, 3]);
 const PLOUGH_FRONT = new Uint8Array([0, 1]);
+const PLOUGH_SKIP = 2; // in FLEET_PLOUGHED: the next ploughed quarter drops no ore
 
 function harm(ship, cargo, amount) {
   ship.damage(amount);
@@ -40,10 +42,11 @@ function touching(ship, asteroid, points) {
 // Flying into a quarter breaks it off, with no ore, and damages the ship. Then nothing can
 // be collided with for SAFE_UPDATES, so one crash counts once. Returns true if it crashed.
 // A ship with a plough (`fleet.plough`) breaks a quarter with its front corners alone for
-// nothing: no damage, no pause (and `fleet.ploughed` is 1 for the update, for the sound).
-export function collideShip(ship, asteroids, cargo, fleet = null) {
+// nothing: no damage, no pause (and `fleet.ploughed` is 1 for the update, for the sound). Every
+// other quarter it ploughs drops a piece of ore, like a rocket's (`ore` and `random` are needed).
+export function collideShip(ship, asteroids, cargo, fleet = null, ore = null, random = null) {
   const plough = fleet !== null && fleet.plough;
-  if (fleet !== null) fleet.set8(FLEET_PLOUGHED, 0);
+  if (fleet !== null) fleet.set8(FLEET_PLOUGHED, fleet.u8(FLEET_PLOUGHED) & PLOUGH_SKIP);
   const safe = ship.u8(SHIP_SAFE) !== 0;
   if (!ship.active || (safe && !plough)) return false;
   for (let i = 0; i < asteroids.count; i++) {
@@ -60,8 +63,11 @@ export function collideShip(ship, asteroids, cargo, fleet = null) {
     if (!plough) continue;
     position = touchedBy(ship, asteroid, PLOUGH_FRONT);
     if (position >= 0) {
-      damageAsteroid(asteroids, asteroid, 1 << position);
-      fleet.set8(FLEET_PLOUGHED, 1);
+      const removed = damageAsteroid(asteroids, asteroid, 1 << position);
+      // Bit 1 of the flag byte says to skip this quarter's ore; it alternates, so half drop.
+      const skip = fleet.u8(FLEET_PLOUGHED) & PLOUGH_SKIP;
+      if (skip === 0 && ore !== null) releaseOre(ore, random, asteroid, removed);
+      fleet.set8(FLEET_PLOUGHED, (skip ^ PLOUGH_SKIP) | 1);
     }
   }
   return false;

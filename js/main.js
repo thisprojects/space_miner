@@ -4,6 +4,7 @@ import {
 } from './game/constants.js';
 import { Random } from './game/random.js';
 import { seedFromQuery } from './platform/seed.js';
+import { cheatFromQuery, applyCheat } from './platform/cheat.js';
 import { Clock } from './platform/clock.js';
 import { Screen } from './platform/screen.js';
 import { toRGBA } from './platform/pixels.js';
@@ -39,7 +40,8 @@ canvas.height = SCREEN_HEIGHT;
 const seed = seedFromQuery(location.search, Date.now() & 0xffff);
 const random = new Random();
 random.seed(seed);
-document.getElementById('seed').textContent = `seed ${seed}`;
+const cheat = cheatFromQuery(location.search);
+document.getElementById('seed').textContent = `seed ${seed}${cheat ? ' CHEAT' : ''}`;
 
 const screen = new Screen();
 const context = canvas.getContext('2d');
@@ -170,7 +172,9 @@ function musicFrame() {
 function update() {
   updates++;
   keyboard.read(input);
+  const onTitle = game.state.current === STATE_TITLE;
   game.update(input);
+  if (cheat && onTitle && game.state.current !== STATE_TITLE) applyCheat(game); // a new game
   updateEvents(game.heard, game.effects, EFFECT_TABLE, game);
   game.effects.update(EFFECT_TABLE);
   if (game.state.current === STATE_TITLE) {

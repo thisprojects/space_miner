@@ -22,8 +22,8 @@ player buy or choose yet: the shop does.
 | | Scout | Hauler | Tank | Fighter |
 |---|---|---|---|---|
 | Turning, in quarter steps an update | 4 | 3 | 2 | 6 |
-| Thrust, times the Scout's | 1 | 3/4 | 1/2 | 1 1/2 |
-| Fuel burned while thrusting, in halves | 2 | 1 | 2 | 4 |
+| Thrust, times the Scout's | 1 | 3/4 | 5/16 | 1 1/2 |
+| Fuel burned while thrusting, in halves | 2 | 1 | 3 | 4 |
 | Ore picked up within, pixels | 7 | 16 | 7 | 7 |
 
 Outlines, nose first, 4 distinct points as the Scout's (angle 0 points up):

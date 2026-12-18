@@ -4,10 +4,9 @@ import assert from 'node:assert/strict';
 import { collideShip, blastShip } from '../js/game/damage.js';
 import { Ship } from '../js/game/ship.js';
 import { Fleet } from '../js/game/shiptype.js';
-import { Cargo } from '../js/game/ore.js';
+import { Cargo, createOre } from '../js/game/ore.js';
 import { createAsteroids, spawnAsteroid } from '../js/game/asteroid.js';
 import { createRockets, updateRockets } from '../js/game/rocket.js';
-import { createOre } from '../js/game/ore.js';
 import { Random } from '../js/game/random.js';
 import { Game } from '../js/game/game.js';
 import { Effects } from '../js/game/effects.js';
@@ -155,4 +154,48 @@ test('a new game flies the Scout, with no plough', () => {
   assert.equal(fleet.plough, true);
   fleet.reset();
   assert.deepEqual([fleet.plough, fleet.ploughed], [false, false]);
+});
+
+// A fresh field of asteroids, each with its front-touching quarter, one at a time.
+const pieces = (ore) => ore.records.filter((piece) => piece.active).length;
+
+test('every other ploughed quarter drops a piece of ore, the first one does', () => {
+  const t = setUp(SHIP_TANK);
+  const ore = createOre();
+  const random = new Random();
+  const dropped = [];
+  for (let n = 0; n < 4; n++) {
+    t.asteroids.clear();
+    put(t.asteroids, ...FRONT);
+    const before = pieces(ore);
+    collideShip(t.ship, t.asteroids, t.cargo, t.fleet, ore, random);
+    dropped.push(pieces(ore) - before);
+  }
+  assert.deepEqual(dropped, [1, 0, 1, 0]);
+  assert.equal(t.ship.hull, HULL_MAX, 'and no damage');
+});
+
+test('the piece is where a rocket\'s would be: the middle of the quarter', () => {
+  const t = setUp(SHIP_TANK);
+  const ore = createOre();
+  const asteroid = put(t.asteroids, ...FRONT);
+  collideShip(t.ship, t.asteroids, t.cargo, t.fleet, ore, new Random());
+  const piece = ore.records.find((p) => p.active);
+  assert.ok(Math.abs(piece.x - FRONT[0]) <= 9 && Math.abs(piece.y - FRONT[1]) <= 9);
+  assert.ok(asteroid.mask !== 0x0f);
+});
+
+test('a crash drops no ore, in a Tank or any ship', () => {
+  for (const at of [TAIL, SIDE]) {
+    const t = setUp(SHIP_TANK);
+    const ore = createOre();
+    put(t.asteroids, ...at);
+    collideShip(t.ship, t.asteroids, t.cargo, t.fleet, ore, new Random());
+    assert.equal(pieces(ore), 0);
+  }
+  const scout = setUp(SHIP_SCOUT);
+  const ore = createOre();
+  put(scout.asteroids, ...FRONT);
+  collideShip(scout.ship, scout.asteroids, scout.cargo, scout.fleet, ore, new Random());
+  assert.equal(pieces(ore), 0);
 });

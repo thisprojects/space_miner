@@ -46,7 +46,7 @@ export const FLEET_BURN = 3; // halves of fuel burned an update of thrust
 export const FLEET_REACH = 4; // pixels from which ore is picked up
 export const FLEET_THRUST = 5; // 32 signed bytes, by angle: the thrust along x
 export const FLEET_PLOUGH = 37; // 1 if the ship has a plough (the last byte of a type's record)
-export const FLEET_PLOUGHED = 38; // 1 for the update in which the plough broke a quarter
+export const FLEET_PLOUGHED = 38; // bit 0: the plough broke a quarter this update; bit 1: skip the next one's ore
 export const FLEET_SIZE = 39;
 export const FLAG_THRUSTING = 0x02;
 

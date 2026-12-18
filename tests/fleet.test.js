@@ -44,13 +44,13 @@ test('each ship has its figures', () => {
     const fleet = fleetOf(type);
     return [fleet.ship, fleet.turn, fleet.burn, fleet.reach];
   });
-  assert.deepEqual(figures, [[0, 4, 2, 7], [1, 3, 1, 16], [2, 2, 2, 7], [3, 6, 4, 7]]);
+  assert.deepEqual(figures, [[0, 4, 2, 7], [1, 3, 1, 16], [2, 2, 3, 7], [3, 6, 4, 7]]);
   assert.equal(SHIP_TYPE_TABLE.length, SHIP_TYPES * SHIP_TYPE_SIZE);
 });
 
-test('thrust is the Scout\'s times 1, 3/4, 1/2 and 1 1/2', () => {
+test('thrust is the Scout\'s times 1, 3/4, 5/16 and 1 1/2', () => {
   const scout = fleetOf(SHIP_SCOUT);
-  const factor = [1, 0.75, 0.5, 1.5];
+  const factor = [1, 0.75, 0.3125, 1.5];
   for (let type = 0; type < SHIP_TYPES; type++) {
     const fleet = fleetOf(type);
     for (let angle = 0; angle < ANGLE_STEPS; angle++) {
@@ -93,7 +93,7 @@ test('fuel: 1, 1/2, 1 and 2 units an update of thrust', () => {
     for (let i = 0; i < 8; i++) ship.update(holding(keys.ACTION_UP), false, fleet);
     return FUEL_MAX - ship.fuel;
   };
-  assert.deepEqual([SHIP_SCOUT, SHIP_HAULER, SHIP_TANK, SHIP_FIGHTER].map(used), [8, 4, 8, 16]);
+  assert.deepEqual([SHIP_SCOUT, SHIP_HAULER, SHIP_TANK, SHIP_FIGHTER].map(used), [8, 4, 12, 16]);
 });
 
 test('fuel is not burned when not thrusting, and never goes below 0', () => {

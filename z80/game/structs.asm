@@ -47,7 +47,7 @@ FLEET_BURN          EQU 3       ; halves of fuel burned an update of thrust
 FLEET_REACH         EQU 4       ; pixels from which ore is picked up
 FLEET_THRUST        EQU 5       ; 32 signed bytes, by angle: the thrust along x
 FLEET_PLOUGH        EQU 37      ; 1 if the ship has a plough (the last byte of a type's record)
-FLEET_PLOUGHED      EQU 38      ; 1 for the update in which the plough broke a quarter
+FLEET_PLOUGHED      EQU 38      ; bit 0: the plough broke a quarter this update; bit 1: skip the next one's ore
 FLEET_SIZE          EQU 39
 FLAG_THRUSTING      EQU 0x02
 

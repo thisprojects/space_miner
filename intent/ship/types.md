@@ -30,13 +30,15 @@ the Fighter takes on turrets.
 | | Scout | Hauler | Tank | Fighter |
 |---|---|---|---|---|
 | Turning | 1 step an update | 3/4 | 1/2 | 1 1/2 |
-| Thrust | 1 | 3/4 | 1/2 | 1 1/2 |
-| Fuel burned while thrusting | 1 an update | 1/2 | 1 | 2 |
+| Thrust | 1 | 3/4 | 5/16 | 1 1/2 |
+| Fuel burned while thrusting | 1 an update | 1/2 | 1 1/2 | 2 |
 | Damage taken | full | full | full, except at the plough | full |
 | Ore picked up within | 7 pixels | 16 pixels | 7 pixels | 7 pixels |
 | Rocket speed | 4 pixels an update | 4 | 3 | 6 |
-| Rocket range | 120 pixels | 120 | 80 | any mark |
-| Rocket blast | the present radius | same | smaller | larger |
+| Rocket range | 90 pixels | 90 | 60 | 127 (the most a byte allows) |
+| Rocket blast | radius 12 | 12 | 9 | 15 |
+
+(The rocket figures are set out in `weapons/rocket-types.md`, which has the munitions factory's steps.)
 
 - Every outline has 5 points, the nose first, and stays within `SHIP_RADIUS`, so erasing,
   collision and the line budget are unchanged.

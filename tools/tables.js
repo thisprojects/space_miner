@@ -74,9 +74,9 @@ const SHIP_POINTS = [
   [[-4, -7], [4, -7], [7, 7], [-7, 7]], // the Tank: a flat front, the plough
   [[0, -9], [4, 8], [0, 2], [-4, 8]],
 ];
-const SHIP_FIGURES = [[4, 2, 7], [3, 1, 16], [2, 2, 7], [6, 4, 7]];
+const SHIP_FIGURES = [[4, 2, 7], [3, 1, 16], [2, 3, 7], [6, 4, 7]];
 const SHIP_PLOUGH = [0, 0, 1, 0];
-const SHIP_THRUST_FACTOR = [1, 0.75, 0.5, 1.5];
+const SHIP_THRUST_FACTOR = [1, 0.75, 0.3125, 1.5];
 const SHIP_OUTLINE = [...SHIP_POINTS[0], SHIP_POINTS[0][0]];
 const outlineOf = (points) => [...points, points[0]];
 

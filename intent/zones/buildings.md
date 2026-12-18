@@ -19,7 +19,7 @@ puts ships on sale.
 |---|---|---|
 | Shipyard | cheaper hull repair | cheaper ships (`game-flow/mothership-shop.md`) |
 | Fuel refinery | cheaper fuel | |
-| Munitions factory | better rockets for every ship | none yet: see `weapons/rocket-types.md` |
+| Munitions factory | better rockets for every ship, a notch every third level in all (speed, range, blast size) | `weapons/rocket-types.md` |
 
 ## The ore stock
 Every piece delivered pays credits as now, counts towards the level as now, **and** joins a stock

@@ -8,7 +8,7 @@ ported since. The browser game is playable. `CLAUDE.md` holds the rules and deci
 
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game)
-node --test                   # 355 tests passed
+node --test                   # 361 tests passed
 npm run test:spectrum         # 148 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font

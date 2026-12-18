@@ -210,7 +210,7 @@ export class Game {
     ship.update(input, locked || laser.on, this.fleet);
     updateAsteroids(asteroids);
     debris.update();
-    if (collideShip(ship, asteroids, cargo, this.fleet)) debris.start(ship.x, ship.y);
+    if (collideShip(ship, asteroids, cargo, this.fleet, ore, this.random)) debris.start(ship.x, ship.y);
     if (!locked && input.wasPressed(ACTION_FIRE)) launchRocket(rockets, ship, laser);
     updateExplosions(explosions);
     updateOre(ore);

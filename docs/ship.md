@@ -69,8 +69,8 @@ flown (`FLEET_SHIP`) and its figures. The four are numbered `SHIP_SCOUT`, `SHIP_
 | | Scout | Hauler | Tank | Fighter |
 |---|---|---|---|---|
 | Turning, quarter steps an update | 4 | 3 | 2 | 6 |
-| Thrust, times the Scout's | 1 | 3/4 | 1/2 | 1 1/2 |
-| Fuel burned in an update of thrust, in halves | 2 | 1 | 2 | 4 |
+| Thrust, times the Scout's | 1 | 3/4 | 5/16 | 1 1/2 |
+| Fuel burned in an update of thrust, in halves | 2 | 1 | 3 | 4 |
 | Ore picked up within, pixels | 7 | 16 | 7 | 7 |
 
 The Scout's figures are exactly the constants above, so it plays as it always did. Figures and
@@ -109,7 +109,7 @@ goes on drifting and can turn, target and fire. Refuelling comes with the mother
 | `SAFE_UPDATES` | 25 | One second after a collision in which there can be no other |
 
 - A collision is the ship's centre, nose or a tail corner inside a quarter. That quarter
-  breaks off and drops no ore. The ship's movement is not changed.
+  breaks off and drops no ore (but see the plough, below). The ship's movement is not changed.
 - A blast damages the ship if its centre is within `BLAST_RADIUS` of where the rocket went
   off. Each rocket counts once, even during the safe time.
 - Each hit, from either, also loses one of each ore type aboard (`Cargo.loseOne`), so the
@@ -121,8 +121,10 @@ goes on drifting and can turn, target and fire. Refuelling comes with the mother
 
 The Tank's outline has a flat front: its two front corners (vertices 0 and 1) are the plough, and
 the tail corners (2 and 3) and the middle are its body. A quarter touched by a front corner alone
-breaks off with no ore and costs nothing: no hull damage, no ore lost, no safe time, no debris, so
-the Tank ploughs on through the next quarter. A quarter touched by the body is an ordinary
+breaks off and costs nothing: no hull damage, no ore lost, no safe time, no debris, so
+the Tank ploughs on through the next quarter. Every other ploughed quarter (the first included)
+drops a piece of ore from its middle, as a rocket's blast does; a crash drops none.
+A quarter touched by the body is an ordinary
 collision (from the side, from behind, or when the plough and the body touch at once). **Rocket
 blasts hurt the Tank in full from every direction:** the blast test is a distance and knows nothing
 of facing. The ship type's plough flag (`FLEET_PLOUGH`) turns this on; `FLEET_PLOUGHED` is 1 for
