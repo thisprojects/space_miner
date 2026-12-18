@@ -2,7 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Game } from '../js/game/game.js';
 import { buyFuel, buyRepair, giveFreeFuel } from '../js/game/mothership.js';
-import { MENU_FUEL, MENU_REPAIR, MENU_LAUNCH, MENU_TRAVEL } from '../js/game/menu.js';
+import {
+  MENU_FUEL, MENU_REPAIR, MENU_LAUNCH, MENU_SHIPS,
+} from '../js/game/menu.js';
 import { subtractDigits } from '../js/game/bcd.js';
 import { STATE_MENU, STATE_PLAYING } from '../js/game/state.js';
 import { Random } from '../js/game/random.js';
@@ -39,7 +41,8 @@ test('the arrow starts on launch, moves with W and S and stops at the ends', () 
   game.update(DOWN);
   game.update(DOWN);
   game.update(DOWN);
-  assert.equal(cursor(game), MENU_TRAVEL, 'the lowest line');
+  assert.equal(cursor(game), MENU_SHIPS, 'the lowest line');
+  game.update(UP);
   game.update(UP);
   game.update(UP);
   game.update(UP);

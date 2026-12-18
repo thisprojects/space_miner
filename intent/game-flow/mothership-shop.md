@@ -1,6 +1,6 @@
 # Mothership shop: ships
 
-Status: draft
+Status: done in the browser (the Spectrum shows the SHIPS line; the shop is `port/ship/types.md`)
 Depends on: mothership-menu, ship (`fleet.md`, done), zones (buildings, choose-zone, zone opening), progression
 Estimated size: 300 lines
 
@@ -46,11 +46,11 @@ A text screen, with its code and words in slow memory. One byte of owned ships, 
 Prices are 6 decimal digits, as credits.
 
 ## Acceptance criteria
-- [ ] Nothing can be bought without enough credits, and the price is taken once.
-- [ ] No ship can be bought before the zone that puts it on sale is complete.
-- [ ] Only owned ships can be flown.
-- [ ] Switching changes no fuel, hull, cargo or credits.
-- [ ] A new game starts with the Scout alone.
+- [x] Nothing can be bought without enough credits, and the price is taken once.
+- [x] No ship can be bought before the zone that puts it on sale is complete.
+- [x] Only owned ships can be flown.
+- [x] Switching changes no fuel, hull, cargo or credits.
+- [x] A new game starts with the Scout alone.
 
 ## Tests
 Each zone completed, and none; exact, too few and spare credits; switching; game over.

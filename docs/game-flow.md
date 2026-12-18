@@ -24,7 +24,7 @@ the current state.
 | Playing | The game |
 | Returning | The game, with the controls locked and a countdown |
 | Tally | The ore countdown (below) |
-| Menu | The mothership screen: buy fuel and repairs, then launch |
+| Menu | The mothership screen: buy fuel and repairs, launch, build, travel, ships |
 | Build | The building screen (below) |
 | Map | The zone map (below) |
 | Game over | "GAME OVER" and "PRESS SPACE". Space goes to the title |
@@ -112,7 +112,27 @@ W and S move the arrow and Space picks the line. It starts on launch.
 | Build | The building screen (below) | |
 
 The price of a press is shown after each line, and falls as buildings go up (below). A TRAVEL
-line follows, to the zone map (below).
+line follows, to the zone map (below), and a SHIPS line last, to the ships for sale (below).
+
+### The ships for sale
+
+`js/game/shop.js` and `js/platform/shop.js`. SHIPS opens a second page of the building screen (the
+same state, with `BUILD_PAGE` set to 1: the state masks are one byte and all 8 bits are used). The
+arrow starts on the ship flown; W and S move it, and BACK (or Space on it) returns to the SHIPS line.
+
+| A ship's line says | When |
+|---|---|
+| FLYING | it is the ship flown |
+| OWNED | bought, not flown: Space flies it, free |
+| its price and CR | its zone is complete (its bit in `BUILD_SALE`): Space buys it if the credits cover the price, and flies it |
+| LATER | its zone is not complete |
+
+Prices (`SHIP_PRICES`): Hauler 500, Tank 1,200, Fighter 2,500, each a sixteenth less for every point
+the shipyard takes off (up to 5 points: the price falls to 69%). Changing ship touches no fuel,
+hull, cargo or credits. Buying sounds as any change of credits does.
+
+On the Spectrum the menu has the SHIPS line, and Space on it does nothing yet: the shop is a
+browser feature until it is ported (`intent/port/ship/types.md`).
 
 An empty bar costs 80 credits to fill, the price of 8 pieces of ore. Buying stops when the
 bar is full or the credits run out. On docking, a tank below `FREE_FUEL` (a quarter) is

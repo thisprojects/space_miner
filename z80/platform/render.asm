@@ -562,36 +562,39 @@ render_mothership:
         jr z, more
         ld hl, words_done
 more:
-        ld bc, 5 * 256 + 9
+        ld bc, 4 * 256 + 9
         call text_draw
         ld hl, (render_visit)
         ld a, (hl)
         or a
         jr z, no_bonus
         ld hl, words_bonus
-        ld bc, 7 * 256 + 11
+        ld bc, 5 * 256 + 11
         call text_draw
 no_bonus:
         ld hl, words_fuel
-        ld bc, 9 * 256 + 10
+        ld bc, 7 * 256 + 10
         call text_draw
         ld hl, words_repair
-        ld bc, 11 * 256 + 10
+        ld bc, 9 * 256 + 10
         call text_draw
         ld hl, words_launch
-        ld bc, 13 * 256 + 10
+        ld bc, 11 * 256 + 10
         call text_draw
         ld hl, words_build_line
-        ld bc, 15 * 256 + 10
+        ld bc, 13 * 256 + 10
         call text_draw
         ld hl, words_travel
+        ld bc, 15 * 256 + 10
+        call text_draw
+        ld hl, words_ships
         ld bc, 17 * 256 + 10
         call text_draw
         ld hl, render_prices
-        ld b, 9
+        ld b, 7
         call render_price
         ld hl, render_prices + 1
-        ld b, 11
+        ld b, 9
         call render_price
         ld hl, words_keys
         ld bc, 19 * 256 + 4
@@ -606,13 +609,13 @@ render_price:
         ld hl, words_credit
         jp text_draw
 
-; A = the line chosen (0-4): an arrow beside it and a blank beside the others.
+; A = the line chosen (0-5): an arrow beside it and a blank beside the others.
 render_menu_cursor:
         PROC
         LOCAL next, blank
         ld e, a
         ld d, 0                         ; D = the line being drawn
-        ld b, 9                         ; its row
+        ld b, 7                         ; its row
 next:
         ld a, e
         cp d
@@ -626,7 +629,7 @@ blank:
         inc b
         inc b
         ld a, d
-        cp 5
+        cp 6
         jr nz, next
         ret
         ENDP
@@ -634,6 +637,7 @@ blank:
 render_prices:          DEFS 2
 words_build_line:       DEFB "BUILD", 0
 words_travel:           DEFB "TRAVEL", 0
+words_ships:            DEFB "SHIPS", 0
 words_credit:           DEFB "CR", 0
 render_visit:           DEFW 0
 render_complete:        DEFB 0

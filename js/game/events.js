@@ -11,6 +11,7 @@ import {
 import {
   EFFECT_ENGINE, EFFECT_LASER_ON, EFFECT_PICKUP, EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION,
   EFFECT_HIT, EFFECT_LEVEL_COMPLETE, EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF, EFFECT_COIN, EFFECT_PING, EFFECT_FANFARE,
+  EFFECT_PLOUGH,
   FUEL_LOW_BAR, HULL_LOW_BAR, WARNING_PERIOD, WARNING_FLASH, FLASH_FUEL, FLASH_HULL,
 } from './constants.js';
 import { STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_TALLY, STATE_BUILD, STATE_MAP } from './state.js';
@@ -90,6 +91,7 @@ export function updateEvents(heard, effects, table, game) {
       if (rocketCount > heard.u8(HEARD_ROCKETS)) ask(EFFECT_LAUNCH);
       if (explosionCount > heard.u8(HEARD_EXPLOSIONS)) ask(EFFECT_EXPLOSION);
       if (hull < heard.u8(HEARD_HULL)) ask(EFFECT_HIT);
+      if (game.fleet.ploughed) ask(EFFECT_PLOUGH);
       // Ore changes hands only by being picked up, or when the ship is hurt.
       if (hull === heard.u8(HEARD_HULL)
         && !same(cargo, 0, heard, HEARD_CARGO, CARGO_SIZE)) ask(EFFECT_PICKUP);

@@ -7,6 +7,7 @@ import {
   EXPLOSION_UPDATES, DEBRIS_UPDATES, SHIP_TYPES, EFFECT_COUNT, EFFECT_ENGINE, EFFECT_LASER_ON, EFFECT_PICKUP,
   EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION, EFFECT_HIT, EFFECT_LEVEL_COMPLETE,
   EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF, EFFECT_COIN, EFFECT_PING, EFFECT_FANFARE,
+  EFFECT_PLOUGH,
 } from '../js/game/constants.js';
 import { FX_OCTAVE, FX_GAPS, FX_ECHO } from '../js/game/structs.js';
 
@@ -30,6 +31,8 @@ EFFECTS[EFFECT_PING] = {
 EFFECTS[EFFECT_FANFARE] = {
   priority: 6, length: 24, period: 240, slope: -7, volume: 13, fade: 3, flags: FX_ECHO,
 };
+// The Tank's plough breaking a quarter: a short, dull crunch, below the pickup's priority.
+EFFECTS[EFFECT_PLOUGH] = { priority: 2, length: 5, period: 1400, volume: 12, fade: 2, noise: 20 };
 EFFECTS[EFFECT_PICKUP] = { priority: 3, length: 6, period: 300, slope: -20, volume: 12, fade: 2 };
 EFFECTS[EFFECT_LAUNCH] = {
   priority: 4, length: 8, period: 120, slope: 10, volume: 13, fade: 2, noise: 6,
@@ -68,10 +71,11 @@ const round = (value) => Math.sign(value) * Math.round(Math.abs(value)) || 0;
 const SHIP_POINTS = [
   [[0, -8], [6, 7], [0, 4], [-6, 7]],
   [[0, -6], [8, 6], [0, 4], [-8, 6]],
-  [[0, -7], [7, 7], [0, 7], [-7, 7]],
+  [[-4, -7], [4, -7], [7, 7], [-7, 7]], // the Tank: a flat front, the plough
   [[0, -9], [4, 8], [0, 2], [-4, 8]],
 ];
 const SHIP_FIGURES = [[4, 2, 7], [3, 1, 16], [2, 2, 7], [6, 4, 7]];
+const SHIP_PLOUGH = [0, 0, 1, 0];
 const SHIP_THRUST_FACTOR = [1, 0.75, 0.5, 1.5];
 const SHIP_OUTLINE = [...SHIP_POINTS[0], SHIP_POINTS[0][0]];
 const outlineOf = (points) => [...points, points[0]];
@@ -153,12 +157,13 @@ export const TABLES = [
   },
   {
     name: 'SHIP_TYPE_TABLE',
-    comment: 'each ship: turning, fuel burn, ore reach, then the thrust along x at each angle step',
+    comment: 'each ship: turning, fuel burn, ore reach, the thrust along x at each angle step, then 1 if it has a plough',
     jsOnly: true,
     values: Array.from({ length: SHIP_TYPES }, (_, type) => [
       ...SHIP_FIGURES[type],
       ...Array.from({ length: ANGLE_STEPS }, (__, angle) => Math.trunc(
         (round(127 * Math.sin((2 * Math.PI * angle) / ANGLE_STEPS)) * SHIP_THRUST_FACTOR[type]) / 4)),
+      SHIP_PLOUGH[type],
     ]).flat(),
   },
   {
@@ -263,6 +268,18 @@ export const TABLES = [
     // A building favours the ore type with its own number.
     values: [0, 1, 2].flatMap((building) => [[6, 2], [12, 4], [19, 7]].flatMap(([favoured, other]) => (
       [0, 1, 2, 3].map((type) => digits(type === building ? favoured : other))))),
+  },
+  {
+    name: 'SHIP_PRICES',
+    comment: 'ship prices in credits, 3 bytes of decimal digits each, low first: by ship (Hauler, Tank, Fighter), then the shipyard\'s paid points 8 down to 3',
+    unsigned: true,
+    jsOnly: true,
+    // Each point the shipyard takes off is a sixteenth of the price (up to 5 of them: 31%).
+    values: [500, 1200, 2500].flatMap((price) => [8, 7, 6, 5, 4, 3].flatMap((points) => {
+      const credits = Math.round(price - (price * (8 - points)) / 16);
+      const text = String(credits).padStart(6, '0');
+      return [2, 1, 0].map((pair) => Number.parseInt(text.slice(pair * 2, pair * 2 + 2), 16));
+    })),
   },
   {
     name: 'ZONE_NEXT',

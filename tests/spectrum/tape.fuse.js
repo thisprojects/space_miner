@@ -105,7 +105,8 @@ test('the mothership shows what was paid for the ore', { skip }, async () => {
     ld a, STATE_MENU
     call state_change`, (ink) => (
     shows(ink, 11, 1, 'MOTHERSHIP') && shows(ink, 10, 3, 'PAID 000050')
-      && shows(ink, 9, 5, 'MORE ORE NEEDED') && shows(ink, 10, 15, 'BUILD')));
+      && shows(ink, 9, 4, 'MORE ORE NEEDED') && shows(ink, 10, 13, 'BUILD')
+      && shows(ink, 10, 17, 'SHIPS')));
 });
 
 // The harness sees only the light colours (DELTA is yellow, ZETA white); the others are in the

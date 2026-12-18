@@ -19,7 +19,7 @@ SHIP_HAULER         EQU 1
 SHIP_TANK           EQU 2
 SHIP_FIGHTER        EQU 3
 SHIP_TYPES          EQU 4
-SHIP_TYPE_SIZE      EQU 35      ; a type's turning, burn and reach, and its 32 thrust values
+SHIP_TYPE_SIZE      EQU 36      ; a type's turning, burn and reach, its 32 thrust values and its plough flag
 SHIP_OUTLINE_SIZE   EQU 320     ; 32 angles of 5 points
 SHIP_RADIUS         EQU 10
 
@@ -114,7 +114,8 @@ EFFECT_LASER_OFF    EQU 10
 EFFECT_COIN         EQU 11
 EFFECT_PING         EQU 12      ; the map's frame moves to another zone
 EFFECT_FANFARE      EQU 13      ; a zone is completed
-EFFECT_COUNT        EQU 14
+EFFECT_PLOUGH       EQU 14      ; the Tank's plough breaks a quarter
+EFFECT_COUNT        EQU 15
 FUEL_LOW_BAR        EQU 16      ; below this many steps of the fuel bar, a warning sounds
 HULL_LOW_BAR        EQU 24      ; and below this many of the hull
 WARNING_PERIOD      EQU 250     ; updates between warnings while either is low: 10 seconds

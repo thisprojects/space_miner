@@ -74,7 +74,7 @@ flown (`FLEET_SHIP`) and its figures. The four are numbered `SHIP_SCOUT`, `SHIP_
 | Ore picked up within, pixels | 7 | 16 | 7 | 7 |
 
 The Scout's figures are exactly the constants above, so it plays as it always did. Figures and
-outlines are rows of `SHIP_TYPE_TABLE` (35 bytes each: turning, burn, reach and 32 thrust values)
+outlines are rows of `SHIP_TYPE_TABLE` (36 bytes each: turning, burn, reach, 32 thrust values and the plough flag)
 and `SHIP_OUTLINES` (320 bytes each), written by `tools/tables.js`, which holds the shapes and
 factors. Loading a ship (`Fleet.load`) copies its figures into the record and its outline over
 `SHIP_SHAPE`, so drawing, erasing and collision read the ship flown and know nothing of types.
@@ -116,6 +116,17 @@ goes on drifting and can turn, target and fire. Refuelling comes with the mother
   panel's ore counts go back up. A count of none stays at none. Delivered ore is safe.
 - At zero the ship is destroyed: it is no longer drawn and cannot move, aim, fire or collect.
   The game is then over, and nothing aboard is delivered. Game over is `intent/game-flow/game-over.md`.
+
+### The Tank's plough
+
+The Tank's outline has a flat front: its two front corners (vertices 0 and 1) are the plough, and
+the tail corners (2 and 3) and the middle are its body. A quarter touched by a front corner alone
+breaks off with no ore and costs nothing: no hull damage, no ore lost, no safe time, no debris, so
+the Tank ploughs on through the next quarter. A quarter touched by the body is an ordinary
+collision (from the side, from behind, or when the plough and the body touch at once). **Rocket
+blasts hurt the Tank in full from every direction:** the blast test is a distance and knows nothing
+of facing. The ship type's plough flag (`FLEET_PLOUGH`) turns this on; `FLEET_PLOUGHED` is 1 for
+an update in which the plough broke a quarter, which sounds `PLOUGH`. `intent/ship/plough.md`.
 
 The code is in `js/game/damage.js`.
 

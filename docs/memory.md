@@ -2,7 +2,7 @@
 
 This is a guide for someone new to the machine. It explains what memory the Spectrum 128K has,
 why some of it is slower than the rest, how our game is laid out in it, and how much fast
-memory is left. Figures are from the build of `build/space_miner.tap`: 13,074 bytes in bank 2
+memory is left. Figures are from the build of `build/space_miner.tap`: 13,083 bytes in bank 2
 and 4,983 in the slow block.
 
 ## 1. The basics
@@ -82,7 +82,7 @@ other bank (see section 7).
        │ Erase lists          │  about 900 bytes   (what to wipe on each screen)
        │ Font                 │  472 bytes
        │ Lookup tables        │  1,949 bytes       (sine, shapes, hit tables, sound effects ...)
-0xB312 ├──────────────────────┤  <- end of the block: 13,074 bytes
+0xB312 ├──────────────────────┤  <- end of the block: 13,083 bytes
        │ FREE for code        │  2,030 bytes
 0xBB00 ├──────────────────────┤
        │ Empty buffers        │  481 bytes, either side of the interrupt jump at 0xBBBB
@@ -158,7 +158,7 @@ All fast memory (not contended) that the game can use is **bank 2**, 16,384 byte
 | Use | Bytes | Left over |
 |---|---|---|
 | Bank 2, total | 16,384 | |
-| The fast block: records, code, erase lists, font, tables | 13,074 | |
+| The fast block: records, code, erase lists, font, tables | 13,083 | |
 | **Free for code and tables, `0xB312-0xBAFF`** | | **2,030** |
 | `0xBB00-0xBFFF`: interrupt jump and table, empty buffers, stack | 1,280 | the stack needs its part |
 

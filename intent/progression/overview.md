@@ -36,7 +36,7 @@ Each ship has one job, and one weakness (`ship/types.md` has the figures).
 |---|---|---|---|
 | Scout | All-rounder, and the start | owned | |
 | Hauler | Mining: wide ore pickup, light fuel burn | ALPHA complete | 500 |
-| Tank | Dense asteroids: a plough at the front takes no damage | BETA complete | 1,200 |
+| Tank | Dense asteroids: a plough at the front takes no damage from asteroids (rockets still hurt) | BETA complete | 1,200 |
 | Fighter | Turrets: longest range, strongest rockets | GAMMA complete | 2,500 |
 
 - A ship is bought once, anywhere, and kept. Swapping is free at any mothership.
@@ -66,9 +66,12 @@ Entering a zone shows a picture and its objective (`zones/zone-screens.md`).
 
 ## Build order
 Each is a feature of its own, in the browser first, then its port.
-1. `zone-opening.md`: zones open in turn (and `zones/choose-zone.md`'s dim zones).
+1. `zone-opening.md`: zones open in turn (and `zones/choose-zone.md`'s dim zones). Done in the
+   browser.
 2. `ship/types.md`, `weapons/rocket-types.md` and `game-flow/mothership-shop.md`: ships, the
    Tank's plough, rockets in the ship record, the munitions factory's steps, buying.
+   Done so far, in the browser: the four ships (`ship/fleet.md`) and buying and flying them
+   (`game-flow/mothership-shop.md`). Plough also done (`ship/plough.md`). To do: ship rockets, the munitions factory's steps.
 3. `zone-parameters.md`: each zone plays differently, with its own level counter.
 4. `pacing-tool.md`: sets the pay, the costs and the prices, which the steps above only guess.
 5. `zones/zone-screens.md`.

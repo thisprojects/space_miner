@@ -41,7 +41,7 @@ implementing it, and propose a cheaper alternative.
 | Loose ore | Disappears after a configurable time |
 | Difficulty | Each level: more ore, faster asteroids, bigger waves |
 | Sound | Original title music; effects only in play; AY emulated in the browser |
-| Ships | Four types (Scout, Hauler, Tank, Fighter), each with one job: the Hauler mines, the Tank ploughs asteroids with an invulnerable front, the Fighter fights turrets. Each goes on sale when a zone is completed, is bought once, and is kept until game over or the last password; no ship modules |
+| Ships | Four types (Scout, Hauler, Tank, Fighter), each with one job: the Hauler mines, the Tank ploughs asteroids with a front that asteroids cannot hurt (rockets still do), the Fighter fights turrets. Each goes on sale when a zone is completed, is bought once, and is kept until game over or the last password; no ship modules |
 | Zones | Six, opening in order (ALPHA, BETA, GAMMA, ZETA, EPSILON, DELTA) as each is completed; each has a title screen with a picture and its objective |
 | Ship types | One record and outline per type, in slow memory on the Spectrum, copied into fast memory when the ship changes |
 | Playfield | One screen, wraps at the edges, no scrolling |
@@ -129,10 +129,10 @@ js/
   main.js            25 Hz loop
   game/              portable logic: no DOM, no canvas
     constants.js  structs.js  pool.js  tables.js  random.js  input.js
-    ship.js  shiptype.js  motion.js  asteroid.js  rocket.js  explosion.js  laser.js  ore.js  collision.js  damage.js  debris.js  stats.js  level.js  waves.js  mothership.js  buildings.js  map.js  menu.js  bcd.js  state.js  game.js
+    ship.js  shiptype.js  shop.js  motion.js  asteroid.js  rocket.js  explosion.js  laser.js  ore.js  collision.js  damage.js  debris.js  stats.js  level.js  waves.js  mothership.js  buildings.js  map.js  menu.js  bcd.js  state.js  game.js
     effects.js  events.js  music.js  tune.js  tally.js
   platform/          machine-specific: the only code that touches the browser
-    screen.js  line.js  text.js  font.js  icons.js  input.js  clock.js  seed.js  pixels.js  render.js  panel.js  sound.js  tally.js  build.js  map.js
+    screen.js  line.js  text.js  font.js  icons.js  input.js  clock.js  seed.js  pixels.js  render.js  panel.js  sound.js  tally.js  build.js  map.js  shop.js
 z80/
   main.asm
   memory.asm         which code goes in the slow block (below)

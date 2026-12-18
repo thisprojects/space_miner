@@ -1,6 +1,6 @@
 # The zone map: choosing and changing zone
 
-Status: done (the opening of zones is a change still to build: `progression/overview.md`)
+Status: done (the opening of zones is `progression/zone-opening.md`)
 Depends on: buildings, game-flow (states)
 Estimated size: 450 lines, in the browser. The Spectrum is a port intent of its own.
 

@@ -32,7 +32,7 @@ Outlines, nose first, 4 distinct points as the Scout's (angle 0 points up):
 |---|---|---|
 | Scout | the present dart | (0,-8) (6,7) (0,4) (-6,7) |
 | Hauler | short and wide | (0,-6) (8,6) (0,4) (-8,6) |
-| Tank | a blunt wedge | (0,-7) (7,7) (0,7) (-7,7) |
+| Tank | a flat front, the plough (`plough.md`; first a wedge (0,-7) (7,7) (0,7) (-7,7)) | (-4,-7) (4,-7) (7,7) (-7,7) |
 | Fighter | a long thin dart | (0,-9) (4,8) (0,2) (-4,8) |
 
 All stay within `SHIP_RADIUS`.

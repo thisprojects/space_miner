@@ -1,6 +1,6 @@
 # Ship types
 
-Status: in progress (part 1, `fleet.md`)
+Status: in progress (parts 1 to 3, fleet, shop and plough, are done in the browser)
 Depends on: movement, fuel, damage, ore (collection)
 Estimated size: 450 lines
 Replaces: the ship modules intents
@@ -46,16 +46,9 @@ the Fighter takes on turrets.
 - Rockets belong to the ship: there is no rocket type to choose (`progression/overview.md`).
 
 ### The Tank's plough
-The Tank's outline is a blunt wedge with a broad, flat front: the plough.
-- Hitting an asteroid with the plough breaks the quarter off, and costs the ship nothing: no
-  hull damage, no ore lost, and no pause in which nothing can be hit. It keeps going and
-  ploughs through the next quarter.
-- Hitting one with the middle or the tail of the ship, from the side or behind, damages it as
-  for any ship. So the Tank must be flown nose-first into the rocks.
-- Rocket blasts, and later turret rockets, hurt it in full, wherever they hit.
-- How: the collision test already checks the nose, the two tail points and the middle. A ship
-  type has a "plough" flag, and for it a hit by the nose point alone (the others clear) breaks
-  the quarter and does nothing else. No new checks.
+Written up in `plough.md`: a flat front whose two corners break asteroid quarters for free; every
+other hit, and **every rocket blast, front included**, hurts in full. The collision test gets a
+plough flag and tests the front corners last.
 
 ## How it works
 - A type is a record: turning in quarter steps, a thrust table of 32 signed bytes (so any

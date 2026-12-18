@@ -7,7 +7,8 @@ import { drawBuilding, ZONE_NAMES, ZONE_INKS } from './map.js';
 import { ORE_TYPES } from '../game/tables.js';
 import { BUILDINGS, BUILDING_LEVELS } from '../game/constants.js';
 import { BUILD_BACK, NO_ZONE } from '../game/buildings.js';
-import { BUILD_NOTICE } from '../game/structs.js';
+import { BUILD_NOTICE, BUILD_PAGE } from '../game/structs.js';
+import { drawShopScreen, drawShopValues } from './shop.js';
 import { ZONE_NEXT } from '../game/tables.js';
 import { RED, GREEN, CYAN, YELLOW, BRIGHT } from './screen.js';
 
@@ -23,6 +24,10 @@ export const ORE_INKS = [RED | BRIGHT, GREEN | BRIGHT, CYAN | BRIGHT, YELLOW | B
 
 // What stays put until something is built: each building's graphic changes then.
 export function drawBuildScreen(screen, buildings) {
+  if (buildings.u8(BUILD_PAGE) !== 0) {
+    drawShopScreen(screen);
+    return;
+  }
   if (buildings.u8(BUILD_NOTICE) !== 0) {
     drawNotice(screen, buildings.u8(BUILD_NOTICE) - 1);
     return;
@@ -76,7 +81,12 @@ function colourColumn(screen, type) {
 }
 
 // The levels, costs, stock and arrow, which building changes: drawn every update.
-export function drawBuildValues(screen, buildings, cursor) {
+// `fleet` and `stats` are for the ships page.
+export function drawBuildValues(screen, buildings, cursor, fleet, stats) {
+  if (buildings.u8(BUILD_PAGE) !== 0) {
+    drawShopValues(screen, buildings, cursor, fleet, stats);
+    return;
+  }
   if (buildings.u8(BUILD_NOTICE) !== 0) return;
   for (let line = 0; line <= BUILD_BACK; line++) {
     drawText(screen, 2, ROWS[line], line === cursor ? '>' : ' ');

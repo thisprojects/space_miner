@@ -3,7 +3,7 @@
 // collision read, so nothing else needs to know about types. Fleet.load is the only writer of
 // SHIP_SHAPE, as the Z80 will be.
 import {
-  Struct, FLEET_OWNED, FLEET_SHIP, FLEET_TURN, FLEET_BURN, FLEET_REACH, FLEET_THRUST, FLEET_SIZE,
+  Struct, FLEET_OWNED, FLEET_SHIP, FLEET_TURN, FLEET_BURN, FLEET_REACH, FLEET_THRUST, FLEET_PLOUGH, FLEET_PLOUGHED, FLEET_SIZE,
 } from './structs.js';
 import { SHIP_SCOUT, SHIP_TYPES, SHIP_TYPE_SIZE, SHIP_OUTLINE_SIZE } from './constants.js';
 import { SHIP_TYPE_TABLE, SHIP_OUTLINES, SHIP_SHAPE } from './tables.js';
@@ -43,6 +43,15 @@ export class Fleet extends Struct {
 
   get reach() {
     return this.u8(FLEET_REACH);
+  }
+
+  get plough() {
+    return this.u8(FLEET_PLOUGH) !== 0;
+  }
+
+  // Whether the plough broke a quarter in the last update (for its sound).
+  get ploughed() {
+    return this.u8(FLEET_PLOUGHED) !== 0;
   }
 
   // The thrust along x at an angle; along y it is the same a quarter turn on.

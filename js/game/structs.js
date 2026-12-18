@@ -45,7 +45,9 @@ export const FLEET_TURN = 2; // quarter steps of turning an update
 export const FLEET_BURN = 3; // halves of fuel burned an update of thrust
 export const FLEET_REACH = 4; // pixels from which ore is picked up
 export const FLEET_THRUST = 5; // 32 signed bytes, by angle: the thrust along x
-export const FLEET_SIZE = 37;
+export const FLEET_PLOUGH = 37; // 1 if the ship has a plough (the last byte of a type's record)
+export const FLEET_PLOUGHED = 38; // 1 for the update in which the plough broke a quarter
+export const FLEET_SIZE = 39;
 export const FLAG_THRUSTING = 0x02;
 
 // The targeting laser
@@ -236,4 +238,5 @@ export const BUILD_DELAY = 30; // updates before the map's frame may move again
 export const BUILD_OPEN = 31; // a bit for each zone that is open
 export const BUILD_SALE = 32; // a bit for each ship on sale (bit 1 Hauler, 2 Tank, 3 Fighter)
 export const BUILD_NOTICE = 33; // 0, or the zone just completed + 1, until Space is pressed
-export const BUILD_SIZE = 34;
+export const BUILD_PAGE = 34; // 0 the buildings, 1 the ships: the two pages of the building screen
+export const BUILD_SIZE = 35;

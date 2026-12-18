@@ -14,7 +14,9 @@ The four ships and their shop on the Spectrum, matching the prototype.
 - Out: the C64.
 
 ## Target hardware
-- Four types of about 360 bytes, about 1,450 bytes of the slow block (about 5,400 free).
+- Four types of about 360 bytes, about 1,450 bytes of the slow block (about 3,200 free: the prototype's
+  `SHIP_OUTLINES`, `SHIP_TYPE_TABLE` and `SHIP_PRICES` are marked `jsOnly` in `tools/tables.js` until
+  this port; the routine tests keep everything in bank 2, so the port must put them in the slow block).
 - The current outline is `SHIP_SHAPE`, already in bank 2, so a load is an `LDIR` over it, and one
   over the current figures. About 8,000 T-states, on the shop screen.
 - Fast memory: the current figures and the code that reads them, about 100 bytes of 2,030 free.
@@ -24,6 +26,7 @@ The four ships and their shop on the Spectrum, matching the prototype.
 - [ ] Every record matches JavaScript after every update, in each ship.
 - [ ] The type records, the load and the shop are between `0x6000` and `0x8000`.
 - [ ] The shop screen matches the prototype's picture.
+- [ ] Space on the menu's SHIPS line opens it (the line is there already; Space on it does nothing).
 
 ## Tests
 Fuse: each ship against JavaScript, the screen against its picture, a replay that buys and flies

@@ -2,7 +2,7 @@
 import { GAME_OVER_DELAY, RETURN_SECONDS, UPDATE_HZ } from './constants.js';
 import {
   STATS_FUEL, STATS_HULL, STATS_COUNTDOWN, STATE_TICKS, STATE_CURSOR, BUILD_ZONE, BUILD_CURSOR,
-  BUILD_TRAVEL,
+  BUILD_TRAVEL, BUILD_PAGE,
 } from './structs.js';
 import { ACTION_FIRE, ACTION_MOTHERSHIP } from './input.js';
 import {
@@ -21,7 +21,10 @@ import { collideShip, blastShip } from './damage.js';
 import { Debris } from './debris.js';
 import { startLevel, nextLevel, levelComplete } from './level.js';
 import { deliverCargo, giveFreeFuel } from './mothership.js';
-import { updateMenu, MENU_LAUNCH, MENU_BUILD, MENU_TRAVEL } from './menu.js';
+import {
+  updateMenu, MENU_LAUNCH, MENU_BUILD, MENU_TRAVEL, MENU_SHIPS,
+} from './menu.js';
+import { updateShop } from './shop.js';
 import { updateMap } from './map.js';
 import { Buildings, updateBuild } from './buildings.js';
 import { subtractDigits } from './bcd.js';
@@ -95,9 +98,13 @@ export class Game {
       this.mothership(input);
       this.showShip();
     } else if (current === STATE_BUILD) {
-      if (updateBuild(this.buildings, this.state, input)) {
+      const ships = this.buildings.u8(BUILD_PAGE) !== 0;
+      const back = ships
+        ? updateShop(this.buildings, this.state, input, this.stats, this.fleet)
+        : updateBuild(this.buildings, this.state, input);
+      if (back) {
         this.state.change(STATE_MENU);
-        this.state.set8(STATE_CURSOR, MENU_BUILD);
+        this.state.set8(STATE_CURSOR, ships ? MENU_SHIPS : MENU_BUILD);
       }
     } else if (current === STATE_MAP) {
       if (updateMap(this.buildings, input)) this.pickZone();
@@ -138,9 +145,10 @@ export class Game {
       this.launch();
     } else if (input.wasPressed(ACTION_FIRE)) {
       const cursor = this.state.u8(STATE_CURSOR);
-      if (cursor === MENU_BUILD) {
+      if (cursor === MENU_BUILD || cursor === MENU_SHIPS) {
         this.state.change(STATE_BUILD);
-        this.state.set8(STATE_CURSOR, 0);
+        this.state.set8(STATE_CURSOR, cursor === MENU_SHIPS ? this.fleet.ship : 0);
+        this.buildings.set8(BUILD_PAGE, cursor === MENU_SHIPS ? 1 : 0);
       } else if (cursor === MENU_TRAVEL) {
         this.openMap(true, this.buildings.zone);
       }
@@ -202,7 +210,7 @@ export class Game {
     ship.update(input, locked || laser.on, this.fleet);
     updateAsteroids(asteroids);
     debris.update();
-    if (collideShip(ship, asteroids, cargo)) debris.start(ship.x, ship.y);
+    if (collideShip(ship, asteroids, cargo, this.fleet)) debris.start(ship.x, ship.y);
     if (!locked && input.wasPressed(ACTION_FIRE)) launchRocket(rockets, ship, laser);
     updateExplosions(explosions);
     updateOre(ore);

@@ -121,6 +121,7 @@ which `tools/tables.js` writes for both versions (112 bytes), numbered `EFFECT_*
 | `LASER_OFF` | the laser goes off, by L or by thrusting: two tones, the beeps' pitch then an octave lower | 4 |
 | `BUY` | the credits change on the mothership screen | 4 |
 | `PICKUP` | ore is picked up | 3 |
+| `PLOUGH` | the Tank's plough breaks a quarter, each update it does: a short dull crunch (5 updates, period 1,400, noise) | 2 |
 | `COIN` | each lot of the ore countdown: a short rising note | 5 |
 | `FANFARE` | a building completes its zone (with `BUY`): a rising run of plucks over 24 updates, period falling from 240 by 7 an update, with `FX_ECHO` | 6 |
 | `PING` | the frame moves to another zone on the zone map: a low, soft note (about 370 Hz) plucked 3 times in 12 updates, each pluck quieter: an echo (`FX_ECHO`) | 4 |

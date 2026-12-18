@@ -1,6 +1,6 @@
 // What harms the ship: flying into asteroids, and its own rocket blasts. Each hit also costs
 // one of each ore aboard.
-import { SHIP_SAFE } from './structs.js';
+import { SHIP_SAFE, FLEET_PLOUGHED } from './structs.js';
 import {
   ASTEROID_RADIUS, SHIP_RADIUS, COLLISION_DAMAGE, BLAST_DAMAGE, SAFE_UPDATES,
 } from './constants.js';
@@ -11,37 +11,58 @@ import { damageAsteroid } from './asteroid.js';
 // The nose and the two tail corners, as vertices of the ship outline. The centre is tested
 // as well.
 const HULL_POINTS = new Uint8Array([0, 1, 3]);
+// A plough ship (the Tank) has a flat front: vertices 0 and 1 are the plough, 2 and 3 the tail.
+const PLOUGH_BODY = new Uint8Array([2, 3]);
+const PLOUGH_FRONT = new Uint8Array([0, 1]);
 
 function harm(ship, cargo, amount) {
   ship.damage(amount);
   cargo.loseOne();
 }
 
-// The position of the quarter the ship is touching, or -1.
-function touching(ship, asteroid) {
-  if (!near(ship.x, ship.y, asteroid.x, asteroid.y, ASTEROID_RADIUS + SHIP_RADIUS)) return -1;
-  let position = quarterAt(asteroid, ship.x, ship.y);
+// The position of the first quarter touched by one of the outline's `points`, or -1.
+function touchedBy(ship, asteroid, points) {
   const first = (ship.angle << 3) + (ship.angle << 1); // angle * 10 bytes of outline
-  for (let i = 0; position < 0 && i < HULL_POINTS.length; i++) {
-    const at = first + (HULL_POINTS[i] << 1);
-    position = quarterAt(asteroid, ship.x + SHIP_SHAPE[at], ship.y + SHIP_SHAPE[at + 1]);
+  for (let i = 0; i < points.length; i++) {
+    const at = first + (points[i] << 1);
+    const position = quarterAt(asteroid, ship.x + SHIP_SHAPE[at], ship.y + SHIP_SHAPE[at + 1]);
+    if (position >= 0) return position;
   }
-  return position;
+  return -1;
+}
+
+// The position of the quarter the ship's body is touching, or -1.
+function touching(ship, asteroid, points) {
+  const position = quarterAt(asteroid, ship.x, ship.y);
+  return position >= 0 ? position : touchedBy(ship, asteroid, points);
 }
 
 // Flying into a quarter breaks it off, with no ore, and damages the ship. Then nothing can
 // be collided with for SAFE_UPDATES, so one crash counts once. Returns true if it crashed.
-export function collideShip(ship, asteroids, cargo) {
-  if (!ship.active || ship.u8(SHIP_SAFE) !== 0) return false;
+// A ship with a plough (`fleet.plough`) breaks a quarter with its front corners alone for
+// nothing: no damage, no pause (and `fleet.ploughed` is 1 for the update, for the sound).
+export function collideShip(ship, asteroids, cargo, fleet = null) {
+  const plough = fleet !== null && fleet.plough;
+  if (fleet !== null) fleet.set8(FLEET_PLOUGHED, 0);
+  const safe = ship.u8(SHIP_SAFE) !== 0;
+  if (!ship.active || (safe && !plough)) return false;
   for (let i = 0; i < asteroids.count; i++) {
     const asteroid = asteroids.records[i];
     if (!asteroid.active) continue;
-    const position = touching(ship, asteroid);
-    if (position < 0) continue;
-    damageAsteroid(asteroids, asteroid, 1 << position);
-    ship.set8(SHIP_SAFE, SAFE_UPDATES);
-    harm(ship, cargo, COLLISION_DAMAGE);
-    return true;
+    if (!near(ship.x, ship.y, asteroid.x, asteroid.y, ASTEROID_RADIUS + SHIP_RADIUS)) continue;
+    let position = safe ? -1 : touching(ship, asteroid, plough ? PLOUGH_BODY : HULL_POINTS);
+    if (position >= 0) {
+      damageAsteroid(asteroids, asteroid, 1 << position);
+      ship.set8(SHIP_SAFE, SAFE_UPDATES);
+      harm(ship, cargo, COLLISION_DAMAGE);
+      return true;
+    }
+    if (!plough) continue;
+    position = touchedBy(ship, asteroid, PLOUGH_FRONT);
+    if (position >= 0) {
+      damageAsteroid(asteroids, asteroid, 1 << position);
+      fleet.set8(FLEET_PLOUGHED, 1);
+    }
   }
   return false;
 }

@@ -46,7 +46,9 @@ FLEET_TURN          EQU 2       ; quarter steps of turning an update
 FLEET_BURN          EQU 3       ; halves of fuel burned an update of thrust
 FLEET_REACH         EQU 4       ; pixels from which ore is picked up
 FLEET_THRUST        EQU 5       ; 32 signed bytes, by angle: the thrust along x
-FLEET_SIZE          EQU 37
+FLEET_PLOUGH        EQU 37      ; 1 if the ship has a plough (the last byte of a type's record)
+FLEET_PLOUGHED      EQU 38      ; 1 for the update in which the plough broke a quarter
+FLEET_SIZE          EQU 39
 FLAG_THRUSTING      EQU 0x02
 
 ; The targeting laser
@@ -199,4 +201,5 @@ BUILD_DELAY         EQU 30      ; updates before the map's frame may move again
 BUILD_OPEN          EQU 31      ; a bit for each zone that is open
 BUILD_SALE          EQU 32      ; a bit for each ship on sale (bit 1 Hauler, 2 Tank, 3 Fighter)
 BUILD_NOTICE        EQU 33      ; 0, or the zone just completed + 1, until Space is pressed
-BUILD_SIZE          EQU 34
+BUILD_PAGE          EQU 34      ; 0 the buildings, 1 the ships: the two pages of the building screen
+BUILD_SIZE          EQU 35

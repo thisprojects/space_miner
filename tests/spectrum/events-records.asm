@@ -10,4 +10,4 @@ heard       EQU 0xF57B
 sound       EQU 0xF590
 tally       EQU 0xF5AD
 buildings   EQU 0xF5CC
-effect_log  EQU 0xF5EE
+effect_log  EQU 0xF5EF
