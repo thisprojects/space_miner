@@ -9,7 +9,7 @@ MENU_REPAIR         EQU 1
 MENU_LAUNCH         EQU 2
 MENU_BUILD          EQU 3               ; under launch
 MENU_TRAVEL         EQU 4
-MENU_SHIPS          EQU 5               ; under travel; the shop is not ported yet
+MENU_SHIPS          EQU 5               ; under travel: the ships page
 
 ; HL = the state, DE = the input, BC = the stats, IX = the ship, IY = the buildings. One update
 ; of the menu. Returns carry set when launch is picked; picking BUILD or TRAVEL is left to the caller.

@@ -1,6 +1,6 @@
 # Ships, plough, rockets and zones: the port (plan)
 
-Status: in progress (the plan; parts 1 to 4 are done, part 5 is `shop.md`)
+Status: done (all five parts; part 5 is `shop.md`)
 Depends on: ship/types, weapons/rocket-types, game-flow/mothership-shop, progression/zone-parameters, asteroids/tough, spectrum/slow-ram
 Estimated size: five parts of 300 to 700 lines each; this file is only the plan
 

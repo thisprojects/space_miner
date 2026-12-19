@@ -1,6 +1,6 @@
 # Showing the rocket and the munitions notches
 
-Status: done in the browser; the Spectrum's screens are part of `port/ship/types.md`
+Status: done in the browser and on the Spectrum (`port/ship/shop.md`)
 Depends on: weapons/rocket-types (done in the browser), game-flow/mothership-shop, zones/buildings
 Estimated size: 250 lines in the browser; the Spectrum is part of `port/ship/types.md`
 

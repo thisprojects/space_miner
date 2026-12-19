@@ -8,6 +8,16 @@ BUILD_COSTS:
         DEFB 2, 2, 6, 2, 4, 4, 18, 4
         DEFB 7, 7, 25, 7
 
+; ship prices in credits, 3 bytes of decimal digits each, low first: by ship (Hauler, Tank, Fighter), then the shipyard's paid points 8 down to 3
+SHIP_PRICES:
+        DEFB 0, 5, 0, 105, 4, 0, 56, 4
+        DEFB 0, 6, 4, 0, 117, 3, 0, 68
+        DEFB 3, 0, 0, 18, 0, 37, 17, 0
+        DEFB 80, 16, 0, 117, 9, 0, 0, 9
+        DEFB 0, 37, 8, 0, 0, 37, 0, 68
+        DEFB 35, 0, 136, 33, 0, 49, 32, 0
+        DEFB 117, 24, 0, 25, 23, 0
+
 ; each zone (by number: ALPHA BETA GAMMA DELTA EPSILON ZETA): difficulty ceiling, asteroid speed quarters, wave size, wave delay, ore drift shift, ore life, pay multiplier
 ZONE_TABLE:
         DEFB 6, 0, 2, 25, 2, 250, 1, 8

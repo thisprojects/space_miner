@@ -164,8 +164,8 @@ Prices (`SHIP_PRICES`): Hauler 500, Tank 1,200, Fighter 2,500, each a sixteenth 
 the shipyard takes off (up to 5 points: the price falls to 69%). Changing ship touches no fuel,
 hull, cargo or credits. Buying sounds as any change of credits does.
 
-On the Spectrum the menu has the SHIPS line, and Space on it does nothing yet: the shop is a
-browser feature until it is ported (`intent/port/ship/types.md`).
+The Spectrum has the same page (`z80/game/shop.asm`, `docs/spectrum.md`, "The ships page"), with the readout and
+the factory's NEXT line (`intent/port/ship/shop.md`).
 
 An empty bar costs 80 credits to fill, the price of 8 pieces of ore. Buying stops when the
 bar is full or the credits run out. On docking, a tank below `FREE_FUEL` (a quarter) is
@@ -236,7 +236,7 @@ level 3 shows DONE, and an arrow after its name marks the zone the player is in.
 **Opening zones.** Only ALPHA is open in a new game (`BUILD_OPEN`, a bit for each zone). Completing a
 zone opens the next on the spine, ALPHA, BETA, GAMMA, ZETA, EPSILON, DELTA (the way the map's lines run:
 `ZONE_NEXT`), and puts a ship on sale (`BUILD_SALE`, from `ZONE_SHIP`: the Hauler after ALPHA, the Tank
-after BETA, the Fighter after GAMMA; the shop that sells them is not built yet). A zone not open is drawn
+after BETA, the Fighter after GAMMA; the ships page sells them). A zone not open is drawn
 in dark blue, name and icons. The frame can rest on it, but Space does nothing. Open zones can be visited
 again at any time.
 

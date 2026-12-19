@@ -99,7 +99,7 @@ game owns the Scout alone. To add a ship: a row in the figures and shapes of `to
 The fleet is on the Spectrum (`z80/game/shiptype.asm`, `docs/spectrum.md`): the four ships' figures and
 outlines are in `ship-tables.asm` in the slow block, and turning, thrust, fuel burn and ore reach read the
 ship flown. The plough is on it too (`damage.asm`, `docs/spectrum.md`); so are the rocket's figures
-(`docs/weapons.md`); the shop is not ported yet (`intent/port/ship/types.md`).
+(`docs/weapons.md`); so is the ships page, where they are bought and flown (`docs/spectrum.md`).
 
 ## Fuel
 

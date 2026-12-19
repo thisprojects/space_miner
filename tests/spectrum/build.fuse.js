@@ -4,12 +4,9 @@
 // mothership and map screens against its pictures.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fuseMissing, runZ80 } from '../../tools/fuse/harness.js';
-import { compareRecords, recordCase } from '../../tools/fuse/records.js';
-import { screenPosition } from '../../tools/fuse/dump.js';
-import { recordsOf } from './game-records.js';
-import { Game } from '../../js/game/game.js';
-import { Random } from '../../js/game/random.js';
+import { fuseMissing } from '../../tools/fuse/harness.js';
+import { compareRecords } from '../../tools/fuse/records.js';
+import { onScreen, compareScreens } from './screens.js';
 import { Buildings, updateBuild } from '../../js/game/buildings.js';
 import { State, STATE_BUILD, STATE_MENU, STATE_MAP } from '../../js/game/state.js';
 import { Cargo } from '../../js/game/ore.js';
@@ -18,7 +15,6 @@ import {
 } from '../../js/game/input.js';
 import * as s from '../../js/game/structs.js';
 import { ZONES, BUILDINGS } from '../../js/game/constants.js';
-import { Screen } from '../../js/platform/screen.js';
 import { drawBuildScreen, drawBuildValues } from '../../js/platform/build.js';
 import { drawMothership } from '../../js/platform/render.js';
 import { drawMap } from '../../js/platform/map.js';
@@ -28,13 +24,6 @@ const skip = fuseMissing;
 const logic = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/input.asm',
   'game/buildings.asm',
-];
-const screens = [
-  'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/input.asm', 'game/bcd.asm',
-  'game/level.asm', 'game/random.asm', 'game/state.asm', 'platform/screen.asm', 'platform/line.asm',
-  'platform/render.asm', 'platform/text.asm', 'platform/font.asm', 'platform/panel.asm',
-  'platform/map.asm', 'platform/build.asm', 'game/buildings.asm',
-  '../tests/spectrum/game-records.asm',
 ];
 
 let seed = 8080;
@@ -164,44 +153,6 @@ test('delivered ore joins the stock, stopping at 9999', { skip }, async () => {
   await compareRecords(cases, { includes: logic });
 });
 
-// A game on one of the two screens, its records where game-records.asm has them.
-function onScreen(state, buildings, cursor) {
-  const generator = new Random();
-  const game = new Game(generator);
-  game.buildings.bytes.set(buildings.bytes);
-  game.state.set8(s.STATE_CURRENT, state);
-  game.state.set8(s.STATE_CURSOR, cursor);
-  game.paid = 0x001234;
-  return { game, records: recordsOf(game, generator, new Input()) };
-}
-
-// Draws with `code` on the Spectrum and `draw` in JavaScript, and compares the playfields. A screen
-// with `whole` set fills all 24 rows, panel included.
-async function compareScreens(tries) {
-  const cases = tries.flatMap(({ records, code, whole }) => {
-    const base = recordCase({ records, code: () => `        call screen_init\n${code}` });
-    return [{ ...base, result: [0xc000, whole ? 6140 : 5120] },
-      { ...base, result: [0xd800, whole ? 768 : 640] }];
-  });
-  const results = await runZ80(cases, { includes: screens });
-  tries.forEach(({ name, game, draw, whole, skipRows = [] }, i) => {
-    const expected = new Screen();
-    draw(expected, game);
-    const [bitmap, colours] = [results[i * 2], results[i * 2 + 1]];
-    const wrong = [];
-    for (let offset = 0; offset < bitmap.length; offset++) {
-      const { x, y } = screenPosition(offset);
-      if (y >= 160 && !whole) continue;
-      if (skipRows.includes(y >> 3)) continue;
-      const want = expected.drawing.bitmap[(y << 5) | (x >> 3)];
-      if (bitmap[offset] !== want) wrong.push({ x, y, got: bitmap[offset], want });
-    }
-    assert.deepEqual(wrong.slice(0, 8), [], `${name}: ${wrong.length} bytes differ`);
-    assert.deepEqual([...colours], [...expected.drawing.attributes.slice(0, colours.length)],
-      `${name}: colours`);
-  });
-}
-
 test('the building screen looks as in JavaScript', { skip }, async () => {
   const complete = new Buildings();
   for (let i = 0; i < BUILDINGS; i++) complete.set8(s.BUILD_LEVELS + i, 3);
@@ -215,7 +166,6 @@ test('the building screen looks as in JavaScript', { skip }, async () => {
     ...onScreen(STATE_BUILD, buildings, cursor),
     code: '        call build_enter\n        call build_values',
     whole: true, // it covers the status panel
-    skipRows: [16], // the munitions factory's NEXT line: the browser's until `port/ship/shop.md`
     draw: (screen, game) => {
       screen.clearPanel();
       drawBuildScreen(screen, game.buildings);

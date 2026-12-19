@@ -150,23 +150,34 @@ tallying:
         ENDP
 
         IN_SLOW_RAM
-; Space on the menu's BUILD line opens the building screen, and on its TRAVEL line the map.
-; Changes AF, BC, DE and HL.
+; Space on the menu's BUILD or SHIPS line opens the building screen, on its page of buildings or of
+; ships, and on its TRAVEL line the map. Changes AF, BC, DE and HL.
 game_menu_picked:
         PROC
-        LOCAL travel
+        LOCAL travel, ships, open
         ld a, (input + INPUT_PRESSED)
         and ACTION_FIRE
         ret z
         ld a, (state + STATE_CURSOR)
         cp MENU_TRAVEL
         jr z, travel
+        cp MENU_SHIPS
+        jr z, ships
         cp MENU_BUILD
         ret nz
+        xor a                           ; the buildings, with the arrow on the first
+        ld (buildings + BUILD_PAGE), a
+        jr open
+ships:
+        ld a, 1
+        ld (buildings + BUILD_PAGE), a
+        ld a, (fleet + FLEET_SHIP)      ; the arrow on the ship flown
+open:
+        push af
         ld hl, state
         ld a, STATE_BUILD
         call state_change
-        xor a
+        pop af
         ld (state + STATE_CURSOR), a
         ret
 travel:
@@ -216,17 +227,31 @@ begin:
 ; One update of the building screen, and back to the mothership from it. Changes AF, BC, DE,
 ; HL and IY.
 game_building:
+        PROC
+        LOCAL ships, back
         ld hl, state
         ld de, input
         ld iy, buildings
+        ld a, (iy + BUILD_PAGE)
+        or a
+        jr nz, ships
         call buildings_update
+        ld c, MENU_BUILD
+        jr back
+ships:
+        call shop_update
+        ld c, MENU_SHIPS
+back:
         ret nc
+        push bc
         ld hl, state
         ld a, STATE_MENU
         call state_change
-        ld a, MENU_BUILD
+        pop bc
+        ld a, c
         ld (state + STATE_CURSOR), a
         ret
+        ENDP
         IN_FAST_RAM
 
 ; M was pressed: the countdown to the mothership begins. Changes AF, BC, DE and HL.

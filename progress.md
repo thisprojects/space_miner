@@ -2,7 +2,7 @@
 
 As of 2026-12-18: all 25 port features are built, with buildings and the zone map
 ported since. The browser game is playable, and has gone ahead of the Spectrum with zone opening,
-four ships and their shop, the ships page and readout and zone opening's screens (the ships, plough, tough asteroids, rockets and zone parameters are ported; the rest not yet). `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
+zone opening's screens and the rest of the progression (the ships, their shop, the plough, tough asteroids, rockets, the readout and zone parameters are all ported). `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
 `intent/port/overview.md` the plan for the port. Each intent file has its own `Status:` line.
 
 ## Picking up
@@ -11,7 +11,7 @@ four ships and their shop, the ships page and readout and zone opening's screens
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game, ?cheat=1 opens it all)
 python3 tools/serve.py        # the same, but the browser keeps no copies of the modules
 node --test                   # 408 tests passed
-npm run test:spectrum         # 184 tests passed, in Fuse
+npm run test:spectrum         # 191 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
 node tools/icons.js           # regenerate the 16x16 building icons
@@ -33,7 +33,7 @@ A new game starts in a zone picked on the map. At the mothership, BUILD spends d
 three buildings for cheaper fuel and repairs, and TRAVEL moves between the six zones.
 P pauses, full stop steps one update, O adds asteroids to go over budget.
 
-**Ahead of the Spectrum, in the browser only:**
+**Ahead of the Spectrum, in the browser only** (the ships, shop and readout were here until the Spectrum port of 2026-12-19):
 - **Zone opening.** The six zones open in order as each is completed (a notice screen says which).
 - **Ships.** Scout, Hauler, Tank and Fighter, each with its own turning, thrust, fuel burn, ore reach
   and outline (`intent/ship/fleet.md`). The SHIPS line of the mothership menu is the shop: buy a ship
@@ -132,7 +132,7 @@ the effects.
 | `port/game-flow/` | states, mothership, menu, levels and waves |
 | `port/proof/` | replay, budget |
 | `zones/` | buildings, choose-zone, big-icons |
-| In the browser only | `progression/zone-opening` (screens), `game-flow/mothership-shop`, `weapons/rocket-readout`, `foundation/cheat` |
+| In the browser only | `progression/zone-opening` (screens), `foundation/cheat` |
 
 ## Next
 
@@ -149,8 +149,8 @@ the effects.
    (`intent/port/ship/types.md` is the plan): the fleet (`port/ship/fleet.md`, done), the plough and tough
    asteroids (`port/ship/plough.md`, done), ship rockets with the Fighter timing
    (`port/weapons/rocket-types.md`, done), zone parameters (`port/game-flow/zone-parameters.md`, done), then the
-   ships page and readout (`port/ship/shop.md`); zone opening's screens
-   (`intent/port/game-flow/zone-opening.md`) are separate. Slow memory has 2,800 bytes left (after the ship tables moved to the high block),
+   ships page and readout (`port/ship/shop.md`, done). All five parts are done; zone opening's screens
+   (`intent/port/game-flow/zone-opening.md`) are separate. Slow memory has 1,786 bytes left, the high block 6,996,
    fast memory 874.
 5. The C64.
 

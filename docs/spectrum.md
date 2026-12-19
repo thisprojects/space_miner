@@ -23,8 +23,8 @@ asteroid, or into your own blast, wears down the hull and costs one of each ore;
 flashes the ship and throws debris. **M** brings the ship home: after a countdown of 5 seconds, with the controls locked and the
 ship still vulnerable, the ore is delivered and paid for, a low tank is topped up, and Space
 shows the mothership screen: W and S move the arrow, Space on BUY FUEL or REPAIR HULL buys a
-tenth of a bar for a credit a step, and Space on LAUNCH starts the next level. (The menu has the
-SHIPS line too, as in the browser, but Space on it does nothing on the Spectrum yet.) Four crashes destroy the
+tenth of a bar for a credit a step, and Space on LAUNCH starts the next level. (Space on the
+SHIPS line opens the ships page: W and S choose a ship, and Space buys it, or flies one already owned, as in the browser.) Four crashes destroy the
 ship; after a moment GAME OVER appears, and Space brings back the
 title and Space again starts a new game.
 
@@ -48,7 +48,7 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 |---|---|
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
-| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 5,392 of 8,192 bytes used |
+| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 6,406 of 8,192 bytes used |
 | `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,230 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
@@ -598,6 +598,28 @@ them as they were.
 | `mothership_screen` | | the mothership's words with the prices, by `render_mothership` |
 | `build_enter`, `build_values` | | the building screen: what stays put, and what building changes |
 | `build_key` | | what the screen should show: the state, and the levels on the building screen, so that building draws it again |
+
+## The ships page
+
+The second page of the building screen (`BUILD_PAGE` 1), from `z80/game/shop.asm` (`js/game/shop.js`),
+`z80/game/readout.asm` (`js/game/readout.js`) and `z80/platform/shop.asm` (`js/platform/shop.js`). All of it
+is in the slow block, with `SHIP_PRICES` (54 bytes, in `build-tables.asm`); it adds 1,014 bytes there and
+nothing to the fast block. `IY` points at the building record; the ships' own tables are in the high block.
+
+| Routine | Takes | Does |
+|---|---|---|
+| `shop_update` | `HL` state, `DE` input, `IY` buildings | W and S move the arrow over the four ships and BACK; Space buys an affordable ship on sale (`BUILD_BUILT` 1, for the sound), flies one owned, or returns carry set on BACK |
+| `shop_status` | `A` ship | `SHIP_FLYING`, `SHIP_OWNED`, `SHIP_ON_SALE` or `SHIP_LATER` |
+| `shop_price` | `A` ship (1 to 3) | `HL` the price, 3 bytes of decimal digits, from the shipyard's paid points |
+| `readout_total`, `readout_base` | `A` ship, `C` figure | the figure (speed, range or blast size) with the factory's notches capped, and the ship's own |
+| `readout_next` | `A` figure | what the next munitions level adds, or 0 |
+| `shop_enter`, `shop_values` | | the page: names and outlines once; credits, arrow, status words and the readout each update |
+| `build_next` | | the munitions factory's NEXT line on the buildings page |
+
+Numbers in the readout have no leading zeros and are drawn with no division (`shop_decimal` subtracts 100 and
+10). `build_enter`, `build_values` and the menu's SHIPS line go to this page when `BUILD_PAGE` is 1.
+`tests/spectrum/shop.fuse.js` compares the update, the prices, the page as a picture, the readout of every
+ship at every munitions level (76 pictures) and the NEXT line at every level; the replay `shopping` buys and flies.
 
 ## The zone map
 

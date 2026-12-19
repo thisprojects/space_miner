@@ -78,6 +78,9 @@ mothership_screen:
 build_enter:
         PROC
         LOCAL building, icon, colour
+        ld a, (buildings + BUILD_PAGE)
+        or a
+        jp nz, shop_enter               ; the ships page
         ld iy, buildings
         call screen_clear_panel         ; the screen fills all 24 rows
         ld hl, words_build
@@ -221,6 +224,9 @@ cell:
 build_values:
         PROC
         LOCAL line, blank, building, complete, cost, next, stock
+        ld a, (buildings + BUILD_PAGE)
+        or a
+        jp nz, shop_values              ; the ships page
         ld iy, buildings
         ld a, (state + STATE_CURSOR)
         ld e, a
@@ -299,6 +305,7 @@ next:
         ld a, e
         cp BUILDINGS
         jr nz, building
+        call build_next
         push iy
         pop hl
         ld de, BUILD_STOCK
@@ -318,6 +325,58 @@ stock:
         ret
         ENDP
 
+; Under the munitions factory's name: what its next level adds to the rocket of every ship, or NONE,
+; or nothing when the factory is finished here. Changes AF, BC, DE and HL.
+build_next:
+        PROC
+        LOCAL blank, figure, show
+        ld bc, 256 * (BUILD_ROW + 9) + 6
+        ld d, 20
+blank:
+        ld a, ' '
+        call text_char
+        inc c
+        dec d
+        jr nz, blank
+        ld c, 6
+        ld a, BUILD_FACTORY
+        call buildings_level_at
+        ld a, (hl)
+        cp BUILDING_LEVELS
+        ret nc
+        ld e, FIGURE_SPEED              ; speed, then range, then blast
+figure:
+        push de
+        ld a, e
+        call readout_next
+        pop de
+        or a
+        jr nz, show
+        inc e
+        ld a, e
+        cp FIGURE_BLAST + 1
+        jr nz, figure
+        ld hl, words_next_none
+        jp text_draw
+show:
+        push de
+        push af
+        ld hl, words_next
+        call text_draw
+        pop af
+        call shop_decimal
+        pop de
+        ld d, 0
+        ld hl, build_notches
+        add hl, de
+        add hl, de
+        ld a, (hl)
+        inc hl
+        ld h, (hl)
+        ld l, a
+        jp text_draw
+        ENDP
+
 build_ink:          DEFB 0
 build_count:        DEFB 0
 build_inks:         DEFB RED + BRIGHT, GREEN + BRIGHT, CYAN + BRIGHT, YELLOW + BRIGHT
@@ -331,6 +390,12 @@ words_back:         DEFB "BACK", 0
 words_stock:        DEFB "IN STOCK", 0
 words_cost:         DEFB "COST", 0
 words_level:        DEFB "LEVEL", 0
+words_next:         DEFB "NEXT +", 0
+words_next_none:    DEFB "NEXT NONE", 0
+build_notches:      DEFW notch_speed, notch_range, notch_blast
+notch_speed:        DEFB " SPEED", 0
+notch_range:        DEFB " RANGE", 0
+notch_blast:        DEFB " BLAST", 0
 words_complete:     DEFB "COMPLETE", 0
 words_build_keys:   DEFB "W S CHOOSE  SPACE BUILD", 0
         IN_FAST_RAM

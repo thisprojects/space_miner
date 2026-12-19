@@ -3,7 +3,7 @@
 This is a guide for someone new to the machine. It explains what memory the Spectrum 128K has,
 why some of it is slower than the rest, how our game is laid out in it, and how much fast
 memory is left. Figures are from the build of `build/space_miner.tap`: 14,230 bytes in bank 2
-5,392 in the slow block and 2,476 in the high block (bank 7 above screen B).
+6,406 in the slow block and 2,476 in the high block (bank 7 above screen B).
 
 ## 1. The basics
 
@@ -73,9 +73,9 @@ other bank (see section 7).
        │ system variables and │  1,280 bytes (used while loading)
        │ the BASIC loader     │
 0x6000 ├──────────────────────┤  <- the slow block: contended
-       │ Start-up, menus,     │  5,392 bytes
+       │ Start-up, menus,     │  6,406 bytes
        │ title and its music  │
-       │ FREE                 │  2,800 bytes
+       │ FREE                 │  1,786 bytes
 0x8000 ├──────────────────────┤  <- everything below here is bank 2, not contended
        │ Game records         │  about 350 bytes   (ship, asteroids, rockets, ore ...)
        │ Code                 │  about 7,800 bytes (all that runs in play)
@@ -164,7 +164,7 @@ All fast memory (not contended) that the game can use is **bank 2**, 16,384 byte
 | `0xBB00-0xBFFF`: interrupt jump and table, empty buffers, stack | 1,280 | the stack needs its part |
 
 **The answer is 874 bytes** of free fast RAM for code and tables, **6% of the space we
-gave ourselves** (15,104 bytes, `0x8000-0xBAFF`). There are also **2,800 bytes** free in the
+gave ourselves** (15,104 bytes, `0x8000-0xBAFF`). There are also **1,786 bytes** free in the
 slow block and **6,996** in the high block (below), for anything that does not run in play.
 
 The growth: 12,176 bytes before the mothership menu, 12,645 after the port, 13,077 with the
@@ -176,7 +176,7 @@ the buildings and zone map 75. The port averaged about 500 bytes a feature.
 
 | Where | Bytes free | Contended | Use |
 |---|---|---|---|
-| `0x7377-0x7FFF` (the rest of the slow block) | about 3,209 | yes | Menus, screens, music, anything with time to spare |
+| `0x7906-0x7FFF` (the rest of the slow block) | about 1,786 | yes | Menus, screens, music, anything with time to spare |
 | `0xDB00-0xFFFF` (bank 7) | 6,996 | yes | The high block: loaded by the tape, never paged out. Ship tables are in it; room for data read rarely. The tests use `0xDC00` and above, so in them its contents go to the slow block (`HIGH_IN_SLOW`) |
 | Banks 0, 1, 3, 4, 6 | 80K | 0, 4, 6 no; 1, 3 yes | Not used at all yet. Reachable only by paging into `0xC000` |
 

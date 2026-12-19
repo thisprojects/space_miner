@@ -334,6 +334,36 @@ export const beta = inZone(1, 'the same game in BETA');
 export const gamma = { ...inZone(2, 'the same game in GAMMA, which pays double'), occasional: 2 }; // as toughWave
 export const delta = inZone(3, 'the same game in DELTA, which pays triple'); // it was wrecked before the remodel; now it takes 2 hits and flies on
 
+// 2h. The ships page: from the mothership, open it, buy the Hauler, fail to buy the Tank (too dear)
+//     and the Fighter (not for sale yet), fly the Scout and the Hauler again, go back and launch in
+//     the Hauler.
+export const shopping = {
+  name: 'buying and flying ships at the mothership',
+  states: [STATE_PLAYING, STATE_MENU, STATE_BUILD],
+  paid: 0,
+  rockets: 0,
+  ore: 0,
+  setUp(game, generator) {
+    startGame(game, generator);
+    game.state.set8(s.STATE_CURRENT, STATE_MENU);
+    game.state.set8(s.STATE_CURSOR, 2); // launch
+    game.buildings.set8(s.BUILD_SALE, 0b0110); // the Hauler and the Tank
+    game.stats.credits = 0x000700;
+    game.ship.set16(s.SHIP_FUEL, 400);
+  },
+  keys: [
+    ...press(ACTION_DOWN), ...press(ACTION_DOWN), ...press(ACTION_DOWN), ...press(ACTION_FIRE), // SHIPS
+    ...press(ACTION_DOWN), ...press(ACTION_FIRE), // buy the Hauler
+    ...press(ACTION_DOWN), ...press(ACTION_FIRE), // the Tank costs 1,200
+    ...press(ACTION_DOWN), ...press(ACTION_FIRE), // the Fighter is not for sale
+    ...press(ACTION_UP), ...press(ACTION_UP), ...press(ACTION_UP), ...press(ACTION_FIRE), // fly the Scout
+    ...press(ACTION_DOWN), ...press(ACTION_FIRE), // and the Hauler
+    ...press(ACTION_DOWN), ...press(ACTION_DOWN), ...press(ACTION_DOWN), ...press(ACTION_FIRE), // BACK
+    ...press(ACTION_UP), ...press(ACTION_UP), ...press(ACTION_UP), ...press(ACTION_FIRE), // launch
+    ...player(9, 200),
+  ],
+};
+
 // 3. A rich start: ore enough to finish the level on the first trip home, a low tank and
 //    hull, so that docking pays the bonus and the next level is harder, and the ship is wrecked.
 export const rich = {
@@ -417,4 +447,4 @@ function fillOre(game) {
   }
 }
 
-export const scenarios = [fresh, picks, hauler, plough, toughWave, toughPlough, munitions, munitionsScout, beta, gamma, delta, rich];
+export const scenarios = [fresh, picks, hauler, plough, toughWave, toughPlough, munitions, munitionsScout, beta, gamma, delta, shopping, rich];

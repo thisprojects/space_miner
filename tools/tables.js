@@ -293,7 +293,7 @@ export const TABLES = [
     name: 'SHIP_PRICES',
     comment: 'ship prices in credits, 3 bytes of decimal digits each, low first: by ship (Hauler, Tank, Fighter), then the shipyard\'s paid points 8 down to 3',
     unsigned: true,
-    jsOnly: true,
+    slow: true, // only the ships page reads it
     // Each point the shipyard takes off is a sixteenth of the price (up to 5 of them: 31%).
     values: [500, 1200, 2500].flatMap((price) => [8, 7, 6, 5, 4, 3].flatMap((points) => {
       const credits = Math.round(price - (price * (8 - points)) / 16);
