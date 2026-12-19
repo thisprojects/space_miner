@@ -174,6 +174,26 @@ test('the building screen looks as in JavaScript', { skip }, async () => {
   })));
 });
 
+test('the notice of a completed zone looks as in JavaScript', { skip }, async () => {
+  // Each zone's notice: the last on the spine says every zone is complete; the others name the next.
+  await compareScreens([1, 2, 3, 4, 5, 6].map((notice) => {
+    const buildings = new Buildings();
+    buildings.set8(s.BUILD_NOTICE, notice);
+    buildings.set8(s.BUILD_OPEN, 0x3f);
+    return {
+      name: `zone ${notice - 1} completed`,
+      ...onScreen(STATE_BUILD, buildings, 0),
+      code: '        call build_enter\n        call build_values',
+      whole: true,
+      draw: (screen, game) => {
+        screen.clearPanel();
+        drawBuildScreen(screen, game.buildings);
+        drawBuildValues(screen, game.buildings, 0);
+      },
+    };
+  }));
+});
+
 test('the mothership screen shows the discounted prices', { skip }, async () => {
   const cheap = new Buildings();
   for (let i = 0; i < ZONES * BUILDINGS; i++) cheap.set8(s.BUILD_LEVELS + i, 3);

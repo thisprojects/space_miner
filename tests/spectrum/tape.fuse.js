@@ -146,6 +146,17 @@ test('the building screen covers the status panel', { skip }, async () => {
     shows(ink, 4, 22, 'W S CHOOSE') && !shows(ink, 1, 20, 'CREDITS')));
 });
 
+// The notice of a completed zone is drawn from the slow block: the last zone on the spine says so.
+test('the notice of the last zone completed shows', { skip }, async () => {
+  await played(`
+    ld a, 4
+    ld (buildings + BUILD_NOTICE), a
+    ld a, STATE_BUILD
+    ld (state), a`, (ink) => (
+    shows(ink, 5, 13, 'EVERY ZONE IS COMPLETE') && shows(ink, 10, 22, 'SPACE GO ON')
+    && !shows(ink, 4, 22, 'W S CHOOSE')));
+});
+
 // And the panel comes back when the screen is left, in both buffers.
 test('leaving the building screen brings the status panel back', { skip }, async () => {
   const draw = `call draw_screen

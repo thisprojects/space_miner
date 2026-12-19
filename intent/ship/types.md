@@ -1,6 +1,6 @@
 # Ship types
 
-Status: in progress (parts 1 to 4, fleet, shop, plough and rockets, are done in the browser)
+Status: done (fleet, shop, plough and rockets, in the browser and on the Spectrum: `port/ship/types.md`)
 Depends on: movement, fuel, damage, ore (collection)
 Estimated size: 450 lines
 Replaces: the ship modules intents

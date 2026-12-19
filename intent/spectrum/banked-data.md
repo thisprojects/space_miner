@@ -6,7 +6,7 @@ Estimated size: 350 lines in two steps (each reviewable on its own)
 
 ## Intent
 The program has so far loaded into two blocks, bank 2 (15,104 bytes, 1,122 free) and the slow block
-at `0x6000` (8,192 bytes, 1,364 free), though the 128K has 80K of other banks. Data and code that
+at `0x6000` (8,192 bytes, 1,364 free when this was written), though the 128K has 80K of other banks. Data and code that
 only run with time to spare (ship outlines and figures, tables, screens, the title tune, later the
 zone screens and passwords) move into extra banks, so that the ship remodel (`ship/remodel.md`) and
 the shop (`port/ship/shop.md`) both fit and later features are not limited by two small blocks.

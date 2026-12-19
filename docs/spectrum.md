@@ -48,7 +48,7 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 |---|---|
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
-| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 6,491 of 8,192 bytes used |
+| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 6,757 of 8,192 bytes used |
 | `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,230 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
@@ -597,6 +597,7 @@ them as they were.
 | `map_building` | `E` building, `A` level, `C`, `B` cell | its outline, or filled in and coloured (`platform/map.asm`) |
 | `mothership_screen` | | the mothership's words with the prices, by `render_mothership` |
 | `build_enter`, `build_values` | | the building screen: what stays put, and what building changes |
+| `build_notice` | `A` zone + 1 | what completing a zone opens, in place of the table: ZONE COMPLETE, the zone, and `<NEXT> IS NOW OPEN` or EVERY ZONE IS COMPLETE, centred, in zone colours; `build_values` draws nothing while it shows |
 | `build_key` | | what the screen should show: the state, and the levels on the building screen, so that building draws it again |
 
 ## The ships page

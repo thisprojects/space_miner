@@ -32,7 +32,7 @@ replays do not need.
   everything in bank 2 (`docs/memory.md`), which is why the ship tables are `jsOnly` today. Each part
   that ports a table removes its `jsOnly` and says where it goes (slow block, copied to fast when
   needed).
-- Record the memory used and left (fast block 14,230 of 15,104; slow block 5,392 of 8,192 and high block 2,476 of 9,472 after the remodel) and the whole-game timing in `docs/spectrum.md`, as the earlier ports did.
+- Record the memory used and left (fast block 14,230 of 15,104; slow block 5,392 of 8,192 and high block 2,476 of 9,472 after the remodel; after the shop and the zone screens, slow 6,757 of 8,192, with 1,435 free) and the whole-game timing in `docs/spectrum.md`, as the earlier ports did.
 
 ## Budget summary
 | Part | Fast block | Slow block | Per update |
@@ -42,8 +42,9 @@ replays do not need.
 | rockets (done) | 294 | 94 | speed 7 is 75% more checking: 3,300 T-states more for two rockets, the cap stays |
 | zones (done) | 37 | 177 | none: figures are copied on entering a zone |
 | shop | none | about 600 (code and text) | none in play |
-Fast memory now has 874 free, the slow block **2,800** and the high block 6,996 (the ship tables moved there):
-the shop (about 600) fits the slow block with room to spare. If the sum is over, the
+As planned: fast memory 874 free, the slow block **2,800** and the high block 6,996 (the ship tables moved there):
+the shop (about 600) fits the slow block with room to spare. As built the shop took 1,014 (`shop.md`), so with the zone
+screens the slow block has 1,435 free. If the sum is over, the
 first things to move out are the readout and the shop (already slow), then the blast width table
 (read only when a rocket goes off, so it can live in the slow block and be copied).
 
@@ -58,6 +59,6 @@ first things to move out are the readout and the shop (already slow), then the b
 - Whether the tough asteroids' timer and the zone table should be one part (they are linked: GAMMA's
   row says when tough starts). Kept apart here so the first can land without the second.
 - Room: step 1 of `spectrum/banked-data.md` is built: the ship tables moved to a high block in bank 7, so
-  the slow block has **2,800** free and the high block 6,996 (after the remodel). The shop and the ship remodel both fit.
+  the slow block had **2,800** free and the high block 6,996 (after the remodel). The shop and the ship remodel both fit (1,435 are left after the shop and zone screens).
 - If the budget forces a cut, which: the speed cap (7), the wave of 3 in GAMMA, or the number of
   blast sizes. Decide from the timing, not before.

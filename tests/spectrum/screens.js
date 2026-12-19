@@ -68,7 +68,7 @@ export async function compareScreens(tries) {
     return [{ ...base, result: [0xc000, whole ? 6140 : 5120] },
       { ...base, result: [0xd800, whole ? 768 : 640] }];
   });
-  const results = await runZ80(cases, { includes: screens });
+  const results = await runZ80(cases, { includes: screens, slowBlock: true });
   let next = 0;
   tries.forEach(({ name, game, draw, whole, third, skipRows = [] }) => {
     const expected = new Screen();

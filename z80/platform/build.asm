@@ -29,6 +29,10 @@ build_key:
 building:
         cp STATE_BUILD
         ret nz
+        ld a, (buildings + BUILD_NOTICE)
+        or a
+        ld a, 0xA0 | STATE_BUILD        ; the notice replaces the table: more than the levels (9 at most) make
+        ret nz
         push de
         push hl
         push iy
@@ -73,6 +77,127 @@ mothership_screen:
         ld hl, visit
         jp render_mothership
 
+; What a zone completed opens, in place of the table: the zone, and the next on the spine. A = the
+; notice (the zone + 1). Changes AF, BC, DE, HL.
+build_notice:
+        PROC
+        LOCAL last, keys
+        dec a
+        ld (build_done), a
+        call build_zone_ink
+        ld hl, words_zone_complete
+        ld b, 7
+        ld d, 0
+        call build_centred
+        ld a, (build_done)
+        call map_zone_name
+        ld b, 10
+        ld de, 0
+        call build_centred
+        ld a, (build_done)
+        ld e, a
+        ld d, 0
+        ld hl, ZONE_NEXT
+        add hl, de
+        ld a, (hl)
+        cp NO_ZONE
+        jr z, last
+        ld (build_done), a              ; now the zone that opens
+        call build_zone_ink
+        ld a, (build_done)
+        push de
+        call map_zone_name
+        pop de
+        ld b, 13
+        ld d, 12                        ; and the words after its name
+        call build_centred
+        ld hl, words_now_open
+        jp keys_after
+last:
+        ld hl, words_every
+        ld b, 13
+        ld de, 0
+        call build_centred
+        jr keys
+keys_after:
+        call text_draw
+keys:
+        ld hl, words_notice_keys
+        ld bc, 22 * 256 + 10
+        jp text_draw
+        ENDP
+
+; A = a zone. Returns E = its colour. Changes AF, D and HL.
+build_zone_ink:
+        ld e, a
+        ld d, 0
+        ld hl, ZONE_INKS
+        add hl, de
+        ld e, (hl)
+        ret
+
+; HL = a text, B = its row, D = how many more cells follow it (another text), E = a colour, or 0 for
+; none. Draws it centred over its own cells and D more, and colours them all. Returns C = the column
+; after it. Keeps B. Changes AF, DE and HL.
+build_centred:
+        PROC
+        LOCAL count, counted, cells, none
+        ld a, e
+        ld (build_ink), a
+        push hl
+        ld c, 0
+count:
+        ld a, (hl)
+        or a
+        jr z, counted
+        inc hl
+        inc c
+        jr count
+counted:
+        ld a, c
+        add a, d
+        ld (build_count), a             ; the cells it covers
+        ld e, a
+        ld a, 32
+        sub e
+        srl a
+        ld (build_col), a
+        ld c, a
+        pop hl
+        call text_draw
+        push bc
+        ld a, (build_ink)
+        or a
+        jr z, none
+        ld a, (build_col)
+        add a, a
+        add a, a
+        add a, a
+        ld e, a
+        ld a, b
+        add a, a
+        add a, a
+        add a, a
+        ld d, a
+        ld a, (build_count)
+        ld c, a
+cells:
+        push bc
+        push de
+        ld a, (build_ink)
+        call screen_tint_cell
+        pop de
+        ld a, e
+        add a, 8
+        ld e, a
+        pop bc
+        dec c
+        jr nz, cells
+none:
+        pop bc
+        ret
+        ENDP
+
 ; What stays put until something is built, into the drawing screen, whose playfield is already
 ; clear. Changes AF, BC, DE, HL and IY.
 build_enter:
@@ -83,6 +208,9 @@ build_enter:
         jp nz, shop_enter               ; the ships page
         ld iy, buildings
         call screen_clear_panel         ; the screen fills all 24 rows
+        ld a, (iy + BUILD_NOTICE)
+        or a
+        jp nz, build_notice
         ld hl, words_build
         ld bc, 1 * 256 + 10
         call text_draw
@@ -227,6 +355,9 @@ build_values:
         ld a, (buildings + BUILD_PAGE)
         or a
         jp nz, shop_values              ; the ships page
+        ld a, (buildings + BUILD_NOTICE)
+        or a
+        ret nz                          ; the notice has nothing that changes
         ld iy, buildings
         ld a, (state + STATE_CURSOR)
         ld e, a
@@ -378,6 +509,8 @@ show:
         ENDP
 
 build_ink:          DEFB 0
+build_col:          DEFB 0
+build_done:         DEFB 0              ; the zone a notice is about
 build_count:        DEFB 0
 build_inks:         DEFB RED + BRIGHT, GREEN + BRIGHT, CYAN + BRIGHT, YELLOW + BRIGHT
 build_costs_at:     DEFW 0
@@ -396,6 +529,10 @@ build_notches:      DEFW notch_speed, notch_range, notch_blast
 notch_speed:        DEFB " SPEED", 0
 notch_range:        DEFB " RANGE", 0
 notch_blast:        DEFB " BLAST", 0
+words_zone_complete: DEFB "ZONE COMPLETE", 0
+words_now_open:     DEFB " IS NOW OPEN", 0
+words_every:        DEFB "EVERY ZONE IS COMPLETE", 0
+words_notice_keys:  DEFB "SPACE GO ON", 0
 words_complete:     DEFB "COMPLETE", 0
 words_build_keys:   DEFB "W S CHOOSE  SPACE BUILD", 0
         IN_FAST_RAM

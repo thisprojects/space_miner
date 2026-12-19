@@ -11,7 +11,7 @@ zone opening's screens and the rest of the progression (the ships, their shop, t
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game, ?cheat=1 opens it all)
 python3 tools/serve.py        # the same, but the browser keeps no copies of the modules
 node --test                   # 408 tests passed
-npm run test:spectrum         # 191 tests passed, in Fuse
+npm run test:spectrum         # 193 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
 node tools/icons.js           # regenerate the 16x16 building icons
@@ -150,7 +150,7 @@ the effects.
    asteroids (`port/ship/plough.md`, done), ship rockets with the Fighter timing
    (`port/weapons/rocket-types.md`, done), zone parameters (`port/game-flow/zone-parameters.md`, done), then the
    ships page and readout (`port/ship/shop.md`, done). All five parts are done; zone opening's screens
-   (`intent/port/game-flow/zone-opening.md`) are separate. Slow memory has 1,701 bytes left, the high block 6,996,
+   (`intent/port/game-flow/zone-opening.md`) are separate. Slow memory has 1,435 bytes left, the high block 6,996,
    fast memory 874.
 5. The C64.
 
@@ -173,7 +173,7 @@ the effects.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
 - **Space.** 14,230 of 15,104 bytes used in bank 2, so **874 are free**, and the slow block
-  at `0x6000` has 2,800 more for what does not run in play, and the new high block (bank 7 above screen B) 6,996 (the ships' tables, 2,476, are in it) (`docs/memory.md`).
+  at `0x6000` has 1,435 more (after the shop and zone screens) for what does not run in play, and the new high block (bank 7 above screen B) 6,996 (the ships' tables, 2,476, are in it) (`docs/memory.md`).
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.
 - **Fuse tests need the Mac awake and unlocked.** "Did not finish" failures on 2026-12-16 came
