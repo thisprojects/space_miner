@@ -14,7 +14,7 @@ const includes = [
   'game/motion.asm', 'game/ship.asm', 'game/shiptype.asm', 'game/zone.asm', 'game/stats.asm',
   // game.asm, with everything it calls and the records it names
   'game/pool.asm', 'game/bcd.asm', 'game/random.asm', 'game/collision.asm', 'game/asteroid.asm', 'game/ore.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm', 'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/shop.asm', 'game/tally.asm',
-  'game/map.asm', 'game/game.asm', '../tests/spectrum/game-records.asm', '../tests/spectrum/scout-tables.asm',
+  'game/map.asm', 'game/game.asm', 'game/password.asm', '../tests/spectrum/game-records.asm', '../tests/spectrum/scout-tables.asm',
 ];
 
 // A ship that has flown somewhere and used some of its tank and hull.

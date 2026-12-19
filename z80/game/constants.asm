@@ -156,4 +156,5 @@ BUILD_REFINERY      EQU 1
 BUILD_FACTORY       EQU 2
 MAP_DELAY           EQU 14                 ; updates (over half a second) between moves of the map's frame
 MAP_ACROSS          EQU 3                  ; zones in each row of the map
+PAGE_CODE           EQU 3                  ; BUILD_PAGE on the building screen's code page: the password
 PAGE_ZONE           EQU 2                  ; BUILD_PAGE while the map shows a zone's screen (0 and 1 are the building screen's pages)

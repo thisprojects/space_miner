@@ -87,7 +87,7 @@ function shows(ink, column, row, text) {
 // the fast one, so the title shows only if both loaded where they should.
 test('the tape loads both blocks and shows the title', { skip }, async () => {
   await played('', (ink) => (
-    shows(ink, 10, 6, 'SPACE MINER') && shows(ink, 10, 12, 'PRESS SPACE')));
+    shows(ink, 10, 6, 'SPACE MINER') && shows(ink, 10, 10, 'NEW GAME') && shows(ink, 10, 12, 'PASSWORD')));
 });
 
 // The ships' tables are in the high block, in bank 7 above screen B, which the loader pages in
@@ -131,8 +131,8 @@ test('the mothership shows what was paid for the ore', { skip }, async () => {
     ld a, STATE_MENU
     call state_change`, (ink) => (
     shows(ink, 11, 1, 'MOTHERSHIP') && shows(ink, 10, 3, 'PAID 000050')
-      && shows(ink, 9, 4, 'MORE ORE NEEDED') && shows(ink, 10, 13, 'BUILD')
-      && shows(ink, 10, 17, 'SHIPS')));
+      && shows(ink, 9, 4, 'MORE ORE NEEDED') && shows(ink, 10, 12, 'BUILD')
+      && shows(ink, 10, 16, 'SHIPS')));
 });
 
 // The harness sees only the light colours (DELTA is yellow, ZETA white); the others are in the
@@ -167,6 +167,24 @@ test('a zone\'s screen shows, with its picture from the high block', { skip }, a
     ld (state), a`, (ink) => (
     shows(ink, 2, 13, 'OBJECTIVE') && shows(ink, 2, 18, 'NEW HERE') && shows(ink, 12, 22, 'SPACE GO')
     && !shows(ink, 4, 22, 'W A S D MOVE') && inkAround(ink, 32, 24, 192, 80) > 150));
+});
+
+// The password's code and typing screens: their code and words are in the high block.
+test('the code page and the typing screen show, from the high block', { skip }, async () => {
+  await played(`
+    call password_encode
+    ld a, PAGE_CODE
+    ld (buildings + BUILD_PAGE), a
+    ld a, STATE_BUILD
+    ld (state), a`, (ink) => (
+    shows(ink, 14, 1, 'CODE') && shows(ink, 4, 22, 'SPACE BACK') && shows(ink, 4, 12, 'WRITE IT DOWN. ENTER IT')));
+  await played(`
+    call password_clear
+    ld a, TITLE_ENTRY
+    ld (state + STATE_CURSOR), a
+    ld a, STATE_TITLE
+    ld (state), a`, (ink) => (
+    shows(ink, 9, 4, 'ENTER PASSWORD') && shows(ink, 4, 19, 'SPACE TRY  M BACK')));
 });
 
 // The notice of a completed zone is drawn from the slow block: the last zone on the spine says so.

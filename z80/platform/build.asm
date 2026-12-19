@@ -16,7 +16,7 @@ BUILD_ORE_CELLS     EQU 5               ; from one ore to the next
 ; again. Changes F and C.
 build_key:
         PROC
-        LOCAL building
+        LOCAL building, not_title
         ld a, (state + STATE_CURRENT)
         cp STATE_MAP
         jr nz, building
@@ -34,6 +34,15 @@ build_key:
         or 0x80                         ; a zone's screen is another picture
         ret
 building:
+        cp STATE_TITLE
+        jr nz, not_title
+        ld a, (state + STATE_CURSOR)
+        cp TITLE_ENTRY
+        ld a, STATE_TITLE
+        ret nz
+        or 0x80                         ; typing a password has other words
+        ret
+not_title:
         cp STATE_BUILD
         ret nz
         ld a, (buildings + BUILD_NOTICE)
@@ -211,6 +220,8 @@ build_enter:
         PROC
         LOCAL building, icon, colour
         ld a, (buildings + BUILD_PAGE)
+        cp PAGE_CODE
+        jp z, password_code_page
         or a
         jp nz, shop_enter               ; the ships page
         ld iy, buildings
@@ -360,6 +371,8 @@ build_values:
         PROC
         LOCAL line, blank, building, complete, cost, next, stock
         ld a, (buildings + BUILD_PAGE)
+        cp PAGE_CODE
+        ret z                           ; the code does not change while it shows
         or a
         jp nz, shop_values              ; the ships page
         ld a, (buildings + BUILD_NOTICE)

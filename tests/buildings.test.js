@@ -225,9 +225,9 @@ test('the screens show levels, costs, stock and prices', () => {
   const menu = new Screen();
   drawMothership(menu, new Game(new Random()).stats, 0, false, buildings);
   drawMenuCursor(menu, MENU_BUILD);
-  assert.equal(read(menu, 8, 13, 7), '> BUILD');
-  assert.equal(read(menu, 10, 15, 6), 'TRAVEL');
-  assert.equal(read(menu, 10, 17, 5), 'SHIPS');
-  assert.equal(read(menu, 23, 7, 3), '6CR', 'three refinery levels');
-  assert.equal(read(menu, 23, 9, 3), '8CR');
+  assert.equal(read(menu, 8, 12, 7), '> BUILD');
+  assert.equal(read(menu, 10, 14, 6), 'TRAVEL');
+  assert.equal(read(menu, 10, 16, 5), 'SHIPS');
+  assert.equal(read(menu, 23, 6, 3), '6CR', 'three refinery levels');
+  assert.equal(read(menu, 23, 8, 3), '8CR');
 });

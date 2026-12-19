@@ -445,6 +445,20 @@ export const TABLES = [
     values: [1, 2, 5, 255, 3, 4],
   },
   {
+    name: 'PASSWORD_KEY',
+    comment: 'a password\'s 10 bytes are each rotated left 3 and then XORed with one of these',
+    unsigned: true,
+    slow: true,
+    values: [0x5a, 0xc3, 0x17, 0xe8, 0x9d, 0x2f, 0x71, 0xb4, 0x0e, 0xd6],
+  },
+  {
+    name: 'PASSWORD_LETTERS',
+    comment: 'the 32 letters a password is written in (no I, O, 0 or 1), as character codes',
+    unsigned: true,
+    slow: true,
+    values: [...'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'].map((letter) => letter.charCodeAt(0)),
+  },
+  {
     name: 'ZONE_SHIP',
     comment: 'the ships put on sale by completing each zone, as bits (1 Hauler, 2 Tank, 3 Fighter)',
     unsigned: true,

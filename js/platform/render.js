@@ -140,12 +140,11 @@ export function drawOre(screen, ore) {
   screen.addBox(x, y, ORE_RADIUS);
 }
 
-const MENU_ROWS = [7, 9, 11, 13, 15, 17]; // fuel, repair, launch, build, travel, ships
+const MENU_ROWS = [6, 8, 10, 12, 14, 16, 18]; // fuel, repair, launch, build, travel, ships, code
 
 // The screens that are only words. They do not move, so each buffer needs drawing once.
 export function drawTitle(screen) {
   drawText(screen, 10, 6, 'SPACE MINER');
-  drawText(screen, 10, 12, 'PRESS SPACE');
 }
 
 export function drawGameOver(screen) {
@@ -167,6 +166,7 @@ export function drawMothership(screen, stats, paid, bonusPaid, buildings) {
   drawText(screen, 10, MENU_ROWS[3], 'BUILD');
   drawText(screen, 10, MENU_ROWS[4], 'TRAVEL');
   drawText(screen, 10, MENU_ROWS[5], 'SHIPS');
+  drawText(screen, 10, MENU_ROWS[6], 'CODE');
   drawPrice(screen, MENU_ROWS[0], buildings.paidPoints(BUILD_REFINERY));
   drawPrice(screen, MENU_ROWS[1], buildings.paidPoints(BUILD_SHIPYARD));
   drawText(screen, 4, 19, 'W S CHOOSE  SPACE SELECT');

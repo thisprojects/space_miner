@@ -179,6 +179,12 @@ export const STATE_TICKS = 3; // updates counted towards the next second of a co
 export const STATE_CURSOR = 4; // the line chosen on the mothership screen
 export const STATE_SIZE = 5;
 
+// The password being typed on the title screen.
+export const PASS_TEXT = 0; // 16 letters, each 0-31: an index into PASSWORD_LETTERS
+export const PASS_POS = 16; // the letter under the cursor, 0-15
+export const PASS_BAD = 17; // 1 once a code was tried and refused
+export const PASS_SIZE = 18;
+
 // Pieces thrown off the ship by a collision
 export const DEBRIS_FLAGS = REC_FLAGS;
 export const DEBRIS_X = 1; // where the collision was, in whole pixels

@@ -947,6 +947,20 @@ export const ZONE_NEXT = new Uint8Array([
   1, 2, 5, 255, 3, 4,
 ]);
 
+// a password's 10 bytes are each rotated left 3 and then XORed with one of these
+export const PASSWORD_KEY = new Uint8Array([
+  90, 195, 23, 232, 157, 47, 113, 180,
+  14, 214,
+]);
+
+// the 32 letters a password is written in (no I, O, 0 or 1), as character codes
+export const PASSWORD_LETTERS = new Uint8Array([
+  65, 66, 67, 68, 69, 70, 71, 72,
+  74, 75, 76, 77, 78, 80, 81, 82,
+  83, 84, 85, 86, 87, 88, 89, 90,
+  50, 51, 52, 53, 54, 55, 56, 57,
+]);
+
 // the ships put on sale by completing each zone, as bits (1 Hauler, 2 Tank, 3 Fighter)
 export const ZONE_SHIP = new Uint8Array([
   2, 4, 8, 0, 0, 0,

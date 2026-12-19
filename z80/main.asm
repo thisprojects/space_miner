@@ -121,6 +121,7 @@ fleet:          DEFS FLEET_SIZE         ; the ships owned, the one flown and its
 tough:          DEFS TOUGH_SIZE         ; the tough asteroids' cycle
 zone:           DEFS ZONE_SIZE          ; the figures of the zone played, and the level reached in each
 heard:          DEFS HEARD_SIZE         ; what the sound events saw at the last update
+password:       DEFS PASS_SIZE          ; the letters typed on the title, or shown on the code page
 sound:          DEFS SND_SIZE           ; the effects now playing, and the AY registers they set
         INCLUDE "platform/screen.asm"
         INCLUDE "platform/draw.asm"
@@ -139,6 +140,8 @@ sound:          DEFS SND_SIZE           ; the effects now playing, and the AY re
         INCLUDE "game/buildings.asm"
         INCLUDE "game/readout.asm"
         INCLUDE "game/shop.asm"
+        INCLUDE "game/password.asm"
+        INCLUDE "platform/password.asm"
         INCLUDE "game/map.asm"
         INCLUDE "game/tally.asm"
         INCLUDE "game/level.asm"

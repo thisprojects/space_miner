@@ -178,6 +178,12 @@ STATE_TICKS         EQU 3
 STATE_CURSOR        EQU 4
 STATE_SIZE          EQU 5
 
+; The password being typed on the title screen.
+PASS_TEXT           EQU 0               ; 16 letters, each 0-31: an index into PASSWORD_LETTERS
+PASS_POS            EQU 16              ; the letter under the cursor, 0-15
+PASS_BAD            EQU 17              ; 1 once a code was tried and refused
+PASS_SIZE           EQU 18
+
 ; Pieces thrown off the ship by a collision
 DEBRIS_FLAGS        EQU REC_FLAGS
 DEBRIS_X            EQU 1

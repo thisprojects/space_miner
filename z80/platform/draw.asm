@@ -54,6 +54,9 @@ starry:
         ld a, (state + STATE_CURRENT)
         cp STATE_TITLE
         jr nz, over
+        ld a, (state + STATE_CURSOR)
+        cp TITLE_ENTRY
+        jp z, password_entry_words      ; typing a password has other words
         jp render_title
 over:
         cp STATE_OVER
@@ -73,6 +76,8 @@ same:
         jp z, tally_numbers
         cp STATE_BUILD
         jp z, build_values
+        cp STATE_TITLE
+        jp z, password_title_values     ; the arrow, or the letters being typed
         cp STATE_MENU
         ret nz
         ld a, (state + STATE_CURSOR)    ; the arrow moves, so it is drawn every update

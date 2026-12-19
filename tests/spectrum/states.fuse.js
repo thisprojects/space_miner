@@ -15,8 +15,11 @@ import {
   Input, ACTION_FIRE, ACTION_UP, ACTION_DOWN, ACTION_LEFT, ACTION_RIGHT, ACTION_LASER, ACTION_MOTHERSHIP, INPUT_HELD, INPUT_PRESSED,
 } from '../../js/game/input.js';
 import * as s from '../../js/game/structs.js';
+import { TITLE_NEW, TITLE_PASSWORD, TITLE_ENTRY } from '../../js/game/game.js';
+import { encodePassword } from '../../js/game/password.js';
+import { MENU_SHIPS, MENU_CODE } from '../../js/game/menu.js';
 import {
-  GAME_OVER_DELAY, WAVE_DELAY, RETURN_SECONDS, UPDATE_HZ, PAGE_ZONE,
+  GAME_OVER_DELAY, WAVE_DELAY, RETURN_SECONDS, UPDATE_HZ, PAGE_ZONE, PAGE_CODE,
 } from '../../js/game/constants.js';
 
 const skip = fuseMissing;
@@ -25,7 +28,7 @@ const includes = [
   'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
   'game/ore.asm', 'game/ship.asm', 'game/shiptype.asm', 'game/zone.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
   'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/stats.asm',
-  'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/shop.asm', 'game/tally.asm', 'game/map.asm', 'game/game.asm', '../tests/spectrum/game-records.asm', '../tests/spectrum/scout-tables.asm',
+  'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/shop.asm', 'game/tally.asm', 'game/map.asm', 'game/game.asm', 'game/password.asm', '../tests/spectrum/game-records.asm', '../tests/spectrum/scout-tables.asm',
 ];
 
 const STATES = [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY, STATE_BUILD, STATE_MAP];
@@ -83,6 +86,8 @@ function setUp(current, options = {}) {
   if (options.dead) game.ship.set8(s.SHIP_FLAGS, 0);
   if (options.empty) game.asteroids.clear();
   for (const [offset, value] of options.built ?? []) game.buildings.set8(offset, value);
+  if (options.cursor !== undefined) game.state.set8(s.STATE_CURSOR, options.cursor);
+  if (options.password) game.password.bytes.set(options.password);
   const input = new Input();
   input.set8(INPUT_HELD, options.held ?? 0);
   input.set8(INPUT_PRESSED, options.pressed ?? 0);
@@ -108,7 +113,8 @@ function oneUpdate(name, records, seedValue) {
       game.paid = r.visit[1] | (r.visit[2] << 8) | (r.visit[3] << 16);
       for (const [part, value] of Object.entries(parts(game))) value.bytes.set(r[part]);
       const title = game.state.current === STATE_TITLE;
-      if (title && new Input(r.input, 0).wasPressed(ACTION_FIRE)) generator.seed(seedValue);
+      // a game is started (NEW GAME, or a password tried) with the seed from the frame count
+      if (title && new Input(r.input, 0).wasPressed(ACTION_FIRE) && game.state.u8(s.STATE_CURSOR) !== TITLE_PASSWORD) generator.seed(seedValue);
       game.update(new Input(r.input, 0));
       r.visit.set([game.bonusPaid ? 1 : 0, game.paid & 255, (game.paid >> 8) & 255, game.paid >> 16]);
       for (const [part, value] of Object.entries(parts(game))) r[part].set(value.bytes);
@@ -125,6 +131,42 @@ test('the title waits for Space, then starts a whole new game', { skip }, async 
     records.cargo[0] = 9;
     records.ship[s.SHIP_HULL] = 20;
     cases.push(oneUpdate(`title ${c}`, records, [0x0102, 0x7f55, 0, 0xffff][c >> 1]));
+  }
+  await compareRecords(cases, { includes });
+});
+
+test('the title chooses NEW GAME or PASSWORD, and a password is typed, tried or given up', { skip }, async () => {
+  const cases = [];
+  const keys = [0, ACTION_UP, ACTION_DOWN, ACTION_FIRE, ACTION_UP | ACTION_FIRE, ACTION_DOWN | ACTION_FIRE];
+  for (const cursor of [TITLE_NEW, TITLE_PASSWORD]) {
+    for (const pressed of keys) cases.push(oneUpdate(`title at ${cursor}, ${pressed}`, setUp(STATE_TITLE, { pressed, cursor }), 0x0102));
+  }
+  // The code of a game with the first zone built, and the same with a letter changed, and rubbish.
+  const first = new Game(new Random());
+  for (let b = 0; b < 3; b++) first.buildings.set8(s.BUILD_LEVELS + b, 3);
+  first.buildings.set8(s.BUILD_OPEN, 3);
+  first.stats.credits = 0x000750;
+  encodePassword(first.password, first.buildings, first.fleet, first.stats.credits);
+  const good = Uint8Array.from(first.password.bytes);
+  const changed = Uint8Array.from(good);
+  changed[3] ^= 4;
+  for (const [name, password] of [['good', good], ['changed', changed], ['rubbish', new Uint8Array(18)]]) {
+    for (const pressed of [ACTION_FIRE, ACTION_UP, ACTION_RIGHT, ACTION_MOTHERSHIP, ACTION_DOWN | ACTION_LEFT]) {
+      const records = setUp(STATE_TITLE, { pressed, cursor: TITLE_ENTRY, password, built: [[s.BUILD_LEVELS + 5, 2]] });
+      records.stats[s.STATS_CREDITS] = 0x45;
+      cases.push(oneUpdate(`typing ${name}, ${pressed}`, records, 0x7f55));
+    }
+  }
+  await compareRecords(cases, { includes });
+});
+
+test('CODE on the mothership menu opens the code page, and Space leaves it', { skip }, async () => {
+  const cases = [];
+  for (const [pressed, cursor] of [[ACTION_FIRE, MENU_CODE], [ACTION_DOWN, MENU_SHIPS], [ACTION_DOWN, MENU_CODE], [ACTION_UP, MENU_CODE]]) {
+    cases.push(oneUpdate(`menu ${cursor}, ${pressed}`, setUp(STATE_MENU, { pressed, cursor, built: [[s.BUILD_LEVELS, 2]] }), 1));
+  }
+  for (const pressed of [0, ACTION_FIRE, ACTION_UP, ACTION_DOWN]) {
+    cases.push(oneUpdate(`code page, ${pressed}`, setUp(STATE_BUILD, { pressed, cursor: MENU_CODE, built: [[s.BUILD_PAGE, PAGE_CODE]] }), 1));
   }
   await compareRecords(cases, { includes });
 });

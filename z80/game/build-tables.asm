@@ -42,6 +42,18 @@ MUNITIONS_STEPS:
 ZONE_NEXT:
         DEFB 1, 2, 5, 255, 3, 4
 
+; a password's 10 bytes are each rotated left 3 and then XORed with one of these
+PASSWORD_KEY:
+        DEFB 90, 195, 23, 232, 157, 47, 113, 180
+        DEFB 14, 214
+
+; the 32 letters a password is written in (no I, O, 0 or 1), as character codes
+PASSWORD_LETTERS:
+        DEFB 65, 66, 67, 68, 69, 70, 71, 72
+        DEFB 74, 75, 76, 77, 78, 80, 81, 82
+        DEFB 83, 84, 85, 86, 87, 88, 89, 90
+        DEFB 50, 51, 52, 53, 54, 55, 56, 57
+
 ; the ships put on sale by completing each zone, as bits (1 Hauler, 2 Tank, 3 Fighter)
 ZONE_SHIP:
         DEFB 2, 4, 8, 0, 0, 0

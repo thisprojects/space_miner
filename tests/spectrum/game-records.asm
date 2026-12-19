@@ -19,3 +19,4 @@ buildings   EQU 0xF6A6
 fleet       EQU 0xF6C9
 tough       EQU 0xF6FA
 zone        EQU 0xF700
+password    EQU 0xF713

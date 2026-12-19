@@ -1,10 +1,15 @@
 // The whole game: its records, and what one update does in each state.
-import { GAME_OVER_DELAY, RETURN_SECONDS, UPDATE_HZ, BUILD_FACTORY, PAGE_ZONE } from './constants.js';
+import {
+  GAME_OVER_DELAY, RETURN_SECONDS, UPDATE_HZ, BUILD_FACTORY, PAGE_ZONE, PAGE_CODE,
+} from './constants.js';
 import {
   STATS_FUEL, STATS_HULL, STATS_COUNTDOWN, STATE_TICKS, STATE_CURSOR, BUILD_ZONE, BUILD_CURSOR,
-  BUILD_TRAVEL, BUILD_PAGE,
+  BUILD_TRAVEL, BUILD_PAGE, PASS_BAD,
 } from './structs.js';
-import { ACTION_FIRE, ACTION_MOTHERSHIP } from './input.js';
+import {
+  ACTION_FIRE, ACTION_MOTHERSHIP, ACTION_UP, ACTION_DOWN,
+} from './input.js';
+import { Password, encodePassword, decodePassword, updateEntry } from './password.js';
 import {
   State, STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY,
   STATE_BUILD, STATE_MAP,
@@ -22,7 +27,7 @@ import { Debris } from './debris.js';
 import { startLevel, nextLevel, levelComplete } from './level.js';
 import { deliverCargo, giveFreeFuel } from './mothership.js';
 import {
-  updateMenu, MENU_LAUNCH, MENU_BUILD, MENU_TRAVEL, MENU_SHIPS,
+  updateMenu, MENU_LAUNCH, MENU_BUILD, MENU_TRAVEL, MENU_SHIPS, MENU_CODE,
 } from './menu.js';
 import { updateShop } from './shop.js';
 import { updateMap } from './map.js';
@@ -37,6 +42,10 @@ import { MUNITIONS_STEPS } from './tables.js';
 import { Music } from './music.js';
 import { Tally, startTally, tallyBonus, updateTally } from './tally.js';
 
+export const TITLE_NEW = 0; // STATE_CURSOR on the title
+export const TITLE_PASSWORD = 1;
+export const TITLE_ENTRY = 2; // typing a password
+
 export class Game {
   // Everything is made here, once.
   constructor(random) {
@@ -45,6 +54,7 @@ export class Game {
     this.bonusPaid = false; // for the mothership screen
     this.paid = 0; // what the last delivery earned, as decimal digits
     this.tally = new Tally();
+    this.password = new Password(); // the letters typed on the title, or shown on the code page
     this.buildings = new Buildings();
     this.ship = new Ship();
     this.fleet = new Fleet(); // the ships owned, the one flown and its figures
@@ -113,13 +123,14 @@ export class Game {
       this.mothership(input);
       this.showShip();
     } else if (current === STATE_BUILD) {
-      const ships = this.buildings.u8(BUILD_PAGE) !== 0;
-      const back = ships
-        ? updateShop(this.buildings, this.state, input, this.stats, this.fleet)
-        : updateBuild(this.buildings, this.state, input);
+      const page = this.buildings.u8(BUILD_PAGE);
+      let back;
+      if (page === PAGE_CODE) back = input.wasPressed(ACTION_FIRE);
+      else if (page !== 0) back = updateShop(this.buildings, this.state, input, this.stats, this.fleet);
+      else back = updateBuild(this.buildings, this.state, input);
       if (back) {
         this.state.change(STATE_MENU);
-        this.state.set8(STATE_CURSOR, ships ? MENU_SHIPS : MENU_BUILD);
+        this.state.set8(STATE_CURSOR, [MENU_BUILD, MENU_SHIPS, 0, MENU_CODE][page]);
       }
     } else if (current === STATE_MAP) {
       if (this.buildings.u8(BUILD_PAGE) === PAGE_ZONE) {
@@ -127,13 +138,41 @@ export class Game {
       } else if (updateMap(this.buildings, input)) {
         this.pickZone();
       }
-    } else if (input.wasPressed(ACTION_FIRE)) {
-      if (current === STATE_TITLE) {
+    } else if (current === STATE_TITLE) {
+      this.title(input);
+    } else if (current === STATE_OVER && input.wasPressed(ACTION_FIRE)) {
+      this.state.change(STATE_TITLE);
+      this.state.set8(STATE_CURSOR, TITLE_NEW);
+    }
+  }
+
+  // The title: NEW GAME or PASSWORD, and the entry of a password (the cursor is TITLE_ENTRY).
+  title(input) {
+    const cursor = this.state.u8(STATE_CURSOR);
+    if (cursor === TITLE_ENTRY) {
+      const result = updateEntry(this.password, input);
+      if (result === 2) {
+        this.state.set8(STATE_CURSOR, TITLE_PASSWORD);
+      } else if (result === 1) {
         this.start();
-        this.openMap(false, 0);
-      } else if (current === STATE_OVER) {
-        this.state.change(STATE_TITLE);
+        if (decodePassword(this.password, this.buildings, this.fleet, this.stats)) {
+          this.openMap(false, this.buildings.zone);
+        } else {
+          this.start(); // nothing of the refused code is kept
+          this.password.set8(PASS_BAD, 1);
+        }
       }
+      return;
+    }
+    if (input.wasPressed(ACTION_UP)) this.state.set8(STATE_CURSOR, TITLE_NEW);
+    if (input.wasPressed(ACTION_DOWN)) this.state.set8(STATE_CURSOR, TITLE_PASSWORD);
+    if (!input.wasPressed(ACTION_FIRE)) return;
+    if (cursor === TITLE_PASSWORD) {
+      this.password.clear();
+      this.state.set8(STATE_CURSOR, TITLE_ENTRY);
+    } else {
+      this.start();
+      this.openMap(false, 0);
     }
   }
 
@@ -180,6 +219,10 @@ export class Game {
         this.buildings.set8(BUILD_PAGE, cursor === MENU_SHIPS ? 1 : 0);
       } else if (cursor === MENU_TRAVEL) {
         this.openMap(true, this.buildings.zone);
+      } else if (cursor === MENU_CODE) {
+        encodePassword(this.password, this.buildings, this.fleet, this.stats.credits);
+        this.state.change(STATE_BUILD);
+        this.buildings.set8(BUILD_PAGE, PAGE_CODE);
       }
     }
   }

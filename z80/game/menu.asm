@@ -10,6 +10,7 @@ MENU_LAUNCH         EQU 2
 MENU_BUILD          EQU 3               ; under launch
 MENU_TRAVEL         EQU 4
 MENU_SHIPS          EQU 5               ; under travel: the ships page
+MENU_CODE           EQU 6               ; under ships: the password
 
 ; HL = the state, DE = the input, BC = the stats, IX = the ship, IY = the buildings. One update
 ; of the menu. Returns carry set when launch is picked; picking BUILD or TRAVEL is left to the caller.
@@ -35,7 +36,7 @@ menu_update:
 not_up:
         bit 1, c                        ; ACTION_DOWN
         jr z, not_down
-        cp MENU_SHIPS
+        cp MENU_CODE
         jr z, not_down
         inc a
 not_down:

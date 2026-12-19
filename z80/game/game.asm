@@ -99,19 +99,12 @@ game_update:
         ret z
         ld hl, state
         ld a, STATE_TITLE
-        jp state_change
+        call state_change
+        xor a                           ; NEW GAME is chosen
+        ld (state + STATE_CURSOR), a
+        ret
 begin:
-        ld a, (input + INPUT_PRESSED)
-        and ACTION_FIRE
-        ret z
-        ld hl, random                   ; the one thing the browser does differently
-        ld d, b
-        ld e, c
-        call random_seed
-        call game_start                 ; which leaves the map's cursor on zone 0
-        ld hl, state
-        ld a, STATE_MAP
-        jp state_change
+        jp game_title
 playing:
         xor a
         call game_play
@@ -154,13 +147,15 @@ tallying:
 ; ships, and on its TRAVEL line the map. Changes AF, BC, DE and HL.
 game_menu_picked:
         PROC
-        LOCAL travel, ships, open
+        LOCAL travel, ships, open, code
         ld a, (input + INPUT_PRESSED)
         and ACTION_FIRE
         ret z
         ld a, (state + STATE_CURSOR)
         cp MENU_TRAVEL
         jr z, travel
+        cp MENU_CODE
+        jr z, code
         cp MENU_SHIPS
         jr z, ships
         cp MENU_BUILD
@@ -180,6 +175,14 @@ open:
         pop af
         ld (state + STATE_CURSOR), a
         ret
+code:
+        call password_encode
+        ld hl, state
+        ld a, STATE_BUILD
+        call state_change
+        ld a, PAGE_CODE
+        ld (buildings + BUILD_PAGE), a
+        ret
 travel:
         xor a
         ld (buildings + BUILD_PAGE), a
@@ -190,6 +193,79 @@ travel:
         ld hl, state
         ld a, STATE_MAP
         jp state_change
+        ENDP
+
+; BC = a seed. One update of the title: NEW GAME or PASSWORD, and the typing of a password, which tries it
+; on Space. Changes AF, BC, DE, HL, IX and IY.
+game_title:
+        PROC
+        LOCAL no_up, no_down, typing, giving_up, refused
+        ld a, (state + STATE_CURSOR)
+        cp TITLE_ENTRY
+        jr z, typing
+        ld e, a
+        ld a, (input + INPUT_PRESSED)
+        ld d, a
+        bit 0, d                        ; ACTION_UP
+        jr z, no_up
+        xor a
+        ld (state + STATE_CURSOR), a
+no_up:
+        bit 1, d                        ; ACTION_DOWN
+        jr z, no_down
+        ld a, TITLE_PASSWORD
+        ld (state + STATE_CURSOR), a
+no_down:
+        bit 4, d                        ; ACTION_FIRE
+        ret z
+        ld a, e
+        cp TITLE_PASSWORD
+        jr nz, new_game
+        call password_clear
+        ld a, TITLE_ENTRY
+        ld (state + STATE_CURSOR), a
+        ret
+new_game:
+        ld hl, random                   ; the one thing the browser does differently
+        ld d, b
+        ld e, c
+        call random_seed
+        call game_start                 ; which leaves the map's cursor on zone 0
+        ld hl, state
+        ld a, STATE_MAP
+        jp state_change
+typing:
+        push bc
+        call password_entry
+        pop bc
+        cp 2
+        jr z, giving_up
+        cp 1
+        ret nz
+        ld hl, random
+        ld d, b
+        ld e, c
+        call random_seed
+        call game_start
+        call password_decode
+        jr nc, refused
+        xor a                           ; the map, with its cursor on the zone
+        ld (buildings + BUILD_PAGE), a
+        ld (buildings + BUILD_TRAVEL), a
+        ld a, (buildings + BUILD_ZONE)
+        ld (buildings + BUILD_CURSOR), a
+        ld hl, state
+        ld a, STATE_MAP
+        jp state_change
+refused:
+        call game_start                 ; nothing of the refused code is kept
+        ld a, 1
+        ld (password + PASS_BAD), a
+        ret
+giving_up:
+        ld a, TITLE_PASSWORD
+        ld (state + STATE_CURSOR), a
+        ret
         ENDP
 
 ; One update of the map. A zone picked becomes the zone played and its screen shows (BUILD_PAGE 2);
@@ -241,15 +317,24 @@ begin:
 ; HL and IY.
 game_building:
         PROC
-        LOCAL ships, back
+        LOCAL ships, back, code
         ld hl, state
         ld de, input
         ld iy, buildings
         ld a, (iy + BUILD_PAGE)
+        cp PAGE_CODE
+        jr z, code
         or a
         jr nz, ships
         call buildings_update
         ld c, MENU_BUILD
+        jr back
+code:
+        ld a, (input + INPUT_PRESSED)   ; only Space leaves
+        and ACTION_FIRE
+        ret z
+        ld c, MENU_CODE
+        scf
         jr back
 ships:
         call shop_update

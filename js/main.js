@@ -10,7 +10,7 @@ import { Screen } from './platform/screen.js';
 import { toRGBA } from './platform/pixels.js';
 import { Keyboard, KEY_ACTIONS } from './platform/input.js';
 import { Input } from './game/input.js';
-import { Game } from './game/game.js';
+import { Game, TITLE_ENTRY } from './game/game.js';
 import {
   STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY, STATE_BUILD, STATE_MAP,
 } from './game/state.js';
@@ -28,6 +28,9 @@ import { drawTallyScreen, drawTallyNumbers } from './platform/tally.js';
 import { drawBuildScreen, drawBuildValues } from './platform/build.js';
 import { drawMap } from './platform/map.js';
 import { drawZoneScreen } from './platform/zonescreen.js';
+import {
+  drawTitleWords, drawTitleChoices, drawEntryWords, drawEntryValues,
+} from './platform/password.js';
 import { Sound } from './platform/sound.js';
 import { EFFECT_TABLE } from './game/tables.js';
 import { updateEvents } from './game/events.js';
@@ -84,6 +87,7 @@ const drawnDetail = [-1, -1]; // what else each buffer last drew: see screenDeta
 function screenDetail(state) {
   const { buildings } = game;
   if (state === STATE_MAP) return buildings.u8(BUILD_CURSOR) + (buildings.u8(BUILD_PAGE) << 4); // the zone's screen too
+  if (state === STATE_TITLE) return game.state.u8(STATE_CURSOR) === TITLE_ENTRY ? 1 : 0;
   if (state !== STATE_BUILD) return 0;
   const { zone } = buildings;
   // The notice replaces the table, so it counts too (the levels add up to 9 at most).
@@ -142,11 +146,18 @@ function draw() {
     } else if (state !== STATE_BUILD && state !== STATE_MAP) { // stars would be read as dots
       drawStars();
     }
-    if (state === STATE_TITLE) drawTitle(screen);
+    if (state === STATE_TITLE) {
+      if (game.state.u8(STATE_CURSOR) === TITLE_ENTRY) {
+        drawEntryWords(screen);
+      } else {
+        drawTitle(screen);
+        drawTitleWords(screen);
+      }
+    }
     if (state === STATE_MENU) {
       drawMothership(screen, game.stats, game.paid, game.bonusPaid, game.buildings);
     }
-    if (state === STATE_BUILD) drawBuildScreen(screen, game.buildings);
+    if (state === STATE_BUILD) drawBuildScreen(screen, game.buildings, game.password);
     if (state === STATE_MAP) {
       screen.clearPanel(); // the zone's screen and the map write different words in it
       if (game.buildings.u8(BUILD_PAGE) === PAGE_ZONE) drawZoneScreen(screen, game.buildings);
@@ -155,6 +166,10 @@ function draw() {
     if (state === STATE_OVER) drawGameOver(screen);
   }
   if (state === STATE_PLAYING || state === STATE_RETURNING) drawPlay();
+  if (state === STATE_TITLE) {
+    if (game.state.u8(STATE_CURSOR) === TITLE_ENTRY) drawEntryValues(screen, game.password);
+    else drawTitleChoices(screen, game.state.u8(STATE_CURSOR));
+  }
   if (state === STATE_MENU) drawMenuCursor(screen, game.state.u8(STATE_CURSOR));
   if (state === STATE_BUILD) drawBuildValues(screen, game.buildings, game.state.u8(STATE_CURSOR), game.fleet, game.stats);
   if (state === STATE_TALLY) drawTallyNumbers(screen, game.tally);

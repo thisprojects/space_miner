@@ -48,14 +48,14 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 |---|---|
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
-| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 7,361 of 8,192 bytes used |
-| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,230 of 15,104 bytes used |
+| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 7,632 of 8,192 bytes used |
+| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,244 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
 | up to `0xBFFF` | Stack, growing down |
 | `0xC000-0xDAFF` | Paged area: the second screen (bank 7), no code |
-| `0xDB00-0xFFFF` | The high block (bank 7, contended, always paged in): the ships' tables and the zones' pictures, 3,442 of 9,472 bytes used. Data read rarely; no code runs in play from it |
+| `0xDB00-0xFFFF` | The high block (bank 7, contended, always paged in): the ships' tables, the zones' pictures and the password code, 4,589 of 9,472 bytes used. Data read rarely; no code runs in play from it |
 
 The build fails if the slow block would reach `0x8000`, the fast one `0xBB00`, or the high block `0x10000`. Paging
 the other 128K banks (0, 4 and 6) is not done: `intent/spectrum/banked-data.md`, step 2. `docs/memory.md` explains this layout for a beginner, and how much
@@ -905,3 +905,21 @@ bonus is not multiplied). The test programs that include these without the game 
 Nothing is read in play that was not before, and nothing runs each update: the cost is a few more memory reads where a constant
 was. Whole-game timing of the first level in BETA, GAMMA and DELTA (`budget.fuse.js`, 807 updates): typical 83,000, 96,000 and
 77,000 T-states, 95th percentile 100,000, 116,000 and 102,000, and the only updates over the budget are those that open a screen.
+
+## Passwords
+
+`z80/game/password.asm` (the codec and the entry) and `z80/platform/password.asm` (the code page, the title's lines and the typing screen) are
+as `js/game/password.js` and `js/platform/password.js`; the format is in `docs/game-flow.md`. Both are in the **high block**: the slow block
+had no room, and they never run in play. The `password` record (18 bytes) follows `zone` in `main.asm`, and the tests' `game-records.asm`.
+
+| Routine | Does |
+|---|---|
+| `password_encode` | the game's `buildings`, `fleet` and `stats` into 16 letters in `password` (through `password_bytes`, `password_seal`) |
+| `password_decode` | the letters into the game; carry set if good, and nothing changes if not |
+| `password_entry` | one update of typing: W S letter, D A move; returns 1 on Space, 2 on M |
+| `password_title_values`, `password_entry_words`, `password_code_page` | the arrow or the letters, the typing words, the CODE page |
+| `game_title` | the title: NEW GAME, PASSWORD, the typing, and trying a code (seeds the generator as a new game does) |
+
+The timing tests (`budget`, `ship`, `asteroid`) use `tests/spectrum/password-stubs.asm` instead: they have no room for the code and no
+recorded game types a password. `memory.asm` now stops the build if the slow block runs past `0x8000` (a test program that did once hung Fuse).
+The mothership's lines moved up one row (6 to 18) to make room for CODE above the keys line.

@@ -287,3 +287,19 @@ has the zone's name in its colour, a picture in white lines (`ZONE_PICTURES`, dr
 every zone: build the three buildings to level 3) or, once the zone is complete, COMPLETE and a word to farm it, and NEW HERE: two
 lines on what the zone does that the earlier ones did not (from its row of `ZONE_TABLE`, and tough asteroids in GAMMA). It is the map's
 `BUILD_PAGE` 2, not a state. The Spectrum has the same screen. To see all six drawn at once in the browser, open `zone-preview.html`.
+
+## Passwords
+
+`js/game/password.js`, `intent/zones/passwords.md`. A password is the game's progress as 16 letters (no I, O, 0 or 1), in groups
+of four. Ten bytes: the 18 building levels (2 bits each), the ships owned (3), the zone (3) and the credits in hundreds (6, so at
+most 6,300), then two zero bytes, then a Fletcher checksum of those eight. Each byte is rotated left 3 and XORed with a key
+(`PASSWORD_KEY`), and the 80 bits are written 5 to a letter (`PASSWORD_LETTERS`). The zones open and the ships on sale are worked
+out from the levels, so a code cannot claim more than the buildings say. Not kept: ore, fuel, hull, the ship flown (the Scout) and
+the credits under 100. Any one wrong letter is refused (a guarantee of the checksum and the zero bytes, tried for every letter in
+`tests/password.test.js`), and so is a code for a zone that is not open or a ship that is not on sale.
+
+- **Seeing it:** CODE, the seventh line of the mothership menu, opens page 3 (`PAGE_CODE`) of the building screen, which shows the code as it
+  is now. Space goes back.
+- **Typing it:** the title has NEW GAME and PASSWORD (W S, Space). The entry uses only the game's own keys: W and S change the
+  letter, D and A move along, Space tries the code, M gives up. A bad code says BAD CODE; a good one starts a new game in that state,
+  at the map with the cursor on its zone. The title's `STATE_CURSOR` is 0, 1 or 2 (typing); the letters are the `password` record.

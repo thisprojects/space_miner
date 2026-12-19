@@ -48,6 +48,9 @@ IN_FAST_RAM     MACRO
         ENDIF
         IF in_section = 1
 slow_at         DEFL $
+        IF slow_at > 0x8000
+        .ERROR the slow block runs into bank 2 at 0x8000
+        ENDIF
         ELSE
 high_at         DEFL $
         ENDIF

@@ -561,7 +561,10 @@ render_title:
         ld hl, title_name
         ld bc, 6 * 256 + 10             ; row 6, column 10
         call text_draw
-        ld hl, title_press
+        ld hl, title_new
+        ld bc, 10 * 256 + 10
+        call text_draw
+        ld hl, title_password
         ld bc, 12 * 256 + 10
         jp text_draw
 
@@ -614,28 +617,31 @@ more:
         call text_draw
 no_bonus:
         ld hl, words_fuel
-        ld bc, 7 * 256 + 10
+        ld bc, 6 * 256 + 10
         call text_draw
         ld hl, words_repair
-        ld bc, 9 * 256 + 10
+        ld bc, 8 * 256 + 10
         call text_draw
         ld hl, words_launch
-        ld bc, 11 * 256 + 10
+        ld bc, 10 * 256 + 10
         call text_draw
         ld hl, words_build_line
-        ld bc, 13 * 256 + 10
+        ld bc, 12 * 256 + 10
         call text_draw
         ld hl, words_travel
-        ld bc, 15 * 256 + 10
+        ld bc, 14 * 256 + 10
         call text_draw
         ld hl, words_ships
-        ld bc, 17 * 256 + 10
+        ld bc, 16 * 256 + 10
+        call text_draw
+        ld hl, words_code
+        ld bc, 18 * 256 + 10
         call text_draw
         ld hl, render_prices
-        ld b, 7
+        ld b, 6
         call render_price
         ld hl, render_prices + 1
-        ld b, 9
+        ld b, 8
         call render_price
         ld hl, words_keys
         ld bc, 19 * 256 + 4
@@ -650,13 +656,13 @@ render_price:
         ld hl, words_credit
         jp text_draw
 
-; A = the line chosen (0-5): an arrow beside it and a blank beside the others.
+; A = the line chosen (0-6): an arrow beside it and a blank beside the others.
 render_menu_cursor:
         PROC
         LOCAL next, blank
         ld e, a
         ld d, 0                         ; D = the line being drawn
-        ld b, 7                         ; its row
+        ld b, 6                         ; its row
 next:
         ld a, e
         cp d
@@ -670,7 +676,7 @@ blank:
         inc b
         inc b
         ld a, d
-        cp 6
+        cp 7
         jr nz, next
         ret
         ENDP
@@ -693,5 +699,8 @@ words_launch:      DEFB "LAUNCH", 0
 words_keys:        DEFB "W S CHOOSE  SPACE SELECT", 0
 title_name:     DEFB "SPACE MINER", 0
 title_press:    DEFB "PRESS SPACE", 0
+title_new:      DEFB "NEW GAME", 0
+title_password: DEFB "PASSWORD", 0
+words_code:     DEFB "CODE", 0
 over_name:      DEFB "GAME OVER", 0
         IN_FAST_RAM

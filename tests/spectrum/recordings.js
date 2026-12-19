@@ -386,7 +386,7 @@ export const rich = {
   },
   keys: [
     ...player(5, 60), ...press(ACTION_MOTHERSHIP), ...player(6, 130), ...PAST_TALLY, ...BUILD, ...MENU, ...player(7, 700),
-    ...SPACE, ...idle(60), ...SPACE, ...idle(10), ...SPACE, ...idle(3), ...SPACE, ...idle(3), ...SPACE, ...player(8, 140), // the map, a zone, its screen, then a rocket
+    ...SPACE, ...idle(60), ...SPACE, ...idle(10), ...SPACE, ...idle(3), ...SPACE, ...idle(3), ...SPACE, ...player(8, 120), // the map, a zone, its screen, then a rocket
   ],
 };
 

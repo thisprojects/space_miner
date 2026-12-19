@@ -10,13 +10,14 @@ export const MENU_LAUNCH = 2;
 export const MENU_BUILD = 3; // under launch
 export const MENU_TRAVEL = 4;
 export const MENU_SHIPS = 5; // under travel
+export const MENU_CODE = 6; // under ships: the password
 
 // Returns true when launch is picked. `buildings` makes fuel and repairs cheaper. Picking BUILD,
 // TRAVEL or SHIPS is left to the caller.
 export function updateMenu(state, input, stats, ship, buildings) {
   let cursor = state.u8(STATE_CURSOR);
   if (input.wasPressed(ACTION_UP) && cursor !== MENU_FUEL) cursor--;
-  if (input.wasPressed(ACTION_DOWN) && cursor !== MENU_SHIPS) cursor++;
+  if (input.wasPressed(ACTION_DOWN) && cursor !== MENU_CODE) cursor++;
   state.set8(STATE_CURSOR, cursor);
   if (!input.wasPressed(ACTION_FIRE)) return false;
   if (cursor === MENU_FUEL) buyFuel(stats, ship, buildings.paidPoints(BUILD_REFINERY));
