@@ -278,3 +278,12 @@ below 10 or above 60 minutes. To tune: change `BUILD_COSTS`, `ZONE_TABLE` (ceili
 What it shows now: every zone takes 9 levels (22.5 minutes), because the buildings cost the same ore in every zone and a
 zone starts at difficulty 0, so the ceiling never matters; zones differ only in pay (1, 1, 2, 2, 3, 3 times). A zone pays
 3,480 to 9,000 credits against ships of 500, 1,200 and 2,500, so every ship can be bought the moment it is on sale.
+
+## A zone's screen
+
+Space on an open zone on the map (at the start, or from TRAVEL) does not start the level at once: it shows that zone's screen
+(`js/platform/zonescreen.js`, `intent/zones/zone-screens.md`), and Space on that goes on, to the level or back to the mothership. The screen
+has the zone's name in its colour, a picture in white lines (`ZONE_PICTURES`, drawn in a 192 by 80 box), OBJECTIVE (the same in
+every zone: build the three buildings to level 3) or, once the zone is complete, COMPLETE and a word to farm it, and NEW HERE: two
+lines on what the zone does that the earlier ones did not (from its row of `ZONE_TABLE`, and tough asteroids in GAMMA). It is the map's
+`BUILD_PAGE` 2, not a state. The Spectrum has the same screen. To see all six drawn at once in the browser, open `zone-preview.html`.

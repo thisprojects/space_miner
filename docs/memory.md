@@ -3,7 +3,7 @@
 This is a guide for someone new to the machine. It explains what memory the Spectrum 128K has,
 why some of it is slower than the rest, how our game is laid out in it, and how much fast
 memory is left. Figures are from the build of `build/space_miner.tap`: 14,230 bytes in bank 2
-6,757 in the slow block and 2,476 in the high block (bank 7 above screen B).
+7,361 in the slow block and 3,442 in the high block (bank 7 above screen B).
 
 ## 1. The basics
 
@@ -73,9 +73,9 @@ other bank (see section 7).
        │ system variables and │  1,280 bytes (used while loading)
        │ the BASIC loader     │
 0x6000 ├──────────────────────┤  <- the slow block: contended
-       │ Start-up, menus,     │  6,757 bytes
+       │ Start-up, menus,     │  7,361 bytes
        │ title and its music  │
-       │ FREE                 │  1,435 bytes
+       │ FREE                 │  831 bytes
 0x8000 ├──────────────────────┤  <- everything below here is bank 2, not contended
        │ Game records         │  about 350 bytes   (ship, asteroids, rockets, ore ...)
        │ Code                 │  about 7,800 bytes (all that runs in play)
@@ -91,8 +91,8 @@ other bank (see section 7).
 0xC000 ├──────────────────────┤
        │ Screen B  (bank 7)   │  6,912 bytes, contended
 0xDB00 ├──────────────────────┤
-       │ The high block       │  2,476 bytes: the ships' tables (loaded here by the tape)
-       │ FREE, contended      │  6,996 bytes (the tests use it for results)
+       │ The high block       │  3,442 bytes: the ships' tables and the zones' pictures
+       │ FREE, contended      │  6,030 bytes (the tests use it for results)
 0xFFFF └──────────────────────┘
 ```
 
@@ -164,8 +164,8 @@ All fast memory (not contended) that the game can use is **bank 2**, 16,384 byte
 | `0xBB00-0xBFFF`: interrupt jump and table, empty buffers, stack | 1,280 | the stack needs its part |
 
 **The answer is 874 bytes** of free fast RAM for code and tables, **6% of the space we
-gave ourselves** (15,104 bytes, `0x8000-0xBAFF`). There are also **1,435 bytes** free in the
-slow block and **6,996** in the high block (below), for anything that does not run in play.
+gave ourselves** (15,104 bytes, `0x8000-0xBAFF`). There are also **831 bytes** free in the
+slow block and **6,030** in the high block (below), for anything that does not run in play.
 
 The growth: 12,176 bytes before the mothership menu, 12,645 after the port, 13,077 with the
 sound effects player, 14,312 with all of sound and 14,496 with the alarm and beeps, which left
@@ -176,8 +176,8 @@ the buildings and zone map 75. The port averaged about 500 bytes a feature.
 
 | Where | Bytes free | Contended | Use |
 |---|---|---|---|
-| `0x7A65-0x7FFF` (the rest of the slow block) | about 1,435 | yes | Menus, screens, music, anything with time to spare |
-| `0xDB00-0xFFFF` (bank 7) | 6,996 | yes | The high block: loaded by the tape, never paged out. Ship tables are in it; room for data read rarely. The tests use `0xDC00` and above, so in them its contents go to the slow block (`HIGH_IN_SLOW`) |
+| `0x7CC1-0x7FFF` (the rest of the slow block) | about 831 | yes | Menus, screens, music, anything with time to spare |
+| `0xDB00-0xFFFF` (bank 7) | 6,030 | yes | The high block: loaded by the tape, never paged out. Ship tables are in it; room for data read rarely. The tests use `0xDC00` and above, so in them its contents go to the slow block (`HIGH_IN_SLOW`) |
 | Banks 0, 1, 3, 4, 6 | 80K | 0, 4, 6 no; 1, 3 yes | Not used at all yet. Reachable only by paging into `0xC000` |
 
 ## 7. What happens when we run out

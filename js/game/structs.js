@@ -246,7 +246,7 @@ export const BUILD_DELAY = 30; // updates before the map's frame may move again
 export const BUILD_OPEN = 31; // a bit for each zone that is open
 export const BUILD_SALE = 32; // a bit for each ship on sale (bit 1 Hauler, 2 Tank, 3 Fighter)
 export const BUILD_NOTICE = 33; // 0, or the zone just completed + 1, until Space is pressed
-export const BUILD_PAGE = 34; // 0 the buildings, 1 the ships: the two pages of the building screen
+export const BUILD_PAGE = 34; // 0 the buildings, 1 the ships: the two pages of the building screen; 2 on the map: a zone's screen
 export const BUILD_SIZE = 35;
 
 // The tough asteroids' cycle (asteroids/tough.md): off, armed (the next wave is tough), or the

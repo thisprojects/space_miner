@@ -61,6 +61,15 @@ async function played(code, seen) {
 }
 
 // Whether `text` is on the screen at a cell, in white on black: lit where the font is set.
+// How many pixels are set in the box at x, y of this width and height.
+function inkAround(ink, x, y, width, height) {
+  let count = 0;
+  for (let row = y; row < y + height; row++) {
+    for (let column = x; column < x + width; column++) if (!ink(column, row)) count++;
+  }
+  return count;
+}
+
 function shows(ink, column, row, text) {
   return [...text].every((char, i) => {
     for (let line = 0; line < 8; line++) {
@@ -144,6 +153,20 @@ test('the building screen covers the status panel', { skip }, async () => {
     ld a, STATE_BUILD
     ld (state), a`, (ink) => (
     shows(ink, 4, 22, 'W S CHOOSE') && !shows(ink, 1, 20, 'CREDITS')));
+});
+
+// A zone's screen: its words from the slow block and its picture from the high block.
+test('a zone\'s screen shows, with its picture from the high block', { skip }, async () => {
+  await played(`
+    ld a, PAGE_ZONE
+    ld (buildings + BUILD_PAGE), a
+    ld a, 4
+    ld (buildings + BUILD_ZONE), a
+    ld (buildings + BUILD_CURSOR), a
+    ld a, STATE_MAP
+    ld (state), a`, (ink) => (
+    shows(ink, 2, 13, 'OBJECTIVE') && shows(ink, 2, 18, 'NEW HERE') && shows(ink, 12, 22, 'SPACE GO')
+    && !shows(ink, 4, 22, 'W A S D MOVE') && inkAround(ink, 32, 24, 192, 80) > 150));
 });
 
 // The notice of a completed zone is drawn from the slow block: the last zone on the spine says so.

@@ -26,6 +26,7 @@ function docked(credits, fuel = 0, hull = HULL_MAX) {
   const game = new Game(new Random());
   game.update(SPACE);
   game.update(SPACE); // the first zone
+  game.update(SPACE); // its screen
   game.startReturn();
   game.dock();
   game.stats.credits = credits;
@@ -102,6 +103,7 @@ test('docking gives the free fuel and reports what was paid', () => {
   const game = new Game(new Random());
   game.update(SPACE);
   game.update(SPACE); // the first zone
+  game.update(SPACE); // its screen
   game.ship.set16(s.SHIP_FUEL, 0);
   game.stats.credits = 0x000050;
   game.cargo.add(0);

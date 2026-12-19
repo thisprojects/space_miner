@@ -25,6 +25,7 @@ test('the title screen waits for space, and nothing moves', () => {
   assert.deepEqual([...game.asteroids.bytes], before);
   game.update(SPACE);
   game.update(SPACE); // the zone
+  game.update(SPACE); // its screen
   assert.equal(game.state.current, STATE_PLAYING);
   assert.equal(game.rockets.activeCount(), 0, 'the same press does not fire');
 });
@@ -33,6 +34,7 @@ test('the game is over a short while after the ship is destroyed', () => {
   const game = newGame();
   game.update(SPACE);
   game.update(SPACE); // the first zone
+  game.update(SPACE); // its screen
   game.ship.damage(HULL_MAX);
   for (let i = 1; i < GAME_OVER_DELAY; i++) game.update(SPACE);
   assert.equal(game.state.current, STATE_PLAYING);
@@ -44,6 +46,7 @@ test('starting a game asks for ore of each type', () => {
   const game = newGame();
   game.update(SPACE);
   game.update(SPACE); // the first zone
+  game.update(SPACE); // its screen
   for (let type = 0; type < 4; type++) {
     assert.ok(game.stats.u16(s.STATS_REQUIRED + type * 2) >= 2);
   }
@@ -53,6 +56,7 @@ test('a new game starts with everything reset', () => {
   const game = newGame();
   game.update(SPACE);
   game.update(SPACE); // the first zone
+  game.update(SPACE); // its screen
   game.cargo.add(1);
   game.stats.set16(s.STATS_CREDITS, 0x1234);
   for (let i = 0; i < 30; i++) game.update(input(keys.ACTION_UP));
@@ -64,6 +68,7 @@ test('a new game starts with everything reset', () => {
   assert.equal(game.state.current, STATE_TITLE);
   game.update(SPACE);
   game.update(SPACE); // the zone
+  game.update(SPACE); // its screen
 
   const { ship, laser, stats, cargo } = game;
   assert.deepEqual([ship.active, ship.x, ship.y, ship.hull, ship.fuel],

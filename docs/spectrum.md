@@ -48,14 +48,14 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 |---|---|
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
-| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 6,757 of 8,192 bytes used |
+| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 7,361 of 8,192 bytes used |
 | `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,230 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
 | up to `0xBFFF` | Stack, growing down |
 | `0xC000-0xDAFF` | Paged area: the second screen (bank 7), no code |
-| `0xDB00-0xFFFF` | The high block (bank 7, contended, always paged in): the ships' tables, 2,476 of 9,472 bytes used. Data read rarely; no code runs in play from it |
+| `0xDB00-0xFFFF` | The high block (bank 7, contended, always paged in): the ships' tables and the zones' pictures, 3,442 of 9,472 bytes used. Data read rarely; no code runs in play from it |
 
 The build fails if the slow block would reach `0x8000`, the fast one `0xBB00`, or the high block `0x10000`. Paging
 the other 128K banks (0, 4 and 6) is not done: `intent/spectrum/banked-data.md`, step 2. `docs/memory.md` explains this layout for a beginner, and how much
@@ -621,6 +621,19 @@ Numbers in the readout have no leading zeros and are drawn with no division (`sh
 10). `build_enter`, `build_values` and the menu's SHIPS line go to this page when `BUILD_PAGE` is 1.
 `tests/spectrum/shop.fuse.js` compares the update, the prices, the page as a picture, the readout of every
 ship at every munitions level (76 pictures) and the NEXT line at every level; the replay `shopping` buys and flies.
+
+## A zone's screen
+
+`z80/platform/zonescreen.asm` draws as `js/platform/zonescreen.js`: when a zone is picked on the map `BUILD_PAGE` is 2
+(`PAGE_ZONE`) and `map_enter` calls `zonescreen_draw` in place of the map; Space (in `game_map`) clears the page and goes on, to the
+level or back to the mothership. The pictures, `ZONE_PICTURES` (161 bytes a zone: a count and 40 lines), are in the high block
+(`game/picture-tables.asm`); the words are in the slow block. `build_key` has a bit for the page, so both buffers draw it. The test is
+`zonescreen.fuse.js` (a picture of each zone, colours included), and the tape test shows one from the slow and high blocks.
+
+| Routine | Takes | Does |
+|---|---|---|
+| `zonescreen_draw` | `IY` buildings | the name of `BUILD_ZONE` in its colour, its picture, OBJECTIVE or COMPLETE, NEW HERE and its two lines |
+| `zonescreen_lines` | `HL` strings, `B` row, `D` count | draws the strings from column 2, a row apart |
 
 ## The zone map
 

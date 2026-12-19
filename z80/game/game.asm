@@ -181,7 +181,9 @@ open:
         ld (state + STATE_CURSOR), a
         ret
 travel:
-        ld a, 1
+        xor a
+        ld (buildings + BUILD_PAGE), a
+        inc a
         ld (buildings + BUILD_TRAVEL), a
         ld a, (buildings + BUILD_ZONE)
         ld (buildings + BUILD_CURSOR), a ; on the zone the player is in
@@ -190,17 +192,28 @@ travel:
         jp state_change
         ENDP
 
-; One update of the map. The zone picked is moved to: back to the mothership, or into a new
-; game. Changes AF, BC, DE, HL, IX and IY.
+; One update of the map. A zone picked becomes the zone played and its screen shows (BUILD_PAGE 2);
+; Space on that screen moves on: back to the mothership, or into a new game. Changes AF, BC, DE, HL,
+; IX and IY.
 game_map:
         PROC
-        LOCAL begin
-        ld de, input
+        LOCAL zone_screen, begin
         ld iy, buildings
+        ld a, (iy + BUILD_PAGE)
+        cp PAGE_ZONE
+        jr z, zone_screen
+        ld de, input
         call map_update
         ret nc
         ld a, (iy + BUILD_CURSOR)
         ld (iy + BUILD_ZONE), a
+        ld (iy + BUILD_PAGE), PAGE_ZONE
+        ret
+zone_screen:
+        ld a, (input + INPUT_PRESSED)
+        and ACTION_FIRE
+        ret z
+        ld (iy + BUILD_PAGE), 0
         ld a, (iy + BUILD_TRAVEL)
         or a
         jr z, begin

@@ -148,6 +148,69 @@ const DEBRIS_PIECES = [
   [1, 2.6], [5, 1.6], [9, 2.2], [13, 1.4], [18, 2.4], [21, 1.5], [26, 2.0], [29, 1.8],
 ];
 
+// The zones' pictures (zones/zone-screens.md): lines in a 192 by 80 box. Each picture is a count and room for
+// PICTURE_LINES lines of x1, y1, x2, y2.
+const PICTURE_LINES = 40;
+const PICTURE_W = 192;
+const PICTURE_H = 80;
+const clampTo = (value, most) => Math.max(0, Math.min(most, value));
+// A closed shape of `sides` points about (cx, cy), the radius uneven in a fixed way, so that it looks like a rock.
+function rock(cx, cy, radius, sides, turn = 0) {
+  const points = Array.from({ length: sides }, (_, i) => {
+    const angle = (2 * Math.PI * i) / sides + turn;
+    const reach = radius * (0.78 + (((i * 7 + sides * 3 + turn * 10) % 5) / 14));
+    return [round(cx + reach * Math.sin(angle)), round(cy - reach * Math.cos(angle))];
+  });
+  return points.map((point, i) => [...point, ...points[(i + 1) % sides]]);
+}
+// An ellipse, a ring or a planet.
+function ellipse(cx, cy, rx, ry, sides) {
+  const points = Array.from({ length: sides }, (_, i) => [
+    round(cx + rx * Math.cos((2 * Math.PI * i) / sides)), round(cy + ry * Math.sin((2 * Math.PI * i) / sides)),
+  ]);
+  return points.map((point, i) => [...point, ...points[(i + 1) % sides]]);
+}
+const streak = (x, y, length) => [[x, y, x - length, y]]; // a fast rock's trail
+const speck = (x, y) => [[x, y, x + 1, y]]; // a star, or ore
+const picture = (lines) => {
+  assertPicture(lines);
+  const bytes = [lines.length];
+  for (let i = 0; i < PICTURE_LINES; i++) {
+    bytes.push(...(lines[i] ?? [0, 0, 0, 0]).map((value, axis) => clampTo(value, axis % 2 ? PICTURE_H - 1 : PICTURE_W - 1)));
+  }
+  return bytes;
+};
+function assertPicture(lines) {
+  if (lines.length > PICTURE_LINES) throw new RangeError(`a picture of ${lines.length} lines: at most ${PICTURE_LINES}`);
+}
+// By zone number: ALPHA BETA GAMMA DELTA EPSILON ZETA.
+const ZONE_PICTURES = [
+  // ALPHA, a quiet belt: three slow rocks far apart, and stars.
+  picture([...rock(40, 42, 22, 7, 0.3), ...rock(118, 24, 14, 6, 1), ...rock(160, 56, 18, 7, 2),
+    ...speck(12, 10), ...speck(80, 8), ...speck(100, 66), ...speck(176, 12), ...speck(60, 72), ...speck(140, 40),
+    ...speck(14, 70), ...speck(184, 30)]),
+  // BETA, scattered rocks, with ore flung far from a broken one.
+  picture([...rock(30, 28, 12, 5), ...rock(84, 58, 10, 5, 1), ...rock(120, 20, 12, 5, 2), ...rock(168, 46, 10, 5, 3),
+    ...rock(150, 70, 6, 4),
+    ...speck(96, 34), ...speck(104, 30), ...speck(114, 40), ...speck(60, 20), ...speck(70, 40), ...speck(52, 50),
+    [88, 38, 94, 36], [88, 42, 96, 44], [86, 40, 80, 40], ...speck(132, 56), ...speck(140, 62), ...speck(22, 62)]),
+  // GAMMA, a dense field: fast rocks with trails, and one tough one (a rock inside a rock).
+  picture([...rock(60, 20, 11, 5), ...rock(130, 30, 12, 5, 1), ...rock(88, 58, 10, 5, 2), ...rock(166, 62, 11, 5, 3),
+    ...rock(166, 62, 5, 4), ...streak(46, 20, 30), ...streak(116, 30, 36), ...streak(76, 58, 26), ...streak(154, 62, 24),
+    ...streak(40, 40, 24), ...streak(110, 8, 20), ...streak(178, 34, 28), ...streak(60, 74, 30)]),
+  // DELTA, the last: a gate of two hexagons joined by spokes, with rocks about it.
+  picture([...ellipse(96, 40, 30, 30, 6), ...ellipse(96, 40, 14, 14, 6),
+    ...[0, 1, 2, 3, 4, 5].map((i) => { const a = (Math.PI * i) / 3; return [round(96 + 14 * Math.cos(a)), round(40 + 14 * Math.sin(a)), round(96 + 30 * Math.cos(a)), round(40 + 30 * Math.sin(a))]; }),
+    ...rock(24, 20, 10, 5), ...rock(168, 18, 11, 5, 1), ...rock(30, 62, 9, 5, 2), ...rock(164, 62, 10, 5, 3)]),
+  // EPSILON, many small rocks, fast.
+  picture([...rock(26, 18, 8, 4), ...rock(72, 40, 9, 4, 1), ...rock(110, 14, 8, 4, 2), ...rock(150, 36, 9, 4, 3),
+    ...rock(40, 64, 8, 4, 4), ...rock(120, 66, 9, 4, 5), ...streak(14, 18, 18), ...streak(60, 40, 22),
+    ...streak(98, 14, 18), ...streak(138, 36, 22), ...streak(28, 64, 18), ...streak(108, 66, 22)]),
+  // ZETA, a ringed planet among rocks.
+  picture([...ellipse(96, 40, 20, 20, 8), ...ellipse(96, 40, 44, 9, 12), ...rock(28, 20, 10, 5), ...rock(166, 18, 12, 5, 1),
+    ...rock(160, 64, 9, 5, 2), ...speck(60, 8), ...speck(136, 74), ...speck(10, 60), ...speck(182, 44)]),
+];
+
 // Every table holds signed bytes. Add new tables to this list. `scalars` are single values
 // that go with a table. `jsOnly` keeps a table out of the Z80 files until that version uses it. `ship` puts it in
 // its own Z80 file, which `main.asm` includes in the slow block.
@@ -317,6 +380,13 @@ export const TABLES = [
     ].flat(),
   },
   {
+    name: 'ZONE_PICTURES',
+    comment: `each zone's picture (by number): a count of lines, then ${PICTURE_LINES} lines of x1, y1, x2, y2 in a ${PICTURE_W} by ${PICTURE_H} box`,
+    unsigned: true,
+    picture: true, // its own Z80 file, in the high block: only drawing a zone's screen reads it
+    values: ZONE_PICTURES.flat(),
+  },
+  {
     name: 'BLAST_RADII',
     comment: 'the radius of each blast size, in pixels',
     unsigned: true,
@@ -449,10 +519,11 @@ export function toScoutTables(tables) {
 
 export const OUTPUTS = [
   { path: '../js/game/tables.js', render: toJavaScript },
-  { path: '../z80/game/tables.asm', render: (tables) => toZ80(tables.filter((table) => !table.slow && !table.ship && !table.jsOnly)) },
+  { path: '../z80/game/tables.asm', render: (tables) => toZ80(tables.filter((table) => !table.slow && !table.ship && !table.picture && !table.jsOnly)) },
   { path: '../z80/game/build-tables.asm', render: (tables) => toZ80(tables.filter((table) => table.slow && !table.ship && !table.jsOnly)) },
   { path: '../tests/spectrum/scout.asm', render: toScoutFleet },
   { path: '../tests/spectrum/scout-tables.asm', render: toScoutTables },
+  { path: '../z80/game/picture-tables.asm', render: (tables) => toZ80(tables.filter((table) => table.picture && !table.jsOnly)) },
   { path: '../z80/game/ship-tables.asm', render: (tables) => toZ80(tables.filter((table) => table.ship && !table.jsOnly)) },
 ];
 

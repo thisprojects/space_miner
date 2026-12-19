@@ -181,6 +181,7 @@ test('the game flies the ship of the fleet', () => {
     const game = new Game(new Random());
     game.update(keysFire());
     game.update(keysFire());
+    game.update(keysFire()); // the zone's screen
     game.fleet.own(type);
     game.fleet.fly(type);
     for (let i = 0; i < 8; i++) game.update(holding(keys.ACTION_UP));

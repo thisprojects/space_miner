@@ -270,6 +270,9 @@ map_enter:
         LOCAL zone, no_arrow, building, unbuilt, part, line
         ld iy, buildings
         call screen_clear_panel         ; the map fills all 24 rows
+        ld a, (iy + BUILD_PAGE)
+        cp PAGE_ZONE
+        jp z, zonescreen_draw           ; a zone's screen in place of the map
         ld hl, words_choose
         ld bc, 1 * 256 + 9
         call text_draw

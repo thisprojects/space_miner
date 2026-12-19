@@ -208,7 +208,7 @@ BUILD_DELAY         EQU 30      ; updates before the map's frame may move again
 BUILD_OPEN          EQU 31      ; a bit for each zone that is open
 BUILD_SALE          EQU 32      ; a bit for each ship on sale (bit 1 Hauler, 2 Tank, 3 Fighter)
 BUILD_NOTICE        EQU 33      ; 0, or the zone just completed + 1, until Space is pressed
-BUILD_PAGE          EQU 34      ; 0 the buildings, 1 the ships: the two pages of the building screen
+BUILD_PAGE          EQU 34      ; 0 the buildings, 1 the ships: the two pages of the building screen; 2 on the map: a zone's screen
 BUILD_SIZE          EQU 35
 
 ; The tough asteroids' cycle (js/game/tough.js): not on the Spectrum yet.

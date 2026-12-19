@@ -12,7 +12,8 @@ BUILD_ORE_COLUMN    EQU 13              ; the first ore's 4 digits; the numbers 
 BUILD_ORE_CELLS     EQU 5               ; from one ore to the next
 
 ; Returns A = what the drawing screen should show: the state, and on the building screen the
-; levels too, or on the map its cursor, so that a change draws it again. Changes F.
+; levels too, or on the map its cursor and whether it shows a zone's screen, so that a change draws it
+; again. Changes F and C.
 build_key:
         PROC
         LOCAL building
@@ -25,6 +26,12 @@ build_key:
         add a, a
         add a, a
         or STATE_MAP
+        ld c, a
+        ld a, (buildings + BUILD_PAGE)
+        cp PAGE_ZONE
+        ld a, c
+        ret nz
+        or 0x80                         ; a zone's screen is another picture
         ret
 building:
         cp STATE_BUILD

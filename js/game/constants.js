@@ -156,3 +156,4 @@ export const BUILD_REFINERY = 1;
 export const BUILD_FACTORY = 2;
 export const MAP_DELAY = 14; // updates (over half a second) between moves of the map's frame
 export const MAP_ACROSS = 3; // zones in each row of the map
+export const PAGE_ZONE = 2; // BUILD_PAGE while the map shows a zone's screen (0 and 1 are the building screen's pages)

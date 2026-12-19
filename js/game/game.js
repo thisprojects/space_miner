@@ -1,5 +1,5 @@
 // The whole game: its records, and what one update does in each state.
-import { GAME_OVER_DELAY, RETURN_SECONDS, UPDATE_HZ, BUILD_FACTORY } from './constants.js';
+import { GAME_OVER_DELAY, RETURN_SECONDS, UPDATE_HZ, BUILD_FACTORY, PAGE_ZONE } from './constants.js';
 import {
   STATS_FUEL, STATS_HULL, STATS_COUNTDOWN, STATE_TICKS, STATE_CURSOR, BUILD_ZONE, BUILD_CURSOR,
   BUILD_TRAVEL, BUILD_PAGE,
@@ -122,7 +122,11 @@ export class Game {
         this.state.set8(STATE_CURSOR, ships ? MENU_SHIPS : MENU_BUILD);
       }
     } else if (current === STATE_MAP) {
-      if (updateMap(this.buildings, input)) this.pickZone();
+      if (this.buildings.u8(BUILD_PAGE) === PAGE_ZONE) {
+        if (input.wasPressed(ACTION_FIRE)) this.enterZone(); // the zone's screen: Space goes on
+      } else if (updateMap(this.buildings, input)) {
+        this.pickZone();
+      }
     } else if (input.wasPressed(ACTION_FIRE)) {
       if (current === STATE_TITLE) {
         this.start();
@@ -142,14 +146,21 @@ export class Game {
   }
 
   openMap(travel, zone) {
+    this.buildings.set8(BUILD_PAGE, 0);
     this.buildings.set8(BUILD_TRAVEL, travel ? 1 : 0);
     this.buildings.set8(BUILD_CURSOR, zone);
     this.state.change(STATE_MAP);
   }
 
-  // Moves to the zone picked on the map: back to the mothership, or into a new game.
+  // The zone picked on the map becomes the zone played, and its screen shows (zones/zone-screens.md).
   pickZone() {
     this.buildings.set8(BUILD_ZONE, this.buildings.u8(BUILD_CURSOR));
+    this.buildings.set8(BUILD_PAGE, PAGE_ZONE);
+  }
+
+  // Space on the zone's screen: back to the mothership, or into a new game.
+  enterZone() {
+    this.buildings.set8(BUILD_PAGE, 0);
     if (this.buildings.u8(BUILD_TRAVEL)) {
       this.state.change(STATE_MENU);
       this.state.set8(STATE_CURSOR, MENU_TRAVEL);

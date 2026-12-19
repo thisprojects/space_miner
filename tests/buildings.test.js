@@ -50,6 +50,7 @@ function atMothership() {
   const game = new Game(new Random());
   game.update(SPACE);
   game.update(SPACE); // the first zone
+  game.update(SPACE); // its screen
   game.state.set8(s.STATE_CURRENT, STATE_MENU);
   game.state.set8(s.STATE_CURSOR, MENU_LAUNCH);
   return game;

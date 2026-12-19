@@ -135,6 +135,7 @@ sound:          DEFS SND_SIZE           ; the effects now playing, and the AY re
         INCLUDE "platform/map.asm"
         INCLUDE "platform/build.asm"
         INCLUDE "platform/shop.asm"
+        INCLUDE "platform/zonescreen.asm"
         INCLUDE "game/buildings.asm"
         INCLUDE "game/readout.asm"
         INCLUDE "game/shop.asm"
@@ -170,6 +171,7 @@ sound:          DEFS SND_SIZE           ; the effects now playing, and the AY re
         INCLUDE "game/tables.asm"
         IN_HIGH_RAM
         INCLUDE "game/ship-tables.asm"
+        INCLUDE "game/picture-tables.asm"
         IN_FAST_RAM
 
         IF in_section

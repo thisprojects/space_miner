@@ -42,7 +42,7 @@ implementing it, and propose a cheaper alternative.
 | Difficulty | Each level: more ore, faster asteroids, bigger waves |
 | Sound | Original title music; effects only in play; AY emulated in the browser |
 | Ships | Four types (Scout, Hauler, Tank, Fighter), each with one job: the Hauler mines, the Tank ploughs asteroids with a front that asteroids cannot hurt (rockets still do), the Fighter fights turrets. Each goes on sale when a zone is completed, is bought once, and is kept until game over or the last password; no ship modules |
-| Zones | Six, opening in order (ALPHA, BETA, GAMMA, ZETA, EPSILON, DELTA) as each is completed; each has a title screen with a picture and its objective |
+| Zones | Six, opening in order (ALPHA, BETA, GAMMA, ZETA, EPSILON, DELTA) as each is completed; each has a title screen with a picture and its objective, shown whenever it is entered |
 | Ship types | One record and outline per type, in slow memory on the Spectrum, copied into fast memory when the ship changes |
 | Playfield | One screen, wraps at the edges, no scrolling |
 | Colour | White playfield, except a red targeting mark, yellow blast ring, red flash on collision, blue lines on tough asteroids and the built buildings and the zone names on the zone map and each ore's column on the build screen; colour in the status panel |

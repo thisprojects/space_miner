@@ -16,7 +16,7 @@ import {
 } from '../../js/game/input.js';
 import * as s from '../../js/game/structs.js';
 import {
-  GAME_OVER_DELAY, WAVE_DELAY, RETURN_SECONDS, UPDATE_HZ,
+  GAME_OVER_DELAY, WAVE_DELAY, RETURN_SECONDS, UPDATE_HZ, PAGE_ZONE,
 } from '../../js/game/constants.js';
 
 const skip = fuseMissing;
@@ -238,6 +238,11 @@ test('the map moves its cursor, starts a game or travels, and TRAVEL opens it', 
   }
   const travel = setUp(STATE_MAP, { pressed: ACTION_FIRE, built: [[s.BUILD_CURSOR, 4], [s.BUILD_TRAVEL, 1]] });
   cases.push(oneUpdate('travel to zone 5', travel, 1));
+  // A zone's screen showing: only Space does anything, and it moves on to the level or the mothership.
+  for (const [pressed, travelling] of [[0, 0], [ACTION_DOWN, 0], [ACTION_FIRE, 0], [ACTION_FIRE, 1], [ACTION_FIRE | ACTION_RIGHT, 1]]) {
+    const screen = setUp(STATE_MAP, { pressed, built: [[s.BUILD_PAGE, PAGE_ZONE], [s.BUILD_ZONE, 2], [s.BUILD_CURSOR, 2], [s.BUILD_TRAVEL, travelling]] });
+    cases.push(oneUpdate(`a zone's screen, ${pressed}, travelling ${travelling}`, screen, 1));
+  }
   const menu = setUp(STATE_MENU, { pressed: ACTION_FIRE, built: [[s.BUILD_ZONE, 4]] });
   menu.state[s.STATE_CURSOR] = 4;
   cases.push(oneUpdate('TRAVEL on the menu', menu, 1));

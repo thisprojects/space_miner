@@ -89,8 +89,10 @@ test('Space on the title opens the map, and the zone picked there is played', ()
   for (let i = 0; i < MAP_DELAY; i++) game.update(NONE);
   game.update(DOWN);
   game.update(SPACE);
-  assert.equal(game.state.current, STATE_PLAYING);
+  assert.equal(game.state.current, STATE_MAP, 'the zone\'s screen shows first');
   assert.equal(game.buildings.zone, 4);
+  game.update(SPACE);
+  assert.equal(game.state.current, STATE_PLAYING);
   assert.equal(game.stats.u8(s.STATS_LEVEL), 1);
   assert.ok(game.stats.u16(s.STATS_REQUIRED) > 0, 'the level asks for ore');
 });
@@ -113,6 +115,8 @@ test('TRAVEL moves from the mothership, keeping what is carried', () => {
   assert.equal(game.state.current, STATE_MAP);
   assert.equal(cursor(game), 0, 'on the current zone');
   game.update(RIGHT);
+  game.update(SPACE);
+  assert.equal(game.state.current, STATE_MAP, 'the zone\'s screen');
   game.update(SPACE);
   assert.equal(game.state.current, STATE_MENU);
   assert.equal(game.state.u8(s.STATE_CURSOR), MENU_TRAVEL);

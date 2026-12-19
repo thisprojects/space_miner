@@ -1,6 +1,6 @@
 // Entry point: sets up the screen and runs the 25 Hz loop.
 import {
-  SCREEN_WIDTH, SCREEN_HEIGHT, LINE_PIXEL_LIMIT,
+  SCREEN_WIDTH, SCREEN_HEIGHT, LINE_PIXEL_LIMIT, PAGE_ZONE,
 } from './game/constants.js';
 import { Random } from './game/random.js';
 import { seedFromQuery } from './platform/seed.js';
@@ -27,6 +27,7 @@ import { Panel } from './platform/panel.js';
 import { drawTallyScreen, drawTallyNumbers } from './platform/tally.js';
 import { drawBuildScreen, drawBuildValues } from './platform/build.js';
 import { drawMap } from './platform/map.js';
+import { drawZoneScreen } from './platform/zonescreen.js';
 import { Sound } from './platform/sound.js';
 import { EFFECT_TABLE } from './game/tables.js';
 import { updateEvents } from './game/events.js';
@@ -82,7 +83,7 @@ const drawnDetail = [-1, -1]; // what else each buffer last drew: see screenDeta
 // a building going up, which changes its graphic.
 function screenDetail(state) {
   const { buildings } = game;
-  if (state === STATE_MAP) return buildings.u8(BUILD_CURSOR);
+  if (state === STATE_MAP) return buildings.u8(BUILD_CURSOR) + (buildings.u8(BUILD_PAGE) << 4); // the zone's screen too
   if (state !== STATE_BUILD) return 0;
   const { zone } = buildings;
   // The notice replaces the table, so it counts too (the levels add up to 9 at most).
@@ -146,7 +147,11 @@ function draw() {
       drawMothership(screen, game.stats, game.paid, game.bonusPaid, game.buildings);
     }
     if (state === STATE_BUILD) drawBuildScreen(screen, game.buildings);
-    if (state === STATE_MAP) drawMap(screen, game.buildings);
+    if (state === STATE_MAP) {
+      screen.clearPanel(); // the zone's screen and the map write different words in it
+      if (game.buildings.u8(BUILD_PAGE) === PAGE_ZONE) drawZoneScreen(screen, game.buildings);
+      else drawMap(screen, game.buildings);
+    }
     if (state === STATE_OVER) drawGameOver(screen);
   }
   if (state === STATE_PLAYING || state === STATE_RETURNING) drawPlay();

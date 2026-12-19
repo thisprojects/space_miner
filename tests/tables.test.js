@@ -13,15 +13,16 @@ test('committed files match the generator', () => {
 });
 
 test('JavaScript and Z80 hold the same values', () => {
-  const z80 = ['../z80/game/tables.asm', '../z80/game/build-tables.asm', '../z80/game/ship-tables.asm'].map(read).join('\n')
+  const z80 = ['../z80/game/tables.asm', '../z80/game/build-tables.asm', '../z80/game/ship-tables.asm', '../z80/game/picture-tables.asm'].map(read).join('\n')
     .split('\n')
     .filter((line) => line.trim().startsWith('DEFB'))
     .flatMap((line) => line.trim().slice(4).split(',').map(Number));
   const ported = TABLES.filter((table) => !table.jsOnly);
   const inOrder = [
-    ...ported.filter((table) => !table.slow && !table.ship),
+    ...ported.filter((table) => !table.slow && !table.ship && !table.picture),
     ...ported.filter((table) => table.slow && !table.ship),
     ...ported.filter((table) => table.ship),
+    ...ported.filter((table) => table.picture),
   ];
   assert.deepEqual(z80, inOrder.flatMap((table) => table.values));
   assert.deepEqual([...SIN_TABLE], TABLES[0].values);

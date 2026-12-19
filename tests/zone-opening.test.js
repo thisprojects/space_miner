@@ -118,6 +118,8 @@ test('from the title only ALPHA can be played, until BETA opens', () => {
   assert.equal(game.state.current, STATE_MAP, 'EPSILON is closed');
   game.buildings.set8(s.BUILD_CURSOR, 0);
   game.update(SPACE);
+  assert.equal(game.buildings.u8(s.BUILD_PAGE), 2, 'its screen shows');
+  game.update(SPACE);
   assert.notEqual(game.state.current, STATE_MAP);
 });
 

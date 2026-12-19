@@ -16,7 +16,7 @@ export const screens = [
   'game/level.asm', 'game/random.asm', 'game/state.asm', 'platform/screen.asm', 'platform/line.asm',
   'platform/render.asm', 'platform/text.asm', 'platform/font.asm', 'platform/panel.asm',
   'platform/map.asm', 'platform/build.asm', 'platform/shop.asm', 'game/buildings.asm', 'game/shop.asm',
-  'game/readout.asm', 'game/shiptype.asm', 'game/ship-tables.asm',
+  'game/readout.asm', 'game/shiptype.asm', 'game/ship-tables.asm', 'platform/zonescreen.asm', 'game/picture-tables.asm',
   '../tests/spectrum/game-records.asm',
 ];
 

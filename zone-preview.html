@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zone screens</title>
+<style>
+  body { background: #111; color: #ddd; font: 14px monospace; margin: 16px; }
+  .row { display: flex; gap: 20px; flex-wrap: wrap; }
+  figure { margin: 0; }
+  canvas { background: #fff; image-rendering: pixelated; display: block; width: 512px; height: 384px; }
+</style>
+</head>
+<body>
+<p>Throwaway preview of the six zone screens, drawn with the game's own routines (colours not shown). Not part of the game.</p>
+<div class="row" id="out"></div>
+<script type="module">
+import { Screen } from './js/platform/screen.js';
+import { Buildings } from './js/game/buildings.js';
+import { drawZoneScreen } from './js/platform/zonescreen.js';
+import { ZONE_NAMES } from './js/platform/map.js';
+import { BUILD_ZONE } from './js/game/structs.js';
+
+const out = document.getElementById('out');
+for (let zone = 0; zone < 6; zone++) {
+  const screen = new Screen();
+  const buildings = new Buildings();
+  buildings.reset();
+  buildings.set8(BUILD_ZONE, zone);
+  drawZoneScreen(screen, buildings);
+  const canvas = document.createElement('canvas');
+  canvas.width = 256; canvas.height = 192;
+  const context = canvas.getContext('2d');
+  const image = context.createImageData(256, 192);
+  for (let y = 0; y < 192; y++) {
+    for (let x = 0; x < 256; x++) {
+      const on = screen.drawing.bitmap[(y << 5) | (x >> 3)] & (0x80 >> (x & 7));
+      const at = (y * 256 + x) * 4;
+      image.data.set(on ? [0, 0, 0, 255] : [255, 255, 255, 255], at);
+    }
+  }
+  context.putImageData(image, 0, 0);
+  const figure = document.createElement('figure');
+  figure.append(canvas, ZONE_NAMES[zone]);
+  out.append(figure);
+}
+</script>
+</body>
+</html>

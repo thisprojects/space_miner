@@ -96,7 +96,7 @@ export function playJs(scenario, keys) {
     context.push([now, game.rockets.activeCount(), game.explosions.activeCount(), game.ore.activeCount(),
       game.laser.on ? 1 : 0, game.ship.u8(s.SHIP_SAFE) > 0 ? 1 : 0, game.debris.active ? 1 : 0, game.state.current,
       game.buildings.total(0) + game.buildings.total(1) + game.buildings.total(2),
-      game.state.current === STATE_MAP ? game.buildings.u8(s.BUILD_CURSOR) : 0]);
+      game.state.current === STATE_MAP ? game.buildings.u8(s.BUILD_CURSOR) + (game.buildings.u8(s.BUILD_PAGE) << 4) : 0]); // the map's cursor, and its page: a zone's screen is drawn whole too
     seen.states.add(game.state.current);
     seen.built = Math.max(seen.built, game.buildings.total(0) + game.buildings.total(1));
     seen.levels.add(game.stats.u8(s.STATS_LEVEL));
@@ -142,7 +142,7 @@ const BUILD = [
   ...press(ACTION_FIRE), ...press(ACTION_DOWN), ...press(ACTION_FIRE),
   ...press(ACTION_DOWN), ...press(ACTION_DOWN), ...press(ACTION_FIRE),
   ...press(ACTION_DOWN), ...press(ACTION_FIRE), // the map
-  ...press(ACTION_RIGHT), ...press(ACTION_DOWN), ...press(ACTION_FIRE),
+  ...press(ACTION_RIGHT), ...press(ACTION_DOWN), ...press(ACTION_FIRE), ...press(ACTION_FIRE), // and the zone's screen
   ...press(ACTION_UP), ...press(ACTION_UP),
 ];
 
@@ -153,7 +153,7 @@ export const fresh = {
   states: [STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_MAP],
   paid: 0,
   keys: [
-    ...idle(3), ...SPACE, ...SPACE, ...player(1, 500), ...press(ACTION_MOTHERSHIP), ...player(2, 130),
+    ...idle(3), ...SPACE, ...SPACE, ...SPACE, ...player(1, 500), ...press(ACTION_MOTHERSHIP), ...player(2, 130),
     ...MENU, ...player(3, 300),
   ],
 };
@@ -164,7 +164,8 @@ function startGame(game, generator) {
   const input = new Input();
   input.set8(INPUT_PRESSED, ACTION_FIRE);
   game.update(input); // to the map
-  game.update(input); // and into the first zone
+  game.update(input); // the first zone's screen
+  game.update(input); // and into the zone
 }
 
 // 2. Ore all round the ship, so that it picks some up; home with it, paid for it, and the
@@ -385,7 +386,7 @@ export const rich = {
   },
   keys: [
     ...player(5, 60), ...press(ACTION_MOTHERSHIP), ...player(6, 130), ...PAST_TALLY, ...BUILD, ...MENU, ...player(7, 700),
-    ...SPACE, ...idle(60), ...SPACE, ...idle(10), ...SPACE, ...idle(3), ...SPACE, ...player(8, 150),
+    ...SPACE, ...idle(60), ...SPACE, ...idle(10), ...SPACE, ...idle(3), ...SPACE, ...idle(3), ...SPACE, ...player(8, 140), // the map, a zone, its screen, then a rocket
   ],
 };
 
