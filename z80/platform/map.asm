@@ -149,16 +149,87 @@ map_zone_name:
         add hl, de
         ret
 
+; E = a zone. Returns carry set if it is open. Changes AF and D.
+map_is_open:
+        PROC
+        LOCAL shift
+        ld a, (iy + BUILD_OPEN)
+        ld d, e
+        inc d
+shift:
+        rrca                            ; the carry ends as the bit of the zone
+        dec d
+        jr nz, shift
+        ret
+        ENDP
+
+; C = column, B = row of a zone's name, `map_zone` = the zone: if it is not open, colours the 12 cells
+; of its three icons dark blue. Changes AF, BC, DE and HL.
+map_tint_closed:
+        PROC
+        LOCAL next
+        ld a, (map_zone)
+        ld e, a
+        call map_is_open
+        ret c
+        inc b                           ; the icons start 2 rows below
+        inc b
+        ld hl, map_closed_columns
+        ld d, 6
+next:
+        push bc
+        push hl
+        push de
+        ld a, c
+        add a, (hl)
+        ld c, a
+        call map_tint_closed_cell
+        inc b
+        call map_tint_closed_cell
+        pop de
+        pop hl
+        pop bc
+        inc hl
+        dec d
+        jr nz, next
+        ret
+        ENDP
+
+; C = column, B = row: colours the cell dark blue. Keeps BC. Changes AF, DE.
+map_tint_closed_cell:
+        push bc
+        ld a, c
+        add a, a
+        add a, a
+        add a, a
+        ld e, a
+        ld a, b
+        add a, a
+        add a, a
+        add a, a
+        ld d, a
+        ld a, CLOSED_INK
+        call screen_tint_cell
+        pop bc
+        ret
+
+map_closed_columns: DEFB 0, 1, 3, 4, 6, 7       ; the cells of the three icons, 2 wide with a gap between
+
 ; A = a zone, C = column, B = row: colours the cells of its name. Changes AF, BC, DE and HL.
 map_tint_name:
         PROC
-        LOCAL next
+        LOCAL next, open
         ld e, a
         ld d, 0
         ld hl, ZONE_INKS
         add hl, de
         ld a, (hl)
         ld (map_ink), a
+        call map_is_open
+        jr c, open
+        ld a, CLOSED_INK                ; a zone not open yet is all dark blue
+        ld (map_ink), a
+open:
         ld a, e
         call map_zone_name              ; HL = the name
         ld a, c
@@ -187,6 +258,8 @@ next:
         pop hl
         jr next
         ENDP
+
+CLOSED_INK         EQU BLUE            ; as the browser's: a zone not open yet is dark blue
 
 MAP_FRAME_WIDTH     EQU 72              ; from the frame's left side to its right
 MAP_FRAME_HEIGHT    EQU 56
@@ -223,6 +296,9 @@ zone:
         push bc
         ld a, (map_zone)
         call map_tint_name              ; in its own colour
+        pop bc
+        push bc
+        call map_tint_closed
         pop bc
         ld a, (iy + BUILD_TRAVEL)
         or a

@@ -1,6 +1,6 @@
 # Opening zones: port
 
-Status: draft (part 1 done, part 2 to do)
+Status: in progress (part 1 done; part 2: the map's closed zones done, the notice to do)
 Depends on: progression/zone-opening, port/game-flow/buildings, spectrum/slow-ram
 Estimated size: 350 lines, in two parts
 
@@ -19,10 +19,12 @@ together with the JavaScript:
 - Fuse: completing each zone, a notice showing, and the map picking open and closed zones,
   all against JavaScript.
 
-Until part 2, on the Spectrum a closed zone is drawn like an open one and the building screen
-does not show the notice: the first Space after a completing build only clears it.
+Until the notice is drawn, the building screen does not show it on the Spectrum: the first Space after a
+completing build only clears it.
 
-## Part 2: the screens (to do)
+## Part 2: the screens (the map done; the notice to do)
+As built for the map: `map_tint_name` uses `CLOSED_INK` for a zone that is not open, and `map_tint_closed` colours its
+12 icon cells (85 bytes of the slow block, now 6,491 used). `build.fuse.js` compares the map with zones closed, colours included.
 - **The map:** the name and the 12 icon cells of a closed zone in `CLOSED_INK` (dark blue). In
   `map_enter`, one call to `screen_tint_cell` for each cell, as for a built icon: the same cell
   count as a built zone, so the 104 colour cells of each buffer still suffice.

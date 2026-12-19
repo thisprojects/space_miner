@@ -48,7 +48,7 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 |---|---|
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
-| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 6,406 of 8,192 bytes used |
+| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 6,491 of 8,192 bytes used |
 | `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,230 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
@@ -629,7 +629,7 @@ ship at every munitions level (76 pictures) and the NEXT line at every level; th
 | Routine | Takes | Does |
 |---|---|---|
 | `map_update` | `DE` input, `IY` buildings | W, A, S and D move the cursor along the lines; carry set when Space picks its zone |
-| `map_enter` | | the whole map, into a clear playfield: zones, buildings, lines and frame |
+| `map_enter` | | the whole map, into a clear playfield: zones, buildings, lines and frame; a zone not open yet is dark blue, name and icon cells |
 | `map_draw_lines` | `HL` table, `A` count | lines given as x, y, dx, dy, by `line_draw` |
 
 The map is drawn again when the frame moves: `build_key` includes the cursor. Each buffer is

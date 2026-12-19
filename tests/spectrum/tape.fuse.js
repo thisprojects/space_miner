@@ -130,6 +130,8 @@ test('the mothership shows what was paid for the ore', { skip }, async () => {
 // whole-screen comparison against JavaScript, attributes included (build.fuse.js).
 test('the zone map shows, drawn from the slow block', { skip }, async () => {
   await played(`
+    ld a, 0x3f                      ; every zone open: the harness cannot read the dark blue of closed ones
+    ld (buildings + BUILD_OPEN), a
     ld a, STATE_MAP
     ld (state), a`, (ink) => (
     shows(ink, 9, 1, 'CHOOSE A ZONE') && shows(ink, 4, 22, 'W A S D MOVE')

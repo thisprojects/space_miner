@@ -194,10 +194,10 @@ test('the map looks as in JavaScript, with what is built and where the player is
   some.set8(s.BUILD_LEVELS, 2);
   some.set8(s.BUILD_LEVELS + 5 * BUILDINGS + 2, 1);
   for (let i = 0; i < BUILDINGS; i++) some.set8(s.BUILD_LEVELS + BUILDINGS + i, 3); // zone 2 is done
-  const places = [['a new game', new Buildings(), 0, 0], ['travelling', some, 3, 1], ['the last zone', some, 5, 1]];
-  await compareScreens(places.map(([name, buildings, zone, travel]) => {
+  const places = [['a new game', new Buildings(), 0, 0, 1], ['travelling', some, 3, 1, 0b001001], ['the last zone', some, 5, 1, 0x3f], ['three zones closed', some, 1, 0, 0b100101]];
+  await compareScreens(places.map(([name, buildings, zone, travel, open]) => {
     const at = new Buildings(Uint8Array.from(buildings.bytes));
-    at.set8(s.BUILD_OPEN, 0x3f); // closed zones are drawn dim in JavaScript only so far
+    at.set8(s.BUILD_OPEN, open);
     at.set8(s.BUILD_ZONE, travel ? 2 : 0);
     at.set8(s.BUILD_CURSOR, zone);
     at.set8(s.BUILD_TRAVEL, travel);

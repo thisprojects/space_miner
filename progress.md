@@ -150,7 +150,7 @@ the effects.
    asteroids (`port/ship/plough.md`, done), ship rockets with the Fighter timing
    (`port/weapons/rocket-types.md`, done), zone parameters (`port/game-flow/zone-parameters.md`, done), then the
    ships page and readout (`port/ship/shop.md`, done). All five parts are done; zone opening's screens
-   (`intent/port/game-flow/zone-opening.md`) are separate. Slow memory has 1,786 bytes left, the high block 6,996,
+   (`intent/port/game-flow/zone-opening.md`) are separate. Slow memory has 1,701 bytes left, the high block 6,996,
    fast memory 874.
 5. The C64.
 
