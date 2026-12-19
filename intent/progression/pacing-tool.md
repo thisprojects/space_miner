@@ -1,6 +1,6 @@
 # Pacing tool
 
-Status: draft
+Status: done
 Depends on: progression (overview), zone-parameters, zones (buildings costs)
 Estimated size: 200 lines, a development script with its tests
 
@@ -21,12 +21,24 @@ The length of each zone is chosen on purpose, not found by accident.
   caught by `node --test`.
 
 ## Acceptance criteria
-- [ ] Prints the rows above for the real tables.
-- [ ] A changed table moves the figures.
-- [ ] The test fails for a zone outside the limits.
+- [x] Prints the rows above for the real tables.
+- [x] A changed table moves the figures.
+- [x] The test fails for a zone outside the limits.
 
 ## Tests
 The arithmetic on a small table; the limits; the real tables inside them.
 
 ## Documentation
 How to read and tune it, in `docs/game-flow.md`.
+
+## As built
+`tools/pacing.js` (`pacing`, `problems`, `report`; run it with `node tools/pacing.js`), `tests/pacing.test.js` (5 tests), and a
+"Pacing" section in `docs/game-flow.md`. The assumptions are in `ASSUMED`: 2.5 minutes a level, a target of 20 to 30
+minutes, an error beyond twice that either way (under 10, over 60). A level is the average ore it asks for, delivered
+exactly. The ship rows use the full price.
+
+What the real tables show (no table was changed): every zone is 9 levels and 22.5 minutes, because the building costs are
+the same in every zone and each zone's difficulty starts at 0, so the ceiling never comes into it; zones differ only in the
+pay multiplier. Credits are plentiful: a zone pays 3,480 to 9,000 against ships of 500, 1,200 and 2,500, so each ship is
+affordable at once. Whether to differentiate the zones' length (costs rising by zone, or each zone starting at a higher
+difficulty) and to make ships dear is the next tuning decision, with play.

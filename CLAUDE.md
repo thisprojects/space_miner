@@ -124,7 +124,7 @@ Planned layout (partly built; see `README.md`):
 index.html
 intent/              intent.md, then one folder per section
 tests/               node --test files
-tools/               development scripts (tables, font, building icons, title tune, Spectrum tape, a no-cache server)
+tools/               development scripts (tables, font, building icons, title tune, Spectrum tape, pacing, a no-cache server)
 js/
   main.js            25 Hz loop
   game/              portable logic: no DOM, no canvas

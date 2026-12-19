@@ -10,7 +10,7 @@ zone opening's screens and the rest of the progression (the ships, their shop, t
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game, ?cheat=1 opens it all)
 python3 tools/serve.py        # the same, but the browser keeps no copies of the modules
-node --test                   # 408 tests passed
+node --test                   # 413 tests passed
 npm run test:spectrum         # 193 tests passed, in Fuse
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
@@ -143,7 +143,7 @@ the effects.
 2. ~~The ore countdown screen~~ Done, in the browser and on the Spectrum. Buildings, discounts and the
    zone map are done, in the browser and on the Spectrum.
 3. ~~The ships' rockets and the munitions factory, and zone parameters~~ Done in the browser. What is left
-   of the progression build order (`intent/progression/overview.md`): the pacing tool, zone screens,
+   of the progression build order (`intent/progression/overview.md`): zone screens,
    passwords, enemies, victory.
 4. The Spectrum port of what the browser has gained, planned in five parts
    (`intent/port/ship/types.md` is the plan): the fleet (`port/ship/fleet.md`, done), the plough and tough

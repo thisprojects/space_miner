@@ -74,7 +74,7 @@ Each is a feature of its own, in the browser first, then its port.
    (`game-flow/mothership-shop.md`). Plough also done (`ship/plough.md`), with the tough asteroids that give it a job (`asteroids/tough.md`).
    Ship rockets and the munitions factory's notches are done too (`weapons/rocket-types.md`).
 3. `zone-parameters.md`: each zone plays differently, with its own level counter. Done in the browser.
-4. `pacing-tool.md`: sets the pay, the costs and the prices, which the steps above only guess.
+4. `pacing-tool.md`: sets the pay, the costs and the prices, which the steps above only guess. The tool is done; tuning with it is not (every zone is 9 levels, and ships are affordable at once).
 5. `zones/zone-screens.md`.
 6. `zones/passwords.md`, with ships and zones, and the title's PASSWORD line.
 7. Enemies (`enemies/`: homing rockets, turrets, contested zones).
@@ -82,7 +82,7 @@ Each is a feature of its own, in the browser first, then its port.
 Sound goes with each: a fanfare for a zone completed, a swap effect, a plough crunch.
 
 ## Pacing
-Not guessed: `tools/pacing.js` will print, from the cost and pay tables, how many levels each
+Not guessed: `tools/pacing.js` prints, from the cost and pay tables, how many levels each
 zone takes, so the length of a zone is chosen on purpose. Target: about 20 to 30 minutes a zone.
 
 ## Decided

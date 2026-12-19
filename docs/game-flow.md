@@ -255,3 +255,26 @@ they are in the slow block.
 
 Winning by completing all six is not built yet.
 
+
+## Pacing
+
+`node tools/pacing.js` prints how long each zone takes, from the tables, so that the length of a zone is chosen on
+purpose (`intent/progression/pacing-tool.md`). It does not play the game. For each zone, in the order they open:
+
+- **ore**: what the three buildings cost at all their levels (`BUILD_COSTS`, 228 pieces: 63 of each of three types and 39 of the
+  fourth);
+- **levels**: how many levels deliver enough of every type. A level asks for `2 + difficulty` of each type, plus 1.5 on
+  average (the random part), and the difficulty rises one a level up to the zone's ceiling (`ZONE_TABLE`). The tool assumes the
+  player delivers exactly what each level asks;
+- **credits**: what those levels pay: the pieces times 10 times the zone's pay, and the 100 mission bonus for each level;
+- **minutes**: levels times `ASSUMED.minutesPerLevel` (2.5, a guess: set it from play);
+- **ship, price, extra**: the ship the zone puts on sale, its full price, and how many more levels it would take to
+  afford it from what the zone paid (0 when the zone paid enough).
+
+A zone outside 20 to 30 minutes is marked. The tool exits with an error, and `tests/pacing.test.js` fails, when a zone is
+below 10 or above 60 minutes. To tune: change `BUILD_COSTS`, `ZONE_TABLE` (ceiling and pay) or `SHIP_PRICES` in
+`tools/tables.js`, run `node tools/tables.js`, then `node tools/pacing.js`.
+
+What it shows now: every zone takes 9 levels (22.5 minutes), because the buildings cost the same ore in every zone and a
+zone starts at difficulty 0, so the ceiling never matters; zones differ only in pay (1, 1, 2, 2, 3, 3 times). A zone pays
+3,480 to 9,000 credits against ships of 500, 1,200 and 2,500, so every ship can be bought the moment it is on sale.
