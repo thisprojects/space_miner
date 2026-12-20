@@ -126,6 +126,7 @@ which `tools/tables.js` writes for both versions (112 bytes), numbered `EFFECT_*
 | `PLOUGH` | the Tank's plough breaks a quarter, each update it does: a short dull crunch (5 updates, period 1,400, noise) | 2 |
 | `COIN` | each lot of the ore countdown: a short rising note | 5 |
 | `FANFARE` | a building completes its zone (with `BUY`): a rising run of plucks over 24 updates, period falling from 240 by 7 an update, with `FX_ECHO` | 6 |
+| `VICTORY` | a building completes the last zone (with `BUY`, instead of `FANFARE`): the same rising plucks, twice as long: 48 updates, period falling from 300 by 5, volume 14 dropping every 6 updates, `FX_ECHO` | 7 |
 | `PING` | the frame moves to another zone on the zone map: a low, soft note (about 370 Hz) plucked 3 times in 12 updates, each pluck quieter: an echo (`FX_ECHO`) | 4 |
 | `ENGINE` | the ship is thrusting. Asked for on every update, it plays on without a gap | 1 |
 

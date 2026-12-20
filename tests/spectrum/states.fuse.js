@@ -19,7 +19,7 @@ import { TITLE_NEW, TITLE_PASSWORD, TITLE_ENTRY } from '../../js/game/game.js';
 import { encodePassword } from '../../js/game/password.js';
 import { MENU_SHIPS, MENU_CODE } from '../../js/game/menu.js';
 import {
-  GAME_OVER_DELAY, WAVE_DELAY, RETURN_SECONDS, UPDATE_HZ, PAGE_ZONE, PAGE_CODE,
+  GAME_OVER_DELAY, WAVE_DELAY, RETURN_SECONDS, UPDATE_HZ, PAGE_ZONE, PAGE_CODE, PAGE_WIN,
 } from '../../js/game/constants.js';
 
 const skip = fuseMissing;
@@ -167,6 +167,11 @@ test('CODE on the mothership menu opens the code page, and Space leaves it', { s
   }
   for (const pressed of [0, ACTION_FIRE, ACTION_UP, ACTION_DOWN]) {
     cases.push(oneUpdate(`code page, ${pressed}`, setUp(STATE_BUILD, { pressed, cursor: MENU_CODE, built: [[s.BUILD_PAGE, PAGE_CODE]] }), 1));
+    cases.push(oneUpdate(`victory page, ${pressed}`, setUp(STATE_BUILD, { pressed, cursor: 0, built: [[s.BUILD_PAGE, PAGE_WIN]] }), 1));
+  }
+  // The notice of DELTA, the last zone: Space goes on to the victory page. Of another zone it does not.
+  for (const notice of [4, 1]) {
+    cases.push(oneUpdate(`notice ${notice}`, setUp(STATE_BUILD, { pressed: ACTION_FIRE, cursor: 0, built: [[s.BUILD_NOTICE, notice]] }), 1));
   }
   await compareRecords(cases, { includes });
 });

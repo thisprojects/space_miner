@@ -176,9 +176,15 @@ not_playing:
         ld a, EFFECT_BUY
         call events_ask
         ld a, (buildings + BUILD_BUILT)
+        cp 3
+        jr z, victory                   ; 3: the building completed the last zone
         cp 2
         jr nz, finish                   ; 2: the building completed its zone
         ld a, EFFECT_FANFARE
+        call events_ask
+        jr finish
+victory:
+        ld a, EFFECT_VICTORY
         call events_ask
         jr finish
 not_build:

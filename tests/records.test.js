@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { layout, recordCase, split, expected } from '../tools/fuse/records.js';
+import { layout, recordCase, split, expected, segments } from '../tools/fuse/records.js';
 import { batches, RECORDS, RECORDS_SIZE } from '../tools/fuse/dump.js';
 
 const records = { ship: Uint8Array.of(1, 2, 3), out: new Uint8Array(2) };
@@ -14,9 +14,27 @@ test('records are laid end to end, and results are cut the same way', () => {
 
 test('a case carries its records and asks for them back', () => {
   const testCase = recordCase({ records, code: (at) => `        ld ix, ${at.out}` });
-  assert.match(testCase.code, /DEFB 1, 2, 3\n {8}DEFB 0, 0\n/);
+  assert.match(testCase.code, /DEFB 1, 2, 3, 0, 0\n/);
   assert.match(testCase.code, new RegExp(`ld ix, ${RECORDS + 3}$`));
-  assert.deepEqual([testCase.result, testCase.data], [[RECORDS, 5], 5]);
+  assert.deepEqual([testCase.result, testCase.data], [[RECORDS, 5], 5 + 16]); // 16 for the one piece's loading code
+});
+
+test('a long run of zeros is filled by the program and not carried in it', () => {
+  const big = { ship: Uint8Array.of(1, 2, 3), out: new Uint8Array(1000), tail: Uint8Array.of(9) };
+  const testCase = recordCase({ records: big, code: () => '        nop' });
+  assert.deepEqual(segments(big).map((piece) => piece.zeros ?? piece.bytes.length), [3, 1000, 1]);
+  assert.deepEqual([testCase.result[1], testCase.data], [1004, 4 + 16 * 3]);
+  assert.match(testCase.code, new RegExp(`ld bc, 999\\n {8}ldir`));
+  assert.ok(!testCase.code.includes('DEFB 0, 0, 0, 0, 0, 0, 0, 0'));
+  assert.deepEqual(segments({ short: new Uint8Array(23) }).map((piece) => piece.bytes?.length), [23], 'a short run is carried');
+});
+
+test('a case with a lot of code fits fewer to a program than its data says', () => {
+  const code = `${'        ld a, 1\n'.repeat(400)}`;
+  const heavy = { result: [RECORDS, 10], data: 100, code };
+  assert.ok(batches([heavy, heavy, heavy]).length > 1);
+  const light = { result: [RECORDS, 10], data: 100, code: '        nop' };
+  assert.equal(batches([light, light, light]).length, 1);
 });
 
 test('JavaScript works on a copy', () => {

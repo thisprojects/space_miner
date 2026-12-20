@@ -303,3 +303,14 @@ the credits under 100. Any one wrong letter is refused (a guarantee of the check
 - **Typing it:** the title has NEW GAME and PASSWORD (W S, Space). The entry uses only the game's own keys: W and S change the
   letter, D and A move along, Space tries the code, M gives up. A bad code says BAD CODE; a good one starts a new game in that state,
   at the map with the cursor on its zone. The title's `STATE_CURSOR` is 0, 1 or 2 (typing); the letters are the `password` record.
+
+## Victory
+
+`js/platform/victory.js`, `intent/progression/victory.md`. Completing the last zone on the spine (DELTA, whose `ZONE_NEXT` is `NO_ZONE`)
+sets `BUILD_BUILT` to 3 (1 built, 2 completed a zone) and shows the zone-complete notice as for any zone. Space on that notice, for the last
+zone only, goes to page 4 (`PAGE_WIN`) of the building screen, and Space on that goes back to the building table, so play goes on. The
+page has YOU WIN in DELTA's colour, a picture of lines (`VICTORY_PICTURE`, drawn in the same 192 by 80 box as a zone's), the ships owned
+(of 4) and the levels reached in all six zones added up, and a word that the zones stay open. The sound is `EFFECT_VICTORY`, a longer
+rising run than the fanfare, asked for in place of it (with the buy sound). It happens once for each game and not after a password: the
+event is a building completing the last zone, which a restored game does not have. There is no flag in the password.
+On the Spectrum `z80/platform/victory.asm` (slow block, about 330 bytes with its words) draws it; the picture is in the high block with the zones'. `buildings_update`, `game_building` and `events.asm` do the page, the value 3 and the sound.

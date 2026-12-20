@@ -198,6 +198,17 @@ test('the notice of the last zone completed shows', { skip }, async () => {
     && !shows(ink, 4, 22, 'W S CHOOSE')));
 });
 
+// The victory page is drawn from the slow block, with its picture from the high block.
+test('the victory page shows, with its picture', { skip }, async () => {
+  await played(`
+    ld a, PAGE_WIN
+    ld (buildings + BUILD_PAGE), a
+    ld a, STATE_BUILD
+    ld (state), a`, (ink) => (
+    shows(ink, 12, 1, 'YOU WIN') && shows(ink, 9, 14, 'SHIPS OWNED') && shows(ink, 10, 22, 'SPACE GO ON')
+    && !shows(ink, 4, 22, 'W S CHOOSE')));
+});
+
 // And the panel comes back when the screen is left, in both buffers.
 test('leaving the building screen brings the status panel back', { skip }, async () => {
   const draw = `call draw_screen

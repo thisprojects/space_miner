@@ -25,7 +25,7 @@ function asteroid(x, y, angle, mask) {
 // Z80 which tries every point in a SIDE x SIDE square around (x, y), across the edges too, and
 // stores `body`'s answer in A for each. `body` gets the point in B, C and the asteroid in IX.
 const grid = (at, x, y, body) => `
-        LOCAL row, column, fine, ok
+        LOCAL row, column, fine, ok, t_x, t_y, t_rows, t_columns
         ld ix, ${at.ast}
         ld hl, ${at.out}
         ld a, ${(y - REACH + PLAYFIELD_HEIGHT) % PLAYFIELD_HEIGHT}

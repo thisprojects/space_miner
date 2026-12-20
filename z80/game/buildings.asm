@@ -268,6 +268,15 @@ buildings_update:
         bit 4, c                        ; ACTION_FIRE: while a notice shows, it only clears it
         jr z, stay
         ld (iy + BUILD_NOTICE), 0
+        dec a                           ; the zone it was for: if it was the last, the victory page follows
+        ld e, a
+        ld d, 0
+        ld hl, ZONE_NEXT
+        add hl, de
+        ld a, (hl)
+        cp NO_ZONE
+        jr nz, stay
+        ld (iy + BUILD_PAGE), PAGE_WIN
         jr stay
 no_notice:
         ld a, (hl)
@@ -294,6 +303,15 @@ not_down:
         call buildings_finish_zone
         jr nc, stay
         ld (iy + BUILD_BUILT), 2
+        ld a, (iy + BUILD_ZONE)         ; 3 if that was the last zone
+        ld e, a
+        ld d, 0
+        ld hl, ZONE_NEXT
+        add hl, de
+        ld a, (hl)
+        cp NO_ZONE
+        jr nz, stay
+        ld (iy + BUILD_BUILT), 3
 stay:
         or a
         ret

@@ -1,12 +1,14 @@
 // Runs Z80 test cases in the Fuse emulator (macOS). Needs pasmo, Fuse.app and swiftc.
 import { execFile, execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { batches, loaderSource, readResults, SCRATCH } from './dump.js';
+import { logTiming, timed } from './timing.js';
 
 const FUSE = process.env.FUSE ?? '/Applications/Fuse.app/Contents/MacOS/Fuse';
 const run = promisify(execFile);
@@ -34,12 +36,15 @@ const CAPTURE_TIMEOUT = 10000; // ms: a screenshot that hangs is given up
 export function waitClock(now = Date.now) {
   let last = now();
   let waited = 0;
-  return () => {
+  const clock = () => {
     const time = now();
     waited += Math.min(time - last, LONGEST_STEP);
+    clock.slept += Math.max(0, time - last - LONGEST_STEP);
     last = time;
     return waited;
   };
+  clock.slept = 0; // how long the machine was asleep, which the timing log subtracts
+  return clock;
 }
 
 // Ink is black and paper light grey. Fuse smooths the picture when the window is not a whole
@@ -83,17 +88,21 @@ async function capture(windowFinder, pid, folder) {
 // One launch of Fuse with a tape. `read(ink)` is tried on each look at the screen until it
 // returns something. Returns that as `results`, or a reason for having none.
 async function attempt(tape, read, windowFinder, folder, timeout) {
+  let asleep = null;
   const fuse = spawn(FUSE, ['--machine', '128', '--no-sound', '--speed=1000', '--tape', tape], {
     stdio: 'ignore',
   });
   const exited = () => fuse.exitCode !== null || fuse.signalCode !== null;
   try {
     const waited = waitClock();
+    asleep = waited;
     let looks = 0;
     let seen = 0; // screenshots taken
     while (waited() < timeout) {
-      await sleep(500);
-      if (exited()) return { reason: 'crashed' };
+      for (let wait = 0; wait < 5; wait++) { // a crash is noticed within 100 ms, not at the next look
+        await sleep(100);
+        if (exited()) return { reason: 'crashed' };
+      }
       const screens = await capture(windowFinder, fuse.pid, folder).catch(() => null);
       looks++;
       if (screens) seen++;
@@ -105,6 +114,7 @@ async function attempt(tape, read, windowFinder, folder, timeout) {
     // No screenshots at all points at the window or the display, not at the Z80.
     return { reason: `did not finish (${seen} of ${looks} looks saw the window)` };
   } finally {
+    if (asleep?.slept) logTiming('asleep', asleep.slept);
     if (!exited()) {
       fuse.kill('SIGKILL'); // only the Fuse started here
       await new Promise((resolve) => fuse.once('exit', resolve));
@@ -116,19 +126,32 @@ async function attempt(tape, read, windowFinder, folder, timeout) {
 // tries were not always enough.
 async function launch(tape, read, windowFinder, folder, timeout) {
   for (let tries = 1; ; tries++) {
+    const start = performance.now();
     const { results, reason } = await attempt(tape, read, windowFinder, folder, timeout);
+    logTiming('fuse', performance.now() - start, { try: tries, outcome: results ? 'results' : reason });
     if (results) return results;
     if (reason !== 'crashed' || tries === 8) throw new Error(`Fuse run ${reason}`);
   }
 }
 
 // A folder to work in, with the window finder built in it, removed afterwards.
+// The window finder is built once for each version of its source, and kept in the temporary folder for the next call (building
+// it took 13% of a whole run, 0.5 to 2 s a call).
+function windowFinderBuilt() {
+  const source = fileURLToPath(new URL('winid.swift', import.meta.url));
+  const hash = createHash('sha1').update(readFileSync(source)).digest('hex').slice(0, 12);
+  const built = join(tmpdir(), `space-miner-winid-${hash}`);
+  if (existsSync(built)) return built;
+  const partial = `${built}.${process.pid}`; // another test file may be building it too
+  execFileSync('swiftc', ['-O', source, '-o', partial], { stdio: 'pipe' });
+  renameSync(partial, built);
+  return built;
+}
+
 async function inFolder(work) {
   const folder = mkdtempSync(join(tmpdir(), 'space-miner-fuse-'));
   try {
-    const windowFinder = join(folder, 'winid');
-    const source = fileURLToPath(new URL('winid.swift', import.meta.url));
-    execFileSync('swiftc', ['-O', source, '-o', windowFinder], { stdio: 'pipe' });
+    const windowFinder = await timed('swiftc', {}, async () => windowFinderBuilt());
     return await work(folder, windowFinder);
   } finally {
     rmSync(folder, { recursive: true, force: true });
@@ -139,15 +162,15 @@ async function inFolder(work) {
 // that pixel of the 256x192 screen is dark.
 export async function runTape(tape, read, { timeout = 30000 } = {}) {
   keepAwake();
-  return inFolder((folder, windowFinder) => launch(tape, read, windowFinder, folder, timeout));
+  return timed('runTape', {}, () => inFolder((folder, windowFinder) => launch(tape, read, windowFinder, folder, timeout)));
 }
 
 async function runBatch(cases, includes, windowFinder, folder, timeout, slowBlock) {
   writeFileSync(join(folder, 'test.asm'), loaderSource(cases, includes, { slowBlock }));
-  execFileSync('pasmo', ['--tapbas', '-I', z80Folder, 'test.asm', 'test'], {
+  await timed('pasmo', { cases: cases.length }, async () => execFileSync('pasmo', ['--tapbas', '-I', z80Folder, 'test.asm', 'test'], {
     cwd: folder,
     stdio: 'pipe',
-  });
+  }));
   return launch(join(folder, 'test'), (ink) => readResults(ink, cases), windowFinder, folder,
     timeout);
 }
@@ -157,11 +180,12 @@ async function runBatch(cases, includes, windowFinder, folder, timeout, slowBloc
 // under z80/. `slowBlock` is as for loaderSource. Resolves to one Uint8Array per case.
 export async function runZ80(cases, { includes = [], timeout = 30000, slowBlock = false } = {}) {
   keepAwake();
-  return inFolder(async (folder, windowFinder) => {
+  const groups = batches(cases);
+  return timed('runZ80', { cases: cases.length, batches: groups.length, slowBlock }, () => inFolder(async (folder, windowFinder) => {
     const results = [];
-    for (const batch of batches(cases)) {
+    for (const batch of groups) {
       results.push(...await runBatch(batch, includes, windowFinder, folder, timeout, slowBlock));
     }
     return results;
-  });
+  }));
 }

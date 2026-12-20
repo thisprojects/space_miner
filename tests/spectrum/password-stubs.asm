@@ -11,5 +11,6 @@ password_decode:
 password_entry_words:
 password_title_values:
 password_code_page:
+victory_draw:               ; the victory page is not on any recorded game's screen
         xor a
         ret

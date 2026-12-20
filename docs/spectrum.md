@@ -48,14 +48,14 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 |---|---|
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
-| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 7,632 of 8,192 bytes used |
-| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,244 of 15,104 bytes used |
+| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 7,964 of 8,192 bytes used |
+| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,263 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
 | up to `0xBFFF` | Stack, growing down |
 | `0xC000-0xDAFF` | Paged area: the second screen (bank 7), no code |
-| `0xDB00-0xFFFF` | The high block (bank 7, contended, always paged in): the ships' tables, the zones' pictures and the password code, 4,589 of 9,472 bytes used. Data read rarely; no code runs in play from it |
+| `0xDB00-0xFFFF` | The high block (bank 7, contended, always paged in): the ships' tables, the zones' pictures and the password code, 4,750 of 9,472 bytes used. Data read rarely; no code runs in play from it |
 
 The build fails if the slow block would reach `0x8000`, the fast one `0xBB00`, or the high block `0x10000`. Paging
 the other 128K banks (0, 4 and 6) is not done: `intent/spectrum/banked-data.md`, step 2. `docs/memory.md` explains this layout for a beginner, and how much
@@ -923,3 +923,11 @@ had no room, and they never run in play. The `password` record (18 bytes) follow
 The timing tests (`budget`, `ship`, `asteroid`) use `tests/spectrum/password-stubs.asm` instead: they have no room for the code and no
 recorded game types a password. `memory.asm` now stops the build if the slow block runs past `0x8000` (a test program that did once hung Fuse).
 The mothership's lines moved up one row (6 to 18) to make room for CODE above the keys line.
+
+## Timing the Fuse tests
+
+`npm run test:spectrum` writes two logs in `build/` as it runs (`intent/spectrum/test-speed.md`): `fuse-timing.jsonl`, one line for each
+piece of harness work (`swiftc`, `pasmo`, each launch of Fuse with its try number and outcome, each `runZ80` or `runTape`), and
+`fuse-tests.jsonl`, one line for each test (start, end, result). After a run, `npm run timing:spectrum` prints the time by phase, the
+15 slowest tests, the tests where Fuse was launched again after a crash, the time by file and any test name that ran twice. It can be run
+during a run, for the tests finished so far. `FUSE_TIMING=0` turns the harness log off.

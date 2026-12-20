@@ -49,6 +49,10 @@ not_title:
         or a
         ld a, 0xA0 | STATE_BUILD        ; the notice replaces the table: more than the levels (9 at most) make
         ret nz
+        ld a, (buildings + BUILD_PAGE)
+        cp PAGE_WIN
+        ld a, 0xB0 | STATE_BUILD        ; and so does the victory page
+        ret z
         push de
         push hl
         push iy
@@ -222,6 +226,8 @@ build_enter:
         ld a, (buildings + BUILD_PAGE)
         cp PAGE_CODE
         jp z, password_code_page
+        cp PAGE_WIN
+        jp z, victory_draw
         or a
         jp nz, shop_enter               ; the ships page
         ld iy, buildings
@@ -373,6 +379,8 @@ build_values:
         ld a, (buildings + BUILD_PAGE)
         cp PAGE_CODE
         ret z                           ; the code does not change while it shows
+        cp PAGE_WIN
+        ret z                           ; nor does the victory page
         or a
         jp nz, shop_values              ; the ships page
         ld a, (buildings + BUILD_NOTICE)

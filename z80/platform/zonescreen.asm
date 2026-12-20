@@ -13,7 +13,7 @@ ZONE_TEXT_COLUMN    EQU 2
 ; Into the drawing screen, whose panel is clear. IY = the buildings. Changes AF, BC, DE and HL.
 zonescreen_draw:
         PROC
-        LOCAL more, there, lines, check, done, finished
+        LOCAL more, there, check, done, finished
         ld a, (iy + BUILD_ZONE)
         push af
         call map_zone_name              ; HL = its name
@@ -34,36 +34,7 @@ more:
         dec a
         jr nz, more
 there:
-        ld b, (hl)                      ; how many lines
-        inc hl
-lines:
-        push bc
-        push hl
-        ld e, (hl)                      ; the first end
-        inc hl
-        ld d, (hl)
-        inc hl
-        ld a, (hl)                      ; the second, as how far on
-        sub e
-        ld c, a
-        inc hl
-        ld a, (hl)
-        sub d
-        ld b, a
-        ld a, e
-        add a, PICTURE_X
-        ld e, a
-        ld a, d
-        add a, PICTURE_Y
-        ld d, a
-        call line_draw
-        pop hl
-        inc hl
-        inc hl
-        inc hl
-        inc hl
-        pop bc
-        djnz lines
+        call zonescreen_picture
         xor a                           ; is the zone complete: all three buildings at their top level
         call buildings_level_at
         ld b, BUILDINGS
@@ -101,6 +72,44 @@ finished:
         ld hl, words_space_go
         ld bc, 22 * 256 + 12
         jp text_draw
+        ENDP
+
+; HL = a picture: a count of lines, then each as x1, y1, x2, y2 in its box. Draws it at PICTURE_X, PICTURE_Y (the zone screens
+; and the victory page). Changes AF, BC, DE and HL.
+zonescreen_picture:
+        PROC
+        LOCAL lines
+        ld b, (hl)                      ; how many lines
+        inc hl
+lines:
+        push bc
+        push hl
+        ld e, (hl)                      ; the first end
+        inc hl
+        ld d, (hl)
+        inc hl
+        ld a, (hl)                      ; the second, as how far on
+        sub e
+        ld c, a
+        inc hl
+        ld a, (hl)
+        sub d
+        ld b, a
+        ld a, e
+        add a, PICTURE_X
+        ld e, a
+        ld a, d
+        add a, PICTURE_Y
+        ld d, a
+        call line_draw
+        pop hl
+        inc hl
+        inc hl
+        inc hl
+        inc hl
+        pop bc
+        djnz lines
+        ret
         ENDP
 
 ; HL = D strings, each ended by a zero, B = the row of the first. Draws each from column 2, a row down for

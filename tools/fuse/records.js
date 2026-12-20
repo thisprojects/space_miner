@@ -24,23 +24,59 @@ function defb(bytes) {
   return lines.join('\n');
 }
 
+const ZERO_RUN = 24; // a run of zeros this long is filled by the program, not carried in it
+
+// The records as pieces, in order: { at, bytes } to copy from the program, or { at, zeros } to fill. Long runs of zeros (an
+// output area, an empty pool) are most of what some cases carry, and cost the program room for nothing.
+export function segments(records) {
+  const all = Uint8Array.from(Object.values(records).flatMap((bytes) => [...bytes]));
+  const pieces = [];
+  let start = 0;
+  let i = 0;
+  while (i < all.length) {
+    if (all[i] !== 0) { i++; continue; }
+    let end = i;
+    while (end < all.length && all[end] === 0) end++;
+    if (end - i >= ZERO_RUN) {
+      if (i > start) pieces.push({ at: RECORDS + start, bytes: all.subarray(start, i) });
+      pieces.push({ at: RECORDS + i, zeros: end - i });
+      start = end;
+    }
+    i = end;
+  }
+  if (start < all.length) pieces.push({ at: RECORDS + start, bytes: all.subarray(start) });
+  return pieces;
+}
+
 // A harness case which loads the records and then runs `code(at)`.
 export function recordCase({ records, code }) {
   const { at, size } = layout(records);
+  const pieces = segments(records);
+  const carried = pieces.reduce((sum, piece) => sum + (piece.bytes?.length ?? 0), 0);
+  const loads = pieces.map((piece) => (piece.bytes
+    ? `        ld de, ${piece.at}
+        ld bc, ${piece.bytes.length}
+        ldir`
+    : `        push hl
+        ld hl, ${piece.at}
+        ld (hl), 0
+        ld de, ${piece.at + 1}
+        ld bc, ${piece.zeros - 1}
+        ldir
+        pop hl`)).join('\n');
+  const data = pieces.filter((piece) => piece.bytes).map((piece) => defb(piece.bytes)).join('\n');
   return {
     code: `
         LOCAL data, over
         ld hl, data
-        ld de, ${RECORDS}
-        ld bc, ${size}
-        ldir
+${loads}
         jp over
 data:
-${Object.values(records).map(defb).join('\n')}
+${data}
 over:
 ${code(at)}`,
     result: [RECORDS, size],
-    data: size,
+    data: carried + 16 * pieces.length,
   };
 }
 

@@ -38,7 +38,6 @@ order.
 | `progression/` | The order of play: zones that open in turn, each ship's job, farming, checkpoints |
 | `enemies/` | Turrets and heat-seeking rockets in contested zones |
 | `spectrum/` | Z80 port and timing measurements |
-| `c64/` | 6502 port, after the Spectrum version |
 
 The limit of 500 line pixels per update comes from timing the Z80 routines
 (`docs/spectrum.md`).
@@ -59,7 +58,7 @@ The folder order above is by topic. Features are built in this order:
 9. `game-flow/`: states, level requirements, waves, mothership return, game over.
 
 At step 9 the game is playable. Then come ship types, the mothership menu's
-shop, ship rockets, sound (in `sound/` order), the rest of the Spectrum port and the C64.
+shop, ship rockets, sound (in `sound/` order), the rest of the Spectrum port. (The C64 port has no intent: dropped for now.)
 
 ## Feature intents
 

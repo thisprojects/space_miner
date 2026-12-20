@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Zone screens</title>
+<title>Zone and victory screens</title>
 <style>
   body { background: #111; color: #ddd; font: 14px monospace; margin: 16px; }
   .row { display: flex; gap: 20px; flex-wrap: wrap; }
@@ -11,7 +11,7 @@
 </style>
 </head>
 <body>
-<p>Throwaway preview of the six zone screens, drawn with the game's own routines (colours not shown). Not part of the game.</p>
+<p>Throwaway preview of the six zone screens and the victory page (last), drawn with the game's own routines (colours not shown). Not part of the game.</p>
 <div class="row" id="out"></div>
 <script type="module">
 import { Screen } from './js/platform/screen.js';
@@ -19,14 +19,26 @@ import { Buildings } from './js/game/buildings.js';
 import { drawZoneScreen } from './js/platform/zonescreen.js';
 import { ZONE_NAMES } from './js/platform/map.js';
 import { BUILD_ZONE } from './js/game/structs.js';
+import { drawVictory } from './js/platform/victory.js';
+import { Fleet } from './js/game/shiptype.js';
+import { Zone } from './js/game/zone.js';
 
 const out = document.getElementById('out');
-for (let zone = 0; zone < 6; zone++) {
+for (let zone = 0; zone < 7; zone++) {
   const screen = new Screen();
   const buildings = new Buildings();
   buildings.reset();
   buildings.set8(BUILD_ZONE, zone);
-  drawZoneScreen(screen, buildings);
+  if (zone < 6) {
+    drawZoneScreen(screen, buildings);
+  } else {
+    const fleet = new Fleet();
+    fleet.reset();
+    fleet.set8(0, 0x0b);
+    const record = new Zone();
+    for (let i = 0; i < 6; i++) record.set8(7 + i, 0x05 + i);
+    drawVictory(screen, fleet, record);
+  }
   const canvas = document.createElement('canvas');
   canvas.width = 256; canvas.height = 192;
   const context = canvas.getContext('2d');
@@ -40,7 +52,7 @@ for (let zone = 0; zone < 6; zone++) {
   }
   context.putImageData(image, 0, 0);
   const figure = document.createElement('figure');
-  figure.append(canvas, ZONE_NAMES[zone]);
+  figure.append(canvas, zone < 6 ? ZONE_NAMES[zone] : 'VICTORY');
   out.append(figure);
 }
 </script>

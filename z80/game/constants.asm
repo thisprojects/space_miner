@@ -121,7 +121,8 @@ EFFECT_FANFARE      EQU 13      ; a zone is completed
 EFFECT_PLOUGH       EQU 14      ; the Tank's plough breaks a quarter
 EFFECT_TOUGH        EQU 15      ; the asteroids turn tough
 EFFECT_PLINK        EQU 16      ; a blast over a tough asteroid
-EFFECT_COUNT        EQU 17
+EFFECT_VICTORY      EQU 17      ; the last zone is completed
+EFFECT_COUNT        EQU 18
 FUEL_LOW_BAR        EQU 16      ; below this many steps of the fuel bar, a warning sounds
 HULL_LOW_BAR        EQU 24      ; and below this many of the hull
 WARNING_PERIOD      EQU 250     ; updates between warnings while either is low: 10 seconds
@@ -156,5 +157,6 @@ BUILD_REFINERY      EQU 1
 BUILD_FACTORY       EQU 2
 MAP_DELAY           EQU 14                 ; updates (over half a second) between moves of the map's frame
 MAP_ACROSS          EQU 3                  ; zones in each row of the map
+PAGE_WIN            EQU 4                  ; BUILD_PAGE on the victory page, after the notice of the last zone completed
 PAGE_CODE           EQU 3                  ; BUILD_PAGE on the building screen's code page: the password
 PAGE_ZONE           EQU 2                  ; BUILD_PAGE while the map shows a zone's screen (0 and 1 are the building screen's pages)

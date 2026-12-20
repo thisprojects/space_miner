@@ -78,7 +78,7 @@ Each is a feature of its own, in the browser first, then its port.
 5. `zones/zone-screens.md`: done, in the browser and on the Spectrum.
 6. `zones/passwords.md`, with ships and zones, and the title's PASSWORD line.
 7. Enemies (`enemies/`: homing rockets, turrets, contested zones).
-8. `victory.md`.
+8. `victory.md`: done, in the browser and on the Spectrum.
 Sound goes with each: a fanfare for a zone completed, a swap effect, a plough crunch.
 
 ## Pacing
@@ -94,4 +94,3 @@ zone takes, so the length of a zone is chosen on purpose. Target: about 20 to 30
 ## Open questions
 - The price ladder and the pay multipliers: by the pacing tool and play.
 - Whether a zone's difficulty ceiling shows on the map.
-- The C64: `intent/c64/` is empty. It needs its own plan after the Spectrum port of all this.

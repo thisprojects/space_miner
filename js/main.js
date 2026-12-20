@@ -1,6 +1,6 @@
 // Entry point: sets up the screen and runs the 25 Hz loop.
 import {
-  SCREEN_WIDTH, SCREEN_HEIGHT, LINE_PIXEL_LIMIT, PAGE_ZONE,
+  SCREEN_WIDTH, SCREEN_HEIGHT, LINE_PIXEL_LIMIT, PAGE_ZONE, PAGE_WIN,
 } from './game/constants.js';
 import { Random } from './game/random.js';
 import { seedFromQuery } from './platform/seed.js';
@@ -28,6 +28,7 @@ import { drawTallyScreen, drawTallyNumbers } from './platform/tally.js';
 import { drawBuildScreen, drawBuildValues } from './platform/build.js';
 import { drawMap } from './platform/map.js';
 import { drawZoneScreen } from './platform/zonescreen.js';
+import { drawVictory } from './platform/victory.js';
 import {
   drawTitleWords, drawTitleChoices, drawEntryWords, drawEntryValues,
 } from './platform/password.js';
@@ -157,7 +158,10 @@ function draw() {
     if (state === STATE_MENU) {
       drawMothership(screen, game.stats, game.paid, game.bonusPaid, game.buildings);
     }
-    if (state === STATE_BUILD) drawBuildScreen(screen, game.buildings, game.password);
+    if (state === STATE_BUILD) {
+      drawBuildScreen(screen, game.buildings, game.password);
+      if (game.buildings.u8(BUILD_PAGE) === PAGE_WIN) drawVictory(screen, game.fleet, game.zone);
+    }
     if (state === STATE_MAP) {
       screen.clearPanel(); // the zone's screen and the map write different words in it
       if (game.buildings.u8(BUILD_PAGE) === PAGE_ZONE) drawZoneScreen(screen, game.buildings);

@@ -7,7 +7,7 @@ import {
   EXPLOSION_UPDATES, DEBRIS_UPDATES, SHIP_TYPES, EFFECT_COUNT, EFFECT_ENGINE, EFFECT_LASER_ON, EFFECT_PICKUP,
   EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION, EFFECT_HIT, EFFECT_LEVEL_COMPLETE,
   EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF, EFFECT_COIN, EFFECT_PING, EFFECT_FANFARE,
-  EFFECT_PLOUGH, EFFECT_TOUGH, EFFECT_PLINK,
+  EFFECT_PLOUGH, EFFECT_TOUGH, EFFECT_PLINK, EFFECT_VICTORY,
 } from '../js/game/constants.js';
 import { FX_OCTAVE, FX_GAPS, FX_ECHO } from '../js/game/structs.js';
 
@@ -30,6 +30,10 @@ EFFECTS[EFFECT_PING] = {
 // A zone completed: a rising run of plucks (the period falls, so the pitch climbs).
 EFFECTS[EFFECT_FANFARE] = {
   priority: 6, length: 24, period: 240, slope: -7, volume: 13, fade: 3, flags: FX_ECHO,
+};
+// The last zone completed: the fanfare's rising run of plucks, twice as long and slower to fade.
+EFFECTS[EFFECT_VICTORY] = {
+  priority: 7, length: 48, period: 300, slope: -5, volume: 14, fade: 6, flags: FX_ECHO,
 };
 // The Tank's plough breaking a quarter: a short, dull crunch, below the pickup's priority.
 EFFECTS[EFFECT_PLOUGH] = { priority: 2, length: 5, period: 1400, volume: 12, fade: 2, noise: 20 };
@@ -183,6 +187,19 @@ const picture = (lines) => {
 function assertPicture(lines) {
   if (lines.length > PICTURE_LINES) throw new RangeError(`a picture of ${lines.length} lines: at most ${PICTURE_LINES}`);
 }
+// A cross of four points: a bright star.
+const star = (x, y, r) => [[x - r, y, x + r, y], [x, y - r, x, y + r]];
+// The victory picture: the ship, nose up, flying through a gate of two posts and an arch, among stars.
+const VICTORY_PICTURE = picture([
+  [96, 30, 88, 58], [88, 58, 96, 52], [96, 52, 104, 58], [104, 58, 96, 30], // the ship
+  [96, 52, 96, 64], // its trail
+  [56, 76, 56, 34], [136, 76, 136, 34], [48, 76, 64, 76], [128, 76, 144, 76], // the posts
+  [56, 34, 66, 20], [66, 20, 126, 20], [126, 20, 136, 34], // the arch
+  [66, 20, 66, 34], [126, 20, 126, 34], [66, 34, 126, 34], // its lintel
+  ...star(20, 18, 4), ...star(172, 14, 4), ...star(30, 56, 3), ...star(164, 52, 3), ...star(96, 8, 3),
+  ...speck(8, 38), ...speck(184, 36), ...speck(40, 8), ...speck(150, 6), ...speck(14, 72), ...speck(178, 72), ...speck(76, 44),
+  ...speck(118, 44), ...speck(96, 70),
+]);
 // By zone number: ALPHA BETA GAMMA DELTA EPSILON ZETA.
 const ZONE_PICTURES = [
   // ALPHA, a quiet belt: three slow rocks far apart, and stars.
@@ -385,6 +402,14 @@ export const TABLES = [
     unsigned: true,
     picture: true, // its own Z80 file, in the high block: only drawing a zone's screen reads it
     values: ZONE_PICTURES.flat(),
+  },
+  {
+    name: 'VICTORY_PICTURE',
+    comment: `the victory screen's picture: a count of lines, then ${PICTURE_LINES} lines of x1, y1, x2, y2 in a ${PICTURE_W} by ${PICTURE_H} box`,
+    unsigned: true,
+    picture: true, // in the high block, with the zones' pictures: only the victory page reads it
+
+    values: VICTORY_PICTURE,
   },
   {
     name: 'BLAST_RADII',

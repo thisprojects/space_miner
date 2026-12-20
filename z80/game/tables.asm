@@ -316,6 +316,7 @@ EFFECT_TABLE:
         DEFB 2, 5, 120, 5, 0, 12, 2, 20
         DEFB 5, 16, 164, 1, 242, 13, 1, 32
         DEFB 3, 3, 80, 0, 0, 12, 3, 0
+        DEFB 7, 48, 44, 1, 251, 14, 6, 32
 
 ; by |dy| * 16 + |dx| from an asteroid: -1 if outside it, else the angle 0-8 from vertical
 HIT_TABLE:

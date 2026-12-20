@@ -57,7 +57,7 @@ function records() {
   };
   r.state[0] = random(8);
   r.buildings[s.BUILD_CURSOR] = random(6);
-  r.buildings[s.BUILD_BUILT] = random(3);
+  r.buildings[s.BUILD_BUILT] = random(4);
   r.tally[s.TALLY_LOT] = random(2);
   r.fleet[s.FLEET_PLOUGHED] = pick([0, 1, 2, 3]);
   r.tough[s.TOUGH_ALERT] = random(2);
@@ -74,7 +74,7 @@ function records() {
     r.stats[s.STATS_DELIVERED + type * 2] = random(4);
     r.stats[s.STATS_REQUIRED + type * 2] = random(4);
   }
-  for (let i = 0; i < r.cargo.length; i++) r.cargo[i] = random(3);
+  for (let i = 0; i < r.cargo.length; i++) r.cargo[i] = random(4);
   r.rockets[0] = random(2);
   r.rockets[s.ROCKET_SIZE] = random(2);
   for (let i = 0; i < 4; i++) r.explosions[i * s.EXPLOSION_SIZE] = random(2);
@@ -105,7 +105,7 @@ function change() {
   return pick([
     ['state', 0, random(8)],
     ['buildings', s.BUILD_CURSOR, random(6)],
-    ['buildings', s.BUILD_BUILT, random(3)],
+    ['buildings', s.BUILD_BUILT, random(4)],
     ['tally', s.TALLY_LOT, random(2)],
     ['ship', s.SHIP_FLAGS, pick([0, 1, 3])],
     ['ship', s.SHIP_HULL, random(81)],

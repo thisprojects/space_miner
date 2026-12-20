@@ -15,6 +15,12 @@ const HEADER = 4; // two marker bytes and a 16-bit checksum
 export const CAPACITY = 6144 - HEADER; // result bytes that fit on one screen
 const MARKER = [0x5a, 0x38];
 
+// About how many bytes a case's instructions take: 3 for each line that is one, as the data is counted by the case.
+function codeBytes(code) {
+  if (typeof code !== 'string') return 0;
+  return 3 * code.split('\n').filter((line) => /^\s+[a-z]/i.test(line) && !/^\s*(DEF[BWS]|LOCAL|PROC|ENDP|;)/i.test(line)).length;
+}
+
 // Groups cases so that each group's results fit on one screen, and cases that carry `data`
 // bytes leave room for the program.
 export function batches(cases) {
@@ -24,7 +30,7 @@ export function batches(cases) {
   for (const testCase of cases) {
     const length = testCase.result[1];
     if (length > CAPACITY) throw new RangeError(`a result of ${length} bytes is too big`);
-    const carried = testCase.data ? testCase.data + CASE_CODE : 0;
+    const carried = testCase.data ? testCase.data + Math.max(CASE_CODE, codeBytes(testCase.code)) : 0;
     if (size + length > CAPACITY || program + carried > DATA_PER_PROGRAM) {
       groups.push([]);
       size = 0;

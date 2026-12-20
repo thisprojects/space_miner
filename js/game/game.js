@@ -1,6 +1,6 @@
 // The whole game: its records, and what one update does in each state.
 import {
-  GAME_OVER_DELAY, RETURN_SECONDS, UPDATE_HZ, BUILD_FACTORY, PAGE_ZONE, PAGE_CODE,
+  GAME_OVER_DELAY, RETURN_SECONDS, UPDATE_HZ, BUILD_FACTORY, PAGE_ZONE, PAGE_CODE, PAGE_WIN,
 } from './constants.js';
 import {
   STATS_FUEL, STATS_HULL, STATS_COUNTDOWN, STATE_TICKS, STATE_CURSOR, BUILD_ZONE, BUILD_CURSOR,
@@ -125,6 +125,10 @@ export class Game {
     } else if (current === STATE_BUILD) {
       const page = this.buildings.u8(BUILD_PAGE);
       let back;
+      if (page === PAGE_WIN) {
+        if (input.wasPressed(ACTION_FIRE)) this.buildings.set8(BUILD_PAGE, 0); // back to the buildings
+        return;
+      }
       if (page === PAGE_CODE) back = input.wasPressed(ACTION_FIRE);
       else if (page !== 0) back = updateShop(this.buildings, this.state, input, this.stats, this.fleet);
       else back = updateBuild(this.buildings, this.state, input);

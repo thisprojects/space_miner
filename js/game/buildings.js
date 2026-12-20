@@ -1,9 +1,11 @@
 // The buildings of each zone, the ore stock that pays for them, and the discounts they give.
 import {
-  Struct, BUILD_ZONE, BUILD_LEVELS, BUILD_STOCK, BUILD_BUILT, BUILD_OPEN, BUILD_SALE, BUILD_NOTICE,
+  Struct, BUILD_ZONE, BUILD_LEVELS, BUILD_STOCK, BUILD_BUILT, BUILD_OPEN, BUILD_SALE, BUILD_NOTICE, BUILD_PAGE,
   BUILD_SIZE, STATE_CURSOR,
 } from './structs.js';
-import { ZONES, BUILDINGS, BUILDING_LEVELS } from './constants.js';
+import {
+  ZONES, BUILDINGS, BUILDING_LEVELS, PAGE_WIN,
+} from './constants.js';
 import {
   ORE_TYPES, BUILD_COSTS, PAID_POINTS, ZONE_NEXT, ZONE_SHIP,
 } from './tables.js';
@@ -110,12 +112,16 @@ export class Buildings extends Struct {
 }
 
 // One update of the building screen: W and S choose, Space builds. Returns true on BACK.
-// BUILD_BUILT is set on the update that builds (2 if that completed the zone), for its sound.
+// BUILD_BUILT is set on the update that builds (2 if that completed the zone, 3 if the last), for its sound.
 // While a notice shows, only Space does anything: it clears the notice.
 export function updateBuild(buildings, state, input) {
   buildings.set8(BUILD_BUILT, 0);
   if (buildings.u8(BUILD_NOTICE) !== 0) {
-    if (input.wasPressed(ACTION_FIRE)) buildings.set8(BUILD_NOTICE, 0);
+    if (input.wasPressed(ACTION_FIRE)) {
+      const zone = buildings.u8(BUILD_NOTICE) - 1;
+      buildings.set8(BUILD_NOTICE, 0);
+      if (ZONE_NEXT[zone] === NO_ZONE) buildings.set8(BUILD_PAGE, PAGE_WIN); // the last zone: the victory page follows
+    }
     return false;
   }
   let cursor = state.u8(STATE_CURSOR);
@@ -124,6 +130,6 @@ export function updateBuild(buildings, state, input) {
   state.set8(STATE_CURSOR, cursor);
   if (!input.wasPressed(ACTION_FIRE)) return false;
   if (cursor === BUILD_BACK) return true;
-  if (buildings.build(cursor)) buildings.set8(BUILD_BUILT, buildings.finishZone() ? 2 : 1);
+  if (buildings.build(cursor)) buildings.set8(BUILD_BUILT, buildings.finishZone() ? (ZONE_NEXT[buildings.zone] === NO_ZONE ? 3 : 2) : 1);
   return false;
 }

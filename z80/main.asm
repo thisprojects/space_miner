@@ -137,6 +137,7 @@ sound:          DEFS SND_SIZE           ; the effects now playing, and the AY re
         INCLUDE "platform/build.asm"
         INCLUDE "platform/shop.asm"
         INCLUDE "platform/zonescreen.asm"
+        INCLUDE "platform/victory.asm"
         INCLUDE "game/buildings.asm"
         INCLUDE "game/readout.asm"
         INCLUDE "game/shop.asm"

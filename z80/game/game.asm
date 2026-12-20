@@ -317,18 +317,26 @@ begin:
 ; HL and IY.
 game_building:
         PROC
-        LOCAL ships, back, code
+        LOCAL ships, back, code, win
         ld hl, state
         ld de, input
         ld iy, buildings
         ld a, (iy + BUILD_PAGE)
         cp PAGE_CODE
         jr z, code
+        cp PAGE_WIN
+        jr z, win
         or a
         jr nz, ships
         call buildings_update
         ld c, MENU_BUILD
         jr back
+win:
+        ld a, (input + INPUT_PRESSED)   ; the victory page: Space goes back to the buildings
+        and ACTION_FIRE
+        ret z
+        ld (iy + BUILD_PAGE), 0
+        ret
 code:
         ld a, (input + INPUT_PRESSED)   ; only Space leaves
         and ACTION_FIRE

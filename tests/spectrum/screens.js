@@ -16,13 +16,13 @@ export const screens = [
   'game/level.asm', 'game/random.asm', 'game/state.asm', 'platform/screen.asm', 'platform/line.asm',
   'platform/render.asm', 'platform/text.asm', 'platform/font.asm', 'platform/panel.asm',
   'platform/map.asm', 'platform/build.asm', 'platform/shop.asm', 'game/buildings.asm', 'game/shop.asm',
-  'game/readout.asm', 'game/shiptype.asm', 'game/ship-tables.asm', 'platform/zonescreen.asm', 'game/picture-tables.asm', 'platform/password.asm', 'game/password.asm',
+  'game/readout.asm', 'game/shiptype.asm', 'game/ship-tables.asm', 'platform/zonescreen.asm', 'platform/victory.asm', 'game/picture-tables.asm', 'platform/password.asm', 'game/password.asm',
   '../tests/spectrum/game-records.asm',
 ];
 
 // What a screen reads of the game. Only these go in the test program, so that it has room for the
 // screens' code and the ships' tables.
-const NEEDED = ['state', 'stats', 'buildings', 'fleet', 'visit', 'password'];
+const NEEDED = ['state', 'stats', 'buildings', 'fleet', 'visit', 'password', 'zone'];
 
 // A case which copies those records to where game-records.asm has them, and then runs `code`.
 function screenCase(records, code) {

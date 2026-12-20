@@ -65,7 +65,7 @@ test('completing a zone opens the next on the spine and puts its ship on sale', 
   SPINE.forEach((zone, i) => {
     const { buildings, state } = nearlyDone(zone);
     updateBuild(buildings, state, SPACE);
-    assert.equal(buildings.u8(s.BUILD_BUILT), 2, 'built, and completed the zone');
+    assert.equal(buildings.u8(s.BUILD_BUILT), i === SPINE.length - 1 ? 3 : 2, 'built, and completed the zone (3 for the last)');
     assert.equal(buildings.u8(s.BUILD_NOTICE), zone + 1);
     sale |= ZONE_SHIP[zone];
     assert.equal(buildings.u8(s.BUILD_SALE), ZONE_SHIP[zone]);
