@@ -18,7 +18,7 @@ const hull = new Uint8Array(4); // the ship's, copied from the fleet at the star
 const PLOUGH_FRONT = new Uint8Array([0, 1]);
 const PLOUGH_SKIP = 2; // in FLEET_PLOUGHED: the next ploughed quarter drops no ore
 
-function harm(ship, cargo, amount) {
+export function harm(ship, cargo, amount) {
   ship.damage(amount);
   cargo.loseOne();
 }

@@ -19,7 +19,7 @@ import {
   STATE_CURSOR, HEARD_FLASH, BUILD_CURSOR, BUILD_NOTICE, BUILD_PAGE,
 } from './game/structs.js';
 import {
-  drawShip, drawAsteroid, drawTarget, drawRocket, drawExplosion, drawOre, drawTitle,
+  drawShip, drawAsteroid, drawTarget, drawRocket, drawEnemyRocket, drawExplosion, drawOre, drawTitle,
   drawGameOver, drawMothership,
   drawMenuCursor, drawDebris,
 } from './platform/render.js';
@@ -120,6 +120,9 @@ function drawPlay() {
   drawDebris(screen, debris);
   for (let i = 0; i < rockets.count; i++) {
     if (rockets.records[i].active) drawRocket(screen, rockets.records[i]);
+  }
+  for (let i = 0; i < game.enemyRockets.count; i++) {
+    if (game.enemyRockets.records[i].active) drawEnemyRocket(screen, game.enemyRockets.records[i]);
   }
   if (ship.active) drawTarget(screen, laser, explosions.activeCount() === 0, game.fleet.blastSize);
   for (let i = 0; i < explosions.count; i++) {
@@ -243,7 +246,7 @@ const heldKeys = () => Object.entries(KEY_ACTIONS)
   .map(([code]) => code.replace('Key', ''))
   .join(' ');
 
-const objects = () => game.asteroids.activeCount() + game.rockets.activeCount()
+const objects = () => game.asteroids.activeCount() + game.rockets.activeCount() + game.enemyRockets.activeCount()
   + game.ore.activeCount() + (game.ship.active ? 1 : 0);
 
 function frame(now) {

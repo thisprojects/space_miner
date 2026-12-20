@@ -20,6 +20,7 @@ import { Laser } from './laser.js';
 import { Stats } from './stats.js';
 import { createAsteroids, updateAsteroids } from './asteroid.js';
 import { createRockets, launchRocket, updateRockets, blastRockets } from './rocket.js';
+import { createEnemyRockets, updateEnemyRockets } from './enemyrocket.js';
 import { createExplosions, updateExplosions, startExplosions, explodeAt } from './explosion.js';
 import { createOre, updateOre, collectOre, Cargo } from './ore.js';
 import { collideShip, blastShip } from './damage.js';
@@ -64,6 +65,7 @@ export class Game {
     this.debris = new Debris();
     this.asteroids = createAsteroids();
     this.rockets = createRockets();
+    this.enemyRockets = createEnemyRockets(); // a turret's, steering for the ship
     this.explosions = createExplosions();
     this.ore = createOre();
     this.effects = new Effects(); // the sound effects now playing
@@ -100,6 +102,7 @@ export class Game {
     for (let offset = 0; offset < this.laser.bytes.length; offset++) this.laser.set8(offset, 0);
     this.asteroids.clear();
     this.rockets.clear();
+    this.enemyRockets.clear();
     this.explosions.clear();
     this.debris.clear();
     this.ore.clear();
@@ -300,6 +303,7 @@ export class Game {
     updateRockets(rockets, asteroids, ore, this.fleet.rocketSpeed);
     blastRockets(rockets, asteroids, ore, this.random, this.tough, this.fleet.blastSize, this.zone);
     blastShip(ship, rockets, cargo, this.fleet.blastSize);
+    updateEnemyRockets(this.enemyRockets, ship, asteroids, cargo);
     updateWaves(this.state, asteroids, this.random, ship, this.stats, this.tough, this.zone);
     startExplosions(explosions, rockets);
     if (alive && !ship.active) explodeAt(explosions, ship.x, ship.y);

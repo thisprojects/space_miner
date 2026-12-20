@@ -69,6 +69,13 @@ export const COLLISION_DAMAGE = 20; // four collisions destroy a full hull
 export const BLAST_DAMAGE = 27; // three blasts
 export const SAFE_UPDATES = 25; // after a collision, no other for this long
 
+// Enemy homing rockets (enemies/homing-rockets.md). They fly at 3 times SIN_TABLE, about 1.5
+// pixels an update, under the ship's top speed of 2 on each axis, and turn one step in 3 updates.
+export const ENEMY_TURN_EVERY = 3;
+export const ENEMY_ROCKET_LIFE = 100; // updates: about 150 pixels, 4 seconds
+export const ENEMY_ROCKET_DAMAGE = 16; // five hits destroy a full hull
+export const ENEMY_ROCKET_RADIUS = 6; // how near the middle of the ship it must come to hit
+
 export const GAME_OVER_DELAY = 50; // updates the wreck is shown before the game over screen
 
 // Levels. Difficulty rises by one step each level, up to DIFFICULTY_MAX.
@@ -102,6 +109,7 @@ export const MAX_ASTEROIDS = 8;
 export const MAX_ROCKETS = 2; // four did not fit the update with the laser on (docs/spectrum.md)
 export const MAX_ORE = 8;
 export const MAX_EXPLOSIONS = 4;
+export const MAX_ENEMY_ROCKETS = 2; // a turret's rockets in flight (enemies/overview.md)
 
 // Sound effects, by number in EFFECT_TABLE (js/game/tables.js).
 export const EFFECT_ENGINE = 0;

@@ -68,7 +68,14 @@ FUEL_THRUST_USE     EQU 1       ; in each update of thrust
 HULL_MAX            EQU 80      ; the same as BAR_STEPS
 COLLISION_DAMAGE    EQU 20
 BLAST_DAMAGE        EQU 27
+
 SAFE_UPDATES        EQU 25      ; after a collision
+
+; Enemy homing rockets
+ENEMY_TURN_EVERY    EQU 3
+ENEMY_ROCKET_LIFE   EQU 100
+ENEMY_ROCKET_DAMAGE EQU 16
+ENEMY_ROCKET_RADIUS EQU 6
 
 GAME_OVER_DELAY     EQU 50      ; updates before the game over screen
 
@@ -102,6 +109,7 @@ MAX_ASTEROIDS       EQU 8
 MAX_ROCKETS         EQU 2
 MAX_ORE             EQU 8
 MAX_EXPLOSIONS      EQU 4
+MAX_ENEMY_ROCKETS   EQU 2
 
 ; Sound effects, by number in EFFECT_TABLE (z80/game/tables.asm).
 EFFECT_ENGINE       EQU 0

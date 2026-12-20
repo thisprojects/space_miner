@@ -137,6 +137,17 @@ export const ROCKET_SIZE = 16;
 export const FLAG_STEEP = 0x02; // y is the longer side
 export const FLAG_EXPLODED = 0x04; // stays for one update, at the point it went off
 
+// An enemy rocket (a turret's): it steers towards the ship. Position and velocity as ore.
+export const ENEMY_ROCKET_FLAGS = REC_FLAGS; // bit 0: active, bit 2: FLAG_EXPLODED
+export const ENEMY_ROCKET_X = MOVE_X;
+export const ENEMY_ROCKET_Y = MOVE_Y;
+export const ENEMY_ROCKET_DX = MOVE_DX;
+export const ENEMY_ROCKET_DY = MOVE_DY;
+export const ENEMY_ROCKET_ANGLE = 9; // 0-31, the way it flies
+export const ENEMY_ROCKET_LEFT = 10; // updates of life left
+export const ENEMY_ROCKET_WAIT = 11; // updates until it may turn
+export const ENEMY_ROCKET_SIZE = 16;
+
 // The ring shown where a rocket went off
 export const EXPLOSION_FLAGS = REC_FLAGS;
 export const EXPLOSION_X = 1; // whole pixels

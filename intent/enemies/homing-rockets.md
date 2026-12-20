@@ -1,6 +1,6 @@
 # Enemy homing rockets
 
-Status: draft, reviewed (not built)
+Status: part 1 (browser) done; part 2 (Spectrum) not built
 Depends on: weapons (rockets, blast), asteroids (damage), foundation (tables)
 Estimated size: part 1 (browser) about 300 lines, part 2 (Spectrum) about 350
 
@@ -53,6 +53,20 @@ and a timed recorded game.
 ## Parts
 1. Browser: `js/game/enemyrocket.js`, the pool, steering, hits, drawing, the recorded game with placed rockets.
 2. Spectrum: `z80/game/enemyrocket.asm`, with its size reported first against the 841 bytes free.
+
+## As built: part 1 (browser)
+`js/game/enemyrocket.js`, with `ENEMY_ROCKET_*` in `structs.js` and the constants (and the same EQUs for the
+Z80), `drawEnemyRocket` in `render.js`, the pool in `Game` (updated after `blastShip`, cleared by `clearSpace`),
+`tests/enemyrocket.test.js` (18 tests). What differs from the plan above:
+- **Aiming uses shift thresholds, not a table:** four comparisons against shifts of the larger side. Accurate to
+  a step from 8 pixels away.
+- **A hit ship loses one of each ore too** (`harm`, as in a collision).
+- **A struck asteroid quarter drops no ore.**
+- **Movement is the ore's** (8.8 position and velocity, `move`), at 3 times `SIN_TABLE`; only the velocity
+  changes when it turns. The record is 16 bytes: flags, x, y, dx, dy, angle, life left, turn wait.
+- **The tail dot** is the high byte of the velocity behind the head, so it is 2 behind going up and 1 going down
+  (floor of a negative number): only the picture, and the same on the Z80.
+- Values to tune by play: turn every 3, life 100, damage 16, hit radius 6.
 
 ## Open questions
 - Where the code goes if bank 2 is too small (see the overview).

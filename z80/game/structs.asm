@@ -137,6 +137,17 @@ ROCKET_SIZE         EQU 16
 FLAG_STEEP          EQU 0x02
 FLAG_EXPLODED       EQU 0x04
 
+; An enemy rocket (a turret's): it steers towards the ship. Position and velocity as ore.
+ENEMY_ROCKET_FLAGS  EQU REC_FLAGS
+ENEMY_ROCKET_X      EQU MOVE_X
+ENEMY_ROCKET_Y      EQU MOVE_Y
+ENEMY_ROCKET_DX     EQU MOVE_DX
+ENEMY_ROCKET_DY     EQU MOVE_DY
+ENEMY_ROCKET_ANGLE  EQU 9       ; 0-31, the way it flies
+ENEMY_ROCKET_LEFT   EQU 10      ; updates of life left
+ENEMY_ROCKET_WAIT   EQU 11      ; updates until it may turn
+ENEMY_ROCKET_SIZE   EQU 16
+
 ; The ring shown where a rocket went off
 EXPLOSION_FLAGS     EQU REC_FLAGS
 EXPLOSION_X         EQU 1

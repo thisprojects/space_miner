@@ -91,3 +91,24 @@ blast radius: 3, 6, 9, then 12 pixels. It is for show only.
 - The dots are erased like the target's, without boxes.
 
 The Z80 version is `render_explosion`; a ring costs about 10,800 T-states (`docs/spectrum.md`, "The blast and its ring").
+
+## Enemy homing rockets
+
+A turret's rocket (`js/game/enemyrocket.js`, `intent/enemies/homing-rockets.md`). Built so far in the
+browser; no turret fires one yet, so only tests place them.
+
+- A pool of `MAX_ENEMY_ROCKETS` (2), 16 bytes each: position and velocity as ore (8.8), an angle 0 to 31,
+  updates of life left (`ENEMY_ROCKET_LIFE`, 100) and updates until it may turn.
+- `aimAt(x, y, x2, y2)` gives the angle to a point, the shorter way round the screen, from the signs of dx
+  and dy and four shift thresholds on the smaller side against the larger (about 1/8, 5/16, 1/2 and 13/16).
+  No multiply, divide or table. It is within a step (11 degrees) of the true angle once the target is 8
+  pixels or more away; closer, the shifts lose bits.
+- Every `ENEMY_TURN_EVERY` (3) updates it turns one step towards the ship, then its velocity is 3 times
+  `SIN_TABLE` (a shift and an add): about 1.5 pixels an update. The ship's top speed is 2 on each axis, so
+  it can be outrun. It cannot corner as the ship does, so it can be dodged.
+- On the ship it takes `ENEMY_ROCKET_DAMAGE` (16, five hits for a full hull) and one of each ore (`harm`,
+  as a collision). On an asteroid it breaks the quarter it strikes, with no ore (a tough one stays whole).
+  It flies over ore and over the other rocket. Either way it ends in a flash, a plus of five dots, for one
+  update, not a blast ring; running out of life ends it without one.
+- Drawn as two dots (the head, and one behind it by the high byte of its velocity), red. The sound of a hit on
+  the ship is the one the hull dropping already makes.

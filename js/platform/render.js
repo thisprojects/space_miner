@@ -11,7 +11,7 @@ import {
 import { drawLine, drawShape } from './line.js';
 import { drawText, drawNumber } from './text.js';
 import { RED, YELLOW, BLUE, BRIGHT } from './screen.js';
-import { SHIP_SAFE } from '../game/structs.js';
+import { SHIP_SAFE, ENEMY_ROCKET_DX, ENEMY_ROCKET_DY } from '../game/structs.js';
 import { levelComplete } from '../game/level.js';
 
 export function drawShip(screen, ship) {
@@ -125,6 +125,23 @@ export function drawRocket(screen, rocket) {
   screen.plotDot(x + 1, y);
   screen.plotDot(x, y + 1);
   screen.plotDot(x + 1, y + 1);
+}
+
+// An enemy rocket: two dots, the head and one a step behind (the high byte of its velocity), in
+// red. When it has just gone off, a small plus.
+export function drawEnemyRocket(screen, rocket) {
+  const { x, y } = rocket;
+  if (rocket.exploded) {
+    screen.plotDot(x, y);
+    screen.plotDot(x - 1, y);
+    screen.plotDot(x + 1, y);
+    screen.plotDot(x, y - 1);
+    screen.plotDot(x, y + 1);
+  } else {
+    screen.plotDot(x, y);
+    screen.plotDot(x - rocket.s8(ENEMY_ROCKET_DX + 1), y - rocket.s8(ENEMY_ROCKET_DY + 1));
+  }
+  screen.tintCell(x, y, RED);
 }
 
 // The dots of the piece's type, erased with one small box.
