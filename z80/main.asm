@@ -108,6 +108,7 @@ ship:           DEFS SHIP_SIZE
 laser:          DEFS LASER_SIZE
 debris:         DEFS DEBRIS_SIZE
 rockets:        DEFS MAX_ROCKETS * ROCKET_SIZE
+enemy_rockets:  DEFS MAX_ENEMY_ROCKETS * ENEMY_ROCKET_SIZE
 explosions:     DEFS MAX_EXPLOSIONS * EXPLOSION_SIZE
 ore:            DEFS MAX_ORE * ORE_SIZE
 input:          DEFS INPUT_SIZE
@@ -164,6 +165,7 @@ sound:          DEFS SND_SIZE           ; the effects now playing, and the AY re
         INCLUDE "game/rocket.asm"
         INCLUDE "game/debris.asm"
         INCLUDE "game/damage.asm"
+        INCLUDE "game/enemyrocket.asm"
         INCLUDE "game/explosion.asm"
         INCLUDE "game/effects.asm"
         INCLUDE "game/events.asm"

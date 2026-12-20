@@ -1,6 +1,6 @@
 # Enemy homing rockets
 
-Status: part 1 (browser) done; part 2 (Spectrum) not built
+Status: done, in the browser and on the Spectrum
 Depends on: weapons (rockets, blast), asteroids (damage), foundation (tables)
 Estimated size: part 1 (browser) about 300 lines, part 2 (Spectrum) about 350
 
@@ -67,6 +67,21 @@ Z80), `drawEnemyRocket` in `render.js`, the pool in `Game` (updated after `blast
 - **The tail dot** is the high byte of the velocity behind the head, so it is 2 behind going up and 1 going down
   (floor of a negative number): only the picture, and the same on the Z80.
 - Values to tune by play: turn every 3, life 100, damage 16, hit radius 6.
+
+## As built: part 2 (Spectrum)
+`z80/game/enemyrocket.asm`, `render_enemy_rocket` (`render.asm`), `draw_enemy_rockets` (`draw.asm`), the pool
+`enemy_rockets` in `main.asm` (and `game-records.asm`/`game-records.js`, where the records tests find it), the update
+in `game_play` after `damage_blast_ship`, and the clearing in `game_clear_space`. `docs/spectrum.md` has the detail.
+- **Size: 633 bytes of the fast block, not 350** (14,263 to 14,896): the aiming took about 120, the hit tests about
+  130, the draw about 70, and the pool 32. **208 bytes are left.**
+- **Time:** two rockets cost 3,000 (no asteroids) to 7,400 (8 asteroids) T-states an update, and 3,300 to draw: about
+  1,500 to 3,700 a rocket against the 2,000 to 3,000 aimed for, higher with a full sky.
+- **Tests** (`tests/spectrum/enemyrocket.fuse.js`, plus the drawing and its timing in `render.fuse.js`): everything
+  matches JavaScript; mutating the Z80 makes the flight test fail. The whole-game files (`states`, `replay`,
+  `budget`, `asteroid`, `ship`, `condition`) now include the module and the `enemy_rockets` record.
+- **What this means for the rest:** the turret (a record of about 16 bytes, a shape, a fire timer, placement,
+  drawing) will not fit in 208 bytes with its rockets' launch. Moving cold code out of bank 2, or building paged
+  banks, is the next decision, before turrets (see the overview).
 
 ## Open questions
 - Where the code goes if bank 2 is too small (see the overview).

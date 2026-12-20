@@ -94,8 +94,9 @@ The Z80 version is `render_explosion`; a ring costs about 10,800 T-states (`docs
 
 ## Enemy homing rockets
 
-A turret's rocket (`js/game/enemyrocket.js`, `intent/enemies/homing-rockets.md`). Built so far in the
-browser; no turret fires one yet, so only tests place them.
+A turret's rocket (`js/game/enemyrocket.js`, `intent/enemies/homing-rockets.md`). Built in the
+browser and on the Spectrum (`docs/spectrum.md`, "Enemy homing rockets"); no turret fires one yet, so only tests
+place them.
 
 - A pool of `MAX_ENEMY_ROCKETS` (2), 16 bytes each: position and velocity as ore (8.8), an angle 0 to 31,
   updates of life left (`ENEMY_ROCKET_LIFE`, 100) and updates until it may turn.

@@ -49,7 +49,7 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
 | `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 7,964 of 8,192 bytes used |
-| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,263 of 15,104 bytes used |
+| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,896 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
@@ -923,6 +923,39 @@ had no room, and they never run in play. The `password` record (18 bytes) follow
 The timing tests (`budget`, `ship`, `asteroid`) use `tests/spectrum/password-stubs.asm` instead: they have no room for the code and no
 recorded game types a password. `memory.asm` now stops the build if the slow block runs past `0x8000` (a test program that did once hung Fuse).
 The mothership's lines moved up one row (6 to 18) to make room for CODE above the keys line.
+
+## Enemy homing rockets
+
+`z80/game/enemyrocket.asm`, as `js/game/enemyrocket.js` (`docs/weapons.md`; `intent/enemies/homing-rockets.md`). A pool of
+2 records (`enemy_rockets`, 32 bytes, in `main.asm` after `rockets`), updated by `game_play` after the blast
+checks, cleared with the other pools, and drawn after the player's rockets.
+
+- `enemyrocket_aim` (B, C = from; D, E = to; A = the angle) is the routine turrets will use to point their
+  barrels. `enemyrocket_steps` makes the four thresholds from shifts and returns how many the shorter side
+  passes. `enemyrocket_head` sets an angle and its velocity (3 times `SIN_TABLE`, a shift and an add);
+  `enemyrocket_launch` puts one at x, y heading for a ship (carry set if both are in flight);
+  `enemyrocket_update_all` (HL = pool, IX = ship, DE = asteroids, BC = cargo) does the rest, using
+  `collision_near`, `collision_quarter_at`, `damage_mask`, `asteroid_damage` and `damage_harm`.
+- `render_enemy_rocket` draws two dots and tints the head's cell red, or a plus of five dots for the flash.
+- **Size:** 633 bytes of the fast block (601 of code and the dot tables, 32 for the pool): 14,263 to 14,896,
+  **208 free**. The estimate was 350 for part 2; the code is 601 because of the aiming (about 120), the hit tests
+  (about 130) and the draw (about 70).
+- **Time** (`enemyrocket.fuse.js`, `render.fuse.js`, frame counter, contention included): two rockets in
+  flight cost about 3,000 T-states an update with no asteroids, 5,200 with 3 and 7,400 with 8 (so 1,500 to 3,700 a
+  rocket), averaged over 3 updates so that the turn is in. Drawing costs about 1,700 a rocket (2 dots) and
+  3,300 for the flash. Two rockets in a busy sky come to about 10,000 to 14,000 of the 57,000 an update has spare.
+- **With none in flight** the update and the drawing each look at the two records' first bytes (about 40 T-states
+  each); measured over a whole game that is about 175 T-states an update (`budget.fuse.js`, typical 111,506 to 111,681
+  in the tough wave). That scenario was at its limit, with 5 of 600 updates over, and a sixth went over, so its
+  allowance in `recordings.js` is 6.
+- **The test programs** of `budget` and `replay` carry a recording and were up to 260 bytes over the 0xBB00 limit once
+  the module was in. Their keys are now stored as runs (`keyScript` in `recordings.js`: a key and how long it is
+  held), about half the bytes. Whole-game test programs share the game's limit, so every byte of the game costs one
+  there too.
+- Tests: the aim for 1,200 pairs of points (edges, corners, every distance), the velocities, flights of two rockets
+  among asteroids (one tough) and a ship, a weak hull, a lost ship, the lifetime, launches and the full pool, and
+  the drawing against `drawEnemyRocket`, all against JavaScript. Mutating the Z80 (the damage, the asteroid
+  break) makes the flight test fail.
 
 ## Timing the Fuse tests
 

@@ -16,12 +16,16 @@ Time and, now, RAM are both limits.
   timing). The busiest sky (3 asteroids, 8 ore, laser, rockets) already goes over in 5% of its updates. So: at most
   2 turrets and 2 enemy rockets at once, smaller waves where turrets are present, and every feature is measured at its
   own step with a `contested` recorded game before it counts as done.
-- **RAM: this is the risk.** Bank 2 has **841 bytes free** (`docs/memory.md`; the old estimate here said 2,005). Play code
+- **RAM: this is the risk.** Bank 2 had **841 bytes free** before homing rockets, which took 633, leaving **208** (`docs/memory.md`; the old estimate here said 2,005). Play code
   cannot go in the slow block (contended) or the high block (contended; only data nobody reads in play goes there). Two
   records (32 bytes each), the steering and aiming routines, drawing, hit tests, firing and placement will probably come to
   900 to 1,500 bytes of code. So each Spectrum part reports its size first, and if the three together will not fit, the
   answer is not to squeeze: it is to move cold code out of bank 2 or to page banks (`intent/spectrum/bank-paging.md`,
   written, not built). Decide that at the end of homing rockets, when its real size is known.
+  **Decided 2026-12-20, with homing rockets built (633 bytes, 208 free): page banks, for code.** The turret's logic and its
+  aiming and firing are written into bank 0 and called through a trampoline (`spectrum/bank-loader.md`, `bank-paging.md`,
+  `bank-code.md`, in that order, each a feature of its own). Only the pools, the drawing and a two-byte "any in flight"
+  check stay in bank 2. Turrets start when `bank-code.md` is done.
 
 ## Shared aiming
 Turrets and homing rockets both need the angle (0 to 31) from one point to another. One routine, `enemy_aim`

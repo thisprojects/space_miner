@@ -343,6 +343,36 @@ render_rocket:
         ld b, 4
         jp render_dots
 
+; IX = an enemy rocket record: two dots, the head and one behind it (the high byte of its velocity
+; back), and the head's cell red. Just gone off, a plus of five dots. Changes AF, BC, DE and HL.
+render_enemy_rocket:
+        PROC
+        LOCAL flash, dots
+        ld e, (ix + ENEMY_ROCKET_X + 1)
+        ld d, (ix + ENEMY_ROCKET_Y + 1)
+        ld (render_centre), de
+        bit 2, (ix + ENEMY_ROCKET_FLAGS) ; FLAG_EXPLODED
+        jr nz, flash
+        ld a, (ix + ENEMY_ROCKET_DX + 1)
+        neg
+        ld (enemy_dots + 2), a
+        ld a, (ix + ENEMY_ROCKET_DY + 1)
+        neg
+        ld (enemy_dots + 3), a
+        ld hl, enemy_dots
+        ld b, 2
+        jr dots
+flash:
+        ld hl, enemy_flash
+        ld b, 5
+dots:
+        call render_dots
+        ld hl, enemy_dots               ; the head, for its cell
+        call render_point
+        ld a, RED
+        jp screen_tint_cell
+        ENDP
+
 ; IX = an ore record: its type's bitmap, ready shifted (ORE_SPRITE), erased with one small
 ; box. The same pixels as the dots of ORE_SHAPE, which are drawn one by one only where it
 ; crosses an edge. Changes AF, BC, DE and HL.
@@ -514,6 +544,10 @@ target_ends:                            ; the last of each arm
         DEFB -3, 0, 3, 0, 0, -3, 0, 3
 rocket_block:
         DEFB 0, 0, 1, 0, 0, 1, 1, 1
+enemy_dots:                             ; the head, then the dot behind it, made as it is drawn
+        DEFB 0, 0, 0, 0
+enemy_flash:
+        DEFB 0, 0, -1, 0, 1, 0, 0, -1, 0, 1
 
 render_centre:      DEFW 0              ; x, y
 render_vertex:      DEFW 0              ; this quarter's first vertex in ASTEROID_SHAPE

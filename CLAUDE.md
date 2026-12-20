@@ -228,4 +228,4 @@ python3 -m http.server 8000
 
 - Hazards beyond asteroid collision.
 - Kempston joystick mapping (keyboard comes first).
-- How the `.tap` pages and loads the extra banks 0, 4 and 6, once the high block runs out (`intent/spectrum/bank-loader.md` and `bank-paging.md`: written, not built).
+- Code in banks 0, 4 and 6 (uncontended, 16K each), called through a trampoline, because bank 2 has 208 bytes free: how the `.tap` loads them and how a call pages one in (`intent/spectrum/bank-loader.md`, `bank-paging.md`, `bank-code.md`: written, not built). Rule once built: code in a bank never draws and never touches `0xC000` and above.

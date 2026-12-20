@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fuseMissing, runZ80 } from '../../tools/fuse/harness.js';
 import { recordCase } from '../../tools/fuse/records.js';
-import { scenarios, busiest, busiestFast, everyPool, playJs, NEW_GAME_SEED } from './recordings.js';
+import { scenarios, busiest, busiestFast, everyPool, playJs, NEW_GAME_SEED, keyScript, KEY_LABELS } from './recordings.js';
 import { INPUT_HELD, INPUT_PRESSED } from '../../js/game/input.js';
 
 const skip = fuseMissing || (process.env.REPLAY_JS_ONLY ? 'JavaScript only' : false);
@@ -16,7 +16,7 @@ const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/input.asm', 'game/pool.asm',
   'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
   'game/ore.asm', 'game/ship.asm', 'game/shiptype.asm', 'game/zone.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
-  'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/stats.asm',
+  'game/debris.asm', 'game/damage.asm', 'game/enemyrocket.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/stats.asm',
   'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/shop.asm', 'game/tally.asm', 'game/map.asm', 'game/game.asm', '../tests/spectrum/password-stubs.asm',
   'platform/screen.asm', 'platform/line.asm', 'platform/render.asm', 'platform/text.asm',
   'platform/font.asm', 'platform/panel.asm', 'platform/tally.asm', 'platform/draw.asm', 'platform/map.asm', 'platform/build.asm', 'platform/shop.asm', 'platform/zonescreen.asm', '../tests/spectrum/pictures.asm', 'game/readout.asm',
@@ -37,11 +37,10 @@ async function time(start, keys, drawing) {
   const case_ = recordCase({
     records: start,
     code: (a) => `
-        LOCAL r_again, r_over, r_script, r_previous, r_at, r_out, r_left, r_spin
+        LOCAL r_again, r_over, r_previous, r_out, r_left, r_spin, ${KEY_LABELS}
         jp r_over
-r_script: DEFB ${keys.join(', ')}
+${keyScript(keys)}
 r_previous: DEFB 0
-r_at:       DEFW 0
 r_out:      DEFW 0
 r_left:     DEFW 0
 r_over:
@@ -50,8 +49,7 @@ r_over:
         ld a, 0xFF
         ld (drawn_state), a
         ld (drawn_state + 1), a
-        ld hl, r_script
-        ld (r_at), hl
+        call r_rewind
         ld hl, ${SUMS}
         ld (r_out), hl
         ld hl, ${keys.length}
@@ -60,10 +58,7 @@ r_over:
         ld (r_previous), a
         halt                            ; start of a frame
 r_again:
-        ld hl, (r_at)
-        ld a, (hl)
-        inc hl
-        ld (r_at), hl
+        call r_next
         ld c, a
         ld a, (r_previous)
         cpl

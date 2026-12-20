@@ -2,7 +2,7 @@
 
 This is a guide for someone new to the machine. It explains what memory the Spectrum 128K has,
 why some of it is slower than the rest, how our game is laid out in it, and how much fast
-memory is left. Figures are from the build of `build/space_miner.tap`: 14,263 bytes in bank 2
+memory is left. Figures are from the build of `build/space_miner.tap`: 14,896 bytes in bank 2
 7,964 in the slow block and 4,750 in the high block (bank 7 above screen B).
 
 ## 1. The basics
@@ -77,13 +77,13 @@ other bank (see section 7).
        │ title and its music  │
        │ FREE                 │  228 bytes
 0x8000 ├──────────────────────┤  <- everything below here is bank 2, not contended
-       │ Game records         │  about 350 bytes   (ship, asteroids, rockets, ore ...)
-       │ Code                 │  about 7,800 bytes (all that runs in play)
+       │ Game records         │  about 380 bytes   (ship, asteroids, rockets, enemy rockets, ore ...)
+       │ Code                 │  about 8,350 bytes (all that runs in play)
        │ Erase lists          │  about 900 bytes   (what to wipe on each screen)
        │ Font                 │  472 bytes
        │ Lookup tables        │  1,949 bytes       (sine, shapes, hit tables, sound effects ...)
-0xB7B7 ├──────────────────────┤  <- end of the block: 14,263 bytes
-       │ FREE for code        │  841 bytes
+0xBA30 ├──────────────────────┤  <- end of the block: 14,896 bytes
+       │ FREE for code        │  208 bytes
 0xBB00 ├──────────────────────┤
        │ Empty buffers        │  481 bytes, either side of the interrupt jump at 0xBBBB
 0xBD00 │ Interrupt table      │  257 bytes
@@ -97,7 +97,7 @@ other bank (see section 7).
 ```
 
 **Records.** All game objects live in fixed-size arrays ("pools") of small records: one ship,
-8 asteroids, 2 rockets, 4 explosions, 8 pieces of ore, plus counters. They add up to about 350
+8 asteroids, 2 rockets, 4 explosions, 8 pieces of ore, 2 enemy rockets, plus counters. They add up to about 350
 bytes and sit at the very start of bank 2, where one 16-bit register walks through them.
 No memory is ever allocated while the game runs, so there is nothing to run out of or fragment.
 
@@ -159,11 +159,11 @@ All fast memory (not contended) that the game can use is **bank 2**, 16,384 byte
 | Use | Bytes | Left over |
 |---|---|---|
 | Bank 2, total | 16,384 | |
-| The fast block: records, code, erase lists, font, tables | 14,263 | |
-| **Free for code and tables, `0xB7B7-0xBAFF`** | | **841** |
+| The fast block: records, code, erase lists, font, tables | 14,896 | |
+| **Free for code and tables, `0xBA30-0xBAFF`** | | **208** |
 | `0xBB00-0xBFFF`: interrupt jump and table, empty buffers, stack | 1,280 | the stack needs its part |
 
-**The answer is 860 bytes** of free fast RAM for code and tables, **6% of the space we
+**The answer is 208 bytes** of free fast RAM for code and tables, **1.4% of the space we
 gave ourselves** (15,104 bytes, `0x8000-0xBAFF`). There are also **228 bytes** free in the
 slow block and **4,722** in the high block (below), for anything that does not run in play.
 

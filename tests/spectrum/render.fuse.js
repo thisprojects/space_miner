@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { runZ80, fuseMissing } from '../../tools/fuse/harness.js';
 import { screenPosition } from '../../tools/fuse/dump.js';
 import { Screen } from '../../js/platform/screen.js';
-import { drawShip, drawAsteroid } from '../../js/platform/render.js';
+import { drawShip, drawAsteroid, drawEnemyRocket } from '../../js/platform/render.js';
+import { EnemyRocket } from '../../js/game/enemyrocket.js';
 import { Ship } from '../../js/game/ship.js';
 import { Asteroid } from '../../js/game/asteroid.js';
 import * as s from '../../js/game/structs.js';
@@ -37,6 +38,16 @@ function asteroid(x, y, angle, mask, outlines) {
   return { kind: 'asteroid', bytes: record.bytes };
 }
 
+// Heading `angle`, its velocity set for it; `exploded` for the flash.
+function enemyRocket(x, y, angle, exploded = false) {
+  const record = new EnemyRocket(new Uint8Array(s.ENEMY_ROCKET_SIZE), 0);
+  record.set8(s.ENEMY_ROCKET_FLAGS, exploded ? 5 : 1);
+  record.set16(s.ENEMY_ROCKET_X, (x << 8) | 0x80);
+  record.set16(s.ENEMY_ROCKET_Y, (y << 8) | 0x80);
+  record.head(angle);
+  return { kind: 'enemy_rocket', bytes: record.bytes };
+}
+
 const call = (objects) => objects.map((object, i) => `
         LOCAL over${i}, data${i}
         jp over${i}
@@ -48,6 +59,7 @@ over${i}:
 function draw(screen, objects) {
   for (const { kind, bytes } of objects) {
     if (kind === 'ship') drawShip(screen, new Ship(bytes, 0));
+    else if (kind === 'enemy_rocket') drawEnemyRocket(screen, new EnemyRocket(bytes, 0));
     else drawAsteroid(screen, new Asteroid(bytes, 0));
   }
 }
@@ -76,6 +88,16 @@ async function compare(screens) {
 
 // 28 places on a screen where objects do not touch.
 const place = (i) => [(i % 7) * 36 + 18, Math.floor(i / 7) * 40 + 20];
+
+test('an enemy rocket matches JavaScript at every angle, and as a flash, also across the edges', { skip }, async () => {
+  const rockets = Array.from({ length: 32 }, (_, angle) => (
+    enemyRocket((angle % 8) * 32 + 16, Math.floor(angle / 8) * 40 + 20, angle)));
+  const flashes = Array.from({ length: 8 }, (_, i) => enemyRocket(i * 32 + 16, 70, i, true));
+  const edges = [[0, 0], [255, 159], [0, 159], [255, 0], [128, 0], [128, 159]].flatMap(([x, y], i) => (
+    [enemyRocket(x, y, i * 5), enemyRocket(x, y, i * 5 + 3, true)]));
+  // Edges apart, so that no two overlap: one screen each.
+  await compare([rockets, flashes, ...edges.map((one) => [one])]);
+});
 
 test('the ship matches JavaScript at every angle', { skip }, async () => {
   const ships = Array.from({ length: 32 }, (_, angle) => (
@@ -172,6 +194,8 @@ test('T-states to draw each object', { skip }, async (t) => {
     ['whole asteroid', asteroid(128, 80, 3, 0x0f, 0xe4)],
     ['three quarters', asteroid(128, 80, 3, 0x07, 0xe4)],
     ['one quarter', asteroid(128, 80, 3, 0x01, 0xe4)],
+    ['enemy rocket', enemyRocket(128, 80, 3)],
+    ['enemy rocket flash', enemyRocket(128, 80, 3, true)],
   ];
   const results = await runZ80(timed.map(([, object]) => ({
     code: `        LOCAL again, over, data

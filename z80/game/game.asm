@@ -54,6 +54,10 @@ zero:
         ld b, MAX_ROCKETS
         ld c, ROCKET_SIZE
         call pool_clear
+        ld hl, enemy_rockets
+        ld b, MAX_ENEMY_ROCKETS
+        ld c, ENEMY_ROCKET_SIZE
+        call pool_clear
         ld hl, explosions
         ld b, MAX_EXPLOSIONS
         ld c, EXPLOSION_SIZE
@@ -510,7 +514,7 @@ game_wreck:
 ; hurt. One update of flying and mining. Returns IX = the ship. Changes AF, BC, DE and HL.
 game_play:
         PROC
-        LOCAL no_crash, no_fire, shown, unlocked
+        LOCAL no_crash, no_fire, shown, unlocked, no_enemies
         ld (game_locked), a
         ld a, (ship + SHIP_FLAGS)
         and FLAG_ACTIVE
@@ -587,6 +591,19 @@ no_fire:
         ld hl, rockets
         ld de, cargo
         call damage_blast_ship          ; and hurts the ship if it is in the blast
+        IF MAX_ENEMY_ROCKETS != 2
+        .ERROR the check below looks at two records
+        ENDIF
+        ld a, (enemy_rockets)           ; nearly always none: a free record's first byte is 0
+        ld hl, enemy_rockets + ENEMY_ROCKET_SIZE
+        or (hl)
+        jr z, no_enemies
+        ld hl, enemy_rockets
+        ld ix, ship
+        ld de, asteroids
+        ld bc, cargo
+        call enemyrocket_update_all     ; a turret's rockets steer for the ship
+no_enemies:
         ld hl, state
         ld de, asteroids
         ld bc, stats

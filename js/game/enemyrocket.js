@@ -78,11 +78,9 @@ export class EnemyRocket extends Struct {
 
   // One step towards the ship, once every ENEMY_TURN_EVERY updates.
   steer(ship) {
-    const wait = this.u8(ENEMY_ROCKET_WAIT) - 1;
-    if (wait > 0) {
-      this.set8(ENEMY_ROCKET_WAIT, wait);
-      return;
-    }
+    const wait = (this.u8(ENEMY_ROCKET_WAIT) - 1) & 0xff;
+    this.set8(ENEMY_ROCKET_WAIT, wait);
+    if (wait !== 0) return;
     this.set8(ENEMY_ROCKET_WAIT, ENEMY_TURN_EVERY);
     const turn = (aimAt(this.x, this.y, ship.x, ship.y) - this.angle) & ANGLE_MASK;
     if (turn !== 0) this.head((this.angle + (turn < HALF_TURN ? 1 : -1)) & ANGLE_MASK);

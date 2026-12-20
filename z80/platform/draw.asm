@@ -110,6 +110,7 @@ cross_only:
         call nz, render_target_cross
 target_done:
         call draw_rockets
+        call draw_enemy_rockets
         call draw_explosions
         ld ix, debris
         jp render_debris
@@ -208,6 +209,33 @@ no_rocket:
         ld de, ROCKET_SIZE
         add hl, de
         djnz next_rocket
+        ret
+
+; Each enemy rocket in use.
+draw_enemy_rockets:
+        IF MAX_ENEMY_ROCKETS != 2
+        .ERROR the check below looks at two records
+        ENDIF
+        ld a, (enemy_rockets)           ; nearly always none
+        ld hl, enemy_rockets + ENEMY_ROCKET_SIZE
+        or (hl)
+        ret z
+        ld hl, enemy_rockets
+        ld b, MAX_ENEMY_ROCKETS
+next_enemy:
+        bit 0, (hl)
+        jr z, no_enemy
+        push hl
+        push bc
+        push hl
+        pop ix
+        call render_enemy_rocket
+        pop bc
+        pop hl
+no_enemy:
+        ld de, ENEMY_ROCKET_SIZE
+        add hl, de
+        djnz next_enemy
         ret
 
 drawn_state:    DEFS 2                  ; the state each buffer last drew

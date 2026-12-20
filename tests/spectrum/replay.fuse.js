@@ -12,14 +12,14 @@ import * as s from '../../js/game/structs.js';
 import {
   STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER,
 } from '../../js/game/state.js';
-import { playJs, scenarios, NEW_GAME_SEED, MOST } from './recordings.js';
+import { playJs, scenarios, NEW_GAME_SEED, MOST, keyScript, KEY_LABELS } from './recordings.js';
 
 const skip = fuseMissing || (process.env.REPLAY_JS_ONLY ? 'JavaScript only' : false);
 const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/input.asm', 'game/pool.asm',
   'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
   'game/ore.asm', 'game/ship.asm', 'game/shiptype.asm', 'game/zone.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
-  'game/debris.asm', 'game/damage.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/stats.asm',
+  'game/debris.asm', 'game/damage.asm', 'game/enemyrocket.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/stats.asm',
   'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/shop.asm', 'game/tally.asm', 'game/map.asm', 'game/game.asm', 'game/password.asm',
   '../tests/spectrum/game-records.asm', 'game/ship-tables.asm', // all four ships: a recording can fly any
 ];
@@ -33,11 +33,10 @@ async function playZ80(start, keys) {
   const base = recordCase({
     records: start,
     code: (a) => `
-        LOCAL r_again, r_over, r_checksum, r_sum, r_carried, r_script, r_previous, r_script_at, r_sums_at, r_left
+        LOCAL r_again, r_over, r_checksum, r_sum, r_carried, r_previous, r_sums_at, r_left, ${KEY_LABELS}
         jp r_over
-r_script: DEFB ${keys.join(', ')}
+${keyScript(keys)}
 r_previous:   DEFB 0
-r_script_at:  DEFW 0
 r_sums_at:    DEFW 0
 r_left:       DEFW 0
 r_checksum:                               ; BC = the sum of the sums of every record byte
@@ -65,8 +64,7 @@ r_carried:
         jr nz, r_sum
         ret
 r_over:
-        ld hl, r_script
-        ld (r_script_at), hl
+        call r_rewind
         ld hl, ${SUMS}
         ld (r_sums_at), hl
         ld hl, ${keys.length}
@@ -76,10 +74,7 @@ r_over:
         ld a, (${a.fleet + s.FLEET_SHIP})        ; the outline of the ship flown, which is not a record
         call fleet_load
 r_again:
-        ld hl, (r_script_at)
-        ld a, (hl)
-        inc hl
-        ld (r_script_at), hl
+        call r_next
         ld c, a
         ld a, (r_previous)
         cpl

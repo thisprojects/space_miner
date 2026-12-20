@@ -49,6 +49,47 @@ export function player(seed, updates) {
   return keys;
 }
 
+// The keys as the Z80 reads them, so that a long recording leaves room in the test program: pairs
+// of a key and how many updates it is held (1-255), then `r_next` (A = the keys of the next
+// update) and `r_rewind`. The labels are `KEY_LABELS`, for the case's LOCAL line.
+export const KEY_LABELS = 'r_script, r_pos, r_run, r_key, r_next, r_held, r_rewind';
+export function keyScript(keys) {
+  const pairs = [];
+  for (let i = 0; i < keys.length;) {
+    let j = i;
+    while (j < keys.length && keys[j] === keys[i] && j - i < 255) j++;
+    pairs.push(keys[i], j - i);
+    i = j;
+  }
+  return `
+r_script: DEFB ${pairs.join(', ')}
+r_pos:    DEFW 0
+r_run:    DEFB 0
+r_key:    DEFB 0
+r_rewind:
+        ld hl, r_script
+        ld (r_pos), hl
+        xor a
+        ld (r_run), a
+        ret
+r_next:
+        ld a, (r_run)
+        or a
+        jr nz, r_held
+        ld hl, (r_pos)
+        ld a, (hl)
+        ld (r_key), a
+        inc hl
+        ld a, (hl)
+        inc hl
+        ld (r_pos), hl
+r_held:
+        dec a
+        ld (r_run), a
+        ld a, (r_key)
+        ret`;
+}
+
 // ---- Both games ------------------------------------------------------------------------
 
 export function checksum(records) {
@@ -236,7 +277,7 @@ export const plough = {
 //     cannot break it (they plink), while the sky stays full.
 export const toughWave = {
   name: 'a tough wave that rockets cannot break',
-  occasional: 5, // updates over the budget with the laser, 2 rockets, debris and a flashing ship: the remodelled ships' extra lines
+  occasional: 6, // updates over the budget with the laser, 2 rockets, debris and a flashing ship: the remodelled ships' extra lines (5), and the enemy rockets' check, about 175 T-states an update, which tipped a sixth (of 600) over
   states: [STATE_PLAYING],
   paid: 0,
   tough: 1,
