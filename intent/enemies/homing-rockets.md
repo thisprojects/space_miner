@@ -1,8 +1,8 @@
 # Enemy homing rockets
 
-Status: draft
+Status: draft, reviewed (not built)
 Depends on: weapons (rockets, blast), asteroids (damage), foundation (tables)
-Estimated size: 400 lines
+Estimated size: part 1 (browser) about 300 lines, part 2 (Spectrum) about 350
 
 ## Intent
 A turret's rocket chases the ship, and can be dodged.
@@ -25,6 +25,11 @@ A turret's rocket chases the ship, and can be dodged.
   costs about 10,800 T-states).
 - Rockets pass over ore and other rockets, and over the turret that fired them.
 
+- A turret's rocket starts at the turret and aims at the ship when fired; the steering then follows the ship.
+- The aiming routine is shared (`enemy_aim`, see the overview).
+- Sound: a launch sound, which can reuse `EFFECT_LAUNCH` at a lower priority, and the hit sound the ship already has
+  (`EFFECT_HIT`); no new effect unless play shows one is needed (each costs 8 bytes of bank 2).
+
 ## Target hardware
 - Drawn as 2 dots (a pair in the direction of travel), using the dot list. They are erased as
   dots, with no boxes, and the cell is tinted red. No shape tables.
@@ -45,5 +50,10 @@ and a timed recorded game.
 ## Documentation
 `docs/weapons.md` and `docs/spectrum.md`.
 
+## Parts
+1. Browser: `js/game/enemyrocket.js`, the pool, steering, hits, drawing, the recorded game with placed rockets.
+2. Spectrum: `z80/game/enemyrocket.asm`, with its size reported first against the 841 bytes free.
+
 ## Open questions
+- Where the code goes if bank 2 is too small (see the overview).
 - Turn rate, speed, lifetime and damage: tune by play.

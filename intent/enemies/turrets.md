@@ -1,8 +1,8 @@
 # Turrets
 
-Status: draft
+Status: draft, reviewed and decided (not built; starts after homing rockets)
 Depends on: homing-rockets, weapons (blast), asteroids (damage)
-Estimated size: 400 lines
+Estimated size: part 1 (browser) about 300 lines, part 2 (Spectrum) about 300
 
 ## Intent
 A fixed enemy that fires at the ship and can be destroyed.
@@ -41,4 +41,7 @@ Fire timing, range, damage and destruction; the Fuse replay and timing.
 `docs/weapons.md` and `docs/spectrum.md`.
 
 ## Open questions
-- Hit points, range and fire interval: tune by play.
+- Hit points (first guess 2, so two blasts), range and fire interval: tune by play.
+- A turret cannot be seen before `contested-zones.md`: it is tested by placing one from a test or the cheat code.
+- Decided (2026-12-20): a destroyed turret pays no credits. Destroying them is the Fighter's job, not income.
+- Colour: red, as the other things that hurt the ship.

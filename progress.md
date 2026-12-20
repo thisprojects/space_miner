@@ -11,7 +11,7 @@ zone opening's screens and the rest of the progression (the ships, their shop, t
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game, ?cheat=1 opens it all)
 python3 tools/serve.py        # the same, but the browser keeps no copies of the modules
 node --test                   # 443 tests passed
-npm run test:spectrum         # 202 tests passed, in Fuse (writes build/fuse-*.jsonl)
+npm run test:spectrum         # 204 tests in Fuse (202 passed in the last clean run; a full run is owed, see below) (writes build/fuse-*.jsonl)
 npm run timing:spectrum       # where the Fuse time went, after a run
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
@@ -177,6 +177,12 @@ the effects.
   at `0x6000` has 228 more (after the shop, the zone notice and the zone screens) for what does not run in play, and the high block (bank 7 above screen B) 4,722 (the ships' tables, the zones' and the victory pictures and the password code, 4,750, are in it) (`docs/memory.md`).
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.
+- **Fuse tests need free memory and process slots.** A full run on 2026-12-20 passed 87 tests, then the Mac (8 GB, about 5.4 GB
+  of it wired, 765 MB of swap in use, up two days, with Spotify open) ran out of processes: `spawnSync pasmo EAGAIN`, and then
+  every later test failed in milliseconds (117 failures, none from the code). Restart and quit other apps before a full run. The
+  last clean full run was 202 of 202 (before victory); since then `zonescreen`, `states`, `events`, `build`, `tape` and `budget`
+  were run alone and pass. A full run is still owed after the restart. The harness should check free memory before each launch and
+  stop the run with a clear message instead of failing the rest (`intent/spectrum/test-speed.md`, part 2).
 - **Fuse tests need the Mac awake and unlocked.** "Did not finish" failures on 2026-12-16 came
   from the Mac sleeping mid-run; the harness now runs `caffeinate` and does not count sleep.
   Keep the lid open. The message says how many looks saw the Fuse window: none means a window or

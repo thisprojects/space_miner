@@ -11,15 +11,25 @@
 - Homing rockets must be cheap to draw and to update.
 
 ## Budget
-Time is the limit, not RAM. A typical update leaves about 57,000 T-states, which sound also
-needs (`docs/spectrum.md`, Whole-game timing). So: at most 2 turrets and 2 enemy rockets at
-once, smaller waves where turrets are present, and every feature is measured at its own step
-with a `contested` recorded game before it counts as done.
+Time and, now, RAM are both limits.
+- **Time.** A typical update leaves about 57,000 T-states, which sound also needs (`docs/spectrum.md`, Whole-game
+  timing). The busiest sky (3 asteroids, 8 ore, laser, rockets) already goes over in 5% of its updates. So: at most
+  2 turrets and 2 enemy rockets at once, smaller waves where turrets are present, and every feature is measured at its
+  own step with a `contested` recorded game before it counts as done.
+- **RAM: this is the risk.** Bank 2 has **841 bytes free** (`docs/memory.md`; the old estimate here said 2,005). Play code
+  cannot go in the slow block (contended) or the high block (contended; only data nobody reads in play goes there). Two
+  records (32 bytes each), the steering and aiming routines, drawing, hit tests, firing and placement will probably come to
+  900 to 1,500 bytes of code. So each Spectrum part reports its size first, and if the three together will not fit, the
+  answer is not to squeeze: it is to move cold code out of bank 2 or to page banks (`intent/spectrum/bank-paging.md`,
+  written, not built). Decide that at the end of homing rockets, when its real size is known.
 
-RAM: about 600 to 1,200 bytes of bank 2 for all three features (an estimate), against 2,005 free
-free (`docs/memory.md`). If sound is wanted too, some tables need a paged bank.
+## Shared aiming
+Turrets and homing rockets both need the angle (0 to 31) from one point to another. One routine, `enemy_aim`
+(JavaScript `aimAt`), built with homing rockets and used by the turret to point its barrel, so there is one table and one
+test. Signs of dx and dy and a comparison of sizes by shifts; the shorter way round the wrapping screen.
 
 ## Build order
-1. `homing-rockets.md`
-2. `turrets.md`
-3. `contested-zones.md`
+Each is two parts, as the zone screens and victory were: the browser, then the Spectrum.
+1. `homing-rockets.md`: enemy rockets, tested by placing them (a test hook), so no turret is needed yet.
+2. `turrets.md`: the turret, firing those rockets.
+3. `contested-zones.md`: which zones have turrets, and the recorded game that times them.

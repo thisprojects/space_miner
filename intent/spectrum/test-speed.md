@@ -1,6 +1,6 @@
 # Faster Fuse tests
 
-Status: part 1 done (the timing log); part 2 in progress (36 minutes down to 19; ideas 1, 3 and part of 2 done)
+Status: part 1 done (the timing log); part 2 in progress (36 minutes down to 19; ideas 1, 3 and part of 2 done); part 3 (out of memory) found, not built
 Depends on: spectrum/test-harness
 Estimated size: part 1 about 200 lines; part 2 about 250
 
@@ -86,6 +86,17 @@ first).
 
 ## Documentation
 `docs/spectrum.md` ("Timing the Fuse tests": the commands and how to read the report), `progress.md`.
+
+## Part 3: running out of memory (found 2026-12-20, not built)
+A full run on an 8 GB Mac with about 5.4 GB wired and 765 MB of swap in use ran out of processes about 12 minutes in:
+`spawnSync pasmo EAGAIN`, then 117 tests failed within milliseconds, and even the shell could not start (`ENOMEM`). None of it was the
+code. No Fuse or `pasmo` process was left behind afterwards, so it was memory pressure, not leaks.
+- Before each launch of `pasmo` or Fuse, the harness checks free memory and process slots (`vm_stat`, a cheap read, or catching
+  `EAGAIN`/`ENOMEM`). If low, it waits and tries again for a while; if it stays low it stops the whole run with one message
+  ("the machine is out of memory: quit other apps or restart") instead of failing every later test.
+- `spawnSync` errors `EAGAIN` and `ENOMEM` are reported as the machine's, not as a failing test, and the test is not counted failed.
+- Acceptance: a run that hits the limit stops with that message; a run on a healthy machine is unchanged.
+- Advice until then: restart and quit other apps (Spotify was the largest) before a full run.
 
 ## Open questions
 - Is the opening crash worth chasing (a newer Fuse, a different window flag)? It is 26% of the launches in the baseline, so probably yes.

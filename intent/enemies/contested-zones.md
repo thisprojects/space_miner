@@ -1,8 +1,8 @@
 # Contested zones
 
-Status: draft
+Status: draft, reviewed (not built)
 Depends on: turrets, zones/choose-zone
-Estimated size: 250 lines
+Estimated size: about 250 lines, browser and Spectrum together
 
 ## Intent
 Three zones (ZETA, EPSILON and DELTA) have turrets, which the Fighter is built for.
@@ -20,6 +20,12 @@ Three zones (ZETA, EPSILON and DELTA) have turrets, which the Fighter is built f
 - The three open in turn, after GAMMA, so the Fighter is on sale before the first turret
   (`progression/overview.md`). The turrets are tuned so the Fighter's long range lets it outshoot
   them, and the Scout struggles.
+
+- The turrets column of `ZONE_TABLE` is already there as numbers (ZETA 1, EPSILON 2, DELTA 2; `progression/zone-parameters.md`),
+  marked "not built". The waves in those zones are already 2 at the lowest difficulty.
+- DELTA is the last zone: its turrets are there while the player builds the last building, and completing it still gives
+  the victory page (`progression/victory.md`). The turrets do not stop that.
+- A password restores the zones and ships, not the turrets: they are placed on entering a level, as asteroids are.
 
 ## Target hardware
 A few bytes a zone in the zone table. The cost is the turrets' and rockets' time, so a

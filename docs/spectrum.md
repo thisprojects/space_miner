@@ -926,6 +926,10 @@ The mothership's lines moved up one row (6 to 18) to make room for CODE above th
 
 ## Timing the Fuse tests
 
+A full run needs free memory: it starts `pasmo` and Fuse hundreds of times. On a tight machine it can run out of processes
+(`spawnSync pasmo EAGAIN`, then many tests fail in milliseconds): that is the machine, not the code. Restart, quit other apps and run
+again (`intent/spectrum/test-speed.md`, part 3: a check that stops the run with a clear message, not built).
+
 `npm run test:spectrum` writes two logs in `build/` as it runs (`intent/spectrum/test-speed.md`): `fuse-timing.jsonl`, one line for each
 piece of harness work (`swiftc`, `pasmo`, each launch of Fuse with its try number and outcome, each `runZ80` or `runTape`), and
 `fuse-tests.jsonl`, one line for each test (start, end, result). After a run, `npm run timing:spectrum` prints the time by phase, the
