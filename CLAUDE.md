@@ -226,4 +226,4 @@ python3 -m http.server 8000
 
 - Hazards beyond asteroids and turrets.
 - Kempston joystick mapping (keyboard comes first).
-- Code in banks 0, 4 and 6 (uncontended, 16K each), called through stubs in bank 2, because bank 2 is nearly full (139 bytes free): how the `.tap` loads them (built: `bank-loader.md`) and how a call pages one in (built: `bank-paging.md`, 22-byte stubs from `BANK_ENTRY`, about 138 T-states) and what is in one (`bank-code.md`: the enemy rockets and turrets, in bank 0). Rule: code in a bank never draws and never touches `0xC000` and above.
+- Code in banks 0, 4 and 6 (uncontended, 16K each), called through stubs in bank 2, because bank 2 is nearly full (139 bytes free): how the `.tap` loads them (built: `bank-loader.md`) and how a call pages one in (built: `bank-paging.md`, 22-byte stubs from `BANK_ENTRY`, about 138 T-states) and what is in one (`bank-code.md`: the enemy rockets and turrets; `bank-menu-logic.md`: the buildings and mothership logic; all in bank 0). Rule: code in a bank never draws and never touches `0xC000` and above.

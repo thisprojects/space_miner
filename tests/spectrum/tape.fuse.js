@@ -133,7 +133,10 @@ test('the tape loads a block into each of banks 0, 4 and 6, and bank 7 is back',
   try {
     mkdirSync(join(dir, 'banks'));
     writeFileSync(join(dir, 'banks.asm'), '; none\n');
-    const pattern = (bank) => Array.from({ length: 6 }, (_, i) => (bank * 37 + i * 11 + 5) & 0xff);
+    // The game calls into bank 0 as it starts, so bank 0's pattern is a `ret` at every entry's address.
+    const entries = readFileSync(new URL('../../z80/banks.asm', import.meta.url), 'utf8').match(/^\w+_AT\s+EQU/gm).length;
+    const pattern = (bank) => Array.from({ length: bank === 0 ? 3 * entries : 6 },
+      (_, i) => (bank === 0 && i % 3 === 0 ? 0xc9 : (bank * 37 + i * 11 + 5) & 0xff));
     for (const bank of [0, 4, 6]) {
       writeFileSync(join(dir, 'banks', `bank${bank}.asm`), `        ORG 0xC000
         INCLUDE "main-symbols.asm"
@@ -159,7 +162,7 @@ test('the tape loads a block into each of banks 0, 4 and 6, and bank 7 is back',
     ld a, STATE_MAP
     ld (state), a
     jr done
-expect0: DEFB ${pattern(0).join(', ')}
+expect0: DEFB ${pattern(0).slice(0, 6).join(', ')}
 expect4: DEFB ${pattern(4).join(', ')}
 expect6: DEFB ${pattern(6).join(', ')}
 check:                              ; A = a bank, DE = what its first 6 bytes should be

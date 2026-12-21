@@ -19,8 +19,8 @@ const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/input.asm', 'game/pool.asm',
   'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
   'game/ore.asm', 'game/ship.asm', 'game/shiptype.asm', 'game/zone.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
-  'game/debris.asm', 'game/damage.asm', 'banks.asm', 'platform/bank.asm', 'platform/bank-entries.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/stats.asm',
-  'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/shop.asm', 'game/tally.asm', 'game/map.asm', 'game/game.asm', 'game/password.asm',
+  'game/debris.asm', 'game/damage.asm', 'banks.asm', 'platform/bank.asm', 'platform/bank-entries.asm', 'platform/bank-entries-slow.asm', 'game/buildings-data.asm', 'game/mothership-pay.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/stats.asm',
+  'game/state.asm', 'game/menu.asm', 'game/shop.asm', 'game/tally.asm', 'game/map.asm', 'game/game.asm', 'game/password.asm',
   '../tests/spectrum/game-records.asm', 'game/ship-tables.asm', // all four ships: a recording can fly any
 ];
 

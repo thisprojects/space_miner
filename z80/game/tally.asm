@@ -128,11 +128,11 @@ bonus:
         jr z, finished
         ld a, TALLY_BONUS
         call tally_at
-        ld de, mothership_bonus
+        ld de, tally_mission_bonus
         call bcd_add
         ld a, TALLY_TOTAL
         call tally_at
-        ld de, mothership_bonus
+        ld de, tally_mission_bonus
         call bcd_add
         ld (ix + TALLY_DUE), 0
 finished:
@@ -190,4 +190,7 @@ tally_at:
         ld h, a
         ret
 
+; The mission bonus as 3 bytes of digits. The mothership's own is in bank 0, where this cannot read it.
+tally_mission_bonus: DEFW MISSION_BONUS
+                    DEFB 0
         IN_FAST_RAM

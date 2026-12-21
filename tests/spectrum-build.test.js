@@ -249,6 +249,10 @@ test('the game has its enemy rockets in bank 0, and a stub for them in bank 2', 
     assert.ok(symbol('enemyrocket_update_all') < CODE_LIMIT, 'the stub');
     assert.doesNotMatch(readFileSync(join(dir, 'main-symbols.asm'), 'utf8'), /^enemyrocket_update_all\s/m);
     assert.match(readFileSync(join(dir, 'bank0.sym'), 'utf8'), /^enemyrocket_update_all\s+EQU 0?C/m);
+    for (const name of ['buildings_update', 'mothership_deliver_cargo']) {
+      assert.ok(symbol(name) < CODE_START, `${name}'s stub is in the slow block`);
+      assert.match(readFileSync(join(dir, 'bank0.sym'), 'utf8'), new RegExp(`^${name}\\s+EQU 0?C`, 'm'));
+    }
   });
 });
 

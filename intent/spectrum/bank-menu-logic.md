@@ -1,6 +1,6 @@
 # Banked code, part 4: the buildings and mothership logic move into bank 0
 
-Status: draft (not built)
+Status: done (built 2026-12-21)
 Depends on: spectrum/bank-code (part 3), enemies/contested-zones (parts 1 to 3)
 Estimated size: about 200 lines
 Next: `enemies/contested-zones.md`, part 4, which needs the slow block space
@@ -51,3 +51,13 @@ bank 0 (1,047 of 16,384 bytes used). Nothing in the game changes. JavaScript has
 ## Documentation
 `docs/spectrum.md` (banked code: the list, the slow-block stubs and the widened rule), `docs/memory.md`, `progress.md`,
 `CLAUDE.md` (layout and the bank rule).
+
+## As built (2026-12-21)
+- **Eleven stubs, not twelve**, in `platform/bank-entries-slow.asm`. `mothership_add_ore` stays out of the bank
+  (`game/mothership-pay.asm`, slow block): the ore countdown calls it for every piece in a lot, and through a stub the worst
+  countdown update went over the budget (146,574 T-states).
+- **Data:** the countdown keeps its own 3 bytes of the bonus (`tally_mission_bonus`), so nothing outside reads the module's.
+- **Tables:** `buildings.asm` had included `build-tables.asm`, which the screens read too. It and the two shared constants are now
+  in `game/buildings-data.asm`, in the slow block; a bank skips it (`IN_BANK`), and test programs still get it from
+  `buildings.asm`.
+- **Figures:** slow block 8,053 to **7,553** (**639 free**); bank 0 1,047 to 1,825; bank 2 unchanged.

@@ -32,7 +32,7 @@ test('nothing runs on into or out of a slow section', () => {
       if (!/^\s+IN_(SLOW|HIGH|FAST)_RAM\b/.test(line)) return;
       sections++;
       const before = lines.slice(0, at).map(instruction).reverse()
-        .find((code) => code && !/^(ENDP|PROC|LOCAL\b.*|INCLUDE\b.*|ORG\b.*|IN_(SLOW|HIGH|FAST)_RAM)$/.test(code)
+        .find((code) => code && !/^(ENDP|PROC|LOCAL\b.*|INCLUDE\b.*|ORG\b.*|IFNDEF\b.*|ENDIF|IN_(SLOW|HIGH|FAST)_RAM)$/.test(code)
           && !/\bEQU\b/.test(code));
       // Nothing before it in this file: the section holds the whole of it.
       if (before !== undefined && !goes(before)) wrong.push(`${file}:${at + 1} after "${before}"`);

@@ -1,13 +1,13 @@
 ; The buildings of each zone, the ore stock that pays for them, and the discounts they give,
 ; as js/game/buildings.js. IY = the buildings record throughout.
-; Needs constants.asm, structs.asm and input.asm. Its tables are in build-tables.asm.
+; Needs constants.asm, structs.asm and input.asm. Its tables are in build-tables.asm, through
+; buildings-data.asm. In the game it runs in bank 0 (banks/bank0.asm).
+
+        IFNDEF IN_BANK                  ; a bank gets these from the program that calls it
+        INCLUDE "game/buildings-data.asm"
+        ENDIF
 
         IN_SLOW_RAM
-
-BUILD_BACK          EQU BUILDINGS       ; the line under the buildings
-NO_ZONE             EQU 255             ; in ZONE_NEXT: completing the last zone opens nothing
-
-        INCLUDE "game/build-tables.asm"
 
 ; A new game: zone 0 (the only one open), nothing built and no ore in stock. Changes AF, B and HL.
 buildings_reset:

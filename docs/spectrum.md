@@ -48,7 +48,7 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 |---|---|
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
-| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 8,053 of 8,192 bytes used |
+| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 7,553 of 8,192 bytes used |
 | `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,965 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
@@ -88,8 +88,11 @@ Bank 0 holds the enemy rockets (`intent/spectrum/bank-code.md`).
 22-byte stub in bank 2 that pages the bank in, calls the entry in it and puts bank 7 back, keeping every register and the flags,
 for about 138 T-states over a call. Rules for code in a bank: it never draws, never reads or writes `0xC000` and above (screen B and
 the high block are hidden while it runs), and never calls another bank; it may call bank 2's routines. A test checks that no file in a bank names a drawing or screen
-routine or an address from `0xC000`. **In a bank now:** `enemyrocket.asm` and `turret.asm` in bank 0 (1,047 bytes), through five stubs
-(`enemyrocket_update_all` and four of the turret's); the build leaves a stubbed name out of `main-symbols.asm`, so the bank defines it under its own name.
+routine or an address from `0xC000`. **In a bank now:** `enemyrocket.asm` and `turret.asm` in bank 0, through five stubs
+in bank 2 (`enemyrocket_update_all` and four of the turret's); and `buildings.asm` and `mothership.asm` (`intent/spectrum/bank-menu-logic.md`),
+through eleven stubs in the slow block (`platform/bank-entries-slow.asm`), which cost bank 2 nothing. A bank's code may call and
+read the slow block as well as bank 2. A routine called many times an update stays out: a stub's 138 T-states add up
+(`mothership_add_ore`, in `game/mothership-pay.asm`). 1,825 bytes of bank 0 in all; the build leaves a stubbed name out of `main-symbols.asm`, so the bank defines it under its own name.
 The routine Fuse tests include the module directly in bank 2. The recorded games (`replay` and `budget`) load the real bank 0
 ("Turrets", below), so they and `tape.fuse.js` run banked code; the tape test
 runs the rockets there for 40 updates and compares the records with JavaScript.

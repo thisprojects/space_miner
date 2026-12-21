@@ -15,7 +15,7 @@ npm run timing:spectrum       # where the Fuse time went, after a run
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
 node tools/icons.js           # regenerate the 16x16 building icons
-node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 14965 of 15104; slow: 8053 of 8192; high: 4750; bank 0: 1047)
+node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 14965 of 15104; slow: 7553 of 8192; high: 4750; bank 0: 1825)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -128,15 +128,12 @@ the effects.
 | `zones/` | buildings, choose-zone, big-icons |
 | `progression/` | zone opening, zone screens, zone parameters, ships, passwords, victory |
 | `enemies/` | homing rockets, turrets; turrets in every zone (parts 1 to 3 of 4) |
-| `spectrum/` (banks) | bank loader, bank paging, banked code |
+| `spectrum/` (banks) | bank loader, bank paging, banked code, banked menu logic |
 | In the browser only | `foundation/cheat` |
 
 ## Next
 
-First, free slow memory by moving the buildings and mothership logic into bank 0 (`intent/spectrum/bank-menu-logic.md`,
-not built). Then:
-
-1. **Turrets in every zone** (`intent/enemies/contested-zones.md`): parts 1 to 3 done; next the level goal and BUILD lock (part 4). Part 4's words must fit the 139 bytes left in the slow block.
+1. **Turrets in every zone** (`intent/enemies/contested-zones.md`): parts 1 to 3 done; next the level goal and BUILD lock (part 4). The slow block has 639 bytes for its words.
 2. **Play it through** on the Spectrum: title, a level, the mothership, a ship bought, a zone completed. Much of it is in slow
    memory, and no test runs the game loop from the real tape for long.
 3. **Balance and pacing** (`tools/pacing.js`): pay, prices and the zones' lengths are guesses.
@@ -161,7 +158,7 @@ not built). Then:
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
 - **Space.** 14,965 of 15,104 bytes used in bank 2, so **139 are free** (the enemy rockets and turrets run in bank 0), and the slow block
-  at `0x6000` has 139 more (after the shop, the zone notice and the zone screens) for what does not run in play, and the high block (bank 7 above screen B) 4,722 (the ships' tables, the zones' and the victory pictures and the password code, 4,750, are in it) (`docs/memory.md`).
+  at `0x6000` has 639 more (after the shop, the zone notice and the zone screens) for what does not run in play, and the high block (bank 7 above screen B) 4,722 (the ships' tables, the zones' and the victory pictures and the password code, 4,750, are in it) (`docs/memory.md`).
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.
 - **Fuse tests need free memory and process slots.** A full run on 2026-12-20 passed 87 tests, then the Mac (8 GB, about 5.4 GB

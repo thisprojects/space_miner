@@ -2,6 +2,10 @@
 ; js/game/mothership.js.
 ; Needs constants.asm, structs.asm, tables.asm, bcd.asm, level.asm, ship.asm and ore.asm.
 
+        IFNDEF IN_BANK                  ; a bank gets these from the program that calls it
+        INCLUDE "game/mothership-pay.asm"
+        ENDIF
+
         IN_SLOW_RAM
 
 ; HL = the stats, DE = the cargo. Delivers everything carried, paying for every piece, needed or
@@ -80,26 +84,6 @@ none:
         add hl, de
         ld (hl), 1
         or a
-        ret
-        ENDP
-
-; HL = an amount in 3 digits. Adds what a piece of ore pays there, as many times as the zone's pay
-; says. Changes AF, BC, DE and HL.
-mothership_add_ore:
-        PROC
-        LOCAL again
-        ld a, (zone + ZONE_PAY)
-        or a
-        ret z
-        ld b, a
-again:
-        push bc
-        push hl
-        ld de, mothership_price
-        call bcd_add
-        pop hl
-        pop bc
-        djnz again
         ret
         ENDP
 
@@ -231,8 +215,6 @@ mothership_spare:        DEFS 3
 mothership_gratis:       DEFB 0
 mothership_price_at:     DEFW 0
 mothership_credits_at:   DEFW 0
-mothership_price:   DEFW CREDITS_PER_ORE
-                    DEFB 0
 mothership_bonus:   DEFW MISSION_BONUS
                     DEFB 0
 mothership_stats:   DEFW 0
