@@ -73,6 +73,6 @@ The table and how to tune it, in `docs/game-flow.md`.
 `js/game/zone.js` (the `Zone` record and `ZONE_*`), read by `waves.js`, `level.js`, `ore.js`, `mothership.js`,
 `tally.js` and `game.js` through an optional `zone` argument: with none, the old constants apply, so the
 Z80's own tests and recorded games, which have no zone, are unchanged (`tests/zone-parameters.test.js`).
-The Spectrum has all of it except the turrets column: the table is in the slow block and the `zone` record
-is read directly (`port/game-flow/zone-parameters.md`).
-The turrets column is for `enemies/`.
+On the Spectrum the table is in the slow block and the `zone` record is read directly
+(`port/game-flow/zone-parameters.md`). Four turret columns were added by `enemies/contested-zones.md`, part 2, in both
+versions, with a fix: travelling to a zone now enters it, which it had not.

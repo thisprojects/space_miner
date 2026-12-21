@@ -24,9 +24,16 @@ import {
 const [ALPHA, BETA, GAMMA, DELTA, EPSILON, ZETA] = [0, 1, 2, 3, 4, 5];
 const input = (pressed = 0) => ({ wasPressed: (a) => (pressed & a) !== 0, isHeld: () => false, held: pressed, pressed });
 
+test('the table: each zone\'s turrets, more and tougher in the last three', () => {
+  const turrets = (zone) => Array.from(ZONE_TABLE.subarray(zone * s.ZONE_FIGURES + 7, (zone + 1) * s.ZONE_FIGURES));
+  assert.deepEqual([ALPHA, BETA, GAMMA, ZETA, EPSILON, DELTA].map(turrets), [
+    [1, 1, 64, 125], [1, 1, 80, 100], [1, 2, 80, 75], [2, 2, 96, 75], [2, 3, 112, 62], [2, 3, 120, 50],
+  ]);
+});
+
 test('the table: a row for each zone, and ALPHA plays as the game always did', () => {
   assert.equal(ZONE_TABLE.length, ZONES * s.ZONE_FIGURES);
-  const row = (zone) => Array.from(ZONE_TABLE.subarray(zone * 7, zone * 7 + 7));
+  const row = (zone) => Array.from(ZONE_TABLE.subarray(zone * s.ZONE_FIGURES, zone * s.ZONE_FIGURES + 7));
   // ceiling, speed quarters, wave, delay, drift shift, ore life, pay
   assert.deepEqual(row(ALPHA), [6, 0, WAVE_SIZE_MIN, WAVE_DELAY, ORE_DRIFT_SHIFT, ORE_LIFETIME, 1]);
   assert.deepEqual(row(BETA), [8, 1, 2, 25, 1, 200, 1]);

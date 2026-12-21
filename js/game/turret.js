@@ -1,12 +1,14 @@
 // A turret: fixed in place, it fires a homing rocket (enemyrocket.js) at a ship in range, and is
 // destroyed by the player's rockets. Asteroids pass over it without harm.
 import {
-  Struct, TURRET_X, TURRET_Y, TURRET_HITS, TURRET_TIMER, TURRET_BARREL, TURRET_SIZE, SHIP_SAFE,
+  Struct, TURRET_X, TURRET_Y, TURRET_HITS, TURRET_TIMER, TURRET_BARREL, TURRET_SIGHT, TURRET_PERIOD,
+  TURRET_SIZE, SHIP_SAFE, ZONE_TURRET_HITS, ZONE_TURRET_RANGE, ZONE_TURRET_EVERY,
 } from './structs.js';
 import {
   MAX_TURRETS, TURRET_HIT_POINTS, TURRET_RANGE, TURRET_INTERVAL, TURRET_JITTER, TURRET_RADIUS,
   TURRET_CRASH_RADIUS, COLLISION_DAMAGE, SAFE_UPDATES, PLAYFIELD_HEIGHT,
 } from './constants.js';
+import { ZONE_TURRET_PLACES } from './tables.js';
 import { Pool } from './pool.js';
 import { near, inBlast } from './collision.js';
 import { aimAt, launchEnemyRocket } from './enemyrocket.js';
@@ -59,7 +61,28 @@ export function placeTurret(turrets, x, y) {
   turret.set8(TURRET_Y, turretRow(y));
   turret.set8(TURRET_HITS, TURRET_HIT_POINTS);
   turret.set8(TURRET_TIMER, TURRET_INTERVAL);
+  turret.set8(TURRET_SIGHT, TURRET_RANGE);
+  turret.set8(TURRET_PERIOD, TURRET_INTERVAL);
   return turret;
+}
+
+// The turrets of zone number `number` arrive: `count` of them (1 or 2), at different places of its four,
+// with the zone's hits, range and time between shots (`zone` is its figures).
+export function arriveTurrets(turrets, number, count, zone, random) {
+  const roll = random.next16();
+  let pick = roll & 3;
+  const step = 1 + ((roll >> 2) & 1); // 1 or 2 round the four, so the second is another place
+  for (let i = 0; i < count; i++) {
+    const at = (number << 3) + (pick << 1);
+    const turret = placeTurret(turrets, ZONE_TURRET_PLACES[at], ZONE_TURRET_PLACES[at + 1]);
+    if (turret === null) return;
+    const every = zone.u8(ZONE_TURRET_EVERY);
+    turret.set8(TURRET_HITS, zone.u8(ZONE_TURRET_HITS));
+    turret.set8(TURRET_TIMER, every);
+    turret.set8(TURRET_SIGHT, zone.u8(ZONE_TURRET_RANGE));
+    turret.set8(TURRET_PERIOD, every);
+    pick = (pick + step) & 3;
+  }
 }
 
 // Turns each barrel to the ship, and fires when its time is up. With the ship out of range, or
@@ -75,15 +98,17 @@ export function updateTurrets(turrets, ship, enemyRockets, random) {
       turret.set8(TURRET_TIMER, timer - 1);
       continue;
     }
-    if (!near(turret.x, turret.y, ship.x, ship.y, TURRET_RANGE)) continue;
+    if (!near(turret.x, turret.y, ship.x, ship.y, turret.u8(TURRET_SIGHT))) continue;
     if (launchEnemyRocket(enemyRockets, turret.x, turret.y, ship) === null) continue;
-    turret.set8(TURRET_TIMER, TURRET_INTERVAL + (random.next16() & TURRET_JITTER));
+    turret.set8(TURRET_TIMER, turret.u8(TURRET_PERIOD) + (random.next16() & TURRET_JITTER));
   }
 }
 
 // One hit for each of the player's rockets that has just gone off on a turret or with it in the
-// blast. A turret with none left is gone, in a ring. Call it after startExplosions.
+// blast. A turret with none left is gone, in a ring. Call it after startExplosions. Returns how many
+// were destroyed.
 export function blastTurrets(turrets, rockets, explosions, size = 1) {
+  let gone = 0;
   for (let i = 0; i < rockets.count; i++) {
     const rocket = rockets.records[i];
     if (!rocket.active || !rocket.exploded) continue;
@@ -95,8 +120,10 @@ export function blastTurrets(turrets, rockets, explosions, size = 1) {
       if (turret.hits !== 0) continue;
       explodeAt(explosions, turret.x, turret.y);
       turrets.free(turret);
+      gone++;
     }
   }
+  return gone;
 }
 
 // Flying into a turret hurts as flying into an asteroid does, the plough or not. The turret is

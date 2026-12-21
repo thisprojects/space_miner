@@ -584,6 +584,16 @@ export const TURRET_SPRITE = new Uint8Array([
   2, 0,
 ]);
 
+// where each zone's turrets may arrive: 4 places a zone, as x, y, on the turret grid and clear of where the ship launches
+export const ZONE_TURRET_PLACES = new Uint8Array([
+  38, 30, 214, 30, 38, 126, 214, 126,
+  22, 78, 230, 78, 54, 22, 198, 134,
+  54, 54, 198, 54, 54, 110, 198, 110,
+  14, 22, 238, 22, 14, 134, 238, 134,
+  46, 14, 206, 70, 46, 142, 206, 142,
+  62, 38, 198, 38, 62, 118, 198, 118,
+]);
+
 // where a turret's barrel dot is, as x, y, by the quarter of the circle the ship is in
 export const TURRET_BARREL_AT = new Int8Array([
   7, -7, 7, 7, -7, 7, -7, -7,
@@ -754,14 +764,17 @@ export const SHIP_PRICES = new Uint8Array([
   117, 24, 0, 25, 23, 0,
 ]);
 
-// each zone (by number: ALPHA BETA GAMMA DELTA EPSILON ZETA): difficulty ceiling, asteroid speed quarters, wave size, wave delay, ore drift shift, ore life, pay multiplier
+// each zone (by number: ALPHA BETA GAMMA DELTA EPSILON ZETA): difficulty ceiling, asteroid speed quarters, wave size, wave delay, ore drift shift, ore life, pay multiplier, then its turrets: how many, hits each, range, updates between shots
 export const ZONE_TABLE = new Uint8Array([
-  6, 0, 2, 25, 2, 250, 1, 8,
-  1, 2, 25, 1, 200, 1, 12, 2,
-  3, 10, 2, 250, 2, 16, 2, 2,
-  25, 1, 200, 3, 14, 2, 2, 25,
-  2, 250, 3, 10, 1, 2, 25, 2,
-  250, 2,
+  6, 0, 2, 25, 2, 250, 1, 1,
+  1, 64, 125, 8, 1, 2, 25, 1,
+  200, 1, 1, 1, 80, 100, 12, 2,
+  3, 10, 2, 250, 2, 1, 2, 80,
+  75, 16, 2, 2, 25, 1, 200, 3,
+  2, 3, 120, 50, 14, 2, 2, 25,
+  2, 250, 3, 2, 3, 112, 62, 10,
+  1, 2, 25, 2, 250, 2, 2, 2,
+  96, 75,
 ]);
 
 // each zone's picture (by number): a count of lines, then 40 lines of x1, y1, x2, y2 in a 192 by 80 box

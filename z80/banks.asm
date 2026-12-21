@@ -12,3 +12,4 @@ ENEMYROCKET_UPDATE_ALL_AT   EQU 0xC000      ; bank 0
 TURRET_COLLIDE_ALL_AT       EQU 0xC003      ; bank 0
 TURRET_BLAST_ALL_AT         EQU 0xC006      ; bank 0
 TURRET_UPDATE_ALL_AT        EQU 0xC009      ; bank 0
+TURRET_ARRIVE_ALL_AT        EQU 0xC00C      ; bank 0

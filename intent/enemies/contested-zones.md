@@ -1,6 +1,6 @@
 # Turrets in every zone (was: contested zones)
 
-Status: part 1 (the harness) done 2026-12-21; parts 2 to 4 not built. Decisions taken 2026-12-21
+Status: parts 1 (the harness) and 2 (turrets in every zone) done 2026-12-21; parts 3 and 4 not built. Decisions taken 2026-12-21
 Depends on: turrets (parts 1 to 3), zones/choose-zone, progression/zone-parameters
 Estimated size: about 700 lines in all, so four parts (below)
 
@@ -77,7 +77,9 @@ The mothership screen shows the turrets left, so that a level with all its ore i
 ## Parts
 1. **Harness** (done): the `budget` and `replay` programs build and load bank 0, through the game's own stubs
    (`z80/platform/bank-entries.asm`), with their records below the paged area.
-2. **Turrets in every zone:** the zone figures, places and arrival, the count left. Browser and Spectrum.
+2. **Turrets in every zone** (done): the zone figures, places and arrival, the count left. Browser and Spectrum. A turret's
+   range and time between shots are in its record. It cost 68 bytes of bank 2 (174 free), 89 of slow memory (139 free) and
+   bank 0 is 1,004. It also fixed TRAVEL, which did not enter the zone picked.
 3. **Armour:** the blast size check, the second bitmap and the sound.
 4. **Level goal:** `levelComplete`, the BUILD lock, the words on the zone and mothership screens, the smaller waves.
 

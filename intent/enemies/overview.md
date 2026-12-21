@@ -14,7 +14,7 @@ Time and, now, RAM are both limits.
 - **Time.** A typical update leaves about 57,000 T-states, which sound also needs (`docs/spectrum.md`, Whole-game
   timing). The busiest sky (3 asteroids, 8 ore, laser, rockets) already goes over in 5% of its updates. So: at most
   2 turrets and 2 enemy rockets at once, smaller waves where turrets are present, and every feature is measured at its
-  own step with a `contested` recorded game before it counts as done.
+  own step, with a recorded game in a late zone before armour and the level goal count as done.
 - **RAM: this is the risk.** Bank 2 had **841 bytes free** before homing rockets, which took 633, leaving **208** (`docs/memory.md`; the old estimate here said 2,005). Play code
   cannot go in the slow block (contended) or the high block (contended; only data nobody reads in play goes there). Two
   records (32 bytes each), the steering and aiming routines, drawing, hit tests, firing and placement will probably come to

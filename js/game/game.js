@@ -1,9 +1,10 @@
 // The whole game: its records, and what one update does in each state.
 import {
+  TURRET_LEVEL, TURRET_ARRIVAL,
   GAME_OVER_DELAY, RETURN_SECONDS, UPDATE_HZ, BUILD_FACTORY, PAGE_ZONE, PAGE_CODE, PAGE_WIN,
 } from './constants.js';
 import {
-  STATS_FUEL, STATS_HULL, STATS_COUNTDOWN, STATE_TICKS, STATE_CURSOR, BUILD_ZONE, BUILD_CURSOR,
+  STATS_FUEL, STATS_HULL, STATS_COUNTDOWN, STATS_LEVEL, STATS_TURRETS, STATS_TURRET_WAIT, STATE_TICKS, STATE_CURSOR, BUILD_ZONE, BUILD_CURSOR,
   BUILD_TRAVEL, BUILD_PAGE, PASS_BAD,
 } from './structs.js';
 import {
@@ -21,7 +22,7 @@ import { Stats } from './stats.js';
 import { createAsteroids, updateAsteroids } from './asteroid.js';
 import { createRockets, launchRocket, updateRockets, blastRockets } from './rocket.js';
 import { createEnemyRockets, updateEnemyRockets } from './enemyrocket.js';
-import { createTurrets, updateTurrets, blastTurrets, collideTurrets } from './turret.js';
+import { arriveTurrets, createTurrets, updateTurrets, blastTurrets, collideTurrets } from './turret.js';
 import { createExplosions, updateExplosions, startExplosions, explodeAt } from './explosion.js';
 import { createOre, updateOre, collectOre, Cargo } from './ore.js';
 import { collideShip, blastShip } from './damage.js';
@@ -191,7 +192,16 @@ export class Game {
     startLevel(this.stats, this.random);
     this.tough.reset();
     this.armRockets();
+    this.armTurrets(true);
     this.state.change(STATE_PLAYING);
+  }
+
+  // Sets how many turrets are still to come, and when. A new level of TURRET_LEVEL or higher has the
+  // zone's; a launch partway through one has those not yet destroyed.
+  armTurrets(newLevel) {
+    const { stats } = this;
+    if (newLevel) stats.set8(STATS_TURRETS, stats.u8(STATS_LEVEL) >= TURRET_LEVEL ? this.zone.turrets : 0);
+    stats.set8(STATS_TURRET_WAIT, stats.u8(STATS_TURRETS) ? TURRET_ARRIVAL : 0);
   }
 
   openMap(travel, zone) {
@@ -203,7 +213,15 @@ export class Game {
 
   // The zone picked on the map becomes the zone played, and its screen shows (zones/zone-screens.md).
   pickZone() {
-    this.buildings.set8(BUILD_ZONE, this.buildings.u8(BUILD_CURSOR));
+    const picked = this.buildings.u8(BUILD_CURSOR);
+    // Travelling to another zone starts a fresh level there, with its figures and the level reached there.
+    if (this.buildings.u8(BUILD_TRAVEL) && picked !== this.buildings.zone) {
+      this.zone.enter(picked, this.stats);
+      startLevel(this.stats, this.random);
+      this.tough.reset();
+      this.armTurrets(true);
+    }
+    this.buildings.set8(BUILD_ZONE, picked);
     this.buildings.set8(BUILD_PAGE, PAGE_ZONE);
   }
 
@@ -279,7 +297,9 @@ export class Game {
       nextLevel(this.stats, this.random, this.zone.ceiling);
       this.zone.save(this.buildings.zone, this.stats);
       this.tough.reset(); // a new level starts with normal asteroids
+      this.armTurrets(true);
     }
+    this.armTurrets(false);
     this.armRockets();
     this.ship.relaunch();
     this.clearSpace();
@@ -310,7 +330,13 @@ export class Game {
     updateEnemyRockets(this.enemyRockets, ship, asteroids, cargo);
     updateWaves(this.state, asteroids, this.random, ship, this.stats, this.tough, this.zone);
     startExplosions(explosions, rockets);
-    blastTurrets(turrets, rockets, explosions, this.fleet.blastSize);
+    const wait = this.stats.u8(STATS_TURRET_WAIT);
+    if (wait !== 0) {
+      this.stats.set8(STATS_TURRET_WAIT, wait - 1);
+      if (wait === 1) arriveTurrets(turrets, this.buildings.zone, this.stats.u8(STATS_TURRETS), this.zone, this.random);
+    }
+    const left = this.stats.u8(STATS_TURRETS) - blastTurrets(turrets, rockets, explosions, this.fleet.blastSize);
+    this.stats.set8(STATS_TURRETS, left > 0 ? left : 0);
     updateTurrets(turrets, ship, this.enemyRockets, this.random);
     if (alive && !ship.active) explodeAt(explosions, ship.x, ship.y);
     this.showShip();

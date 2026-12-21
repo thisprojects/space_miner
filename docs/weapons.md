@@ -42,14 +42,17 @@ A hit is within `ASTEROID_HIT_RADIUS` (14) of an asteroid's centre. `HIT_TABLE`,
 
 ## Turrets
 
-`js/game/turret.js` and `z80/game/turret.asm` (`intent/enemies/turrets.md`); a pool of 2, not yet placed by any zone (in the browser, **T** puts one in).
-A turret does not move, and sits on a grid (`x = 6 + 8n`, `y` 6 to 153): a place off it is moved onto it. It has 2 hit points and a timer. When the timer is at nothing and the ship is within 80 pixels
-across and down (the shorter way round), it fires a homing rocket and sets the timer to 75 updates plus 0 to 31 at random.
-With the ship out of range, or two enemy rockets in flight, it waits and fires as soon as it can. The first shot is a full
-interval after it is placed. A player's rocket goes off on a turret within 6 pixels, and each rocket that strikes it or has it
+`js/game/turret.js` and `z80/game/turret.asm` (`intent/enemies/turrets.md`); a pool of 2. Every zone has them from its level 5 ("Zone turrets", `docs/game-flow.md`); in the browser, **T** also puts one in, with 2 hits, range 80 and 3 seconds.
+A turret does not move, and sits on a grid (`x = 6 + 8n`, `y` 6 to 153): a place off it is moved onto it. It has hit points,
+a range, a time between shots and a timer, the first three from its zone (the table in `docs/game-flow.md`). When the timer
+is at nothing and the ship is within range across and down (the shorter way round), it fires a homing rocket and sets the
+timer to its time between shots plus 0 to 31 updates at random. With the ship out of range, or two enemy rockets in flight,
+it waits and fires as soon as it can. The first shot is a full interval after it arrives. A player's rocket goes off on a
+turret within 6 pixels, and each rocket that strikes it or has it
 in its blast takes one hit; at none it is gone, in a ring. It pays no credits. Flying into one (within 12 pixels) costs what a
 crash into an asteroid does, for every ship, and leaves the turret whole. Asteroids pass over it. It is drawn in red: a
-diamond, and one dot for the barrel in the quarter of the circle where the ship is. A relaunch or a new game clears them.
+diamond, and one dot for the barrel in the quarter of the circle where the ship is. A relaunch or a new game clears them;
+those not destroyed arrive again (`docs/game-flow.md`, "Zone turrets").
 
 ## Each ship's rocket
 
@@ -106,8 +109,7 @@ The Z80 version is `render_explosion`; a ring costs about 10,800 T-states (`docs
 ## Enemy homing rockets
 
 A turret's rocket (`js/game/enemyrocket.js`, `intent/enemies/homing-rockets.md`). Built in the
-browser and on the Spectrum (`docs/spectrum.md`, "Enemy homing rockets"). Turrets fire them (above); no zone has turrets
-yet.
+browser and on the Spectrum (`docs/spectrum.md`, "Enemy homing rockets"). Turrets fire them (above).
 
 - A pool of `MAX_ENEMY_ROCKETS` (2), 16 bytes each: position and velocity as ore (8.8), an angle 0 to 31,
   updates of life left (`ENEMY_ROCKET_LIFE`, 100) and updates until it may turn.

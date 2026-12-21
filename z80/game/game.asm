@@ -281,7 +281,7 @@ giving_up:
 ; IX and IY.
 game_map:
         PROC
-        LOCAL zone_screen, begin
+        LOCAL zone_screen, begin, picked
         ld iy, buildings
         ld a, (iy + BUILD_PAGE)
         cp PAGE_ZONE
@@ -289,6 +289,13 @@ game_map:
         ld de, input
         call map_update
         ret nc
+        ld a, (iy + BUILD_TRAVEL)       ; travelling to another zone starts a fresh level there
+        or a
+        jr z, picked
+        ld a, (iy + BUILD_CURSOR)
+        cp (iy + BUILD_ZONE)
+        call nz, game_enter_zone        ; keeps IY
+picked:
         ld a, (iy + BUILD_CURSOR)
         ld (iy + BUILD_ZONE), a
         ld (iy + BUILD_PAGE), PAGE_ZONE
@@ -309,16 +316,47 @@ zone_screen:
         ret
 begin:
         ld a, (buildings + BUILD_ZONE)
-        ld hl, stats
-        call zone_enter                 ; its figures, and the level reached there
-        ld hl, stats
-        ld de, random
-        call level_start
-        call tough_reset                ; a level starts with normal asteroids
+        call game_enter_zone
         call game_arm_rockets
         ld hl, state
         ld a, STATE_PLAYING
         jp state_change
+        ENDP
+
+; A = a zone number. Enters it at a new level: its figures and the level reached there, what that level
+; asks for, normal asteroids and its turrets. Changes AF, BC, DE, HL and IX. IY is kept.
+game_enter_zone:
+        push iy
+        ld hl, stats
+        call zone_enter
+        ld hl, stats
+        ld de, random
+        call level_start
+        call tough_reset                ; a level starts with normal asteroids
+        pop iy
+        ld a, 1                         ; and on into game_arm_turrets, for a new level
+; A = 1 for a new level, 0 for a launch partway through one. Sets how many turrets are still to come,
+; and when: a new level of TURRET_LEVEL or higher has the zone's. Changes AF and HL.
+game_arm_turrets:
+        PROC
+        LOCAL kept, store, none
+        or a
+        jr z, kept
+        ld a, (stats + STATS_LEVEL)
+        cp TURRET_LEVEL
+        ld a, 0
+        jr c, store
+        ld a, (zone + ZONE_TURRETS)
+store:
+        ld (stats + STATS_TURRETS), a
+kept:
+        ld a, (stats + STATS_TURRETS)
+        or a
+        jr z, none
+        ld a, TURRET_ARRIVAL
+none:
+        ld (stats + STATS_TURRET_WAIT), a
+        ret
         ENDP
 
 ; One update of the building screen, and back to the mothership from it. Changes AF, BC, DE,
@@ -491,7 +529,11 @@ game_launch:
         ld hl, stats
         call zone_save
         call tough_reset
+        ld a, 1
+        call game_arm_turrets
 same:
+        xor a
+        call game_arm_turrets
         call game_arm_rockets
         ld ix, ship
         call ship_relaunch
@@ -518,7 +560,7 @@ game_wreck:
 ; hurt. One update of flying and mining. Returns IX = the ship. Changes AF, BC, DE and HL.
 game_play:
         PROC
-        LOCAL no_crash, no_fire, shown, unlocked, no_enemies, no_ram, no_turrets
+        LOCAL no_crash, no_fire, shown, unlocked, no_enemies, no_ram, no_turrets, arrived, counted
         ld (game_locked), a
         ld a, (ship + SHIP_FLAGS)
         and FLAG_ACTIVE
@@ -632,6 +674,20 @@ no_enemies:
         ld hl, explosions
         ld de, rockets
         call explosion_start
+        ld hl, stats + STATS_TURRET_WAIT
+        ld a, (hl)
+        or a
+        jr z, arrived
+        dec (hl)
+        jr nz, arrived
+        ld a, (stats + STATS_TURRETS)
+        ld b, a
+        ld a, (buildings + BUILD_ZONE)
+        ld ix, zone
+        ld de, random
+        ld hl, turrets
+        call turret_arrive_all
+arrived:
         call game_any_turret
         jr z, no_turrets
         call fleet_blast
@@ -639,6 +695,14 @@ no_enemies:
         ld de, rockets
         ld bc, explosions
         call turret_blast_all           ; each rocket that went off on one, or near, takes a hit
+        ld c, a                         ; how many were destroyed
+        ld hl, stats + STATS_TURRETS
+        ld a, (hl)
+        sub c
+        jr nc, counted
+        xor a
+counted:
+        ld (hl), a
         ld hl, turrets
         ld ix, ship
         ld de, enemy_rockets

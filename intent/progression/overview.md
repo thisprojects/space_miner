@@ -1,6 +1,6 @@
 # Progression: section overview
 
-Status: draft (the plan; of the build order, zone opening, ships, rockets, zone parameters, zone screens, passwords and victory are done in the browser and on the Spectrum; turrets and pacing tuning are not)
+Status: draft (the plan; of the build order, zone opening, ships, rockets, zone parameters, zone screens, passwords and victory are done in the browser and on the Spectrum; turrets are in every zone, with armour and the level goal not built; pacing tuning is not done)
 Depends on: zones, ship (types), game-flow (shop, levels), enemies
 Estimated size: planning only. The features below are each a few hundred lines.
 
@@ -77,7 +77,7 @@ Each is a feature of its own, in the browser first, then its port.
 4. `pacing-tool.md`: sets the pay, the costs and the prices, which the steps above only guess. The tool is done; tuning with it is not (every zone is 9 levels, and ships are affordable at once).
 5. `zones/zone-screens.md`: done, in the browser and on the Spectrum.
 6. `zones/passwords.md`, with ships and zones, and the title's PASSWORD line.
-7. Enemies (`enemies/`: homing rockets, turrets, contested zones).
+7. Enemies (`enemies/`: homing rockets, turrets, turrets in every zone).
 8. `victory.md`: done, in the browser and on the Spectrum.
 Sound goes with each: a fanfare for a zone completed, a swap effect, a plough crunch.
 

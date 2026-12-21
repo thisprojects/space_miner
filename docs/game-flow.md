@@ -249,12 +249,30 @@ W, A, S and D move the frame along the lines, and Space picks. After a move the 
 `MAP_DELAY` (14 updates, over half a second) before it can move again, so it cannot race across the
 map and each move's ping (`EFFECT_PING`, 12 updates long) is heard in full. Every zone can be reached and
 chosen. From the title it starts a new game there. From TRAVEL it moves there and returns to the
-mothership: credits, cargo, stock, fuel, hull and the level go along, and each zone keeps its own
-buildings. The logic is `game/map` and the drawing `platform/map`, in both trees; on the Spectrum
+mothership: credits, cargo, stock, fuel and hull go along, and each zone keeps its own
+buildings and level number. Travelling to another zone starts a fresh level there, with that zone's figures; picking
+the zone already in hand keeps the level as it was. The logic is `game/map` and the drawing `platform/map`, in both trees; on the Spectrum
 they are in the slow block.
 
 Completing all six wins the game ("Victory", below).
 
+
+## Zone turrets
+
+From its level 5 a zone has turrets (`intent/enemies/contested-zones.md`). They arrive 10 seconds (250 updates) after the
+level starts, and again after each launch, at different places of the zone's four (`ZONE_TURRET_PLACES`), chosen with
+the game's random numbers. A destroyed one stays gone until the next level (`STATS_TURRETS` counts those left).
+
+| Zone | Turrets | Hits | Range (pixels) | Fires every |
+|---|---|---|---|---|
+| ALPHA | 1 | 1 | 64 | 5 s |
+| BETA | 1 | 1 | 80 | 4 s |
+| GAMMA | 1 | 2 | 80 | 3 s |
+| ZETA | 2 | 2 | 96 | 3 s |
+| EPSILON | 2 | 3 | 112 | 2.5 s |
+| DELTA | 2 | 3 | 120 | 2 s |
+
+Armour in the last three zones, and needing them destroyed to finish a level, are not built yet.
 
 ## Pacing
 

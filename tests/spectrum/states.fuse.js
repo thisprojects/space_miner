@@ -17,8 +17,10 @@ import {
 import * as s from '../../js/game/structs.js';
 import { TITLE_NEW, TITLE_PASSWORD, TITLE_ENTRY } from '../../js/game/game.js';
 import { encodePassword } from '../../js/game/password.js';
-import { MENU_SHIPS, MENU_CODE } from '../../js/game/menu.js';
-import { placeTurret } from '../../js/game/turret.js';
+import { MENU_SHIPS, MENU_CODE, MENU_LAUNCH } from '../../js/game/menu.js';
+import { placeTurret, createTurrets } from '../../js/game/turret.js';
+import { createRockets } from '../../js/game/rocket.js';
+import { Zone } from '../../js/game/zone.js';
 import {
   GAME_OVER_DELAY, WAVE_DELAY, RETURN_SECONDS, UPDATE_HZ, PAGE_ZONE, PAGE_CODE, PAGE_WIN,
 } from '../../js/game/constants.js';
@@ -28,7 +30,7 @@ const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/input.asm', 'game/pool.asm',
   'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
   'game/ore.asm', 'game/ship.asm', 'game/shiptype.asm', 'game/zone.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
-  'game/debris.asm', 'game/damage.asm', 'game/enemyrocket.asm', 'game/turret.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/stats.asm',
+  'game/debris.asm', 'game/damage.asm', 'game/enemyrocket.asm', 'game/turret.asm', 'game/turret-tables.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/stats.asm',
   'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/shop.asm', 'game/tally.asm', 'game/map.asm', 'game/game.asm', 'game/password.asm', '../tests/spectrum/game-records.asm', '../tests/spectrum/scout-tables.asm',
 ];
 
@@ -368,6 +370,60 @@ test('an update with turrets fires, is struck, takes hits and is crashed into as
     scene(`a turret ${away} away`, (game) => {
       game.ship.set16(s.SHIP_X, (102 - away) << 8);
       placeTurret(game.turrets, 102, 80);
+    });
+  }
+  await compareRecords(cases, { includes });
+});
+
+// The level and its turrets: entering a zone (from the title's map, or by travelling), a launch, the
+// arrival and a turret destroyed, each as one update of the whole game.
+test('turrets are counted, arrive and are destroyed as in JavaScript, and travel enters the zone', { skip }, async () => {
+  const cases = [];
+  const scene = (name, current, options, arrange) => {
+    const records = setUp(current, options);
+    arrange(records);
+    cases.push(oneUpdate(name, records, 1));
+  };
+  const levelIn = (records, zone, level) => { records.zone[s.ZONE_LEVEL + zone] = level; };
+  for (const [zone, level] of [[0, 0x04], [0, 0x05], [3, 0x05], [5, 0x12]]) {
+    scene(`begin in zone ${zone} at ${level}`, STATE_MAP, { pressed: ACTION_FIRE, built: [[s.BUILD_PAGE, PAGE_ZONE], [s.BUILD_ZONE, zone]] },
+      (records) => levelIn(records, zone, level));
+    scene(`travel to zone ${zone} at ${level}`, STATE_MAP, { pressed: ACTION_FIRE, built: [[s.BUILD_TRAVEL, 1], [s.BUILD_CURSOR, zone], [s.BUILD_ZONE, 1]] },
+      (records) => levelIn(records, zone, level));
+  }
+  scene('travel to the zone in hand', STATE_MAP, { pressed: ACTION_FIRE, built: [[s.BUILD_TRAVEL, 1], [s.BUILD_CURSOR, 2], [s.BUILD_ZONE, 2]] },
+    (records) => { records.stats[s.STATS_DELIVERED] = 3; });
+  for (const left of [0, 1, 2]) {
+    scene(`launch with ${left} left`, STATE_MENU, { pressed: ACTION_FIRE, cursor: MENU_LAUNCH }, (records) => {
+      records.stats[s.STATS_TURRETS] = left;
+      records.stats[s.STATS_REQUIRED] = 9;
+    });
+  }
+  scene('launch into level 5', STATE_MENU, { pressed: ACTION_FIRE, cursor: MENU_LAUNCH }, (records) => {
+    records.stats[s.STATS_LEVEL] = 4;
+    records.stats.fill(0, s.STATS_DELIVERED, s.STATS_TRIPS);
+  });
+  for (const [wait, left, zone] of [[2, 2, 3], [1, 2, 3], [1, 1, 0], [0, 2, 3]]) {
+    scene(`waiting ${wait}, ${left} to come in zone ${zone}`, STATE_PLAYING, { built: [[s.BUILD_ZONE, zone]] }, (records) => {
+      records.stats[s.STATS_TURRET_WAIT] = wait;
+      records.stats[s.STATS_TURRETS] = left;
+      const figures = new Zone();
+      figures.reset();
+      figures.load(zone);
+      records.zone.set(figures.bytes);
+    });
+  }
+  for (const left of [0, 1, 2]) {
+    scene(`a turret destroyed with ${left} counted`, STATE_PLAYING, { empty: true }, (records) => {
+      const turrets = createTurrets();
+      placeTurret(turrets, 38, 80).set8(s.TURRET_HITS, 1);
+      records.turrets.set(turrets.bytes);
+      const rockets = createRockets();
+      const rocket = rockets.allocate();
+      rocket.aim(40, 80, 20, 80);
+      rocket.explode();
+      records.rockets.set(rockets.bytes);
+      records.stats[s.STATS_TURRETS] = left;
     });
   }
   await compareRecords(cases, { includes });

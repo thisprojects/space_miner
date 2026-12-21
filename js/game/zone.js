@@ -3,7 +3,7 @@
 // pays, and how hard its levels can get (progression/zone-parameters.md). The figures are one row of
 // ZONE_TABLE, copied here when a zone is entered; the play loop reads them from here.
 import {
-  Struct, ZONE_CEILING, ZONE_SPEED, ZONE_WAVE, ZONE_DELAY, ZONE_DRIFT, ZONE_LIFE, ZONE_PAY,
+  Struct, ZONE_CEILING, ZONE_SPEED, ZONE_WAVE, ZONE_DELAY, ZONE_DRIFT, ZONE_LIFE, ZONE_PAY, ZONE_TURRETS,
   ZONE_FIGURES, ZONE_LEVEL, ZONE_STEP, ZONE_SIZE, STATS_LEVEL, STATS_DIFFICULTY,
 } from './structs.js';
 import { ZONES } from './constants.js';
@@ -23,7 +23,7 @@ export class Zone extends Struct {
 
   // Makes `zone` the zone played: copies its figures.
   load(zone) {
-    const row = (zone << 3) - zone; // zone * ZONE_FIGURES (7), as shifts
+    const row = (zone << 3) + (zone << 1) + zone; // zone * ZONE_FIGURES (11), as shifts
     for (let i = 0; i < ZONE_FIGURES; i++) this.set8(i, ZONE_TABLE[row + i]);
   }
 
@@ -40,6 +40,8 @@ export class Zone extends Struct {
   get life() { return this.u8(ZONE_LIFE); }
 
   get pay() { return this.u8(ZONE_PAY); }
+
+  get turrets() { return this.u8(ZONE_TURRETS); }
 
   // Enters `zone`: its figures, and the level and difficulty reached there go to the stats.
   // Decimal level digits are kept as they are, so nothing is converted.

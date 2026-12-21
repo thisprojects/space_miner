@@ -340,6 +340,20 @@ export const TABLES = [
     }).flat(),
   },
   {
+    name: 'ZONE_TURRET_PLACES',
+    comment: "where each zone's turrets may arrive: 4 places a zone, as x, y, on the turret grid and clear of where the ship launches",
+    unsigned: true,
+    bank: true, // only an arrival reads it, and that runs in bank 0
+    values: [
+      [38, 30, 214, 30, 38, 126, 214, 126], // ALPHA
+      [22, 78, 230, 78, 54, 22, 198, 134], // BETA
+      [54, 54, 198, 54, 54, 110, 198, 110], // GAMMA
+      [14, 22, 238, 22, 14, 134, 238, 134], // DELTA
+      [46, 14, 206, 70, 46, 142, 206, 142], // EPSILON
+      [62, 38, 198, 38, 62, 118, 198, 118], // ZETA
+    ].flat(),
+  },
+  {
     name: 'TURRET_BARREL_AT',
     comment: "where a turret's barrel dot is, as x, y, by the quarter of the circle the ship is in",
     values: [7, -7, 7, 7, -7, 7, -7, -7],
@@ -406,17 +420,17 @@ export const TABLES = [
   },
   {
     name: 'ZONE_TABLE',
-    comment: 'each zone (by number: ALPHA BETA GAMMA DELTA EPSILON ZETA): difficulty ceiling, asteroid speed quarters, wave size, wave delay, ore drift shift, ore life, pay multiplier',
+    comment: 'each zone (by number: ALPHA BETA GAMMA DELTA EPSILON ZETA): difficulty ceiling, asteroid speed quarters, wave size, wave delay, ore drift shift, ore life, pay multiplier, then its turrets: how many, hits each, range, updates between shots',
     unsigned: true,
     slow: true, // entering a zone reads it
     // Spine order is ALPHA BETA GAMMA ZETA EPSILON DELTA, but the numbers are 0 1 2 5 4 3.
     values: [
-      [6, 0, 2, 25, 2, 250, 1], // ALPHA: slow
-      [8, 1, 2, 25, 1, 200, 1], // BETA: ore is flung far, and fades sooner
-      [12, 2, 3, 10, 2, 250, 2], // GAMMA: fast, a wave of 3 straight away, the next one sooner
-      [16, 2, 2, 25, 1, 200, 3], // DELTA
-      [14, 2, 2, 25, 2, 250, 3], // EPSILON
-      [10, 1, 2, 25, 2, 250, 2], // ZETA
+      [6, 0, 2, 25, 2, 250, 1, 1, 1, 64, 125], // ALPHA: slow
+      [8, 1, 2, 25, 1, 200, 1, 1, 1, 80, 100], // BETA: ore is flung far, and fades sooner
+      [12, 2, 3, 10, 2, 250, 2, 1, 2, 80, 75], // GAMMA: fast, a wave of 3 straight away, the next one sooner
+      [16, 2, 2, 25, 1, 200, 3, 2, 3, 120, 50], // DELTA
+      [14, 2, 2, 25, 2, 250, 3, 2, 3, 112, 62], // EPSILON
+      [10, 1, 2, 25, 2, 250, 2, 2, 2, 96, 75], // ZETA
     ].flat(),
   },
   {
@@ -566,7 +580,7 @@ const FLEET_SUFFIX = [0, 0, 0, 0]; // the munitions notches, and FLEET_PLOUGHED
 export function toScoutFleet(tables) {
   const row = tables.find((table) => table.name === 'SHIP_TYPE_TABLE').values.slice(0, SHIP_FIGURES[0].length + ANGLE_STEPS + 1 + SHIP_ROCKETS[0].length + SHIP_HULL[0].length);
   const bytes = [...FLEET_PREFIX, ...row, ...FLEET_SUFFIX];
-  return `; ${NOTICE}\n\n; the fleet of a new game: the Scout\nfleet:\n${rows(bytes).map((line) => `        DEFB ${line}`).join('\n')}\ntough:\n        DEFB 0, 0, 0, 0, 0, 0\n; a zone with the old constants (as a routine test that passes no zone has them), at level 1\nzone:\n        DEFB ${DIFFICULTY_MAX}, 0, 2, 25, 2, 250, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0\n`;
+  return `; ${NOTICE}\n\n; the fleet of a new game: the Scout\nfleet:\n${rows(bytes).map((line) => `        DEFB ${line}`).join('\n')}\ntough:\n        DEFB 0, 0, 0, 0, 0, 0\n; a zone with the old constants (as a routine test that passes no zone has them), at level 1\nzone:\n        DEFB ${DIFFICULTY_MAX}, 0, 2, 25, 2, 250, 1, 0, 1, 64, 125, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0\n`;
 }
 
 // Only the Scout's figures and outline, under the names of the ships' tables: for the Fuse test
@@ -581,7 +595,8 @@ export function toScoutTables(tables) {
 
 export const OUTPUTS = [
   { path: '../js/game/tables.js', render: toJavaScript },
-  { path: '../z80/game/tables.asm', render: (tables) => toZ80(tables.filter((table) => !table.slow && !table.ship && !table.picture && !table.jsOnly)) },
+  { path: '../z80/game/tables.asm', render: (tables) => toZ80(tables.filter((table) => !table.slow && !table.ship && !table.picture && !table.bank && !table.jsOnly)) },
+  { path: '../z80/game/turret-tables.asm', render: (tables) => toZ80(tables.filter((table) => table.bank)) },
   { path: '../z80/game/build-tables.asm', render: (tables) => toZ80(tables.filter((table) => table.slow && !table.ship && !table.jsOnly)) },
   { path: '../tests/spectrum/scout.asm', render: toScoutFleet },
   { path: '../tests/spectrum/scout-tables.asm', render: toScoutTables },

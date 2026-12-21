@@ -18,14 +18,17 @@ SHIP_PRICES:
         DEFB 35, 0, 136, 33, 0, 49, 32, 0
         DEFB 117, 24, 0, 25, 23, 0
 
-; each zone (by number: ALPHA BETA GAMMA DELTA EPSILON ZETA): difficulty ceiling, asteroid speed quarters, wave size, wave delay, ore drift shift, ore life, pay multiplier
+; each zone (by number: ALPHA BETA GAMMA DELTA EPSILON ZETA): difficulty ceiling, asteroid speed quarters, wave size, wave delay, ore drift shift, ore life, pay multiplier, then its turrets: how many, hits each, range, updates between shots
 ZONE_TABLE:
-        DEFB 6, 0, 2, 25, 2, 250, 1, 8
-        DEFB 1, 2, 25, 1, 200, 1, 12, 2
-        DEFB 3, 10, 2, 250, 2, 16, 2, 2
-        DEFB 25, 1, 200, 3, 14, 2, 2, 25
-        DEFB 2, 250, 3, 10, 1, 2, 25, 2
-        DEFB 250, 2
+        DEFB 6, 0, 2, 25, 2, 250, 1, 1
+        DEFB 1, 64, 125, 8, 1, 2, 25, 1
+        DEFB 200, 1, 1, 1, 80, 100, 12, 2
+        DEFB 3, 10, 2, 250, 2, 1, 2, 80
+        DEFB 75, 16, 2, 2, 25, 1, 200, 3
+        DEFB 2, 3, 120, 50, 14, 2, 2, 25
+        DEFB 2, 250, 3, 2, 3, 112, 62, 10
+        DEFB 1, 2, 25, 2, 250, 2, 2, 2
+        DEFB 96, 75
 
 ; by the munitions factory levels built in all (0 to 18): the rocket speed, range and blast size added
 MUNITIONS_STEPS:

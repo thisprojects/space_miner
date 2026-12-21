@@ -1,7 +1,7 @@
 # Progress
 
-As of 2026-12-21: the browser game and the Spectrum game have the same features, except that only the browser can put a turret
-in play (**T**), as no zone places one yet. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
+As of 2026-12-21: the browser game and the Spectrum game have the same features, except that only the browser has the **T** key, which
+puts a turret in play for testing. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
 `intent/port/overview.md` the plan for the port. Each intent file has its own `Status:` line.
 
 ## Picking up
@@ -9,13 +9,13 @@ in play (**T**), as no zone places one yet. `CLAUDE.md` holds the rules and deci
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game, ?cheat=1 opens it all)
 python3 tools/serve.py        # the same, but the browser keeps no copies of the modules
-node --test                   # 486 tests passed
-npm run test:spectrum         # 226 tests in Fuse (all passed in the last full run, 2026-12-21) (writes build/fuse-*.jsonl)
+node --test                   # 491 tests passed
+npm run test:spectrum         # 228 tests in Fuse (2026-12-21: 222 passed in the full run; the other 6 needed test changes, and their files then passed) (writes build/fuse-*.jsonl)
 npm run timing:spectrum       # where the Fuse time went, after a run
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
 node tools/icons.js           # regenerate the 16x16 building icons
-node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 14862 of 15104; slow: 7964 of 8192; high: 4750; bank 0: 840)
+node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 14930 of 15104; slow: 8053 of 8192; high: 4750; bank 0: 1004)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -41,7 +41,7 @@ P pauses, full stop steps one update, O adds asteroids to go over budget, T plac
 - **Zone parameters.** Each zone has its own asteroid speed, wave size and delay, ore drift and life, pay, difficulty ceiling and
   level counter. In GAMMA the asteroids turn tough after a time, and only the Tank's plough breaks them.
 - **Passwords** restore the zones, ships and credits.
-- **Enemies.** Homing rockets and turrets are built (`intent/enemies/`); no zone has turrets yet.
+- **Enemies.** Turrets with homing rockets in every zone from its level 5 (`intent/enemies/`).
 - **In the browser only:** `?cheat=1` and `?seed=N`, the T and O keys.
 
 **On the Spectrum:** a title screen; Space opens the zone map, and a game starts in the zone
@@ -101,6 +101,8 @@ the effects.
 - Each hit on the ship loses one of each ore aboard. Delivered ore is safe.
 - The mothership menu has a SHIPS line, so the other lines moved up two rows (the Spectrum matches).
 - Ships' figures, the plough and the tough asteroids (above).
+- Turrets in every zone from level 5.
+- TRAVEL now enters the zone picked, with its figures and a fresh level (it had kept the old zone's).
 
 ## Done
 
@@ -124,12 +126,15 @@ the effects.
 | `port/game-flow/` | states, mothership, menu, levels and waves |
 | `port/proof/` | replay, budget |
 | `zones/` | buildings, choose-zone, big-icons |
-| In the browser only | `progression/zone-opening` (screens), `foundation/cheat` |
+| `progression/` | zone opening, zone screens, zone parameters, ships, passwords, victory |
+| `enemies/` | homing rockets, turrets; turrets in every zone (parts 1 and 2 of 4) |
+| `spectrum/` (banks) | bank loader, bank paging, banked code |
+| In the browser only | `foundation/cheat` |
 
 ## Next
 
-1. **Turrets in every zone** (`intent/enemies/contested-zones.md`, four parts): the test harness step is done;
-   next the zones' turrets (from level 5), then armour and the level goal.
+1. **Turrets in every zone** (`intent/enemies/contested-zones.md`): parts 1 and 2 done; next armour (part 3), then the level
+   goal and BUILD lock (part 4). Part 4's words must fit the 139 bytes left in the slow block.
 2. **Play it through** on the Spectrum: title, a level, the mothership, a ship bought, a zone completed. Much of it is in slow
    memory, and no test runs the game loop from the real tape for long.
 3. **Balance and pacing** (`tools/pacing.js`): pay, prices and the zones' lengths are guesses.
@@ -153,8 +158,8 @@ the effects.
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Space.** 14,862 of 15,104 bytes used in bank 2, so **242 are free** (the enemy rockets and turrets run in bank 0), and the slow block
-  at `0x6000` has 228 more (after the shop, the zone notice and the zone screens) for what does not run in play, and the high block (bank 7 above screen B) 4,722 (the ships' tables, the zones' and the victory pictures and the password code, 4,750, are in it) (`docs/memory.md`).
+- **Space.** 14,930 of 15,104 bytes used in bank 2, so **174 are free** (the enemy rockets and turrets run in bank 0), and the slow block
+  at `0x6000` has 139 more (after the shop, the zone notice and the zone screens) for what does not run in play, and the high block (bank 7 above screen B) 4,722 (the ships' tables, the zones' and the victory pictures and the password code, 4,750, are in it) (`docs/memory.md`).
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.
 - **Fuse tests need free memory and process slots.** A full run on 2026-12-20 passed 87 tests, then the Mac (8 GB, about 5.4 GB

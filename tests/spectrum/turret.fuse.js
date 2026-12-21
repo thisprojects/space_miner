@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { runZ80, fuseMissing } from '../../tools/fuse/harness.js';
 import { compareRecords } from '../../tools/fuse/records.js';
 import {
-  createTurrets, placeTurret, updateTurrets, blastTurrets, collideTurrets,
+  createTurrets, placeTurret, updateTurrets, blastTurrets, collideTurrets, arriveTurrets,
 } from '../../js/game/turret.js';
 import { createEnemyRockets } from '../../js/game/enemyrocket.js';
 import { createRockets, updateRockets } from '../../js/game/rocket.js';
@@ -14,6 +14,7 @@ import { createAsteroids } from '../../js/game/asteroid.js';
 import { createOre, Cargo } from '../../js/game/ore.js';
 import { Ship } from '../../js/game/ship.js';
 import { Random } from '../../js/game/random.js';
+import { Zone } from '../../js/game/zone.js';
 import * as s from '../../js/game/structs.js';
 
 const skip = fuseMissing;
@@ -21,7 +22,7 @@ const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/pool.asm', 'game/bcd.asm',
   'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
   'game/ore.asm', '../tests/spectrum/scout.asm', 'game/ship.asm', 'game/input.asm', 'game/damage.asm',
-  'game/debris.asm', 'game/explosion.asm', 'game/rocket.asm', 'game/enemyrocket.asm', 'game/turret.asm',
+  'game/debris.asm', 'game/explosion.asm', 'game/rocket.asm', 'game/enemyrocket.asm', 'game/turret.asm', 'game/turret-tables.asm',
 ];
 
 let seed = 8181;
@@ -299,4 +300,35 @@ t_inner:
   const each = (frames[0] * FRAME) / RUNS;
   t.diagnostic(`about ${each.toFixed(0)} T-states an update for two turrets`);
   assert.ok(each > 0 && each < 6000, `${each.toFixed(0)}`);
+});
+
+test('the turrets of each zone arrive as in JavaScript, at its places, with its hits, range and time', { skip }, async () => {
+  const cases = [];
+  for (let number = 0; number < 6; number++) {
+    const zone = new Zone();
+    zone.reset();
+    zone.load(number);
+    for (const [count, start] of [[zone.turrets, 1 + number], [2, 500 + number * 7], [2, 4000 + number], [1, 65535 - number]]) {
+      const generator = new Random();
+      generator.seed(start);
+      cases.push({
+        name: `zone ${number}, ${count}, seed ${start}`,
+        records: { turrets: createTurrets().bytes, zone: zone.bytes, random: generator.bytes },
+        code: (a) => `
+        ld hl, ${a.turrets}
+        ld ix, ${a.zone}
+        ld de, ${a.random}
+        ld a, ${number}
+        ld b, ${count}
+        call turret_arrive_all`,
+        js: (records) => {
+          const turrets = createTurrets();
+          arriveTurrets(turrets, number, count, zone, generator);
+          records.turrets.set(turrets.bytes);
+          records.random.set(generator.bytes);
+        },
+      });
+    }
+  }
+  await compareRecords(cases, { includes });
 });

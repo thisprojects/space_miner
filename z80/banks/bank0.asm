@@ -9,6 +9,8 @@
         jp turret_collide_all           ; TURRET_COLLIDE_ALL_AT
         jp turret_blast_all             ; TURRET_BLAST_ALL_AT
         jp turret_update_all            ; TURRET_UPDATE_ALL_AT
+        jp turret_arrive_all            ; TURRET_ARRIVE_ALL_AT
 
         INCLUDE "game/enemyrocket.asm"
         INCLUDE "game/turret.asm"
+        INCLUDE "game/turret-tables.asm"

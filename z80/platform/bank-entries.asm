@@ -5,3 +5,4 @@
         BANK_ENTRY turret_collide_all, 0, TURRET_COLLIDE_ALL_AT
         BANK_ENTRY turret_blast_all, 0, TURRET_BLAST_ALL_AT
         BANK_ENTRY turret_update_all, 0, TURRET_UPDATE_ALL_AT
+        BANK_ENTRY turret_arrive_all, 0, TURRET_ARRIVE_ALL_AT

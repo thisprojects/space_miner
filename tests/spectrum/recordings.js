@@ -426,7 +426,7 @@ export const rich = {
     game.ship.set8(s.SHIP_HULL, 30);
   },
   keys: [
-    ...player(5, 60), ...press(ACTION_MOTHERSHIP), ...player(6, 130), ...PAST_TALLY, ...BUILD, ...MENU, ...player(7, 700),
+    ...player(5, 60), ...press(ACTION_MOTHERSHIP), ...player(6, 130), ...PAST_TALLY, ...BUILD, ...MENU, ...player(4, 700), // a key seed that ends in a wreck, in the zone travelled to
     ...SPACE, ...idle(60), ...SPACE, ...idle(10), ...SPACE, ...idle(3), ...SPACE, ...idle(3), ...SPACE, ...player(8, 120), // the map, a zone, its screen, then a rocket
   ],
 };

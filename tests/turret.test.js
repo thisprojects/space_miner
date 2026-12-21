@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  createTurrets, placeTurret, updateTurrets, blastTurrets, collideTurrets,
+  createTurrets, placeTurret, updateTurrets, blastTurrets, collideTurrets, turretColumn, turretRow,
 } from '../js/game/turret.js';
 import { createEnemyRockets } from '../js/game/enemyrocket.js';
 import { createRockets, updateRockets } from '../js/game/rocket.js';
@@ -16,10 +16,10 @@ import { Input } from '../js/game/input.js';
 import { Screen, RED, attribute } from '../js/platform/screen.js';
 import { drawTurret } from '../js/platform/render.js';
 import * as s from '../js/game/structs.js';
-import { TURRET_SPRITE } from '../js/game/tables.js';
+import { TURRET_SPRITE, ZONE_TABLE, ZONE_TURRET_PLACES } from '../js/game/tables.js';
 import {
   MAX_TURRETS, TURRET_HIT_POINTS, TURRET_RANGE, TURRET_INTERVAL, TURRET_JITTER, COLLISION_DAMAGE,
-  HULL_MAX, LINE_PIXEL_LIMIT,
+  HULL_MAX, LINE_PIXEL_LIMIT, TURRET_ARRIVAL, ZONES,
 } from '../js/game/constants.js';
 
 function setUp({ x = 100, y = 80 } = {}) {
@@ -197,4 +197,82 @@ test('the Spectrum\'s bitmap is the diamond the browser draws with lines', () =>
     const bytes = [screen.drawing.bitmap[offset], screen.drawing.bitmap[offset + 1]];
     assert.deepEqual(bytes, [TURRET_SPRITE[row * 2], TURRET_SPRITE[row * 2 + 1]], `row ${row}`);
   }
+});
+
+// A game in zone `zone` whose level there is `level` (decimal digits), just begun.
+function begunAt(zone, level) {
+  const game = new Game(new Random());
+  game.zone.set8(s.ZONE_LEVEL + zone, level);
+  game.buildings.set8(s.BUILD_ZONE, zone);
+  game.begin();
+  return game;
+}
+
+// Updates with nothing else in the sky.
+function run(game, updates) {
+  for (let i = 0; i < updates; i++) {
+    game.asteroids.clear();
+    game.enemyRockets.clear();
+    game.update(new Input());
+  }
+}
+
+test('turrets come from level 5, after 10 seconds, with the zone\'s figures at places of its own', () => {
+  for (let zone = 0; zone < ZONES; zone++) {
+    const early = begunAt(zone, 0x04);
+    run(early, TURRET_ARRIVAL + 1);
+    assert.equal(early.turrets.activeCount(), 0, `zone ${zone} at level 4`);
+    const game = begunAt(zone, 0x05);
+    run(game, TURRET_ARRIVAL - 1);
+    assert.equal(game.turrets.activeCount(), 0, 'not yet');
+    run(game, 1);
+    const [count, hits, range, every] = ZONE_TABLE.subarray(zone * s.ZONE_FIGURES + 7, (zone + 1) * s.ZONE_FIGURES);
+    assert.equal(game.turrets.activeCount(), count, `zone ${zone}`);
+    const places = new Set();
+    for (const turret of game.turrets.records.filter((one) => one.active)) {
+      assert.deepEqual([turret.hits, turret.u8(s.TURRET_SIGHT), turret.u8(s.TURRET_PERIOD)], [hits, range, every]);
+      places.add(`${turret.x},${turret.y}`);
+    }
+    assert.equal(places.size, count, 'at different places');
+  }
+});
+
+test('every place a turret may arrive at is on the grid and at least 64 pixels from where the ship launches', () => {
+  for (let at = 0; at < ZONE_TURRET_PLACES.length; at += 2) {
+    const [x, y] = ZONE_TURRET_PLACES.subarray(at, at + 2);
+    assert.deepEqual([turretColumn(x), turretRow(y)], [x, y]);
+    assert.ok(Math.max(Math.abs(x - 128), Math.abs(y - 80)) >= 64 || Math.abs(x - 128) >= 64, `${x}, ${y}`);
+  }
+});
+
+test('a destroyed turret stays gone until the next level, through a launch', () => {
+  const game = begunAt(3, 0x05); // two turrets
+  run(game, TURRET_ARRIVAL);
+  const [first] = game.turrets.records.filter((one) => one.active);
+  first.set8(s.TURRET_HITS, 1);
+  game.rockets.allocate().aim(first.x + 30, first.y, first.x, first.y);
+  run(game, 15);
+  assert.equal(game.stats.u8(s.STATS_TURRETS), 1);
+  game.launch();
+  assert.equal(game.turrets.activeCount(), 0);
+  run(game, TURRET_ARRIVAL);
+  assert.equal(game.turrets.activeCount(), 1, 'only the one left');
+  for (let type = 0; type < 4; type++) game.stats.set16(s.STATS_DELIVERED + type * 2, game.stats.u16(s.STATS_REQUIRED + type * 2));
+  game.launch();
+  assert.equal(game.stats.u8(s.STATS_TURRETS), 2, 'a new level has them all again');
+});
+
+test('travelling to another zone starts a level there; picking the same zone keeps the one in hand', () => {
+  const game = begunAt(0, 0x02);
+  game.zone.set8(s.ZONE_LEVEL + 1, 0x07);
+  game.stats.set16(s.STATS_DELIVERED, 0x0001);
+  const travel = (zone) => {
+    game.openMap(true, zone);
+    game.pickZone();
+  };
+  travel(0);
+  assert.equal(game.stats.u16(s.STATS_DELIVERED), 0x0001, 'the same zone');
+  travel(1);
+  assert.deepEqual([game.stats.u8(s.STATS_LEVEL), game.zone.life, game.stats.u16(s.STATS_DELIVERED), game.stats.u8(s.STATS_TURRETS)],
+    [0x07, 200, 0, 1], 'BETA, at its level 7');
 });

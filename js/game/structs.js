@@ -155,6 +155,8 @@ export const TURRET_Y = 2;
 export const TURRET_HITS = 3; // rocket hits left
 export const TURRET_TIMER = 4; // updates until it may fire
 export const TURRET_BARREL = 5; // the quarter of the circle the ship is in, 0-3
+export const TURRET_SIGHT = 6; // it fires at a ship this near, across and down
+export const TURRET_PERIOD = 7; // updates between shots, at least
 export const TURRET_SIZE = 8;
 
 // The ring shown where a rocket went off
@@ -189,7 +191,9 @@ export const STATS_COUNTDOWN = 7; // seconds left before docking, or 0
 export const STATS_DELIVERED = 8; // 4 digits for each ore type
 export const STATS_REQUIRED = 16; // the same
 export const STATS_TRIPS = 24; // returns made on this level: 0 or 1 (meaning any)
-export const STATS_SIZE = 26;
+export const STATS_TURRETS = 26; // turrets of this level still to be destroyed
+export const STATS_TURRET_WAIT = 27; // updates until they arrive, or 0
+export const STATS_SIZE = 28;
 
 // Which screen of the game is running
 export const STATE_CURRENT = 0;
@@ -293,7 +297,11 @@ export const ZONE_DELAY = 3; // updates the screen stays clear before the next w
 export const ZONE_DRIFT = 4; // ore drifts at sine value >> this
 export const ZONE_LIFE = 5; // updates before loose ore disappears
 export const ZONE_PAY = 6; // times CREDITS_PER_ORE
-export const ZONE_FIGURES = 7; // bytes of a row of ZONE_TABLE, copied here when a zone is entered
-export const ZONE_LEVEL = 7; // 6 bytes: the level of each zone, as 2 decimal digits
-export const ZONE_STEP = 13; // 6 bytes: the difficulty steps reached in each zone
-export const ZONE_SIZE = 19;
+export const ZONE_TURRETS = 7; // turrets from TURRET_LEVEL on
+export const ZONE_TURRET_HITS = 8; // rockets to destroy one
+export const ZONE_TURRET_RANGE = 9; // how near a ship they fire at
+export const ZONE_TURRET_EVERY = 10; // updates between shots
+export const ZONE_FIGURES = 11; // bytes of a row of ZONE_TABLE, copied here when a zone is entered
+export const ZONE_LEVEL = 11; // 6 bytes: the level of each zone, as 2 decimal digits
+export const ZONE_STEP = 17; // 6 bytes: the difficulty steps reached in each zone
+export const ZONE_SIZE = 23;

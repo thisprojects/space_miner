@@ -155,6 +155,8 @@ TURRET_Y            EQU 2
 TURRET_HITS         EQU 3       ; rocket hits left
 TURRET_TIMER        EQU 4       ; updates until it may fire
 TURRET_BARREL       EQU 5       ; the quarter of the circle the ship is in, 0-3
+TURRET_SIGHT        EQU 6       ; it fires at a ship this near, across and down
+TURRET_PERIOD       EQU 7       ; updates between shots, at least
 TURRET_SIZE         EQU 8
 
 ; The ring shown where a rocket went off
@@ -188,7 +190,9 @@ STATS_COUNTDOWN     EQU 7       ; seconds left before docking, or 0
 STATS_DELIVERED     EQU 8       ; 4 digits for each ore type
 STATS_REQUIRED      EQU 16      ; the same
 STATS_TRIPS         EQU 24
-STATS_SIZE          EQU 26
+STATS_TURRETS       EQU 26      ; turrets of this level still to be destroyed
+STATS_TURRET_WAIT   EQU 27      ; updates until they arrive, or 0
+STATS_SIZE          EQU 28
 
 ; Which screen of the game is running
 STATE_CURRENT       EQU 0
@@ -256,7 +260,11 @@ ZONE_DELAY          EQU 3       ; updates the screen stays clear before the next
 ZONE_DRIFT          EQU 4       ; ore drifts at sine value >> this
 ZONE_LIFE           EQU 5       ; updates before loose ore disappears
 ZONE_PAY            EQU 6       ; times CREDITS_PER_ORE
-ZONE_FIGURES        EQU 7       ; bytes of a row of ZONE_TABLE, copied here when a zone is entered
-ZONE_LEVEL          EQU 7       ; 6 bytes: the level of each zone, as 2 decimal digits
-ZONE_STEP           EQU 13      ; 6 bytes: the difficulty steps reached in each zone
-ZONE_SIZE           EQU 19
+ZONE_TURRETS        EQU 7       ; turrets from TURRET_LEVEL on
+ZONE_TURRET_HITS    EQU 8       ; rockets to destroy one
+ZONE_TURRET_RANGE   EQU 9       ; how near a ship they fire at
+ZONE_TURRET_EVERY   EQU 10      ; updates between shots
+ZONE_FIGURES        EQU 11      ; bytes of a row of ZONE_TABLE, copied here when a zone is entered
+ZONE_LEVEL          EQU 11      ; 6 bytes: the level of each zone, as 2 decimal digits
+ZONE_STEP           EQU 17      ; 6 bytes: the difficulty steps reached in each zone
+ZONE_SIZE           EQU 23

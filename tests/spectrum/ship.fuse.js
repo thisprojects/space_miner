@@ -16,7 +16,7 @@ const includes = [
   'game/motion.asm', 'game/ship.asm', '../tests/spectrum/scout.asm', // which defines `fleet`
 ];
 // What game.asm needs, besides what `includes` has.
-const GAME_MODULES = ['game/pool.asm', 'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm', 'game/ore.asm', 'game/ship.asm', 'game/shiptype.asm', 'game/zone.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm', 'game/debris.asm', 'game/damage.asm', 'game/enemyrocket.asm', 'game/turret.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/stats.asm', 'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/shop.asm', 'game/input.asm', 'game/tally.asm', 'game/map.asm', 'game/game.asm', '../tests/spectrum/password-stubs.asm'].filter((name) => !includes.includes(name));
+const GAME_MODULES = ['game/pool.asm', 'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm', 'game/ore.asm', 'game/ship.asm', 'game/shiptype.asm', 'game/zone.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm', 'game/debris.asm', 'game/damage.asm', 'game/enemyrocket.asm', 'game/turret.asm', 'game/turret-tables.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/stats.asm', 'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/shop.asm', 'game/input.asm', 'game/tally.asm', 'game/map.asm', 'game/game.asm', '../tests/spectrum/password-stubs.asm'].filter((name) => !includes.includes(name));
 
 // A ship record as reset, with some fields changed.
 function ship(fields = {}) {

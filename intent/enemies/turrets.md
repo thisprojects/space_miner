@@ -1,6 +1,6 @@
 # Turrets
 
-Status: parts 1 (browser) and 2 (Spectrum) done 2026-12-21; part 3 (the base as a sprite) done 2026-12-21. No zone places them yet (`contested-zones.md`)
+Status: parts 1 (browser) and 2 (Spectrum) done 2026-12-21; part 3 (the base as a sprite) done 2026-12-21. Every zone places them from its level 5 (`contested-zones.md`, part 2), with its own hits, range and time between shots
 Depends on: homing-rockets, weapons (blast), asteroids (damage)
 Estimated size: part 1 (browser) about 300 lines, part 2 (Spectrum) about 300
 
@@ -43,7 +43,7 @@ Fire timing, range, damage and destruction; the Fuse replay and timing.
 ## As built, part 1 (2026-12-21)
 `js/game/turret.js`: `createTurrets`, `placeTurret`, `updateTurrets`, `blastTurrets`, `collideTurrets`; the record is 8 bytes
 (`TURRET_*`), not 16. Rockets stop on a turret through `Rocket.strikes`. First figures, to tune by play: 2 hits, range 80,
-every 75 to 106 updates. Settled while building:
+every 75 to 106 updates (since replaced by each zone's own: `contested-zones.md`). Settled while building:
 - The timer waits at nothing while the ship is out of range or both enemy rockets are in flight.
 - The blast **or** the 6-pixel strike box counts, so a rocket that goes off on a corner of the box always hits.
 - Ramming hurts the ship, plough or not, and not the turret.

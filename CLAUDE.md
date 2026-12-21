@@ -42,6 +42,7 @@ implementing it, and propose a cheaper alternative.
 | Sound | Original title music; effects only in play; AY emulated in the browser |
 | Ships | Four types (Scout, Hauler, Tank, Fighter), each with one job: the Hauler mines, the Tank ploughs asteroids with a front that asteroids cannot hurt (rockets still do), the Fighter fights turrets. Each goes on sale when a zone is completed, is bought once, and is kept until game over or the last password; no ship modules |
 | Zones | Six, opening in order (ALPHA, BETA, GAMMA, ZETA, EPSILON, DELTA) as each is completed; each has a title screen with a picture and its objective, shown whenever it is entered |
+| Turrets | In every zone from its level 5, arriving 10 seconds into a level; more and tougher in the last three; destroyed ones stay gone until the next level |
 | Ship types | One record and outline per type, in slow memory on the Spectrum, copied into fast memory when the ship changes |
 | Playfield | One screen, wraps at the edges, no scrolling |
 | Colour | White playfield, except a red targeting mark, yellow blast ring, red flash on collision, blue lines on tough asteroids and the built buildings and the zone names on the zone map and each ore's column on the build screen; colour in the status panel |
@@ -90,7 +91,7 @@ busy moment (`docs/sound.md`). The title music runs only on the title screen.
 - Limit: **500 line pixels drawn per update**, from timing the Z80 routines in Fuse
   (`docs/spectrum.md`).
 - A wave is at most 3 asteroids.
-- Starting pool sizes: 1 ship, 8 asteroids, 2 rockets, 8 ore fragments.
+- Starting pool sizes: 1 ship, 8 asteroids, 2 rockets, 8 ore fragments, 2 turrets, 2 enemy rockets.
 - These pool maximums at full size would exceed the pixel limit. Ore and rockets should be
   dots or tiny shapes, and waves must be designed to stay inside the limit.
 
@@ -223,6 +224,6 @@ python3 -m http.server 8000
 
 ## Open questions
 
-- Hazards beyond asteroid collision.
+- Hazards beyond asteroids and turrets.
 - Kempston joystick mapping (keyboard comes first).
-- Code in banks 0, 4 and 6 (uncontended, 16K each), called through stubs in bank 2, because bank 2 is nearly full (242 bytes free): how the `.tap` loads them (built: `bank-loader.md`) and how a call pages one in (built: `bank-paging.md`, 22-byte stubs from `BANK_ENTRY`, about 138 T-states) and what is in one (`bank-code.md`: the enemy rockets and turrets, in bank 0). Rule: code in a bank never draws and never touches `0xC000` and above.
+- Code in banks 0, 4 and 6 (uncontended, 16K each), called through stubs in bank 2, because bank 2 is nearly full (174 bytes free): how the `.tap` loads them (built: `bank-loader.md`) and how a call pages one in (built: `bank-paging.md`, 22-byte stubs from `BANK_ENTRY`, about 138 T-states) and what is in one (`bank-code.md`: the enemy rockets and turrets, in bank 0). Rule: code in a bank never draws and never touches `0xC000` and above.

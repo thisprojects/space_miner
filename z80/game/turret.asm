@@ -1,7 +1,7 @@
 ; A turret, as js/game/turret.js. It runs in bank 0 (z80/banks/bank0.asm), so it never draws and
 ; never touches 0xC000 and above outside the bank. Needs constants.asm, structs.asm, pool.asm,
-; random.asm, collision.asm, damage.asm, explosion.asm and enemyrocket.asm (for the aim and the
-; launch, in the same bank).
+; random.asm, collision.asm, damage.asm, explosion.asm, turret-tables.asm and enemyrocket.asm (for the
+; aim and the launch, in the same bank).
 
 ; HL = the pool of turrets, B, C = x, y. A whole turret there, which first fires after a full
 ; interval. It is moved onto the grid its bitmap is drawn on: x = 6 + 8n, up to 246, and y from 6 to
@@ -41,7 +41,78 @@ row_ok:
         ld (hl), TURRET_HIT_POINTS
         inc hl
         ld (hl), TURRET_INTERVAL        ; TURRET_TIMER
+        inc hl
+        inc hl
+        ld (hl), TURRET_RANGE           ; TURRET_SIGHT
+        inc hl
+        ld (hl), TURRET_INTERVAL        ; TURRET_PERIOD
+        dec hl
+        dec hl
+        dec hl                          ; back to TURRET_TIMER, for an arrival to write over
         or a
+        ret
+        ENDP
+
+; The turrets of a zone arrive, as arriveTurrets in turret.js. HL = the pool, IX = the zone record,
+; DE = the random generator, A = the zone number, B = how many (1 or 2). They take different places of
+; the zone's four, with its hits, range and time between shots. Changes AF, BC, DE and HL.
+turret_arrive_all:
+        PROC
+        LOCAL next, placed
+        ld (turret_pool), hl
+        add a, a
+        add a, a
+        add a, a
+        ld c, a                         ; the zone's places: 8 bytes each
+        push bc
+        ex de, hl
+        call random_next16
+        pop bc
+        ld a, e
+        and 3
+        ld (turret_pick), a
+        ld a, e
+        rrca
+        rrca
+        and 1
+        inc a                           ; 1 or 2 round the four, so the second is another place
+        ld (turret_step), a
+next:
+        push bc
+        ld a, (turret_pick)
+        add a, a
+        add a, c
+        ld e, a
+        ld d, 0
+        ld hl, ZONE_TURRET_PLACES
+        add hl, de
+        ld b, (hl)
+        inc hl
+        ld c, (hl)
+        ld hl, (turret_pool)
+        call turret_place
+        jr c, placed                    ; no room
+        ld a, (ix + ZONE_TURRET_EVERY)
+        ld (hl), a                      ; TURRET_TIMER
+        dec hl
+        ld a, (ix + ZONE_TURRET_HITS)
+        ld (hl), a
+        inc hl
+        inc hl
+        inc hl
+        ld a, (ix + ZONE_TURRET_RANGE)
+        ld (hl), a                      ; TURRET_SIGHT
+        inc hl
+        ld a, (ix + ZONE_TURRET_EVERY)
+        ld (hl), a                      ; TURRET_PERIOD
+placed:
+        ld a, (turret_step)
+        ld hl, turret_pick
+        add a, (hl)
+        and 3
+        ld (hl), a
+        pop bc
+        djnz next
         ret
         ENDP
 
@@ -84,7 +155,7 @@ ready:
         call enemyrocket_ship_point
         ld b, (ix + TURRET_X)
         ld c, (ix + TURRET_Y)
-        ld h, TURRET_RANGE
+        ld h, (ix + TURRET_SIGHT)
         call collision_near
         jr nc, done
         push ix
@@ -99,7 +170,7 @@ ready:
         call random_next16
         ld a, e
         and TURRET_JITTER
-        add a, TURRET_INTERVAL
+        add a, (ix + TURRET_PERIOD)
         ld (ix + TURRET_TIMER), a
 done:
         pop hl
@@ -112,13 +183,16 @@ done:
 
 ; HL = the pool of turrets, DE = the pool of the player's rockets, BC = the pool of explosions,
 ; A = the blast size. One hit for each rocket that has just gone off on a turret or with it in the
-; blast. A turret with none left is gone, in a ring. Changes AF, BC, DE, HL and IX.
+; blast. A turret with none left is gone, in a ring. Returns in A how many were. Changes AF, BC, DE,
+; HL and IX.
 turret_blast_all:
         PROC
         LOCAL next_rocket, next, hit, skip, rocket_done
         ld (turret_size), a
         ld (turret_rings), bc
         ld (turret_pool), hl
+        xor a
+        ld (turret_gone), a
         ex de, hl                       ; HL = the rockets
         ld b, MAX_ROCKETS
 next_rocket:
@@ -162,6 +236,8 @@ hit:
         ld c, (ix + TURRET_Y)
         call explosion_at
         ld (ix + TURRET_FLAGS), 0
+        ld hl, turret_gone
+        inc (hl)
 skip:
         pop hl
         ld de, TURRET_SIZE
@@ -174,6 +250,7 @@ rocket_done:
         add hl, de
         pop bc
         djnz next_rocket
+        ld a, (turret_gone)
         ret
         ENDP
 
@@ -229,3 +306,6 @@ turret_pool:        DEFW 0
 turret_rings:       DEFW 0              ; the explosions' pool
 turret_point:       DEFW 0              ; x, y of the rocket gone off
 turret_size:        DEFB 0              ; the blast size
+turret_gone:        DEFB 0              ; turrets destroyed by this update's blasts
+turret_pick:        DEFB 0              ; an arrival: the place taken, 0 to 3
+turret_step:        DEFB 0              ; and how far round to the next

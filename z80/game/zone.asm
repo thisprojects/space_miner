@@ -32,9 +32,11 @@ levels:
 zone_load:
         ld c, a
         add a, a
+        ld b, a                         ; twice
         add a, a
         add a, a
-        sub c                           ; 7 bytes for each zone, with no multiply
+        add a, b
+        add a, c                        ; 8 + 2 + 1: 11 bytes for each zone, with no multiply
         ld e, a
         ld d, 0
         ld hl, ZONE_TABLE

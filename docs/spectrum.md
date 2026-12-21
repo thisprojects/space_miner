@@ -48,8 +48,8 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 |---|---|
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
-| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 7,964 of 8,192 bytes used |
-| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,862 of 15,104 bytes used |
+| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 8,053 of 8,192 bytes used |
+| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,930 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
@@ -88,8 +88,8 @@ Bank 0 holds the enemy rockets (`intent/spectrum/bank-code.md`).
 22-byte stub in bank 2 that pages the bank in, calls the entry in it and puts bank 7 back, keeping every register and the flags,
 for about 138 T-states over a call. Rules for code in a bank: it never draws, never reads or writes `0xC000` and above (screen B and
 the high block are hidden while it runs), and never calls another bank; it may call bank 2's routines. A test checks that no file in a bank names a drawing or screen
-routine or an address from `0xC000`. **In a bank now:** `enemyrocket.asm` and `turret.asm` in bank 0 (840 bytes), through four stubs
-(`enemyrocket_update_all` and three of the turret's); the build leaves a stubbed name out of `main-symbols.asm`, so the bank defines it under its own name.
+routine or an address from `0xC000`. **In a bank now:** `enemyrocket.asm` and `turret.asm` in bank 0 (1,004 bytes), through five stubs
+(`enemyrocket_update_all` and four of the turret's); the build leaves a stubbed name out of `main-symbols.asm`, so the bank defines it under its own name.
 The routine Fuse tests include the module directly in bank 2. The recorded games (`replay` and `budget`) load the real bank 0
 ("Turrets", below), so they and `tape.fuse.js` run banked code; the tape test
 runs the rockets there for 40 updates and compares the records with JavaScript.
@@ -167,7 +167,8 @@ await compareRecords([{
 
 (`ship.asm` is an example: it is not written yet.)
 
-- The records are loaded one after another from `0xF500`, up to 2,560 bytes.
+- The records are loaded one after another from `0xF500`, up to 2,560 bytes (with `banks: true`, from `0x5B00`, up to 1,280:
+  see "Turrets").
 - To check a value returned in a register, store it into a record made for the purpose.
 - Cases are spread over as many launches of Fuse as they need.
 
@@ -905,19 +906,20 @@ how busy the sky happens to be.
 
 ## Zone parameters
 
-The zone played is a 19-byte record, `zone` (a global in `main.asm`, after `tough`): its seven figures (`ZONE_CEILING`,
-`ZONE_SPEED`, `ZONE_WAVE`, `ZONE_DELAY`, `ZONE_DRIFT`, `ZONE_LIFE`, `ZONE_PAY`), then the level and the difficulty steps
-reached in each of the six zones. `ZONE_TABLE` (42 bytes, one row of 7 for each zone) is in the slow block with the other tables
+The zone played is a 23-byte record, `zone` (a global in `main.asm`, after `tough`): its eleven figures (`ZONE_CEILING`,
+`ZONE_SPEED`, `ZONE_WAVE`, `ZONE_DELAY`, `ZONE_DRIFT`, `ZONE_LIFE`, `ZONE_PAY`, and for its turrets `ZONE_TURRETS`,
+`ZONE_TURRET_HITS`, `ZONE_TURRET_RANGE`, `ZONE_TURRET_EVERY`), then the level and the difficulty steps
+reached in each of the six zones. `ZONE_TABLE` (66 bytes, one row of 11 for each zone) is in the slow block with the other tables
 that only a screen reads. `z80/game/zone.asm` (slow) is `js/game/zone.js`:
 
 | Routine | Takes | Does |
 |---|---|---|
 | `zone_reset` | | every zone at level 1 and no steps, the figures of zone 0 (a new game) |
-| `zone_load` | `A` zone | copies its row (zone x 7 as `(z << 3) - z`) |
+| `zone_load` | `A` zone | copies its row (zone x 11 as `(z << 3) + (z << 1) + z`) |
 | `zone_enter` | `A` zone, `HL` stats | `zone_load`, then the level and steps reached there go to the stats |
 | `zone_save` | `A` zone, `HL` stats | keeps the stats' level and steps in the zone |
 
-`game_start` resets, the start of a level (`begin`, from the map) enters the zone chosen, and a launch that begins the next level
+`game_start` resets, the start of a level (`game_enter_zone`: from the map, or travelling to another zone) enters the zone chosen, and a launch that begins the next level
 saves the new level and steps. The play loop reads the record itself, with no argument, wherever JavaScript passes
 `zone`: `level_next` stops difficulty at `ZONE_CEILING`; `level_wave_size` starts from `ZONE_WAVE` and `level_speed_steps` adds
 `ZONE_SPEED`; `waves_update` waits `ZONE_DELAY`; `ore_spawn` drifts at `ZONE_DRIFT` and lasts `ZONE_LIFE`; and
@@ -984,12 +986,15 @@ checks, cleared with the other pools, and drawn after the player's rockets.
 
 `z80/game/turret.asm`, as `js/game/turret.js` (`docs/weapons.md`; `intent/enemies/turrets.md`), in bank 0: `turret_update_all`
 (HL = the pool, IX = ship, DE = enemy rockets, BC = random), `turret_blast_all` (HL = pool, DE = rockets, BC = explosions,
-A = blast size), `turret_collide_all` (HL = pool, IX = ship, DE = cargo; carry = crashed) and `turret_place` (no stub: nothing
+A = blast size; returns in A how many were destroyed), `turret_arrive_all` (HL = pool, IX = zone record, DE = random,
+A = zone number, B = how many; its places are in `turret-tables.asm`, in the bank), `turret_collide_all` (HL = pool, IX = ship, DE = cargo; carry = crashed) and `turret_place` (no stub: nothing
 in bank 2 calls it). The pool is `turrets`, 16 bytes in `main.asm`.
-- **In bank 2:** the pool, three stubs, `game_any_turret` (with no turret, as nearly always, bank 0 is not called), the drawing
+- **In bank 2:** the pool, four stubs, the arrival's countdown and the count of turrets left (`game_play`), `game_arm_turrets`
+  (in the slow block), `game_any_turret` (with no turret, as nearly always, bank 0 is not called), the drawing
   (`draw_turrets`, `render_turret`) and `rocket_strikes_turret`: the player's rocket looks for a turret at every pixel, so it
   cannot go through a stub. `game_play` sets `rocket_turret_pool`; `rocket_update` looks once per rocket whether there is one.
-- **Size:** 401 bytes of the fast block (14,461 to 14,862, **242 free**); bank 0 grows from 460 to 840 bytes.
+- **Size:** 401 bytes of the fast block for the turrets (14,461 to 14,862), and 68 for the zones' turrets (to 14,930, **174
+  free**) with 89 of the slow block; bank 0 grows from 460 to 1,004 bytes.
 - **Time** (frame counter, contention included): drawing about **4,400 T-states a turret**, and two waiting turrets about
   1,900 to update, so about 5,400 to draw and update one. The intent aimed for 3,000: **still over**, by less. The base is a
   26-byte bitmap (`TURRET_SPRITE`, drawn by `render_sprite`); with lines the draw was 8,000. The red cells are the next cost.
