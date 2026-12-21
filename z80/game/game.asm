@@ -168,6 +168,10 @@ game_menu_picked:
         jr z, ships
         cp MENU_BUILD
         ret nz
+        ld hl, buildings
+        ld a, (buildings + BUILD_ZONE)
+        call buildings_locked
+        ret nz
         xor a                           ; the buildings, with the arrow on the first
         ld (buildings + BUILD_PAGE), a
         jr open
@@ -326,6 +330,7 @@ begin:
 ; A = a zone number. Enters it at a new level: its figures and the level reached there, what that level
 ; asks for, normal asteroids and its turrets. Changes AF, BC, DE, HL and IX. IY is kept.
 game_enter_zone:
+        ld (buildings + BUILD_ZONE), a
         push iy
         ld hl, stats
         call zone_enter
@@ -339,7 +344,7 @@ game_enter_zone:
 ; and when: a new level of TURRET_LEVEL or higher has the zone's. Changes AF and HL.
 game_arm_turrets:
         PROC
-        LOCAL kept, store, none
+        LOCAL kept, store, none, goal
         or a
         jr z, kept
         ld a, (stats + STATS_LEVEL)
@@ -349,6 +354,15 @@ game_arm_turrets:
         ld a, (zone + ZONE_TURRETS)
 store:
         ld (stats + STATS_TURRETS), a
+        or a
+        jr z, goal                      ; none to destroy
+        ld a, (buildings + BUILD_ZONE)
+        cp TURRET_ARMOURED_ZONE
+        ld a, 0
+        jr c, goal
+        inc a
+goal:
+        ld (stats + STATS_GOAL), a
 kept:
         ld a, (stats + STATS_TURRETS)
         or a
@@ -445,7 +459,7 @@ store:
 ; bonus was paid, then what the delivery earned as 6 digits. Changes AF, BC, DE, HL and IX.
 game_dock:
         PROC
-        LOCAL open
+        LOCAL open, earned
         ld hl, tally
         ld de, cargo
         call tally_start
@@ -465,6 +479,15 @@ game_dock:
         ld a, 0
         rla                             ; the carry: 1 if the bonus was paid
         ld (visit), a
+        ld a, (stats + STATS_GOAL)      ; a level with turrets finished opens BUILD in the zone
+        or a
+        jr z, earned
+        ld hl, stats
+        call level_complete
+        ld hl, buildings
+        ld a, (buildings + BUILD_ZONE)
+        call c, buildings_beat
+earned:
         ld hl, stats + STATS_CREDITS
         ld de, visit + 1
         ld bc, 3

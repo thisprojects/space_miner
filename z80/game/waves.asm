@@ -106,7 +106,7 @@ finish:
 ; the size and speed the level calls for. Changes AF, BC, DE and HL.
 waves_spawn:
         PROC
-        LOCAL next, soft
+        LOCAL next, soft, whole
         ld a, (tough + TOUGH_ARMED)     ; with the tough wave armed or out, all of this wave is tough
         ld (waves_hard), a
         ld (waves_pool_all), hl
@@ -115,6 +115,22 @@ waves_spawn:
         ld h, b
         ld l, c
         call level_wave_size
+        ld d, a
+        ld a, (zone + ZONE_TURRETS)     ; two turrets and their rockets are enough for a smaller wave
+        cp MAX_TURRETS
+        jr nz, whole
+        ld hl, (waves_stats)
+        ld bc, STATS_TURRETS
+        add hl, bc
+        ld a, (hl)
+        or a
+        jr z, whole
+        ld a, d
+        cp TURRET_WAVE_MOST + 1
+        jr c, whole
+        ld d, TURRET_WAVE_MOST
+whole:
+        ld a, d
         ld (waves_left), a
         ld hl, (waves_stats)
         call level_speed_steps

@@ -55,7 +55,7 @@ test('a change of state happens only where JavaScript allows it', { skip }, asyn
       });
     }
   }
-  await compareRecords(cases, { includes });
+  await compareRecords(cases, { includes, slowBlock: true });
 });
 
 test('waiting counts updates and says when the time is up', { skip }, async () => {
@@ -73,7 +73,7 @@ test('waiting counts updates and says when the time is up', { skip }, async () =
       js: (records) => { records.out[0] = new State(records.state, 0).wait(length) ? 1 : 0; },
     });
   }
-  await compareRecords(cases, { includes });
+  await compareRecords(cases, { includes, slowBlock: true });
 });
 
 // A game in some state, as bytes.
@@ -135,7 +135,7 @@ test('the title waits for Space, then starts a whole new game', { skip }, async 
     records.ship[s.SHIP_HULL] = 20;
     cases.push(oneUpdate(`title ${c}`, records, [0x0102, 0x7f55, 0, 0xffff][c >> 1]));
   }
-  await compareRecords(cases, { includes });
+  await compareRecords(cases, { includes, slowBlock: true });
 });
 
 test('the title chooses NEW GAME or PASSWORD, and a password is typed, tried or given up', { skip }, async () => {
@@ -160,7 +160,7 @@ test('the title chooses NEW GAME or PASSWORD, and a password is typed, tried or 
       cases.push(oneUpdate(`typing ${name}, ${pressed}`, records, 0x7f55));
     }
   }
-  await compareRecords(cases, { includes });
+  await compareRecords(cases, { includes, slowBlock: true });
 });
 
 test('CODE on the mothership menu opens the code page, and Space leaves it', { skip }, async () => {
@@ -176,7 +176,7 @@ test('CODE on the mothership menu opens the code page, and Space leaves it', { s
   for (const notice of [4, 1]) {
     cases.push(oneUpdate(`notice ${notice}`, setUp(STATE_BUILD, { pressed: ACTION_FIRE, cursor: 0, built: [[s.BUILD_NOTICE, notice]] }), 1));
   }
-  await compareRecords(cases, { includes });
+  await compareRecords(cases, { includes, slowBlock: true });
 });
 
 test('game over waits for Space and goes back to the title', { skip }, async () => {
@@ -184,7 +184,7 @@ test('game over waits for Space and goes back to the title', { skip }, async () 
   for (const pressed of [0, ACTION_UP, ACTION_FIRE, ACTION_FIRE | ACTION_LEFT]) {
     cases.push(oneUpdate(`over, pressed ${pressed}`, setUp(STATE_OVER, { pressed }), 1));
   }
-  await compareRecords(cases, { includes });
+  await compareRecords(cases, { includes, slowBlock: true });
 });
 
 test('playing: an update of flying, and a destroyed ship lasts a while then ends the game', { skip }, async () => {
@@ -212,7 +212,7 @@ test('playing: an update of flying, and a destroyed ship lasts a while then ends
     crash.asteroids[s.AST_MASK] = 15;
     cases.push(oneUpdate(`crash with ${hull} hull left`, crash, 1));
   }
-  await compareRecords(cases, { includes });
+  await compareRecords(cases, { includes, slowBlock: true });
 });
 
 test('M while flying starts the countdown, and the controls then lock', { skip }, async () => {
@@ -230,7 +230,7 @@ test('M while flying starts the countdown, and the controls then lock', { skip }
     records.laser.set([s.FLAG_LASER_MARKED, 60, 40, 0]); // a mark to fire at, which a locked ship cannot
     cases.push(oneUpdate(`returning, keys ${held}`, records, 1));
   });
-  await compareRecords(cases, { includes });
+  await compareRecords(cases, { includes, slowBlock: true });
 });
 
 test('the countdown counts seconds and docks at zero, paying for the ore', { skip }, async () => {
@@ -256,7 +256,7 @@ test('the countdown counts seconds and docks at zero, paying for the ore', { ski
   const wreck = setUp(STATE_RETURNING, { dead: true, timer: 3 });
   wreck.stats[s.STATS_COUNTDOWN] = 3;
   cases.push(oneUpdate('wrecked while returning', wreck, 1));
-  await compareRecords(cases, { includes });
+  await compareRecords(cases, { includes, slowBlock: true });
 });
 
 test('at the mothership Space launches: on to the next level if this one is done', { skip }, async () => {
@@ -274,7 +274,7 @@ test('at the mothership Space launches: on to the next level if this one is done
     records.ship[s.SHIP_HULL] = 33;
     cases.push(oneUpdate(`menu, ${pressed}, ${done ? 'level done' : 'more needed'}`, records, 1));
   }
-  await compareRecords(cases, { includes });
+  await compareRecords(cases, { includes, slowBlock: true });
 });
 
 test('the map moves its cursor, starts a game or travels, and TRAVEL opens it', { skip }, async () => {
@@ -296,7 +296,7 @@ test('the map moves its cursor, starts a game or travels, and TRAVEL opens it', 
   const menu = setUp(STATE_MENU, { pressed: ACTION_FIRE, built: [[s.BUILD_ZONE, 4]] });
   menu.state[s.STATE_CURSOR] = 4;
   cases.push(oneUpdate('TRAVEL on the menu', menu, 1));
-  await compareRecords(cases, { includes });
+  await compareRecords(cases, { includes, slowBlock: true });
 });
 
 test('BUILD on the menu opens the building screen, which builds and goes back', { skip }, async () => {
@@ -315,7 +315,7 @@ test('BUILD on the menu opens the building screen, which builds and goes back', 
   // A new game empties what was built.
   const old = setUp(STATE_TITLE, { pressed: ACTION_FIRE, built: [[s.BUILD_LEVELS, 3], ...stocked] });
   cases.push(oneUpdate('a new game has nothing built', old, 1));
-  await compareRecords(cases, { includes });
+  await compareRecords(cases, { includes, slowBlock: true });
 });
 
 test('the records are where game-records.asm says', () => {
@@ -372,7 +372,7 @@ test('an update with turrets fires, is struck, takes hits and is crashed into as
       placeTurret(game.turrets, 102, 80);
     });
   }
-  await compareRecords(cases, { includes });
+  await compareRecords(cases, { includes, slowBlock: true });
 });
 
 // An armoured turret, struck by each blast size.
@@ -394,7 +394,7 @@ test('an armoured turret takes a hit only from a big enough blast, and otherwise
       cases.push(oneUpdate(`blast ${size}, ${armoured ? 'armoured' : 'plain'}`, records, 1));
     }
   }
-  await compareRecords(cases, { includes });
+  await compareRecords(cases, { includes, slowBlock: true });
 });
 
 // The level and its turrets: entering a zone (from the title's map, or by travelling), a launch, the
@@ -448,5 +448,61 @@ test('turrets are counted, arrive and are destroyed as in JavaScript, and travel
       records.stats[s.STATS_TURRETS] = left;
     });
   }
-  await compareRecords(cases, { includes });
+  await compareRecords(cases, { includes, slowBlock: true });
+});
+
+test('a level with turrets left, the BUILD lock, a password and the smaller waves are as in JavaScript', { skip }, async () => {
+  const cases = [];
+  const scene = (name, current, options, arrange = () => {}) => {
+    const records = setUp(current, options);
+    arrange(records);
+    cases.push(oneUpdate(name, records, 1));
+  };
+  const inZone = (records, zone) => {
+    const figures = new Zone();
+    figures.reset();
+    figures.load(zone);
+    records.zone.set(figures.bytes);
+  };
+  // All the ore asked for delivered, `left` turrets still standing.
+  const filled = (records, zone, left) => {
+    inZone(records, zone);
+    for (let t = 0; t < 4; t++) {
+      records.stats[s.STATS_REQUIRED + t * 2] = 3;
+      records.stats[s.STATS_DELIVERED + t * 2] = 3;
+    }
+    records.stats[s.STATS_TURRETS] = left;
+    records.stats[s.STATS_GOAL] = zone >= 3 ? 1 : 0;
+  };
+  for (const [zone, left] of [[3, 0], [3, 1], [5, 2], [1, 1]]) {
+    scene(`launch in zone ${zone} with ${left} left`, STATE_MENU, { pressed: ACTION_FIRE, cursor: MENU_LAUNCH, built: [[s.BUILD_ZONE, zone]] },
+      (records) => filled(records, zone, left));
+    scene(`dock in zone ${zone} with ${left} left`, STATE_RETURNING, { built: [[s.BUILD_ZONE, zone]] }, (records) => {
+      filled(records, zone, left);
+      records.state[s.STATE_TICKS] = UPDATE_HZ - 1;
+      records.stats[s.STATS_COUNTDOWN] = 1;
+    });
+  }
+  for (const [zone, beaten] of [[2, 0], [3, 0], [3, 0x08], [4, 0x08], [5, 0x20]]) {
+    scene(`BUILD in zone ${zone}, beaten ${beaten}`, STATE_MENU, { pressed: ACTION_FIRE, cursor: 3, built: [[s.BUILD_ZONE, zone], [s.BUILD_BEATEN, beaten]] });
+  }
+  // A password with a building in zone 5 (ZETA), and one with none there.
+  for (const building of [0, 2]) {
+    const game = new Game(new Random());
+    game.start();
+    game.buildings.set8(s.BUILD_OPEN, 0x3f);
+    for (let i = 0; i < 9; i++) game.buildings.set8(s.BUILD_LEVELS + i, 3);
+    game.buildings.set8(s.BUILD_LEVELS + 15, building);
+    game.buildings.set8(s.BUILD_ZONE, 5);
+    encodePassword(game.password, game.buildings, game.fleet, 0);
+    scene(`password, ZETA at ${building}`, STATE_TITLE, { pressed: ACTION_FIRE, cursor: TITLE_ENTRY, password: game.password.bytes });
+  }
+  // The sky is clear and the wave is due: two turrets left, none left, and a zone with one.
+  for (const [zone, left] of [[3, 2], [3, 0], [0, 1]]) {
+    scene(`a wave in zone ${zone}, ${left} left`, STATE_PLAYING, { empty: true, wave: WAVE_DELAY - 1, difficulty: 8 }, (records) => {
+      inZone(records, zone);
+      records.stats[s.STATS_TURRETS] = left;
+    });
+  }
+  await compareRecords(cases, { includes, slowBlock: true });
 });

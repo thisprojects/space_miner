@@ -1,6 +1,6 @@
 // What each level asks for, what has been delivered towards it, and how hard it is.
 import {
-  STATS_LEVEL, STATS_DIFFICULTY, STATS_DELIVERED, STATS_REQUIRED, STATS_TRIPS,
+  STATS_LEVEL, STATS_DIFFICULTY, STATS_DELIVERED, STATS_REQUIRED, STATS_TRIPS, STATS_TURRETS, STATS_GOAL,
 } from './structs.js';
 import {
   ORE_REQUIRED_MIN, ORE_REQUIRED_SPREAD, DIFFICULTY_MAX, WAVE_SIZE_MIN, WAVE_SIZE_MAX,
@@ -41,7 +41,9 @@ export function stillNeeded(stats, cargo, type) {
 }
 
 // Decimal digits compare in the same order as the numbers they stand for.
+// Where the turrets are part of the level (STATS_GOAL) it is not finished while one is left.
 export function levelComplete(stats) {
+  if (stats.u8(STATS_GOAL) !== 0 && stats.u8(STATS_TURRETS) !== 0) return false;
   for (let type = 0; type < ORE_TYPES; type++) {
     const offset = type << 1;
     if (stats.u16(STATS_DELIVERED + offset) < stats.u16(STATS_REQUIRED + offset)) return false;

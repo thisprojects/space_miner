@@ -79,6 +79,7 @@ ENEMY_ROCKET_RADIUS EQU 6
 TURRET_LEVEL        EQU 0x05
 TURRET_ARRIVAL      EQU 250
 TURRET_ARMOURED_ZONE EQU 3
+TURRET_WAVE_MOST    EQU 2       ; asteroids in a wave while a zone with every turret slot has any left
 TURRET_PIERCE       EQU 2
 TURRET_HIT_POINTS   EQU 2
 TURRET_RANGE        EQU 80

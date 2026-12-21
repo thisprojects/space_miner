@@ -11,10 +11,16 @@ import { createOre, Cargo } from '../js/game/ore.js';
 import { Ship } from '../js/game/ship.js';
 import { Random } from '../js/game/random.js';
 import { Game } from '../js/game/game.js';
-import { STATE_PLAYING } from '../js/game/state.js';
-import { Input } from '../js/game/input.js';
-import { Screen, RED, attribute } from '../js/platform/screen.js';
-import { drawTurret } from '../js/platform/render.js';
+import { STATE_PLAYING, STATE_MENU, STATE_BUILD } from '../js/game/state.js';
+import { Input, ACTION_FIRE, INPUT_PRESSED } from '../js/game/input.js';
+import { Screen, RED, attribute, ROW_BYTES } from '../js/platform/screen.js';
+import { drawTurret, drawMothership } from '../js/platform/render.js';
+import { drawText } from '../js/platform/text.js';
+import { TURRET_LINES, TEXT_WIDTH } from '../js/platform/zonescreen.js';
+import { spawnWave } from '../js/game/waves.js';
+import { levelComplete } from '../js/game/level.js';
+import { MENU_BUILD } from '../js/game/menu.js';
+import { Password, encodePassword, decodePassword } from '../js/game/password.js';
 import * as s from '../js/game/structs.js';
 import { TURRET_SPRITE, TURRET_ARMOUR_SPRITE, ZONE_TABLE, ZONE_TURRET_PLACES } from '../js/game/tables.js';
 import {
@@ -259,8 +265,95 @@ test('a destroyed turret stays gone until the next level, through a launch', () 
   run(game, TURRET_ARRIVAL);
   assert.equal(game.turrets.activeCount(), 1, 'only the one left');
   for (let type = 0; type < 4; type++) game.stats.set16(s.STATS_DELIVERED + type * 2, game.stats.u16(s.STATS_REQUIRED + type * 2));
+  const level = game.stats.u8(s.STATS_LEVEL);
+  game.launch();
+  assert.deepEqual([game.stats.u8(s.STATS_LEVEL), game.stats.u8(s.STATS_TURRETS)], [level, 1], 'not finished yet');
+  game.stats.set8(s.STATS_TURRETS, 0);
   game.launch();
   assert.equal(game.stats.u8(s.STATS_TURRETS), 2, 'a new level has them all again');
+});
+
+const fillOrders = (game) => {
+  for (let type = 0; type < 4; type++) game.stats.set16(s.STATS_DELIVERED + type * 2, game.stats.u16(s.STATS_REQUIRED + type * 2));
+};
+
+test('a level with turrets left is not finished in DELTA, EPSILON and ZETA, and is in the zones before them', () => {
+  for (let zone = 0; zone < 6; zone++) {
+    const game = begunAt(zone, 0x05);
+    fillOrders(game);
+    assert.equal(levelComplete(game.stats), zone < 3, `zone ${zone}`);
+    game.stats.set8(s.STATS_TURRETS, 0);
+    assert.ok(levelComplete(game.stats));
+  }
+});
+
+test('BUILD is locked in those zones until a level with turrets is delivered there', () => {
+  const game = begunAt(4, 0x05);
+  const pickBuild = () => {
+    game.state.set8(s.STATE_CURRENT, STATE_MENU);
+    game.state.set8(s.STATE_CURSOR, MENU_BUILD);
+    const input = new Input();
+    input.set8(INPUT_PRESSED, ACTION_FIRE);
+    game.mothership(input);
+    return game.state.current === STATE_BUILD;
+  };
+  assert.equal(pickBuild(), false);
+  fillOrders(game);
+  game.dock();
+  assert.equal(pickBuild(), false, 'the turrets are still there');
+  game.stats.set8(s.STATS_TURRETS, 0);
+  game.dock();
+  assert.equal(pickBuild(), true);
+  assert.equal(game.buildings.locked(3), true, 'only in its own zone');
+  assert.equal(game.buildings.locked(2), false);
+  game.openMap(true, 0);
+  game.pickZone();
+  assert.equal(game.buildings.locked(4), false, 'it stays open');
+});
+
+test('a password with a building in such a zone leaves it unlocked, and no other', () => {
+  const game = begunAt(5, 0x01); // ZETA, which GAMMA opens
+  game.buildings.set8(s.BUILD_OPEN, 0x3f);
+  for (const z of [0, 1, 2]) for (let b = 0; b < 3; b++) game.buildings.set8(s.BUILD_LEVELS + z * 3 + b, 3);
+  game.buildings.set8(s.BUILD_LEVELS + 5 * 3 + 1, 1);
+  const text = new Password();
+  encodePassword(text, game.buildings, game.fleet, 0);
+  const other = new Game(new Random());
+  other.start();
+  assert.ok(decodePassword(text, other.buildings, other.fleet, other.stats));
+  assert.deepEqual([3, 4, 5].map((z) => other.buildings.locked(z)), [true, true, false]);
+});
+
+test('a wave is at most 2 asteroids while a zone with two turrets has any left', () => {
+  const game = begunAt(3, 0x05);
+  game.stats.set8(s.STATS_DIFFICULTY, 8);
+  const wave = () => {
+    game.asteroids.clear();
+    spawnWave(game.asteroids, game.random, game.ship, game.stats, null, game.zone);
+    return game.asteroids.activeCount();
+  };
+  assert.equal(wave(), 2);
+  game.stats.set8(s.STATS_TURRETS, 0);
+  assert.equal(wave(), 3);
+});
+
+test('the mothership says how many turrets are left and that BUILD is locked; a zone screen says its turrets', () => {
+  const game = begunAt(3, 0x05);
+  fillOrders(game);
+  const menu = (beaten) => {
+    const screen = new Screen();
+    game.buildings.set8(s.BUILD_BEATEN, beaten);
+    drawMothership(screen, game.stats, 0, false, game.buildings);
+    return screen.drawing.bitmap.join();
+  };
+  const locked = menu(0);
+  assert.notEqual(menu(0x08), locked);
+  const want = new Screen();
+  drawText(want, 9, 4, 'TURRETS LEFT');
+  const got = new Screen();
+  drawMothership(got, game.stats, 0, false, game.buildings);
+  for (let y = 32; y < 40; y++) for (let x = 9; x < 21; x++) assert.equal(got.drawing.bitmap[y * ROW_BYTES + x], want.drawing.bitmap[y * ROW_BYTES + x]);
+  assert.ok(TURRET_LINES.every((line) => line.length <= TEXT_WIDTH));
 });
 
 test('travelling to another zone starts a level there; picking the same zone keeps the one in hand', () => {

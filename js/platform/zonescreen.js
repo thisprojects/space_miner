@@ -5,6 +5,7 @@ import { drawText } from './text.js';
 import { drawLine } from './line.js';
 import { ZONE_NAMES, ZONE_INKS } from './map.js';
 import { ZONE_PICTURES } from '../game/tables.js';
+import { TURRET_ARMOURED_ZONE } from '../game/constants.js';
 
 export const PICTURE_X = 32; // where the picture's box starts
 export const PICTURE_Y = 24;
@@ -27,6 +28,9 @@ export const NEW_HERE = [
   ['A NORMAL SKY, DOUBLE PAY.', ''],
 ];
 
+// The turrets of a zone, under what is new: the zones from TURRET_ARMOURED_ZONE need them destroyed.
+export const TURRET_LINES = ['TURRETS FROM LEVEL 5.', 'KILL ARMOURED TURRETS AT 5+'];
+
 // Draws the screen of `buildings.zone`. The panel is cleared by the caller.
 export function drawZoneScreen(screen, buildings) {
   const { zone } = buildings;
@@ -44,5 +48,6 @@ export function drawZoneScreen(screen, buildings) {
   (done ? COMPLETE : OBJECTIVE).forEach((text, i) => drawText(screen, TEXT_COLUMN, 14 + i, text));
   drawText(screen, TEXT_COLUMN, 18, 'NEW HERE');
   NEW_HERE[zone].forEach((text, i) => drawText(screen, TEXT_COLUMN, 19 + i, text));
+  drawText(screen, TEXT_COLUMN, 21, TURRET_LINES[zone < TURRET_ARMOURED_ZONE ? 0 : 1]);
   drawText(screen, 12, 22, 'SPACE GO');
 }

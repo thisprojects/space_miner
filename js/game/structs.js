@@ -194,7 +194,8 @@ export const STATS_REQUIRED = 16; // the same
 export const STATS_TRIPS = 24; // returns made on this level: 0 or 1 (meaning any)
 export const STATS_TURRETS = 26; // turrets of this level still to be destroyed
 export const STATS_TURRET_WAIT = 27; // updates until they arrive, or 0
-export const STATS_SIZE = 28;
+export const STATS_GOAL = 28; // 1 if this level needs its turrets destroyed to finish
+export const STATS_SIZE = 29;
 
 // Which screen of the game is running
 export const STATE_CURRENT = 0;
@@ -278,7 +279,8 @@ export const BUILD_OPEN = 31; // a bit for each zone that is open
 export const BUILD_SALE = 32; // a bit for each ship on sale (bit 1 Hauler, 2 Tank, 3 Fighter)
 export const BUILD_NOTICE = 33; // 0, or the zone just completed + 1, until Space is pressed
 export const BUILD_PAGE = 34; // 0 the buildings, 1 the ships: the two pages of the building screen; 2 on the map: a zone's screen
-export const BUILD_SIZE = 35;
+export const BUILD_BEATEN = 35; // a bit for each zone where such a level has been finished
+export const BUILD_SIZE = 36;
 
 // The tough asteroids' cycle (asteroids/tough.md): off, armed (the next wave is tough), or the
 // tough wave is out. The time counts seconds of play in a zone that has a time.

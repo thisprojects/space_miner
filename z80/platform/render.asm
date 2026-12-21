@@ -657,13 +657,13 @@ render_game_over:
         ld bc, 12 * 256 + 10
         jp text_draw
 
-; HL = the visit record (whether the bonus was paid, then what was paid as 6 digits), A = not 0
-; if the level is complete, D and E = the credits a press of fuel and of repair costs. The words
+; HL = the visit record (whether the bonus was paid, then what was paid as 6 digits), A = bit 0 set
+; if the level is complete, bit 1 if BUILD is locked, bits 4-7 the turrets left to say (or 0), D and E = the credits a press of fuel and of repair costs. The words
 ; on the mothership screen that stay put; the arrow is drawn by render_menu_cursor. Changes AF,
 ; BC, DE and HL.
 render_mothership:
         PROC
-        LOCAL more, said, no_bonus
+        LOCAL more, said, no_bonus, turrets, unlocked
         ld (render_visit), hl
         ld (render_complete), a
         ld a, d
@@ -681,14 +681,33 @@ render_mothership:
         ld a, 6
         ld bc, 3 * 256 + 15
         call text_number
-        ld hl, words_more
         ld a, (render_complete)
-        or a
-        jr z, more
+        cp 16
+        jr nc, turrets
+        ld hl, words_more
+        rrca
+        jr nc, more
         ld hl, words_done
 more:
         ld bc, 4 * 256 + 9
         call text_draw
+        jr said
+turrets:
+        ld hl, words_turrets
+        ld bc, 4 * 256 + 9
+        call text_draw
+        ld a, (render_complete)
+        rrca
+        rrca
+        rrca
+        rrca
+        and 0x0F
+        ld l, a
+        ld h, 0
+        ld a, 1
+        ld bc, 4 * 256 + 22
+        call text_number
+said:
         ld hl, (render_visit)
         ld a, (hl)
         or a
@@ -718,6 +737,16 @@ no_bonus:
         ld hl, words_code
         ld bc, 18 * 256 + 10
         call text_draw
+        ld a, (render_complete)
+        bit 1, a
+        jr z, unlocked
+        ld hl, words_locked
+        ld bc, 12 * 256 + 17
+        call text_draw
+        ld hl, words_locked_why
+        ld bc, 13 * 256 + 10
+        call text_draw
+unlocked:
         ld hl, render_prices
         ld b, 6
         call render_price
@@ -764,6 +793,9 @@ blank:
 
 render_prices:          DEFS 2
 words_build_line:       DEFB "BUILD", 0
+words_turrets:          DEFB "TURRETS LEFT", 0
+words_locked:           DEFB "LOCKED", 0
+words_locked_why:       DEFB "WIN A TURRET LEVEL", 0
 words_travel:           DEFB "TRAVEL", 0
 words_ships:            DEFB "SHIPS", 0
 words_credit:           DEFB "CR", 0

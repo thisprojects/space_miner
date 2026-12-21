@@ -1,10 +1,10 @@
 // The whole game: its records, and what one update does in each state.
 import {
-  TURRET_LEVEL, TURRET_ARRIVAL,
+  TURRET_LEVEL, TURRET_ARRIVAL, TURRET_ARMOURED_ZONE,
   GAME_OVER_DELAY, RETURN_SECONDS, UPDATE_HZ, BUILD_FACTORY, PAGE_ZONE, PAGE_CODE, PAGE_WIN,
 } from './constants.js';
 import {
-  STATS_FUEL, STATS_HULL, STATS_COUNTDOWN, STATS_LEVEL, STATS_TURRETS, STATS_TURRET_WAIT, STATE_TICKS, STATE_CURSOR, BUILD_ZONE, BUILD_CURSOR,
+  STATS_FUEL, STATS_HULL, STATS_COUNTDOWN, STATS_LEVEL, STATS_TURRETS, STATS_TURRET_WAIT, STATS_GOAL, STATE_TICKS, STATE_CURSOR, BUILD_ZONE, BUILD_CURSOR,
   BUILD_TRAVEL, BUILD_PAGE, PASS_BAD,
 } from './structs.js';
 import {
@@ -200,7 +200,11 @@ export class Game {
   // zone's; a launch partway through one has those not yet destroyed.
   armTurrets(newLevel) {
     const { stats } = this;
-    if (newLevel) stats.set8(STATS_TURRETS, stats.u8(STATS_LEVEL) >= TURRET_LEVEL ? this.zone.turrets : 0);
+    if (newLevel) {
+      const turrets = stats.u8(STATS_LEVEL) >= TURRET_LEVEL ? this.zone.turrets : 0;
+      stats.set8(STATS_TURRETS, turrets);
+      stats.set8(STATS_GOAL, turrets !== 0 && this.buildings.zone >= TURRET_ARMOURED_ZONE ? 1 : 0);
+    }
     stats.set8(STATS_TURRET_WAIT, stats.u8(STATS_TURRETS) ? TURRET_ARRIVAL : 0);
   }
 
@@ -216,6 +220,7 @@ export class Game {
     const picked = this.buildings.u8(BUILD_CURSOR);
     // Travelling to another zone starts a fresh level there, with its figures and the level reached there.
     if (this.buildings.u8(BUILD_TRAVEL) && picked !== this.buildings.zone) {
+      this.buildings.set8(BUILD_ZONE, picked);
       this.zone.enter(picked, this.stats);
       startLevel(this.stats, this.random);
       this.tough.reset();
@@ -241,6 +246,7 @@ export class Game {
       this.launch();
     } else if (input.wasPressed(ACTION_FIRE)) {
       const cursor = this.state.u8(STATE_CURSOR);
+      if (cursor === MENU_BUILD && this.buildings.locked()) return;
       if (cursor === MENU_BUILD || cursor === MENU_SHIPS) {
         this.state.change(STATE_BUILD);
         this.state.set8(STATE_CURSOR, cursor === MENU_SHIPS ? this.fleet.ship : 0);
@@ -283,6 +289,7 @@ export class Game {
     const before = this.stats.credits;
     this.buildings.addStock(this.cargo);
     this.bonusPaid = deliverCargo(this.stats, this.cargo, this.zone.pay);
+    if (this.stats.u8(STATS_GOAL) !== 0 && levelComplete(this.stats)) this.buildings.beat();
     this.paid = subtractDigits(this.stats.credits, before);
     giveFreeFuel(this.ship);
     this.showShip();

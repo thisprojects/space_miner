@@ -193,7 +193,8 @@ STATS_REQUIRED      EQU 16      ; the same
 STATS_TRIPS         EQU 24
 STATS_TURRETS       EQU 26      ; turrets of this level still to be destroyed
 STATS_TURRET_WAIT   EQU 27      ; updates until they arrive, or 0
-STATS_SIZE          EQU 28
+STATS_GOAL          EQU 28      ; 1 if this level needs its turrets destroyed to finish
+STATS_SIZE          EQU 29
 
 ; Which screen of the game is running
 STATE_CURRENT       EQU 0
@@ -240,7 +241,8 @@ BUILD_OPEN          EQU 31      ; a bit for each zone that is open
 BUILD_SALE          EQU 32      ; a bit for each ship on sale (bit 1 Hauler, 2 Tank, 3 Fighter)
 BUILD_NOTICE        EQU 33      ; 0, or the zone just completed + 1, until Space is pressed
 BUILD_PAGE          EQU 34      ; 0 the buildings, 1 the ships: the two pages of the building screen; 2 on the map: a zone's screen
-BUILD_SIZE          EQU 35
+BUILD_BEATEN        EQU 35      ; a bit for each zone where such a level has been finished
+BUILD_SIZE          EQU 36
 
 ; The tough asteroids' cycle (js/game/tough.js): not on the Spectrum yet.
 FLAG_TOUGH          EQU 0x02    ; in AST_FLAGS: an asteroid only the plough breaks

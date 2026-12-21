@@ -1,10 +1,11 @@
 // The buildings of each zone, the ore stock that pays for them, and the discounts they give.
 import {
-  Struct, BUILD_ZONE, BUILD_LEVELS, BUILD_STOCK, BUILD_BUILT, BUILD_OPEN, BUILD_SALE, BUILD_NOTICE, BUILD_PAGE,
+  Struct, BUILD_ZONE, BUILD_LEVELS, BUILD_STOCK, BUILD_BUILT, BUILD_OPEN, BUILD_BEATEN, BUILD_SALE, BUILD_NOTICE, BUILD_PAGE,
   BUILD_SIZE, STATE_CURSOR,
 } from './structs.js';
 import {
   ZONES, BUILDINGS, BUILDING_LEVELS, PAGE_WIN,
+  TURRET_ARMOURED_ZONE,
 } from './constants.js';
 import {
   ORE_TYPES, BUILD_COSTS, PAID_POINTS, ZONE_NEXT, ZONE_SHIP,
@@ -25,6 +26,16 @@ export class Buildings extends Struct {
   reset() {
     for (let offset = 0; offset < BUILD_SIZE; offset++) this.set8(offset, 0);
     this.set8(BUILD_OPEN, 1);
+  }
+
+  // In the zones with armoured turrets nothing can be built until a level with turrets has been
+  // finished there (intent/enemies/contested-zones.md).
+  locked(zone = this.zone) {
+    return zone >= TURRET_ARMOURED_ZONE && !((this.u8(BUILD_BEATEN) >> zone) & 1);
+  }
+
+  beat(zone = this.zone) {
+    this.set8(BUILD_BEATEN, this.u8(BUILD_BEATEN) | (1 << zone));
   }
 
   // True if the zone has been opened by completing the one before it.

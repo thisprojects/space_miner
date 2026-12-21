@@ -134,12 +134,20 @@ add_one:
 
         IN_SLOW_RAM
 ; HL = a stats record. Returns carry set if every type has been delivered as much as it asks
-; for. Decimal digits compare in the same order as the numbers. Changes AF, B and IX.
+; for, and no turret is left where they are part of the level (STATS_GOAL). Decimal digits compare in
+; the same order as the numbers. Changes AF, B and IX.
 level_complete:
         PROC
-        LOCAL next, equal, short
+        LOCAL next, equal, short, ore
         push hl
         pop ix
+        ld a, (ix + STATS_GOAL)
+        or a
+        jr z, ore
+        ld a, (ix + STATS_TURRETS)
+        or a
+        jr nz, short
+ore:
         ld b, ORE_TYPES
 next:
         ld a, (ix + STATS_DELIVERED + 1)

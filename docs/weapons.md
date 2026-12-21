@@ -42,7 +42,7 @@ A hit is within `ASTEROID_HIT_RADIUS` (14) of an asteroid's centre. `HIT_TABLE`,
 
 ## Turrets
 
-`js/game/turret.js` and `z80/game/turret.asm` (`intent/enemies/turrets.md`); a pool of 2. Every zone has them from its level 5 ("Zone turrets", `docs/game-flow.md`); in the browser, **T** also puts one in, with 2 hits, range 80 and 3 seconds.
+`js/game/turret.js` and `z80/game/turret.asm` (`intent/enemies/turrets.md`); a pool of 2. Every zone has them from its level 5 ("Zone turrets", `docs/game-flow.md`, which also has the level goal of the last three zones); in the browser, **T** also puts one in, with 2 hits, range 80 and 3 seconds.
 A turret does not move, and sits on a grid (`x = 6 + 8n`, `y` 6 to 153): a place off it is moved onto it. It has hit points,
 a range, a time between shots and a timer, the first three from its zone (the table in `docs/game-flow.md`). When the timer
 is at nothing and the ship is within range across and down (the shorter way round), it fires a homing rocket and sets the

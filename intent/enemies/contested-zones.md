@@ -1,6 +1,6 @@
 # Turrets in every zone (was: contested zones)
 
-Status: parts 1 (the harness), 2 (turrets in every zone) and 3 (armour) done 2026-12-21; part 4 not built. Decisions taken 2026-12-21
+Status: parts 1 (the harness), 2 (turrets in every zone) 3 (armour) and 4 (level goal) done 2026-12-21. Decisions taken 2026-12-21
 Depends on: turrets (parts 1 to 3), zones/choose-zone, progression/zone-parameters
 Estimated size: about 700 lines in all, so four parts (below)
 
@@ -83,7 +83,14 @@ The mothership screen shows the turrets left, so that a level with all its ore i
 3. **Armour** (done): the blast size check, the second bitmap and the sound. Armoured turrets are those of zones numbered 3 to
    5 (DELTA, EPSILON, ZETA), marked by a bit in the turret's flags (`TURRET_ARMOURED`), so the zone table did not grow. The
    sound is the tough asteroid's plink. It cost 35 bytes of bank 2 (139 free) and 43 of bank 0 (1,047).
-4. **Level goal** (the space is there: `spectrum/bank-menu-logic.md`): `levelComplete`, the BUILD lock, the words on the zone and mothership screens, the smaller waves.
+4. **Level goal** (done, after `spectrum/bank-menu-logic.md` made the space): `levelComplete`, the BUILD lock, the words on
+   the zone and mothership screens, the smaller waves. Two new bytes: `STATS_GOAL`, set at a new level whose turrets must
+   be destroyed, so that `level_complete` needs to know nothing about zones; and `BUILD_BEATEN`, a bit a zone. The
+   mothership screen says TURRETS LEFT and, under BUILD, LOCKED and WIN A TURRET LEVEL; each zone's screen has a line on
+   its turrets. A wave is at most `TURRET_WAVE_MOST` (2) while a zone with two turrets has any left. It cost 29 bytes of
+   bank 2 (110 free), 301 of slow memory (338 free) and 32 of the high block.
+   **To know:** a password keeps no level numbers, so a zone finished at level 5 with nothing built is locked again after
+   it. The `?cheat=1` start opens BUILD in all of them.
 
 ## Acceptance criteria
 - [ ] Each zone has the turrets of the table, arriving after 10 seconds, the same in both versions.

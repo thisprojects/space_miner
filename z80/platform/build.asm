@@ -78,6 +78,8 @@ not_title:
 ; The words of the mothership screen, with whether the level is done and what a press costs.
 ; Changes AF, BC, DE, HL and IY.
 mothership_screen:
+        PROC
+        LOCAL said, lock
         ld iy, buildings
         ld a, BUILD_SHIPYARD
         call buildings_paid_points
@@ -87,15 +89,34 @@ mothership_screen:
         push af
         ld hl, stats
         call level_complete
-        ld a, 0
-        rla                             ; 1 if the level is complete
+        ld c, 1
+        jr c, said                      ; A for render_mothership: bit 0 the level is complete,
+        ld c, 0
+        ld a, (stats + STATS_GOAL)
+        or a
+        jr z, said
+        ld a, (stats + STATS_TURRETS)   ; bits 4-7 the turrets still to be destroyed
+        add a, a
+        add a, a
+        add a, a
+        add a, a
         ld c, a
+said:
+        ld hl, buildings
+        ld a, (buildings + BUILD_ZONE)
+        push bc
+        call buildings_locked
+        pop bc
+        jr z, lock
+        set 1, c                        ; and bit 1 BUILD is locked
+lock:
         pop de                          ; D = what fuel costs
         pop hl
         ld e, h                         ; E = what a repair costs
         ld a, c
         ld hl, visit
         jp render_mothership
+        ENDP
 
 ; What a zone completed opens, in place of the table: the zone, and the next on the spine. A = the
 ; notice (the zone + 1). Changes AF, BC, DE, HL.

@@ -333,7 +333,7 @@ test:
 ; nothing and returns carry clear. Changes AF, BC, DE and HL.
 password_decode:
         PROC
-        LOCAL bad, zones, check, tens, spread, next, more, test, nonext, write, left, left_test
+        LOCAL bad, zones, check, tens, spread, next, more, test, nonext, write, left, left_test, beaten
         call password_unseal
         ld hl, password_bytes
         call password_sum
@@ -445,6 +445,28 @@ write:
         ld a, c
         cp 18
         jr nz, write
+        ld hl, buildings + BUILD_LEVELS + TURRET_ARMOURED_ZONE * BUILDINGS
+        ld c, TURRET_ARMOURED_ZONE      ; a building in such a zone shows that a level was finished there
+        xor a
+        ld (buildings + BUILD_BEATEN), a
+beaten:
+        ld a, (hl)
+        inc hl
+        or (hl)
+        inc hl
+        or (hl)
+        inc hl
+        ld b, a
+        or a
+        ld a, c
+        push hl
+        ld hl, buildings
+        call nz, buildings_beat
+        pop hl
+        inc c
+        ld a, c
+        cp ZONES
+        jr nz, beaten
         ld a, (password_open)
         ld (buildings + BUILD_OPEN), a
         ld a, (password_sale)

@@ -13,7 +13,7 @@ ZONE_TEXT_COLUMN    EQU 2
 ; Into the drawing screen, whose panel is clear. IY = the buildings. Changes AF, BC, DE and HL.
 zonescreen_draw:
         PROC
-        LOCAL more, there, check, done, finished
+        LOCAL more, there, check, done, finished, guns
         ld a, (iy + BUILD_ZONE)
         push af
         call map_zone_name              ; HL = its name
@@ -69,6 +69,14 @@ finished:
         ld b, 19
         ld d, 2
         call zonescreen_lines
+        ld hl, words_turrets_soft      ; its turrets
+        ld a, (iy + BUILD_ZONE)
+        cp TURRET_ARMOURED_ZONE
+        jr c, guns
+        ld hl, words_turrets_hard
+guns:
+        ld bc, 21 * 256 + ZONE_TEXT_COLUMN
+        call text_draw
         ld hl, words_space_go
         ld bc, 22 * 256 + 12
         jp text_draw
@@ -129,6 +137,8 @@ words_objective:    DEFB "OBJECTIVE", 0, "BUILD ALL THREE BUILDINGS", 0, "AT LEV
 words_zone_done:    DEFB "COMPLETE", 0, "ALL BUILT AT LEVEL 3.", 0, "FARM IT FOR ORE AND CREDITS.", 0, 0
 words_new_here:     DEFB "NEW HERE", 0
 words_space_go:     DEFB "SPACE GO", 0
+words_turrets_soft: DEFB "TURRETS FROM LEVEL 5.", 0
+words_turrets_hard: DEFB "KILL ARMOURED TURRETS AT 5+", 0
 zone_new_here:                          ; by zone number: ALPHA BETA GAMMA DELTA EPSILON ZETA
         DEFW new_alpha, new_beta, new_gamma, new_delta, new_epsilon, new_zeta
 new_alpha:          DEFB "SLOW ROCKS: LEARN THE", 0, "ROCKETS.", 0

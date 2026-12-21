@@ -276,6 +276,13 @@ the game's random numbers. A destroyed one stays gone until the next level (`STA
 size 2 does nothing to them but a plink: the Fighter's rocket is size 2, and the others reach it only with every munitions
 level built, so in practice only the Fighter can destroy one. Needing them destroyed to finish a level is not built yet.
 
+**The goal in the last three.** In ZETA, EPSILON and DELTA a level with turrets is finished only when its ore is delivered
+**and** its turrets are destroyed (`STATS_GOAL`, `levelComplete`). The mothership screen says TURRETS LEFT and how many.
+Until such a level has been finished in a zone, BUILD does nothing there (LOCKED, WIN A TURRET LEVEL); it then stays
+open (`BUILD_BEATEN`), and a password with a building in the zone keeps it open. A password keeps no level numbers, so
+with nothing built there the zone is locked again. While a zone with two turrets has any left, a wave is at most 2
+asteroids. Each zone's screen says when its turrets come and whether they must be destroyed.
+
 ## Pacing
 
 `node tools/pacing.js` prints how long each zone takes, from the tables, so that the length of a zone is chosen on

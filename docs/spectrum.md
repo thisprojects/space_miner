@@ -48,7 +48,7 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 |---|---|
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
-| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 7,553 of 8,192 bytes used |
+| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, the mothership and building screens, the zone map, ore countdown, new games and levels. 7,854 of 8,192 bytes used |
 | `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,965 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
@@ -577,7 +577,8 @@ with the laser on do not (3 frames an update).
 ## The mothership
 
 `z80/game/mothership.asm` behaves as `js/game/mothership.js`. Buying fuel and repairs
-(`buyFuel`, `buyRepair`) come with the menu.
+(`buyFuel`, `buyRepair`) come with the menu. It runs in bank 0, except `mothership_add_ore`
+(`game/mothership-pay.asm`, slow block).
 
 | Routine | Takes | Does |
 |---|---|---|
@@ -612,7 +613,8 @@ them as they were.
 
 `z80/game/buildings.asm` behaves as `js/game/buildings.js`, and `z80/platform/build.asm` draws as
 `js/platform/build.js`. All of it, the words, graphics and the generated
-`z80/game/build-tables.asm` included, is in the slow block. `IY` points at the building record.
+`z80/game/build-tables.asm` (through `buildings-data.asm`), is in the slow block, except `buildings.asm`, the logic, which
+runs in bank 0. `IY` points at the building record.
 
 | Routine | Takes | Does |
 |---|---|---|
@@ -999,6 +1001,8 @@ in bank 2 calls it). The pool is `turrets`, 16 bytes in `main.asm`.
 - **Size:** 401 bytes of the fast block for the turrets (14,461 to 14,862), and 68 for the zones' turrets (to 14,930, **174
   free**) with 89 of the slow block; bank 0 grows from 460 to 1,004 bytes.
 - **Armour:** 35 bytes of the fast block (26 of them `TURRET_ARMOUR_SPRITE`; 14,965, **139 free**) and 43 of bank 0 (1,047).
+- **Level goal:** `level_complete` checks `STATS_GOAL` and `STATS_TURRETS`; `buildings_locked` and `buildings_beat` are in
+  `game/buildings-data.asm` (slow block); `waves_spawn` caps the wave. 29 bytes of the fast block (14,994, **110 free**).
   `turret_arrive_all` marks the turrets of zones 3 to 5, `turret_blast_all` sets `TOUGH_PLINK` for a hit that does nothing,
   and `render_turret` picks the bitmap.
 - **Time** (frame counter, contention included): drawing about **4,400 T-states a turret**, and two waiting turrets about
@@ -1008,7 +1012,7 @@ in bank 2 calls it). The pool is `turrets`, 16 bytes in `main.asm`.
   pixels start a screen byte and never wrap. The bitmap needs no shifted copies.
 - **In the Fuse tests**, the `budget` and `replay` programs have no room for the module in bank 2, so they ask the harness for
   `banks: true`: it assembles the program, builds `z80/banks/` against its names and writes a tape like the game's. The
-  stubs are the game's (`platform/bank-entries.asm`). Their records go to `0x5B00` (`recordCase(…, { banks: true })`):
+  stubs are the game's (`platform/bank-entries.asm` and `bank-entries-slow.asm`). Their records go to `0x5B00` (`recordCase(…, { banks: true })`):
   where the other tests keep them, `0xF500`, is in bank 7, which a bank's code cannot see.
 - Tests: `turret.fuse.js` (firing and jitter, blast hits, crash, placing, the rocket striking), a drawing case in
   `render.fuse.js`, and a whole-game update with turrets in `states.fuse.js`.

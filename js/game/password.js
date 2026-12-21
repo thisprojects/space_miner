@@ -1,9 +1,9 @@
 // Passwords: the game's progress as 16 letters, and back (intent/zones/passwords.md). Ten bytes: six of state,
 // two zero, two of checksum, each scrambled by a rotate and an XOR, written 5 bits to a letter.
 import {
-  Struct, PASS_TEXT, PASS_POS, PASS_SIZE, BUILD_LEVELS, BUILD_OPEN, BUILD_SALE, BUILD_ZONE, FLEET_OWNED,
+  Struct, PASS_TEXT, PASS_POS, PASS_SIZE, BUILD_LEVELS, BUILD_OPEN, BUILD_SALE, BUILD_ZONE, BUILD_BEATEN, FLEET_OWNED,
 } from './structs.js';
-import { ZONES, BUILDINGS } from './constants.js';
+import { ZONES, BUILDINGS, TURRET_ARMOURED_ZONE } from './constants.js';
 import { PASSWORD_KEY, ZONE_NEXT, ZONE_SHIP } from './tables.js';
 import { NO_ZONE } from './buildings.js';
 import { ACTION_UP, ACTION_DOWN, ACTION_LEFT, ACTION_RIGHT, ACTION_FIRE, ACTION_MOTHERSHIP } from './input.js';
@@ -119,6 +119,14 @@ export function decodePassword(text, buildings, fleet, stats) {
   for (let pair = 0; pair < LEVEL_PAIRS; pair++) {
     buildings.set8(BUILD_LEVELS + pair, (bytes[pair >> 2] >> ((pair & 3) << 1)) & 3);
   }
+  // A building in a zone with armoured turrets shows that a level was finished there.
+  let beaten = 0;
+  for (let z = TURRET_ARMOURED_ZONE; z < ZONES; z++) {
+    for (let building = 0; building < BUILDINGS; building++) {
+      if (buildings.u8(BUILD_LEVELS + (z << 1) + z + building) !== 0) beaten |= 1 << z;
+    }
+  }
+  buildings.set8(BUILD_BEATEN, beaten);
   buildings.set8(BUILD_OPEN, open);
   buildings.set8(BUILD_SALE, sale);
   buildings.set8(BUILD_ZONE, zone);

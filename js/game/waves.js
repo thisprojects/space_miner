@@ -1,7 +1,7 @@
 // A new group of asteroids comes in from the edges each time the screen is clear.
-import { STATE_WAVE, AST_DX, AST_DY } from './structs.js';
+import { STATE_WAVE, AST_DX, AST_DY, STATS_TURRETS } from './structs.js';
 import {
-  SCREEN_WIDTH, PLAYFIELD_HEIGHT, WAVE_DELAY, WAVE_SAFE_DISTANCE,
+  SCREEN_WIDTH, PLAYFIELD_HEIGHT, WAVE_DELAY, WAVE_SAFE_DISTANCE, MAX_TURRETS, TURRET_WAVE_MOST,
 } from './constants.js';
 import { spawnAsteroid } from './asteroid.js';
 import { near } from './collision.js';
@@ -50,7 +50,11 @@ function enter(asteroids, random, ship, steps, hard) {
 // of it is tough, and the tough wave is out.
 // With a `zone` (a Zone), its wave size and speed.
 export function spawnWave(asteroids, random, ship, stats, tough = null, zone = null) {
-  const size = zone === null ? waveSize(stats) : waveSize(stats, zone.wave);
+  let size = zone === null ? waveSize(stats) : waveSize(stats, zone.wave);
+  // Two turrets and their rockets are enough to do with a smaller wave.
+  if (zone !== null && zone.turrets === MAX_TURRETS && stats.u8(STATS_TURRETS) !== 0 && size > TURRET_WAVE_MOST) {
+    size = TURRET_WAVE_MOST;
+  }
   const steps = zone === null ? speedSteps(stats) : speedSteps(stats, zone.speed);
   const hard = tough !== null && tough.state !== TOUGH_OFF;
   for (let i = 0; i < size; i++) enter(asteroids, random, ship, steps, hard);

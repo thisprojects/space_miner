@@ -11,7 +11,8 @@ import {
 import { drawLine, drawShape } from './line.js';
 import { drawText, drawNumber } from './text.js';
 import { RED, YELLOW, BLUE, BRIGHT } from './screen.js';
-import { SHIP_SAFE, ENEMY_ROCKET_DX, ENEMY_ROCKET_DY } from '../game/structs.js';
+import {
+  STATS_GOAL, STATS_TURRETS, SHIP_SAFE, ENEMY_ROCKET_DX, ENEMY_ROCKET_DY } from '../game/structs.js';
 import { levelComplete } from '../game/level.js';
 
 export function drawShip(screen, ship) {
@@ -189,12 +190,21 @@ export function drawMothership(screen, stats, paid, bonusPaid, buildings) {
   drawText(screen, 10, 3, 'PAID');
   drawNumber(screen, 15, 3, paid, 6);
   const complete = levelComplete(stats);
-  drawText(screen, 9, 4, complete ? 'LEVEL COMPLETE' : 'MORE ORE NEEDED');
+  if (!complete && stats.u8(STATS_GOAL) !== 0 && stats.u8(STATS_TURRETS) !== 0) {
+    drawText(screen, 9, 4, 'TURRETS LEFT');
+    drawNumber(screen, 22, 4, stats.u8(STATS_TURRETS), 1);
+  } else {
+    drawText(screen, 9, 4, complete ? 'LEVEL COMPLETE' : 'MORE ORE NEEDED');
+  }
   if (bonusPaid) drawText(screen, 11, 5, 'BONUS PAID');
   drawText(screen, 10, MENU_ROWS[0], 'BUY FUEL');
   drawText(screen, 10, MENU_ROWS[1], 'REPAIR HULL');
   drawText(screen, 10, MENU_ROWS[2], 'LAUNCH');
   drawText(screen, 10, MENU_ROWS[3], 'BUILD');
+  if (buildings.locked()) {
+    drawText(screen, 17, MENU_ROWS[3], 'LOCKED');
+    drawText(screen, 10, MENU_ROWS[3] + 1, 'WIN A TURRET LEVEL');
+  }
   drawText(screen, 10, MENU_ROWS[4], 'TRAVEL');
   drawText(screen, 10, MENU_ROWS[5], 'SHIPS');
   drawText(screen, 10, MENU_ROWS[6], 'CODE');
