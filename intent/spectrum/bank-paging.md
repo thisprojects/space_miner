@@ -1,6 +1,6 @@
 # Banked code, part 2: calling into a bank
 
-Status: draft (part 2 of 3; rewritten 2026-12-20 for code, where it was data only: `bank_copy`, kept below). Not built.
+Status: done for code calls (part 2 of 3; built 2026-12-21; `bank_copy` for data, kept below, is not built).
 Depends on: spectrum/bank-loader (part 1: a bank has code, loaded at `0xC000`, with an entry table)
 Estimated size: 300 lines
 Next: `bank-code.md`
@@ -70,6 +70,28 @@ bank_call:                      ; the inline data is [bank][entry low][entry hig
 `out (0xFD), a` writes port `0x7FFD` with the value in `A`, because the 128K decodes only `A15 = 0` and `A1 = 0` for the
 paging port (`A` is on the high address lines), so `BC` does not have to be saved. **Check that in Fuse first** (open question);
 if it does not hold, `BC` is pushed too.
+
+## As built (2026-12-21)
+`z80/platform/bank.asm` holds one macro, `BANK_ENTRY name, number, entry`, which makes a **stub per routine** in bank 2 under
+the routine's own name, instead of one shared `bank_call` with a `CALL_BANK` at each call site. Callers keep a plain
+`call name`. A stub is 22 bytes: `push af / ld a,(screen_port) / and 0xF8 / or number / out (0xFD),a / pop af / call entry /
+push af / ld a,(screen_port) / out (0xFD),a / pop af / ret`. It costs about **138 T-states** over a plain call (measured, 4,096
+calls), inside the 150 budget. Why stubs: no data bytes at each call site and no pointer to read; the price is 22 bytes a routine
+in bank 2 where the trampoline would have been about 40 once and 6 a call site, so it is cheaper while few routines are in banks
+(the enemy rockets need 3 or 4 entries). Switch to a shared trampoline if more than about 8 entries are needed.
+- **Registers:** every register reaches the routine as given and every one it sets comes back, flags included; only AF is
+  used, on the stack. `out (0xFD), a` writes port 0x7FFD without BC (the high address lines are A's).
+- **Interrupts:** not disabled. The frame interrupt only uses AF and the stack (below 0xC000), and never touches 0xC000 and above,
+  so it is safe with any bank in; the test runs a routine in a bank across a real frame interrupt.
+- **The port value** is `screen_port` with the low 3 bits changed, so the screen shown, the ROM and the lock are kept.
+- **Name clash for part 3:** the stub is `name:` in bank 2, so `main-symbols.asm` has `name`, and a bank that defines `name` as its
+  routine would define it twice. Part 3 must name the routine in the bank differently (for example the stub `enemyrocket_update_all`
+  and the routine `bank_enemyrocket_update_all`), or have the build leave stubs out of `main-symbols.asm`.
+- **Pasmo notes:** `bank` is a reserved word (not usable as a macro parameter); a macro must be defined before its first use, and
+  the Fuse harness puts includes after the test code, so the tests `INCLUDE "platform/bank.asm"` at the top of each case.
+- **Tests** (`tests/spectrum/bank.fuse.js`, 4): registers and flags both ways; 0xC000 shows the bank during the call and screen B, the
+  high block and `screen_port` are back after (both screens); a routine in a bank runs across a frame interrupt and interrupts are
+  still on; the T-states. Removing the page-back `out` makes all four fail.
 
 ## Data (the earlier design, kept)
 `bank_copy`: `A` = bank, `HL` = source in the window, `DE` = destination below `0xC000`, `BC` = bytes; it pages the bank in,

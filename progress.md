@@ -11,7 +11,7 @@ zone opening's screens and the rest of the progression (the ships, their shop, t
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game, ?cheat=1 opens it all)
 python3 tools/serve.py        # the same, but the browser keeps no copies of the modules
 node --test                   # 470 tests passed
-npm run test:spectrum         # 212 tests in Fuse (211 passed in the last full run, 2026-12-20, 17 minutes; the 212th, the banks on the tape, passes alone) (writes build/fuse-*.jsonl)
+npm run test:spectrum         # 216 tests in Fuse (211 passed in the last full run, 2026-12-20, 17 minutes; the 5 new ones, banks on the tape and calls into a bank, pass alone) (writes build/fuse-*.jsonl)
 npm run timing:spectrum       # where the Fuse time went, after a run
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
@@ -147,8 +147,9 @@ the effects.
    of the progression build order (`intent/progression/overview.md`):
    enemies (passwords and victory are done, in the browser and on the Spectrum; homing rockets are done, in the
    browser and on the Spectrum, with 208 bytes of bank 2 left). **Decided: code in banks first** (three intents,
-   written 2026-12-20: `intent/spectrum/bank-loader.md` loads and builds a bank, **done 2026-12-21**; `bank-paging.md` is the
-   trampoline and its contract, then `bank-code.md` moves the enemy rockets in as the proof, neither built), then turrets, then
+   written 2026-12-20: `intent/spectrum/bank-loader.md` loads and builds a bank, **done 2026-12-21**; `bank-paging.md` (part 2, **done
+   2026-12-21**: a stub per routine, 138 T-states) is the
+   contract, then `bank-code.md` moves the enemy rockets in as the proof, not built), then turrets, then
    contested zones.
 4. The Spectrum port of what the browser has gained, planned in five parts
    (`intent/port/ship/types.md` is the plan): the fleet (`port/ship/fleet.md`, done), the plough and tough

@@ -82,7 +82,12 @@ block, with `POKE 23388,16+b: OUT 32765,16+b: LOAD ""CODE` for each, so bank 7 i
 The routines the main program calls are listed in `z80/banks.asm` as `NAME_AT EQU 0xC000 ; bank 0`: the fixed address of a
 `jp name` at the start of the bank; the build checks that each is that jump and fails naming the entry if not.
 `tests/spectrum-build.test.js` builds with a folder of test banks; `tape.fuse.js` loads three real ones and pages each in.
-The first bank to hold code will be bank 0 (`intent/spectrum/bank-code.md`); calling into one is `bank-paging.md`.
+The first bank to hold code will be bank 0 (`intent/spectrum/bank-code.md`).
+
+**Calling into a bank** (`z80/platform/bank.asm`, `intent/spectrum/bank-paging.md`, part 2): `BANK_ENTRY name, number, entry` makes a
+22-byte stub in bank 2 that pages the bank in, calls the entry in it and puts bank 7 back, keeping every register and the flags,
+for about 138 T-states over a call. Rules for code in a bank: it never draws, never reads or writes `0xC000` and above (screen B and
+the high block are hidden while it runs), and never calls another bank; it may call bank 2's routines. Nothing uses it yet.
 
 To put data that nothing in play reads in the high block, set it between `IN_HIGH_RAM` and `IN_FAST_RAM`; the Fuse test programs
 put it in the slow block instead (`HIGH_IN_SLOW`), because their results use bank 7 above `0xDC00`.
