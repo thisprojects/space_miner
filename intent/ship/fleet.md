@@ -1,6 +1,6 @@
 # Fleet: ship figures, outlines and swapping
 
-Status: done in the browser
+Status: done in the browser, and on the Spectrum (`port/ship/types.md`)
 Depends on: ship (movement, fuel, input), ore (collection), types (the figures table)
 Estimated size: 450 lines, in the browser; the Spectrum is `port/ship/types.md`
 Part of: `types.md`, which is built in parts: this one, then the shop

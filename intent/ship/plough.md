@@ -1,6 +1,6 @@
 # The Tank's plough
 
-Status: done in the browser
+Status: done in the browser, and on the Spectrum (`port/ship/plough.md`)
 Depends on: ship/fleet (done), ship/damage, asteroids/damage
 Estimated size: 300 lines, in the browser; the Spectrum is `port/ship/types.md`
 Part of: `types.md` (part 3 of 4)

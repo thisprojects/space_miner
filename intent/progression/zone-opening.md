@@ -1,6 +1,6 @@
 # Opening zones
 
-Status: done in the browser; the Spectrum has the records and rules, not the screens
+Status: done, in the browser and on the Spectrum (`port/game-flow/zone-opening.md`)
 Depends on: progression (overview), zones (choose-zone, buildings)
 Estimated size: 250 lines, in the browser; the Spectrum port is its own intent
 

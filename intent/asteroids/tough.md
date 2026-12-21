@@ -1,6 +1,6 @@
 # Tough asteroids
 
-Status: done in the browser
+Status: done, in the browser and on the Spectrum
 Depends on: asteroids (damage, drawing), waves, ship/plough (done), progression/zone-parameters
 Estimated size: 500 lines in the browser; the Spectrum is a port intent of its own
 Replaces: the idea of walls only the plough breaks (dropped)

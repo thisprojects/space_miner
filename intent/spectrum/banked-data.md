@@ -1,6 +1,6 @@
 # Banked data: room beyond the two blocks
 
-Status: step 1 done. Step 2 was rewritten on 2026-12-20 as **code in banks**, in three parts: `bank-loader.md`, `bank-paging.md`, `bank-code.md` (draft, not built; needed because bank 2 has 208 bytes free and play code cannot go in a contended block)
+Status: step 1 done. Step 2 was rewritten on 2026-12-20 as **code in banks**, in three parts: `bank-loader.md`, `bank-paging.md`, `bank-code.md` (the first two done on 2026-12-21, the third not built; needed because bank 2 has 208 bytes free and play code cannot go in a contended block)
 Depends on: spectrum/slow-ram (done), spectrum/build (done), port/ship/fleet (the data that moves)
 Estimated size: 350 lines in two steps (each reviewable on its own)
 
@@ -31,7 +31,7 @@ Rules for the routine that does it (in bank 2, never in the paged area):
 
 Step 2 as first written (a copy routine for **data**) did not help: the copy lands in bank 2, which is the block
 that is full. What helps is **running code from the banks** (0, 4 and 6 are uncontended): logic that never draws,
-called through a trampoline. That is `bank-loader.md` (loading and building a bank), `bank-paging.md` (the trampoline and
+called through a trampoline. That is `bank-loader.md` (loading and building a bank), `bank-paging.md` (the stubs and
 its contract; the old data copy is kept there as a short section) and `bank-code.md` (the enemy rockets move in, as the
 proof, and the turret is written there). The rest of this file is the history of the data design.
 

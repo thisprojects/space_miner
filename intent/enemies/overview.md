@@ -21,11 +21,11 @@ Time and, now, RAM are both limits.
   records (32 bytes each), the steering and aiming routines, drawing, hit tests, firing and placement will probably come to
   900 to 1,500 bytes of code. So each Spectrum part reports its size first, and if the three together will not fit, the
   answer is not to squeeze: it is to move cold code out of bank 2 or to page banks (`intent/spectrum/bank-paging.md`,
-  written, not built). Decide that at the end of homing rockets, when its real size is known.
+  since built). Decide that at the end of homing rockets, when its real size is known.
   **Decided 2026-12-20, with homing rockets built (633 bytes, 208 free): page banks, for code.** The turret's logic and its
-  aiming and firing are written into bank 0 and called through a trampoline (`spectrum/bank-loader.md`, `bank-paging.md`,
+  aiming and firing are written into bank 0 and called through stubs (`spectrum/bank-loader.md`, `bank-paging.md`,
   `bank-code.md`, in that order, each a feature of its own). Only the pools, the drawing and a two-byte "any in flight"
-  check stay in bank 2. Turrets start when `bank-code.md` is done.
+  check stay in bank 2. Turrets start when `bank-code.md` is done (`bank-loader.md` and `bank-paging.md` are).
 
 ## Shared aiming
 Turrets and homing rockets both need the angle (0 to 31) from one point to another. One routine, `enemy_aim`
