@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import {
-  existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync,
+  existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync,
 } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -58,15 +58,15 @@ test('the tape builds and each block fits its memory', { skip }, () => {
   });
 });
 
-test('the tape holds a loader, then the slow, fast and high blocks', { skip }, () => {
+test('the tape holds a loader, then the slow, fast, bank 0 and high blocks', { skip }, () => {
   built(({ sizes, tape, symbol }) => {
-    const [programHeader, program, slowHeader, slow, fastHeader, fast, highHeader, high, ...rest] = blocks(tape);
+    const [programHeader, program, slowHeader, slow, fastHeader, fast, bankHeader, bank, highHeader, high, ...rest] = blocks(tape);
     assert.equal(rest.length, 0);
     assert.equal(programHeader[0], 0); // a BASIC program
     assert.equal(programHeader.readUInt16LE(13), 10); // that starts itself
     for (const [header, data, start, size] of [
       [slowHeader, slow, SLOW_START, sizes.slow], [fastHeader, fast, CODE_START, sizes.fast],
-      [highHeader, high, HIGH_START, sizes.high],
+      [bankHeader, bank, BANK_START, sizes.banks[0]], [highHeader, high, HIGH_START, sizes.high],
     ]) {
       assert.equal(header[0], 3); // bytes
       assert.equal(header.readUInt16LE(11), size);
@@ -228,6 +228,27 @@ test('an entry for a bank with no file, or for a bank that cannot hold code, fai
 test('a bank that uses a name the main program lacks fails the build, naming the bank', { skip }, () => {
   withBanks({ 0: '        ORG 0xC000\n        INCLUDE "main-symbols.asm"\n        ld hl, NO_SUCH_THING\n' }, '; none\n', (options) => {
     assert.throws(() => built(() => {}, options), /bank 0 did not assemble/);
+  });
+});
+
+test('no code in a bank draws or reaches for the screens or the high block', () => {
+  const root = new URL('../z80/', import.meta.url);
+  const code = (path) => readFileSync(new URL(path, root), 'utf8').replace(/;.*$/gm, '');
+  const banked = readdirSync(new URL('banks/', root)).filter((name) => name.endsWith('.asm')).map((name) => `banks/${name}`);
+  assert.ok(banked.length > 0);
+  for (let at = 0; at < banked.length; at++) {
+    const text = code(banked[at]);
+    assert.doesNotMatch(text, /\b(draw_|render_|screen_|HIGH_START)|\b0x[C-F][0-9A-F]{3}\b(?<!ORG 0xC000)/i, banked[at]);
+    for (const [, file] of text.matchAll(/INCLUDE\s+"([^"]+)"/g)) if (file !== 'main-symbols.asm') banked.push(file);
+  }
+});
+
+test('the game has its enemy rockets in bank 0, and a stub for them in bank 2', { skip }, () => {
+  built(({ dir, sizes, symbol }) => {
+    assert.deepEqual(Object.keys(sizes.banks), ['0']);
+    assert.ok(symbol('enemyrocket_update_all') < CODE_LIMIT, 'the stub');
+    assert.doesNotMatch(readFileSync(join(dir, 'main-symbols.asm'), 'utf8'), /^enemyrocket_update_all\s/m);
+    assert.match(readFileSync(join(dir, 'bank0.sym'), 'utf8'), /^enemyrocket_update_all\s+EQU 0?C/m);
   });
 });
 

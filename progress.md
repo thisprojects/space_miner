@@ -10,8 +10,8 @@ zone opening's screens and the rest of the progression (the ships, their shop, t
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game, ?cheat=1 opens it all)
 python3 tools/serve.py        # the same, but the browser keeps no copies of the modules
-node --test                   # 470 tests passed
-npm run test:spectrum         # 216 tests in Fuse (211 passed in the last full run, 2026-12-20, 17 minutes; the 5 new ones, banks on the tape and calls into a bank, pass alone) (writes build/fuse-*.jsonl)
+node --test                   # 472 tests passed
+npm run test:spectrum         # 217 tests in Fuse (full run 2026-12-21, 17 minutes: 216 passed, and the one Fuse crash passed when run alone) (writes build/fuse-*.jsonl)
 npm run timing:spectrum       # where the Fuse time went, after a run
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
@@ -149,7 +149,7 @@ the effects.
    browser and on the Spectrum, with 208 bytes of bank 2 left). **Decided: code in banks first** (three intents,
    written 2026-12-20: `intent/spectrum/bank-loader.md` loads and builds a bank, **done 2026-12-21**; `bank-paging.md` (part 2, **done
    2026-12-21**: a stub per routine, 138 T-states) is the
-   contract, then `bank-code.md` moves the enemy rockets in as the proof, not built), then turrets, then
+   contract, then `bank-code.md` moved the enemy rockets in, **done 2026-12-21**, 643 bytes now free), then turrets, then
    contested zones.
 4. The Spectrum port of what the browser has gained, planned in five parts
    (`intent/port/ship/types.md` is the plan): the fleet (`port/ship/fleet.md`, done), the plough and tough
@@ -157,8 +157,8 @@ the effects.
    (`port/weapons/rocket-types.md`, done), zone parameters (`port/game-flow/zone-parameters.md`, done), then the
    ships page and readout (`port/ship/shop.md`, done). All five parts are done; zone opening's screens
    (`intent/port/game-flow/zone-opening.md`) are separate. Slow memory has 228 bytes left, the high block 4,722,
-   fast memory 208.
-5. ~~The C64~~ No intent for it: dropped for now.
+   fast memory 643.
+5. ~~The C64~~ Dropped as a target (2026-12-21).
 
 ## Things to know first
 
@@ -178,7 +178,7 @@ the effects.
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Space.** 14,896 of 15,104 bytes used in bank 2, so **208 are free** (the enemy rockets took 633), and the slow block
+- **Space.** 14,461 of 15,104 bytes used in bank 2, so **643 are free** (the enemy rockets' code is in bank 0), and the slow block
   at `0x6000` has 228 more (after the shop, the zone notice and the zone screens) for what does not run in play, and the high block (bank 7 above screen B) 4,722 (the ships' tables, the zones' and the victory pictures and the password code, 4,750, are in it) (`docs/memory.md`).
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.

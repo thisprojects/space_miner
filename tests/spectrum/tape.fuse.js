@@ -12,6 +12,12 @@ import {
   build, tape, SLOW_START, CODE_START, HIGH_START,
 } from '../../tools/build-spectrum.js';
 import { runTape, fuseMissing } from '../../tools/fuse/harness.js';
+import { readResults } from '../../tools/fuse/dump.js';
+import { createEnemyRockets, launchEnemyRocket, updateEnemyRockets } from '../../js/game/enemyrocket.js';
+import { createAsteroids } from '../../js/game/asteroid.js';
+import { Cargo } from '../../js/game/ore.js';
+import { Ship } from '../../js/game/ship.js';
+import * as s from '../../js/game/structs.js';
 import { FONT, FONT_FIRST } from '../../js/platform/font.js';
 import { SHIP_OUTLINES, SHIP_TYPE_TABLE } from '../../js/game/tables.js';
 
@@ -25,7 +31,9 @@ const lastUpdateOfReturn = `ld a, STATE_RETURNING
     ld a, UPDATE_HZ - 1
     ld (state + STATE_TICKS), a`;
 
-// Builds the tape, with `code` added to run once after start-up. `options` are build's: the bank files.
+// Builds the tape, with `code` added to run once after start-up. `options` are build's: the bank files,
+// and `inHigh`, to add the code to the high block, for a patch too big for what is left of the slow one.
+// (It is called only from bank 2's stubs' outside: a bank in hides it.)
 function patched(folder, code, options) {
   const { slow, high } = build(folder, options);
   const image = readFileSync(join(folder, 'space_miner.bin'));
@@ -37,12 +45,16 @@ function patched(folder, code, options) {
     high: image.subarray(HIGH_START - SLOW_START, HIGH_START - SLOW_START + high),
   };
   // Assembled where it will run: at the end of the slow block, with the game's symbols.
-  const at = SLOW_START + slow;
+  const inHigh = options?.inHigh ?? false;
+  const at = inHigh ? HIGH_START + high : SLOW_START + slow;
   const equs = symbols.split('\n').filter((line) => /^[A-Za-z_]\w*\s+EQU/.test(line));
   writeFileSync(join(folder, 'patch.asm'),
     `${equs.join('\n')}\n        ORG ${at}\n${code}\n        jp frame\n`);
   execFileSync('pasmo', ['--bin', 'patch.asm', 'patch.bin'], { cwd: folder, stdio: 'pipe' });
-  const added = Buffer.concat([blocks.slow, readFileSync(join(folder, 'patch.bin'))]);
+  const patch = readFileSync(join(folder, 'patch.bin'));
+  assert.ok(at + patch.length <= (inHigh ? 0x10000 : CODE_START), 'the patch fits in what is left of its block');
+  const added = Buffer.from(inHigh ? blocks.slow : Buffer.concat([blocks.slow, patch]));
+  if (inHigh) blocks.high = Buffer.concat([blocks.high, patch]);
   // Start-up ends with `jp frame`: send it to the added code instead.
   const jump = added.indexOf(Buffer.from([0xc3, CODE_START & 0xff, CODE_START >> 8]));
   assert.ok(jump >= 0 && jump < 64, 'the jump at the end of start-up');
@@ -179,6 +191,101 @@ done:`, (ink) => shows(ink, 9, 1, 'CHOOSE A ZONE') && shows(ink, 1, 13, 'DELTA')
     { banks: join(dir, 'banks'), entries: join(dir, 'banks.asm') });
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// The enemy rockets run in bank 0 (intent/spectrum/bank-code.md). The patch sets up a ship, two
+// rockets, two asteroids and some ore, calls the game's own stub for UPDATES updates, and shows the
+// records as pixels, with a byte of screen B and one of the high block, which must be as they were.
+test('on the real tape, the rockets in bank 0 fly and hit as in JavaScript, and bank 7 is back', { skip }, async () => {
+  const UPDATES = 40;
+  const ship = new Ship();
+  ship.reset();
+  ship.set16(s.SHIP_X, 128 << 8);
+  ship.set16(s.SHIP_Y, 80 << 8);
+  const rockets = createEnemyRockets();
+  launchEnemyRocket(rockets, 100, 80, ship); // reaches the ship
+  launchEnemyRocket(rockets, 20, 20, ship); // meets the asteroid on the way
+  const asteroids = createAsteroids();
+  const rock = asteroids.records[0];
+  rock.set8(s.AST_FLAGS, 1);
+  rock.set16(s.AST_X, 60 << 8);
+  rock.set16(s.AST_Y, 42 << 8);
+  rock.set8(s.AST_MASK, 15);
+  const cargo = new Cargo();
+  [3, 3, 3, 3].forEach((count, type) => cargo.set16(s.CARGO_COUNTS + type * 2, count));
+  const records = () => [ship.bytes, rockets.bytes, asteroids.bytes.subarray(0, 2 * s.AST_SIZE), cargo.bytes]
+    .flatMap((bytes) => [...bytes]);
+  const names = ['ship', 'enemy_rockets', 'asteroids', 'cargo'];
+  const sizes = [s.SHIP_SIZE, rockets.bytes.length, 2 * s.AST_SIZE, s.CARGO_SIZE];
+  const start = records();
+  const hull = ship.u8(s.SHIP_HULL);
+  for (let n = 0; n < UPDATES; n++) updateEnemyRockets(rockets, ship, asteroids, cargo);
+  assert.ok(ship.u8(s.SHIP_HULL) < hull, 'the scenario hits the ship');
+  assert.notEqual(rock.u8(s.AST_MASK), 15, 'and the asteroid');
+  const outline = SHIP_OUTLINES[SHIP_OUTLINES.length - 1] & 0xff;
+  const expected = [...records(), 0x77, outline];
+
+  const copy = (from, to, size) => `
+    ld hl, ${from}
+    ld de, ${to}
+    ld bc, ${size}
+    ldir`;
+  let at = 0x4004;
+  const out = names.map((name, i) => {
+    const line = copy(name, at, sizes[i]);
+    at += sizes[i];
+    return line;
+  }).join('');
+  const code = `
+    di
+    ld hl, p_data${names.map((name, i) => `
+    ld de, ${name}
+    ld bc, ${sizes[i]}
+    ldir`).join('')}
+    ld a, 0x77
+    ld (0xC100), a                  ; screen B
+    ld b, ${UPDATES}
+p_update:
+    push bc
+    ld hl, enemy_rockets
+    ld ix, ship
+    ld de, asteroids
+    ld bc, cargo
+    call enemyrocket_update_all
+    pop bc
+    djnz p_update
+    ${copy('0x4000', '0x4001', 6143).replace('ldir', 'ld (hl), 0\n    ldir')}
+    ${copy('0x5800', '0x5801', 767).replace('ldir', 'ld (hl), 0x38\n    ldir')}
+    ${out}
+    ld a, (0xC100)
+    ld (${at}), a
+    ld a, (SHIP_OUTLINES + ${SHIP_OUTLINES.length - 1})
+    ld (${at + 1}), a
+    ld hl, 0x4004
+    ld de, 0
+    ld b, ${expected.length}
+p_sum:
+    ld a, (hl)
+    add a, e
+    ld e, a
+    jr nc, p_next
+    inc d
+p_next:
+    inc hl
+    djnz p_sum
+    ld (0x4002), de
+    ld hl, 0x385A
+    ld (0x4000), hl                 ; the marker, last
+p_stop:
+    jr p_stop
+p_data: DEFB ${start.join(', ')}`;
+  const folder = mkdtempSync(join(tmpdir(), 'space-miner-tape-'));
+  try {
+    const [seen] = await runTape(patched(folder, code, { inHigh: true }), (ink) => readResults(ink, [{ result: [0, expected.length] }]));
+    assert.deepEqual([...seen], expected);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
   }
 });
 

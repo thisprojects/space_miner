@@ -2,7 +2,7 @@
 
 This is a guide for someone new to the machine. It explains what memory the Spectrum 128K has,
 why some of it is slower than the rest, how our game is laid out in it, and how much fast
-memory is left. Figures are from the build of `build/space_miner.tap`: 14,896 bytes in bank 2
+memory is left. Figures are from the build of `build/space_miner.tap`: 14,461 bytes in bank 2
 7,964 in the slow block and 4,750 in the high block (bank 7 above screen B).
 
 ## 1. The basics
@@ -82,8 +82,8 @@ other bank (see section 7).
        │ Erase lists          │  about 900 bytes   (what to wipe on each screen)
        │ Font                 │  472 bytes
        │ Lookup tables        │  1,949 bytes       (sine, shapes, hit tables, sound effects ...)
-0xBA30 ├──────────────────────┤  <- end of the block: 14,896 bytes
-       │ FREE for code        │  208 bytes
+0xB87D ├──────────────────────┤  <- end of the block: 14,461 bytes
+       │ FREE for code        │  643 bytes
 0xBB00 ├──────────────────────┤
        │ Empty buffers        │  481 bytes, either side of the interrupt jump at 0xBBBB
 0xBD00 │ Interrupt table      │  257 bytes
@@ -159,11 +159,11 @@ All fast memory (not contended) that the game can use is **bank 2**, 16,384 byte
 | Use | Bytes | Left over |
 |---|---|---|
 | Bank 2, total | 16,384 | |
-| The fast block: records, code, erase lists, font, tables | 14,896 | |
-| **Free for code and tables, `0xBA30-0xBAFF`** | | **208** |
+| The fast block: records, code, erase lists, font, tables | 14,461 | |
+| **Free for code and tables, `0xB87D-0xBAFF`** | | **643** |
 | `0xBB00-0xBFFF`: interrupt jump and table, empty buffers, stack | 1,280 | the stack needs its part |
 
-**The answer is 208 bytes** of free fast RAM for code and tables, **1.4% of the space we
+**The answer is 643 bytes** of free fast RAM for code and tables, **4.3% of the space we
 gave ourselves** (15,104 bytes, `0x8000-0xBAFF`). There are also **228 bytes** free in the
 slow block and **4,722** in the high block (below), for anything that does not run in play.
 
@@ -194,7 +194,7 @@ In order of cost:
    in for the moment we read it, and put bank 7 back before drawing. Each switch is a port
    write plus a little care: an interrupt that arrives while the wrong bank is in must not
    touch the screen. The tape loader and the build for these banks are done (`intent/spectrum/bank-loader.md`;
-   `docs/spectrum.md`, "The tape"); calling into one, so that code can run from it, is next (`bank-paging.md`).
+   `docs/spectrum.md`, "The tape"); calling into one is done too (`bank-paging.md`), and the enemy rockets now run in bank 0 (460 of 16,384 bytes; `bank-code.md`).
 4. **Single-screen drawing.** Dropping double buffering would give back 6,912 bytes of bank 7,
    but the player would see the screen being drawn and flicker. Not recommended.
 

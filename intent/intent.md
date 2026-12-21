@@ -5,7 +5,7 @@
 A 2D top-down vector-graphics game for 8-bit computers. The player flies a ship around a
 single wrapping screen, shoots asteroids and collects the ore they release.
 
-The lead target is the ZX Spectrum 128, followed by the Commodore 64. We design the game
+The target is the ZX Spectrum 128. We design the game
 first as a JavaScript prototype that respects the limits of the target hardware.
 
 `CLAUDE.md` holds the settled decisions, hard rules, performance budget and architecture.
@@ -58,7 +58,7 @@ The folder order above is by topic. Features are built in this order:
 9. `game-flow/`: states, level requirements, waves, mothership return, game over.
 
 At step 9 the game is playable. Then come ship types, the mothership menu's
-shop, ship rockets, sound (in `sound/` order), the rest of the Spectrum port. (The C64 port has no intent: dropped for now.)
+shop, ship rockets, sound (in `sound/` order), the rest of the Spectrum port.
 
 ## Feature intents
 

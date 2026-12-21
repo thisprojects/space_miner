@@ -1,6 +1,6 @@
 # Turrets
 
-Status: draft, reviewed and decided (not built; starts after homing rockets, and after the banked code of `spectrum/bank-code.md`, because 208 bytes of bank 2 will not hold the Spectrum part: its logic goes in a bank)
+Status: draft, reviewed and decided (not built; starts after homing rockets, and after the banked code of `spectrum/bank-code.md`, because bank 2 will not hold the Spectrum part: its logic goes in a bank, which `bank-code.md` now provides)
 Depends on: homing-rockets, weapons (blast), asteroids (damage)
 Estimated size: part 1 (browser) about 300 lines, part 2 (Spectrum) about 300
 

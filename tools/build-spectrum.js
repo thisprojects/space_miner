@@ -139,7 +139,12 @@ export function build(outDir, { banks = BANK_FOLDER, entries = ENTRIES_FILE } = 
   );
   const symbols = readFileSync(join(out, 'space_miner.sym'), 'utf8');
   // What a bank may use of the main program: every real name (pasmo also lists numbered local labels).
-  writeFileSync(join(out, 'main-symbols.asm'), `${symbols.split('\n').filter((line) => /^[A-Za-z_]\w*\s+EQU\s+[0-9A-F]+H\s*$/.test(line)).join('\n')}\n`);
+  // A name with a `_AT` entry is a stub in bank 2 for a routine a bank defines, so the banks do not get it.
+  const wanted = entriesOf(entries);
+  const stubs = new Set(wanted.map((entry) => entry.routine));
+  const given = symbols.split('\n').filter((line) => /^[A-Za-z_]\w*\s+EQU\s+[0-9A-F]+H\s*$/.test(line)
+    && !stubs.has(line.split(/\s/)[0]));
+  writeFileSync(join(out, 'main-symbols.asm'), `${given.join('\n')}\n`);
   const symbol = (name) => {
     const found = symbols.match(new RegExp(`^${name}\\s+EQU\\s+([0-9A-F]+)H`, 'm'));
     if (!found) throw new Error(`no symbol ${name}`);
@@ -159,7 +164,6 @@ export function build(outDir, { banks = BANK_FOLDER, entries = ENTRIES_FILE } = 
   if (CODE_START + fast.length > CODE_LIMIT) {
     throw new RangeError(`code is ${fast.length} bytes and does not fit in bank 2`);
   }
-  const wanted = entriesOf(entries);
   const bankBytes = {};
   for (const bank of BANK_NUMBERS) {
     const file = join(banks, `bank${bank}.asm`);

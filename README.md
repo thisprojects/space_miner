@@ -1,6 +1,6 @@
 # Space Miner
 
-A 2D vector-graphics game for the ZX Spectrum 128 and Commodore 64, prototyped in
+A 2D vector-graphics game for the ZX Spectrum 128, prototyped in
 JavaScript. See `CLAUDE.md` for the rules and `intent/` for the plan.
 
 The prototype needs only Python 3 (to serve the page) and Node.js (to test).

@@ -25,7 +25,7 @@ Time and, now, RAM are both limits.
   **Decided 2026-12-20, with homing rockets built (633 bytes, 208 free): page banks, for code.** The turret's logic and its
   aiming and firing are written into bank 0 and called through stubs (`spectrum/bank-loader.md`, `bank-paging.md`,
   `bank-code.md`, in that order, each a feature of its own). Only the pools, the drawing and a two-byte "any in flight"
-  check stay in bank 2. Turrets start when `bank-code.md` is done (`bank-loader.md` and `bank-paging.md` are).
+  check stay in bank 2. All three are done (2026-12-21), with 643 bytes of bank 2 free, so turrets can start.
 
 ## Shared aiming
 Turrets and homing rockets both need the angle (0 to 31) from one point to another. One routine, `enemy_aim`

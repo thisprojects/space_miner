@@ -49,7 +49,7 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
 | `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 7,964 of 8,192 bytes used |
-| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,896 of 15,104 bytes used |
+| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,461 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
@@ -57,8 +57,8 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 | `0xC000-0xDAFF` | Paged area: the second screen (bank 7), no code |
 | `0xDB00-0xFFFF` | The high block (bank 7, contended, always paged in): the ships' tables, the zones' pictures and the password code, 4,750 of 9,472 bytes used. Data read rarely; no code runs in play from it |
 
-The build fails if the slow block would reach `0x8000`, the fast one `0xBB00`, or the high block `0x10000`. Paging
-the other 128K banks (0, 4 and 6) is not done: `intent/spectrum/banked-data.md`, step 2. `docs/memory.md` explains this layout for a beginner, and how much
+The build fails if the slow block would reach `0x8000`, the fast one `0xBB00`, or the high block `0x10000`. Code
+can also live in the other 128K banks (0, 4 and 6): see "The tape" below. `docs/memory.md` explains this layout for a beginner, and how much
 room is left.
 
 ## The tape
@@ -71,7 +71,7 @@ high blocks. The `OUT` pages bank 7 in at `0xC000`, where the third block loads;
 (this was found in Fuse: the block loaded into bank 0). `tests/spectrum/tape.fuse.js` loads it in Fuse and reads the screen: the title, and, with a few
 instructions added to run after start-up, the end of the countdown, a launch and game over.
 
-**Banks 0, 4 and 6** (`intent/spectrum/bank-loader.md`, part 1 of three; nothing is in one yet). A bank has a file
+**Banks 0, 4 and 6** (`intent/spectrum/bank-loader.md`, part 1 of three). A bank has a file
 `z80/banks/bankN.asm`, which starts `ORG 0xC000` and `INCLUDE "main-symbols.asm"`, and the build assembles it on its own
 after the main program (every bank is at `0xC000`, so they cannot share one assembly). `main-symbols.asm` is written into the
 build folder: the main program's names as `NAME EQU value` lines, without pasmo's numbered local labels, so a bank can call
@@ -82,12 +82,16 @@ block, with `POKE 23388,16+b: OUT 32765,16+b: LOAD ""CODE` for each, so bank 7 i
 The routines the main program calls are listed in `z80/banks.asm` as `NAME_AT EQU 0xC000 ; bank 0`: the fixed address of a
 `jp name` at the start of the bank; the build checks that each is that jump and fails naming the entry if not.
 `tests/spectrum-build.test.js` builds with a folder of test banks; `tape.fuse.js` loads three real ones and pages each in.
-The first bank to hold code will be bank 0 (`intent/spectrum/bank-code.md`).
+Bank 0 holds the enemy rockets (`intent/spectrum/bank-code.md`).
 
 **Calling into a bank** (`z80/platform/bank.asm`, `intent/spectrum/bank-paging.md`, part 2): `BANK_ENTRY name, number, entry` makes a
 22-byte stub in bank 2 that pages the bank in, calls the entry in it and puts bank 7 back, keeping every register and the flags,
 for about 138 T-states over a call. Rules for code in a bank: it never draws, never reads or writes `0xC000` and above (screen B and
-the high block are hidden while it runs), and never calls another bank; it may call bank 2's routines. Nothing uses it yet.
+the high block are hidden while it runs), and never calls another bank; it may call bank 2's routines. A test checks that no file in a bank names a drawing or screen
+routine or an address from `0xC000`. **In a bank now:** `enemyrocket.asm` in bank 0 (460 bytes), through one stub,
+`enemyrocket_update_all`; the build leaves a stubbed name out of `main-symbols.asm`, so the bank defines it under its own name.
+The routine and whole-game Fuse tests include the module directly in bank 2; only `tape.fuse.js` sees the banked build, and it
+runs the rockets there for 40 updates and compares the records with JavaScript.
 
 To put data that nothing in play reads in the high block, set it between `IN_HIGH_RAM` and `IN_FAST_RAM`; the Fuse test programs
 put it in the slow block instead (`HIGH_IN_SLOW`), because their results use bank 7 above `0xDC00`.
@@ -955,9 +959,9 @@ checks, cleared with the other pools, and drawn after the player's rockets.
   `enemyrocket_update_all` (HL = pool, IX = ship, DE = asteroids, BC = cargo) does the rest, using
   `collision_near`, `collision_quarter_at`, `damage_mask`, `asteroid_damage` and `damage_harm`.
 - `render_enemy_rocket` draws two dots and tints the head's cell red, or a plus of five dots for the flash.
-- **Size:** 633 bytes of the fast block (601 of code and the dot tables, 32 for the pool): 14,263 to 14,896,
-  **208 free**. The estimate was 350 for part 2; the code is 601 because of the aiming (about 120), the hit tests
-  (about 130) and the draw (about 70).
+- **Size:** 633 bytes of the fast block when built (601 of code and the dot tables, 32 for the pool). Since
+  moved to bank 0 (`bank-code.md`), bank 2 keeps the pool, the drawing, the checks and a 22-byte stub: 14,461, **643 free**. The estimate was 350 for part 2; the code was 601
+  because of the aiming (about 120), the hit tests (about 130) and the draw (about 70).
 - **Time** (`enemyrocket.fuse.js`, `render.fuse.js`, frame counter, contention included): two rockets in
   flight cost about 3,000 T-states an update with no asteroids, 5,200 with 3 and 7,400 with 8 (so 1,500 to 3,700 a
   rocket), averaged over 3 updates so that the turn is in. Drawing costs about 1,700 a rocket (2 dots) and

@@ -1,6 +1,6 @@
 # Banked data: room beyond the two blocks
 
-Status: step 1 done. Step 2 was rewritten on 2026-12-20 as **code in banks**, in three parts: `bank-loader.md`, `bank-paging.md`, `bank-code.md` (the first two done on 2026-12-21, the third not built; needed because bank 2 has 208 bytes free and play code cannot go in a contended block)
+Status: step 1 done. Step 2 was rewritten on 2026-12-20 as **code in banks**, in three parts: `bank-loader.md`, `bank-paging.md`, `bank-code.md` (all done on 2026-12-21; needed because bank 2 was nearly full and play code cannot go in a contended block)
 Depends on: spectrum/slow-ram (done), spectrum/build (done), port/ship/fleet (the data that moves)
 Estimated size: 350 lines in two steps (each reviewable on its own)
 

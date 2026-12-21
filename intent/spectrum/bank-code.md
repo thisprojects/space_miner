@@ -1,6 +1,6 @@
 # Banked code, part 3: the enemy rockets move into bank 0
 
-Status: draft (part 3 of 3; new 2026-12-20). Not built.
+Status: done (part 3 of 3; built 2026-12-21)
 Depends on: spectrum/bank-loader (part 1), spectrum/bank-paging (part 2), enemies/homing-rockets (done)
 Estimated size: 250 lines
 Next: `enemies/turrets.md`, whose Spectrum part is written straight into the bank
@@ -12,9 +12,9 @@ records after every update, the same times to within the stub's cost (about 138 
 written in the bank from the start, and bank 2 keeps its 208 bytes plus what this frees for what has to stay hot.
 
 ## Scope
-- In: `z80/banks/bank0.asm` holding `enemyrocket.asm` (the routines `main` calls: `enemyrocket_update_all`,
-  `enemyrocket_launch`; its helpers stay private to the bank); `main.asm` stops including the module and includes
-  `platform/bank.asm` with a `BANK_ENTRY` stub for each of the two, so callers keep a plain `call`; `z80/banks.asm` with the two entries; the budget, replay and records tests keep working; figures and docs.
+- In: `z80/banks/bank0.asm` holding `enemyrocket.asm` (the routine `main` calls: `enemyrocket_update_all`;
+  the rest stay private to the bank); `main.asm` stops including the module and includes
+  `platform/bank.asm` with a `BANK_ENTRY` stub, so callers keep a plain `call`; `z80/banks.asm` with the entry; the budget, replay and records tests keep working; figures and docs.
   **Names:** the stub and the routine in the bank share a name, so the build leaves out of `main-symbols.asm` every name that
   has a `NAME_AT` entry in `banks.asm` (the module's labels stay as they are, so the routine tests need no change).
 - Out: moving anything else (the criteria below say what may go in a bank); any new feature.
@@ -67,13 +67,21 @@ Nothing else qualifies yet (the player's rockets and asteroids run every update 
 costs), `docs/memory.md` (the map and the figures), `intent/enemies/homing-rockets.md` (As built: moved), `intent/enemies/overview.md`,
 `progress.md`, `CLAUDE.md` (the layout lists `z80/banks/` and `z80/banks.asm`).
 
+## As built (2026-12-21)
+- **One stub, not two:** only `enemyrocket_update_all` is called from bank 2. Nothing there calls `enemyrocket_launch`, and
+  turrets will call it from inside the bank, so it has no entry. If turrets end up elsewhere it needs one (22 bytes).
+- **Figures:** bank 2 14,896 to **14,461** (**643 free**, better than the 620 estimated); bank 0 holds **460 bytes**. The slow
+  and high blocks are unchanged. The stub costs about 138 T-states in an update with a rocket in flight.
+- **Names:** `z80/banks/bank0.asm` includes `game/enemyrocket.asm` unchanged; the build leaves every name with a `_AT` entry out
+  of `main-symbols.asm`, so the bank defines `enemyrocket_update_all` itself.
+- **The tape test** ("on the real tape, the rockets in bank 0 fly and hit as in JavaScript, and bank 7 is back") did not need a
+  harness change: the patch sets a ship, two rockets, two asteroids and ore, calls the stub 40 times (it does not run the
+  whole game), and shows the records as pixels in the format `readResults` reads, with a byte of screen B and of the high
+  block. The patch is in the high block (the slow one has 228 bytes free). Pointing the stub at bank 4 makes it fail.
+- **Not covered:** `game_play` calling the stub in a running game on the tape (no keys, and no turret to fire one). The
+  whole-game tests cover `game_play` with the module in bank 2.
+- **The no-drawing check** is in `tests/spectrum-build.test.js`: no file in a bank names `draw_`, `render_`, `screen_` or
+  `HIGH_START`, or an address from `0xC000`.
+
 ## Open questions
-- **Answered by part 1:** `runTape` reads only the screen, and a patch runs once after start-up. It cannot run N updates and read
-  records, so this part first needs a small harness step: a patch that runs the updates itself (`game_update` in a loop, as the
-  replay does) and then shows a checksum of the records as pixels, which the test reads and compares with JavaScript's.
-- Where a banked routine is entered from a block other than bank 2 (a test with `slowBlock`): allowed, but the stub and
-  `screen_port` are in bank 2.
-- The whole-game budget: should it grow a mode that includes the real stub (a stub bank with the same entry table), so the
-  timing is of the real call and not the sum of two measurements? Only if the sum proves too uncertain.
-- **Does the turret's own state want a bank?** Its record (16 bytes) and the pool stay in bank 2 like every pool; only logic goes
-  in the bank. Decided here so `turrets.md` does not reopen it.
+- Should the whole-game budget include the real stub? Its cost is small and measured on its own, so not for now.

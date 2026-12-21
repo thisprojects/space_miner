@@ -166,7 +166,8 @@ sound:          DEFS SND_SIZE           ; the effects now playing, and the AY re
         INCLUDE "game/rocket.asm"
         INCLUDE "game/debris.asm"
         INCLUDE "game/damage.asm"
-        INCLUDE "game/enemyrocket.asm"
+        INCLUDE "platform/bank.asm"     ; the stubs for what runs in a bank (banks/)
+        BANK_ENTRY enemyrocket_update_all, 0, ENEMYROCKET_UPDATE_ALL_AT
         INCLUDE "game/explosion.asm"
         INCLUDE "game/effects.asm"
         INCLUDE "game/events.asm"

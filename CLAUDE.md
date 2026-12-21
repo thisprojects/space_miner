@@ -5,8 +5,7 @@
 Space Miner is a 2D top-down vector-graphics game for 8-bit computers. The player flies a
 ship around a single wrapping screen, shoots asteroids and collects the ore they release.
 
-- **Lead target:** ZX Spectrum 128 (Z80, assembled with pasmo).
-- **Second target:** Commodore 64 (6502), ported after the Spectrum version.
+- **Target:** ZX Spectrum 128 (Z80, assembled with pasmo). There is no other target.
 - **Current phase:** JavaScript prototype (vanilla JS, HTML, canvas). No frameworks,
   libraries or build step.
 
@@ -88,8 +87,6 @@ busy moment (`docs/sound.md`). The title music runs only on the title screen.
   112,000 and goes over in 5% of its updates, nearly all with 5 or more pieces of ore. Sound
   fits in typical play (about 57,000 spare) and in that sky typically, but not in its worst
   updates (about 145,000 with ore, laser and 2 rockets).
-- C64 PAL: under 39,300 cycles per update. It is the tighter machine for drawing, so the
-  port may need sprites for small objects or a lower update rate.
 - Limit: **500 line pixels drawn per update**, from timing the Z80 routines in Fuse
   (`docs/spectrum.md`).
 - A wave is at most 3 asteroids.
@@ -136,8 +133,8 @@ js/
 z80/
   main.asm
   memory.asm         which code goes in the slow and high blocks (below)
-  banks.asm          the fixed entries of code in banks 0, 4 and 6: NAME_AT EQU 0xC000 ; bank 0 (none yet)
-  banks/             bank0.asm, bank4.asm, bank6.asm: the code that lives in a bank, assembled on its own (none yet)
+  banks.asm          the fixed entries of code in banks 0, 4 and 6: NAME_AT EQU 0xC000 ; bank 0
+  banks/             bank0.asm, bank4.asm, bank6.asm: the code that lives in a bank, assembled on its own (so far bank0.asm)
   game/              same module names as js/game
   platform/          same module names as js/platform (plus draw.asm, which holds the
                      drawing JavaScript keeps in render.js and main.js)
@@ -176,8 +173,6 @@ AST_SIZE    EQU 16
 - One class method maps to one assembly routine that takes a record pointer.
 - Order fields so hot loops can walk them in sequence with `HL`; `IX+d` is convenient but
   slow.
-- Keep the field names and meanings on the C64. The 6502 port may store them as parallel
-  arrays (one per field) if that is faster.
 
 ## Naming
 
@@ -230,4 +225,4 @@ python3 -m http.server 8000
 
 - Hazards beyond asteroid collision.
 - Kempston joystick mapping (keyboard comes first).
-- Code in banks 0, 4 and 6 (uncontended, 16K each), called through stubs in bank 2, because bank 2 has 208 bytes free: how the `.tap` loads them (built: `bank-loader.md`) and how a call pages one in (built: `bank-paging.md`, 22-byte stubs from `BANK_ENTRY`, about 138 T-states) and moving code in (`bank-code.md`: written, not built). Rule once built: code in a bank never draws and never touches `0xC000` and above.
+- Code in banks 0, 4 and 6 (uncontended, 16K each), called through stubs in bank 2, because bank 2 is nearly full (643 bytes free): how the `.tap` loads them (built: `bank-loader.md`) and how a call pages one in (built: `bank-paging.md`, 22-byte stubs from `BANK_ENTRY`, about 138 T-states) and what is in one (`bank-code.md`: the enemy rockets, in bank 0). Rule: code in a bank never draws and never touches `0xC000` and above.

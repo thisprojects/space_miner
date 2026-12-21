@@ -14,9 +14,10 @@ const files = ['', 'game/', 'platform/'].flatMap((folder) => (
 // A line without its comment, label or surrounding space.
 const instruction = (line) => line.replace(/;.*$/, '').replace(/^\w+:?(?=\s|$)/, '').trim();
 
-// Leaves for good: a return, an unconditional jump, or data (which nothing runs into).
+// Leaves for good: a return, an unconditional jump, data (which nothing runs into), or a bank's stub
+// (BANK_ENTRY, which ends in a return).
 const goes = (code) => /^(ret|reti|retn)$/i.test(code) || /^(jp|jr)\s+[^,]+$/i.test(code)
-  || /^DEF[BWSM]\b/i.test(code);
+  || /^DEF[BWSM]\b/i.test(code) || /^BANK_ENTRY\b/.test(code);
 
 test('nothing runs on into or out of a slow section', () => {
   const wrong = [];

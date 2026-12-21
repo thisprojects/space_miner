@@ -73,7 +73,8 @@ Z80), `drawEnemyRocket` in `render.js`, the pool in `Game` (updated after `blast
 `enemy_rockets` in `main.asm` (and `game-records.asm`/`game-records.js`, where the records tests find it), the update
 in `game_play` after `damage_blast_ship`, and the clearing in `game_clear_space`. `docs/spectrum.md` has the detail.
 - **Size: 633 bytes of the fast block, not 350** (14,263 to 14,896): the aiming took about 120, the hit tests about
-  130, the draw about 70, and the pool 32. **208 bytes are left.**
+  130, the draw about 70, and the pool 32. **208 bytes were left**; the code
+  has since moved to bank 0 (`spectrum/bank-code.md`), leaving 643.
 - **Time:** two rockets cost 3,000 (no asteroids) to 7,400 (8 asteroids) T-states an update, and 3,300 to draw: about
   1,500 to 3,700 a rocket against the 2,000 to 3,000 aimed for, higher with a full sky.
 - **Tests** (`tests/spectrum/enemyrocket.fuse.js`, plus the drawing and its timing in `render.fuse.js`): everything

@@ -4,8 +4,8 @@
 ; BANK_ENTRY name, number, entry
 ; defines `name` in bank 2 as a stub: it pages bank 0, 4 or 6 in at 0xC000, calls the routine
 ; in it through the entry at `entry` (NAME_AT in banks.asm: the fixed address of its `jp`), and
-; puts bank 7 back. The game's callers keep their plain `call routine`. (A bank cannot yet define
-; `name` too: main-symbols.asm has the stub's. intent/spectrum/bank-code.md changes that.)
+; puts bank 7 back. The game's callers keep their plain `call routine`, and the routine in the bank
+; has the same name: the build leaves names that have a NAME_AT entry out of main-symbols.asm.
 ;
 ; Every register the routine is given reaches it unchanged, and every one it returns comes back
 ; unchanged, the flags included: the stub keeps only AF, on the stack. It writes port 0x7FFD with

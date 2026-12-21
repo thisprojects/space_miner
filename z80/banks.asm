@@ -5,4 +5,7 @@
 ;   ENEMYROCKET_UPDATE_ALL_AT   EQU 0xC000      ; bank 0
 ;
 ; The build checks that each is a jump to the routine named (the label in lower case), and fails if
-; not. Add entries at the end of a bank's table only. None yet: no code is in a bank.
+; not. Add entries at the end of a bank's table only. Each entry has a BANK_ENTRY stub of the same
+; routine name in main.asm, and the build leaves that name out of the symbols it gives the banks.
+
+ENEMYROCKET_UPDATE_ALL_AT   EQU 0xC000      ; bank 0

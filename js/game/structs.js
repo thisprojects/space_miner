@@ -1,5 +1,5 @@
 // Records are views onto a byte array. Offsets become EQUs in z80/game/structs.asm.
-// 16-bit values are stored low byte first, as on the Z80 and 6502.
+// 16-bit values are stored low byte first, as on the Z80.
 
 export const REC_FLAGS = 0; // the first byte of every pooled record
 export const FLAG_ACTIVE = 0x01;
