@@ -3,7 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -23,9 +25,9 @@ const lastUpdateOfReturn = `ld a, STATE_RETURNING
     ld a, UPDATE_HZ - 1
     ld (state + STATE_TICKS), a`;
 
-// Builds the tape, with `code` added to run once after start-up.
-function patched(folder, code) {
-  const { slow, high } = build(folder);
+// Builds the tape, with `code` added to run once after start-up. `options` are build's: the bank files.
+function patched(folder, code, options) {
+  const { slow, high } = build(folder, options);
   const image = readFileSync(join(folder, 'space_miner.bin'));
   const symbols = readFileSync(join(folder, 'space_miner.sym'), 'utf8');
   const symbol = (name) => parseInt(symbols.match(new RegExp(`^${name}\\s+EQU\\s+([0-9A-F]+)H`, 'm'))[1], 16);
@@ -46,15 +48,19 @@ function patched(folder, code) {
   assert.ok(jump >= 0 && jump < 64, 'the jump at the end of start-up');
   added.writeUInt16LE(at, jump + 1);
   const path = join(folder, 'patched.tap');
-  writeFileSync(path, tape(added, blocks.fast, blocks.high, symbol('start')));
+  const banks = {};
+  for (const bank of [0, 4, 6]) {
+    if (existsSync(join(folder, `bank${bank}.bin`))) banks[bank] = readFileSync(join(folder, `bank${bank}.bin`));
+  }
+  writeFileSync(path, tape(added, blocks.fast, blocks.high, symbol('start'), banks));
   return path;
 }
 
 // Loads the tape with `code` added, and waits for `seen(ink)` to be true of the screen.
-async function played(code, seen) {
+async function played(code, seen, options) {
   const folder = mkdtempSync(join(tmpdir(), 'space-miner-tape-'));
   try {
-    assert.ok(await runTape(patched(folder, code), (ink) => (seen(ink) ? true : null)));
+    assert.ok(await runTape(patched(folder, code, options), (ink) => (seen(ink) ? true : null)));
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
@@ -103,6 +109,77 @@ test('the tape loads the high block, with the ships tables in it', { skip }, asy
     ld a, STATE_MAP
     ld (state), a
 wrong:`, (ink) => shows(ink, 9, 1, 'CHOOSE A ZONE'));
+});
+
+// Banks 0, 4 and 6 each get a block of their own (intent/spectrum/bank-loader.md), loaded at 0xC000
+// while the bank is paged in. The patch pages each in, compares what is at 0xC000 with the bytes the
+// bank was given, and puts bank 7 back; the zone map shows only if all three match and bank 7 is
+// back (the map is drawn into screen B, which is in bank 7), and the ships' tables, in the high
+// block, are still as JavaScript has them.
+test('the tape loads a block into each of banks 0, 4 and 6, and bank 7 is back', { skip }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'space-miner-banks-'));
+  try {
+    mkdirSync(join(dir, 'banks'));
+    writeFileSync(join(dir, 'banks.asm'), '; none\n');
+    const pattern = (bank) => Array.from({ length: 6 }, (_, i) => (bank * 37 + i * 11 + 5) & 0xff);
+    for (const bank of [0, 4, 6]) {
+      writeFileSync(join(dir, 'banks', `bank${bank}.asm`), `        ORG 0xC000
+        INCLUDE "main-symbols.asm"
+        DEFB ${pattern(bank).join(', ')}
+`);
+    }
+    // The patch has to be small: the slow block has few bytes free, and it is added at the end of it.
+    await played(`
+    ld a, 0
+    ld de, expect0
+    call check
+    ld a, 4
+    ld de, expect4
+    call check
+    ld a, 6
+    ld de, expect6
+    call check
+    ld a, (SHIP_OUTLINES + ${SHIP_OUTLINES.length - 1})
+    cp ${SHIP_OUTLINES[SHIP_OUTLINES.length - 1] & 0xff}
+    jr nz, done
+    ld a, 0x3f
+    ld (buildings + BUILD_OPEN), a
+    ld a, STATE_MAP
+    ld (state), a
+    jr done
+expect0: DEFB ${pattern(0).join(', ')}
+expect4: DEFB ${pattern(4).join(', ')}
+expect6: DEFB ${pattern(6).join(', ')}
+check:                              ; A = a bank, DE = what its first 6 bytes should be
+    ld b, a
+    ld a, (screen_port)
+    and 0xF8
+    or b
+    ld bc, 0x7FFD
+    out (c), a                      ; the bank at 0xC000
+    ld hl, 0xC000
+    ld b, 6
+same:
+    ld a, (de)
+    cp (hl)
+    jr nz, bad
+    inc de
+    inc hl
+    djnz same
+    ld bc, 0x7FFD
+    ld a, (screen_port)
+    out (c), a                      ; and bank 7 back
+    ret
+bad:
+    ld bc, 0x7FFD
+    ld a, (screen_port)
+    out (c), a
+    pop hl                          ; the caller's place: give up
+done:`, (ink) => shows(ink, 9, 1, 'CHOOSE A ZONE') && shows(ink, 1, 13, 'DELTA'),
+    { banks: join(dir, 'banks'), entries: join(dir, 'banks.asm') });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 // No keys can be pressed, so these add a few instructions to the tape, run once after

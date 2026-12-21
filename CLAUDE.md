@@ -136,6 +136,8 @@ js/
 z80/
   main.asm
   memory.asm         which code goes in the slow and high blocks (below)
+  banks.asm          the fixed entries of code in banks 0, 4 and 6: NAME_AT EQU 0xC000 ; bank 0 (none yet)
+  banks/             bank0.asm, bank4.asm, bank6.asm: the code that lives in a bank, assembled on its own (none yet)
   game/              same module names as js/game
   platform/          same module names as js/platform (plus draw.asm, which holds the
                      drawing JavaScript keeps in render.js and main.js)
@@ -228,4 +230,4 @@ python3 -m http.server 8000
 
 - Hazards beyond asteroid collision.
 - Kempston joystick mapping (keyboard comes first).
-- Code in banks 0, 4 and 6 (uncontended, 16K each), called through a trampoline, because bank 2 has 208 bytes free: how the `.tap` loads them and how a call pages one in (`intent/spectrum/bank-loader.md`, `bank-paging.md`, `bank-code.md`: written, not built). Rule once built: code in a bank never draws and never touches `0xC000` and above.
+- Code in banks 0, 4 and 6 (uncontended, 16K each), called through a trampoline, because bank 2 has 208 bytes free: how the `.tap` loads them (built: `bank-loader.md`) and how a call pages one in (`bank-paging.md`, then `bank-code.md`: written, not built). Rule once built: code in a bank never draws and never touches `0xC000` and above.

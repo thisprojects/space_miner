@@ -12,6 +12,7 @@
         INCLUDE "game/constants.asm"
         INCLUDE "game/structs.asm"
         INCLUDE "game/input.asm"
+        INCLUDE "banks.asm"
 
 CODE_START      EQU 0x8000              ; bank 2, not contended
 STACK_TOP       EQU 0xC000              ; grows down, below the paged area

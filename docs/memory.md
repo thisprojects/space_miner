@@ -193,8 +193,8 @@ In order of cost:
    `0xC000`, where bank 7 (the second screen) normally sits. To use one, we would page it
    in for the moment we read it, and put bank 7 back before drawing. Each switch is a port
    write plus a little care: an interrupt that arrives while the wrong bank is in must not
-   touch the screen. The `.tap` also needs a loader that fills these banks, which is not
-   done yet (see "Open questions" in `CLAUDE.md`).
+   touch the screen. The tape loader and the build for these banks are done (`intent/spectrum/bank-loader.md`;
+   `docs/spectrum.md`, "The tape"); calling into one, so that code can run from it, is next (`bank-paging.md`).
 4. **Single-screen drawing.** Dropping double buffering would give back 6,912 bytes of bank 7,
    but the player would see the screen being drawn and flicker. Not recommended.
 

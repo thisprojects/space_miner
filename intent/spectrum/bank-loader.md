@@ -1,6 +1,6 @@
 # Banked code, part 1: loading and building the other banks
 
-Status: draft (part 1 of 3; rewritten 2026-12-20 for code, where `banked-data.md` had data only). Not built.
+Status: done (part 1 of 3; rewritten 2026-12-20 for code, where `banked-data.md` had data only; built 2026-12-21)
 Depends on: spectrum/banked-data (step 1, done: the loader and the third block), spectrum/build (done)
 Estimated size: 300 lines
 Next: `bank-paging.md` (calling into a bank), then `bank-code.md` (moving the enemy rockets in, as the proof)
@@ -33,7 +33,7 @@ the old bank back.
 ## Building a bank
 A bank is its own assembly, because every bank is at `0xC000` (pasmo cannot put two blocks at one address in one pass).
 - `z80/banks/bank0.asm`, `bank4.asm`, `bank6.asm` (any may be missing). Each starts `ORG 0xC000`, then
-  `INCLUDE "../build/main-symbols.asm"`, then **its entry table** (below), then `INCLUDE`s the modules that live
+  `INCLUDE "main-symbols.asm"` (the build adds the folder it wrote it in to the include path), then **its entry table** (below), then `INCLUDE`s the modules that live
   there (`INCLUDE "game/enemyrocket.asm"`). A module keeps its name and its routine names: it is the same file
   as in the JavaScript tree's pairing, and only `bankN.asm` says where it is assembled. **A banked module is not
   included by `main.asm`**; the Fuse routine tests keep including it directly, in bank 2, as they do now.
@@ -84,8 +84,25 @@ slow and high blocks' lines are as now. With no bank files, the tape and the rep
 `docs/spectrum.md` (the loader, the bank files, `banks.asm`, `main-symbols.asm`), `docs/memory.md` (the map's banks),
 `CLAUDE.md` (the bank files in the layout and the open question), `progress.md`.
 
+## As built
+`tools/build-spectrum.js`: `build(outDir, { banks, entries })` (the folder of bank files and the entries file; defaults
+`z80/banks/` and `z80/banks.asm`), `tape(slow, fast, high, entry, banks)`, the constants `BANK_START`, `BANK_LIMIT`,
+`BANK_NUMBERS`. `z80/banks.asm` (comments only for now) is included by `main.asm`. The entries file lines are
+`NAME_AT EQU 0xC000 ; bank 0`, and the build checks the bytes at that address are `jp` to the label `name` (lower case).
+- **The numbered local labels:** pasmo's symbol file lists `PROC` locals as numbers (`00000002 EQU ...`); the build keeps only
+  names that start with a letter or underscore. That settles the open question about the symbol file.
+- **pasmo and the size limit:** a block that passes `0xFFFF` only gives a warning and an *empty* `.bin`, so the build fails on the
+  warning (`bank N is more than 16,384 bytes and does not fit`); an exactly full bank (16,384) is accepted.
+- **Errors name the bank:** `bank 0 did not assemble: <pasmo's message>`, `TEST_TWO_AT (bank 0, 0xc006) is not a jump to test_two`,
+  an entry for a bank with no file, or for a bank number that cannot hold code (anything but 0, 4, 6).
+- **Tests:** 9 in `tests/spectrum-build.test.js` (no banks as before, the block and loader line, the order 0 4 6, the size limit
+  and an exact fit, entries, a missing name, the symbol file), and `tape.fuse.js` ("the tape loads a block into each of banks 0, 4
+  and 6, and bank 7 is back": a patch pages each in, compares six bytes at `0xC000`, puts bank 7 back, and the zone map, drawn
+  into screen B, shows only if all matched; mutating an expected byte makes it fail). The patch is tiny because it runs from the
+  slow block, which had 228 bytes free.
+- **For part 3:** the tape test can run code once after start-up (a patch), then watch the screen. It cannot run *N updates* and read
+  records. `bank-code.md` needs that (a patch that runs the updates and shows a checksum of the records on screen is the likely way).
+
 ## Open questions
-- Does pasmo's symbol file always include names that can be used as `EQU` lines (local labels in `PROC` blocks,
-  names with a dot)? Check first; if not, the build filters them.
 - Is it worth a separate `.tap` for the banks, so a player who does not need them can load faster? (Only if loading
   time is a complaint; the game needs them once turrets are in.)

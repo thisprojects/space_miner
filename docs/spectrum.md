@@ -71,6 +71,19 @@ high blocks. The `OUT` pages bank 7 in at `0xC000`, where the third block loads;
 (this was found in Fuse: the block loaded into bank 0). `tests/spectrum/tape.fuse.js` loads it in Fuse and reads the screen: the title, and, with a few
 instructions added to run after start-up, the end of the countdown, a launch and game over.
 
+**Banks 0, 4 and 6** (`intent/spectrum/bank-loader.md`, part 1 of three; nothing is in one yet). A bank has a file
+`z80/banks/bankN.asm`, which starts `ORG 0xC000` and `INCLUDE "main-symbols.asm"`, and the build assembles it on its own
+after the main program (every bank is at `0xC000`, so they cannot share one assembly). `main-symbols.asm` is written into the
+build folder: the main program's names as `NAME EQU value` lines, without pasmo's numbered local labels, so a bank can call
+bank 2's routines and read its records, and a name is never defined twice (the main program does not include a banked
+module). Each bank with a file gets a block of its own on the tape, loaded at `0xC000` in the order 0, 4, 6 before the high
+block, with `POKE 23388,16+b: OUT 32765,16+b: LOAD ""CODE` for each, so bank 7 is paged in last. The build refuses a bank over
+16,384 bytes (pasmo only warns, and writes an empty file, which the build catches) and prints each bank's size.
+The routines the main program calls are listed in `z80/banks.asm` as `NAME_AT EQU 0xC000 ; bank 0`: the fixed address of a
+`jp name` at the start of the bank; the build checks that each is that jump and fails naming the entry if not.
+`tests/spectrum-build.test.js` builds with a folder of test banks; `tape.fuse.js` loads three real ones and pages each in.
+The first bank to hold code will be bank 0 (`intent/spectrum/bank-code.md`); calling into one is `bank-paging.md`.
+
 To put data that nothing in play reads in the high block, set it between `IN_HIGH_RAM` and `IN_FAST_RAM`; the Fuse test programs
 put it in the slow block instead (`HIGH_IN_SLOW`), because their results use bank 7 above `0xDC00`.
 

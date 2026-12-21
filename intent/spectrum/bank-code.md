@@ -67,9 +67,9 @@ costs), `docs/memory.md` (the map and the figures), `intent/enemies/homing-rocke
 `progress.md`, `CLAUDE.md` (the layout lists `z80/banks/` and `z80/banks.asm`).
 
 ## Open questions
-- Does `runTape` in `tools/fuse/` run the real game for a number of updates and read the records, or does the tape test only
-  look at memory right after loading? If it cannot, that is a small harness feature first (a patch that runs N updates and
-  stops), and it belongs in part 1's tests.
+- **Answered by part 1:** `runTape` reads only the screen, and a patch runs once after start-up. It cannot run N updates and read
+  records, so this part first needs a small harness step: a patch that runs the updates itself (`game_update` in a loop, as the
+  replay does) and then shows a checksum of the records as pixels, which the test reads and compares with JavaScript's.
 - Where a banked routine is entered from a block other than bank 2 (a test with `slowBlock`): allowed, but `bank_call` is in bank 2
   and `screen_port` is its.
 - The whole-game budget: should it grow a mode that includes the real trampoline (a stub bank with the same entry table), so the
