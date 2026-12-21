@@ -1,7 +1,7 @@
 // Draws game objects. Game code holds the state; only this side knows about the screen.
 import {
   SHIP_RADIUS, ASTEROID_RADIUS, SAFE_UPDATES, ANGLE_STEPS, ORE_RADIUS, PLAYFIELD_HEIGHT,
-  BUILD_REFINERY, BUILD_SHIPYARD,
+  BUILD_REFINERY, BUILD_SHIPYARD, TURRET_RADIUS,
 } from '../game/constants.js';
 import {
   SHIP_SHAPE, SHIP_SHAPE_VERTICES, ASTEROID_SHAPE, ASTEROID_VERTICES,
@@ -142,6 +142,22 @@ export function drawEnemyRocket(screen, rocket) {
     screen.plotDot(x - rocket.s8(ENEMY_ROCKET_DX + 1), y - rocket.s8(ENEMY_ROCKET_DY + 1));
   }
   screen.tintCell(x, y, RED);
+}
+
+// A turret's base, a closed diamond, and one dot for the barrel in the ship's quarter of the circle,
+// all in red. (The Spectrum port moves these two tables into tools/tables.js.)
+const TURRET_SHAPE = new Int8Array([0, -6, 6, 0, 0, 6, -6, 0, 0, -6]);
+const BARREL = new Int8Array([7, -7, 7, 7, -7, 7, -7, -7]); // x, y by quarter
+
+export function drawTurret(screen, turret) {
+  const { x, y } = turret;
+  drawShape(screen, x, y, TURRET_SHAPE, 0, TURRET_SHAPE.length >> 1);
+  screen.addBox(x, y, TURRET_RADIUS);
+  const at = turret.barrel << 1;
+  screen.plotDot(x + BARREL[at], y + BARREL[at + 1]);
+  for (let dy = -TURRET_RADIUS; dy <= TURRET_RADIUS; dy += TURRET_RADIUS) {
+    for (let dx = -TURRET_RADIUS; dx <= TURRET_RADIUS; dx += TURRET_RADIUS) screen.tintCell(x + dx, y + dy, RED);
+  }
 }
 
 // The dots of the piece's type, erased with one small box.

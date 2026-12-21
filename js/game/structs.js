@@ -148,6 +148,15 @@ export const ENEMY_ROCKET_LEFT = 10; // updates of life left
 export const ENEMY_ROCKET_WAIT = 11; // updates until it may turn
 export const ENEMY_ROCKET_SIZE = 16;
 
+// A turret. It does not move, so its place is in whole pixels.
+export const TURRET_FLAGS = REC_FLAGS; // bit 0: active
+export const TURRET_X = 1;
+export const TURRET_Y = 2;
+export const TURRET_HITS = 3; // rocket hits left
+export const TURRET_TIMER = 4; // updates until it may fire
+export const TURRET_BARREL = 5; // the quarter of the circle the ship is in, 0-3
+export const TURRET_SIZE = 8;
+
 // The ring shown where a rocket went off
 export const EXPLOSION_FLAGS = REC_FLAGS;
 export const EXPLOSION_X = 1; // whole pixels

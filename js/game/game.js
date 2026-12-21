@@ -21,6 +21,7 @@ import { Stats } from './stats.js';
 import { createAsteroids, updateAsteroids } from './asteroid.js';
 import { createRockets, launchRocket, updateRockets, blastRockets } from './rocket.js';
 import { createEnemyRockets, updateEnemyRockets } from './enemyrocket.js';
+import { createTurrets, updateTurrets, blastTurrets, collideTurrets } from './turret.js';
 import { createExplosions, updateExplosions, startExplosions, explodeAt } from './explosion.js';
 import { createOre, updateOre, collectOre, Cargo } from './ore.js';
 import { collideShip, blastShip } from './damage.js';
@@ -66,6 +67,7 @@ export class Game {
     this.asteroids = createAsteroids();
     this.rockets = createRockets();
     this.enemyRockets = createEnemyRockets(); // a turret's, steering for the ship
+    this.turrets = createTurrets();
     this.explosions = createExplosions();
     this.ore = createOre();
     this.effects = new Effects(); // the sound effects now playing
@@ -103,6 +105,7 @@ export class Game {
     this.asteroids.clear();
     this.rockets.clear();
     this.enemyRockets.clear();
+    this.turrets.clear();
     this.explosions.clear();
     this.debris.clear();
     this.ore.clear();
@@ -287,7 +290,7 @@ export class Game {
   // the ship drifts on and can still be harmed.
   play(input, locked) {
     const {
-      ship, laser, asteroids, rockets, explosions, ore, cargo, debris,
+      ship, laser, asteroids, rockets, explosions, ore, cargo, debris, turrets,
     } = this;
     const alive = ship.active;
     if (!locked) laser.update(input, ship);
@@ -296,16 +299,19 @@ export class Game {
     updateAsteroids(asteroids);
     debris.update();
     if (collideShip(ship, asteroids, cargo, this.fleet, ore, this.random, this.zone)) debris.start(ship.x, ship.y);
+    if (collideTurrets(ship, turrets, cargo)) debris.start(ship.x, ship.y);
     if (!locked && input.wasPressed(ACTION_FIRE)) launchRocket(rockets, ship, laser, this.fleet.rocketRange);
     updateExplosions(explosions, this.fleet.rings);
     updateOre(ore);
     collectOre(ore, ship, cargo, this.fleet.reach);
-    updateRockets(rockets, asteroids, ore, this.fleet.rocketSpeed);
+    updateRockets(rockets, asteroids, ore, this.fleet.rocketSpeed, turrets);
     blastRockets(rockets, asteroids, ore, this.random, this.tough, this.fleet.blastSize, this.zone);
     blastShip(ship, rockets, cargo, this.fleet.blastSize);
     updateEnemyRockets(this.enemyRockets, ship, asteroids, cargo);
     updateWaves(this.state, asteroids, this.random, ship, this.stats, this.tough, this.zone);
     startExplosions(explosions, rockets);
+    blastTurrets(turrets, rockets, explosions, this.fleet.blastSize);
+    updateTurrets(turrets, ship, this.enemyRockets, this.random);
     if (alive && !ship.active) explodeAt(explosions, ship.x, ship.y);
     this.showShip();
   }

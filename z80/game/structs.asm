@@ -148,6 +148,15 @@ ENEMY_ROCKET_LEFT   EQU 10      ; updates of life left
 ENEMY_ROCKET_WAIT   EQU 11      ; updates until it may turn
 ENEMY_ROCKET_SIZE   EQU 16
 
+; A turret. It does not move, so its place is in whole pixels.
+TURRET_FLAGS        EQU REC_FLAGS
+TURRET_X            EQU 1
+TURRET_Y            EQU 2
+TURRET_HITS         EQU 3       ; rocket hits left
+TURRET_TIMER        EQU 4       ; updates until it may fire
+TURRET_BARREL       EQU 5       ; the quarter of the circle the ship is in, 0-3
+TURRET_SIZE         EQU 8
+
 ; The ring shown where a rocket went off
 EXPLOSION_FLAGS     EQU REC_FLAGS
 EXPLOSION_X         EQU 1

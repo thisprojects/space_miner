@@ -15,11 +15,12 @@ import {
   STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY, STATE_BUILD, STATE_MAP,
 } from './game/state.js';
 import { spawnAsteroid } from './game/asteroid.js';
+import { placeTurret } from './game/turret.js';
 import {
   STATE_CURSOR, HEARD_FLASH, BUILD_CURSOR, BUILD_NOTICE, BUILD_PAGE,
 } from './game/structs.js';
 import {
-  drawShip, drawAsteroid, drawTarget, drawRocket, drawEnemyRocket, drawExplosion, drawOre, drawTitle,
+  drawShip, drawAsteroid, drawTarget, drawRocket, drawEnemyRocket, drawTurret, drawExplosion, drawOre, drawTitle,
   drawGameOver, drawMothership,
   drawMenuCursor, drawDebris,
 } from './platform/render.js';
@@ -79,6 +80,16 @@ function toggleExtras() {
   }
 }
 
+// Temporary, until zones place them: T puts a turret in the next of two places, up to the two.
+const TURRET_PLACES = [[40, 32], [216, 128]];
+let turretPlace = 0;
+
+function addTurret() {
+  if (game.state.current !== STATE_PLAYING) return;
+  const [x, y] = TURRET_PLACES[turretPlace];
+  if (placeTurret(game.turrets, x, y)) turretPlace ^= 1;
+}
+
 // The state each buffer last drew, so that a new screen starts from a clear playfield.
 const drawnState = [-1, -1];
 const drawnDetail = [-1, -1]; // what else each buffer last drew: see screenDetail
@@ -110,6 +121,9 @@ function drawPlay() {
   } = game;
   screen.erase();
   drawStars(); // redrawn, as erasing may clear them
+  for (let i = 0; i < game.turrets.count; i++) {
+    if (game.turrets.records[i].active) drawTurret(screen, game.turrets.records[i]);
+  }
   for (let i = 0; i < asteroids.count; i++) {
     if (asteroids.records[i].active) drawAsteroid(screen, asteroids.records[i]);
   }
@@ -222,7 +236,7 @@ const clock = new Clock(update);
 const sound = new Sound(); // nothing plays yet: effects and music come later
 const status = document.getElementById('status');
 
-// Game keys go to the keyboard. P, full stop and O are development keys.
+// Game keys go to the keyboard. P, full stop, O and T are development keys.
 addEventListener('keydown', (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey) return; // leave browser shortcuts alone
   sound.resume(); // browsers start audio only after a key press
@@ -234,6 +248,7 @@ addEventListener('keydown', (event) => {
   if (event.code === 'KeyP') clock.togglePause();
   if (event.code === 'Period') clock.step();
   if (event.code === 'KeyO') toggleExtras();
+  if (event.code === 'KeyT') addTurret();
   if (event.code === 'KeyX') sound.toggleMute();
 });
 
@@ -247,7 +262,7 @@ const heldKeys = () => Object.entries(KEY_ACTIONS)
   .join(' ');
 
 const objects = () => game.asteroids.activeCount() + game.rockets.activeCount() + game.enemyRockets.activeCount()
-  + game.ore.activeCount() + (game.ship.active ? 1 : 0);
+  + game.ore.activeCount() + game.turrets.activeCount() + (game.ship.active ? 1 : 0);
 
 function frame(now) {
   clock.tick(now);

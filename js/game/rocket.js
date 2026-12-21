@@ -78,9 +78,9 @@ export class Rocket extends Struct {
   }
 
   // Every pixel is checked, so nothing is jumped over. `speed` is the ship's rocket's, in pixels.
-  update(asteroids, ore, speed = ROCKET_SPEED) {
+  update(asteroids, ore, speed = ROCKET_SPEED, turrets = null) {
     for (let i = 0; i < speed; i++) {
-      if (this.u8(ROCKET_LEFT) === 0 || !this.step() || this.strikes(asteroids, ore)) {
+      if (this.u8(ROCKET_LEFT) === 0 || !this.step() || this.strikes(asteroids, ore, turrets)) {
         this.explode();
         return;
       }
@@ -88,7 +88,11 @@ export class Rocket extends Struct {
     if (this.u8(ROCKET_LEFT) === 0) this.explode();
   }
 
-  strikes(asteroids, ore) {
+  strikes(asteroids, ore, turrets = null) {
+    for (let i = 0; turrets !== null && i < turrets.count; i++) {
+      const turret = turrets.records[i];
+      if (turret.active && turret.strikes(this.x, this.y)) return true;
+    }
     for (let i = 0; i < ore.count; i++) {
       const piece = ore.records[i];
       if (piece.active && near(this.x, this.y, piece.x, piece.y, ORE_RADIUS)) return true;
@@ -113,12 +117,12 @@ export function launchRocket(rockets, ship, laser, range = ROCKET_RANGE) {
 }
 
 // `speed` is the flown ship's rocket's: no swap can happen with a rocket in flight.
-export function updateRockets(rockets, asteroids, ore, speed = ROCKET_SPEED) {
+export function updateRockets(rockets, asteroids, ore, speed = ROCKET_SPEED, turrets = null) {
   for (let i = 0; i < rockets.count; i++) {
     const rocket = rockets.records[i];
     if (!rocket.active) continue;
     if (rocket.exploded) rockets.free(rocket);
-    else rocket.update(asteroids, ore, speed);
+    else rocket.update(asteroids, ore, speed, turrets);
   }
 }
 

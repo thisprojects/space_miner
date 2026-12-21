@@ -75,6 +75,13 @@ export const ENEMY_TURN_EVERY = 3;
 export const ENEMY_ROCKET_LIFE = 100; // updates: about 150 pixels, 4 seconds
 export const ENEMY_ROCKET_DAMAGE = 16; // five hits destroy a full hull
 export const ENEMY_ROCKET_RADIUS = 6; // how near the middle of the ship it must come to hit
+// Turrets (intent/enemies/turrets.md): first guesses, to tune by play.
+export const TURRET_HIT_POINTS = 2; // rockets to destroy one
+export const TURRET_RANGE = 80; // it fires at a ship this near, across and down
+export const TURRET_INTERVAL = 75; // updates between shots, at least (3 seconds)
+export const TURRET_JITTER = 31; // up to this many more, at random: all ones
+export const TURRET_RADIUS = 6; // a player's rocket this near goes off on it
+export const TURRET_CRASH_RADIUS = 12; // the ship this near flies into it
 
 export const GAME_OVER_DELAY = 50; // updates the wreck is shown before the game over screen
 
@@ -110,6 +117,7 @@ export const MAX_ROCKETS = 2; // four did not fit the update with the laser on (
 export const MAX_ORE = 8;
 export const MAX_EXPLOSIONS = 4;
 export const MAX_ENEMY_ROCKETS = 2; // a turret's rockets in flight (enemies/overview.md)
+export const MAX_TURRETS = 2;
 
 // Sound effects, by number in EFFECT_TABLE (js/game/tables.js).
 export const EFFECT_ENGINE = 0;

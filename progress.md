@@ -10,7 +10,7 @@ zone opening's screens and the rest of the progression (the ships, their shop, t
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game, ?cheat=1 opens it all)
 python3 tools/serve.py        # the same, but the browser keeps no copies of the modules
-node --test                   # 472 tests passed
+node --test                   # 483 tests passed
 npm run test:spectrum         # 217 tests in Fuse (full run 2026-12-21, 17 minutes: 216 passed, and the one Fuse crash passed when run alone) (writes build/fuse-*.jsonl)
 npm run timing:spectrum       # where the Fuse time went, after a run
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
@@ -149,7 +149,7 @@ the effects.
    browser and on the Spectrum, with 208 bytes of bank 2 left). **Decided: code in banks first** (three intents,
    written 2026-12-20: `intent/spectrum/bank-loader.md` loads and builds a bank, **done 2026-12-21**; `bank-paging.md` (part 2, **done
    2026-12-21**: a stub per routine, 138 T-states) is the
-   contract, then `bank-code.md` moved the enemy rockets in, **done 2026-12-21**, 643 bytes now free), then turrets, then
+   contract, then `bank-code.md` moved the enemy rockets in, **done 2026-12-21**, 643 bytes now free), then turrets (**part 1, the browser, done 2026-12-21**; the Spectrum part is next), then
    contested zones.
 4. The Spectrum port of what the browser has gained, planned in five parts
    (`intent/port/ship/types.md` is the plan): the fleet (`port/ship/fleet.md`, done), the plough and tough

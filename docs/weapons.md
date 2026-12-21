@@ -40,6 +40,17 @@ A hit is within `ASTEROID_HIT_RADIUS` (14) of an asteroid's centre. `HIT_TABLE`,
 `|dy| * 16 + |dx|`, gives both the answer and the angle that picks the quarter
 (`quarterAt` in `js/game/collision.js`).
 
+## Turrets
+
+`js/game/turret.js` (`intent/enemies/turrets.md`); a pool of 2, not yet placed by any zone (in the browser, **T** puts one in).
+A turret does not move. It has 2 hit points and a timer. When the timer is at nothing and the ship is within 80 pixels
+across and down (the shorter way round), it fires a homing rocket and sets the timer to 75 updates plus 0 to 31 at random.
+With the ship out of range, or two enemy rockets in flight, it waits and fires as soon as it can. The first shot is a full
+interval after it is placed. A player's rocket goes off on a turret within 6 pixels, and each rocket that strikes it or has it
+in its blast takes one hit; at none it is gone, in a ring. It pays no credits. Flying into one (within 12 pixels) costs what a
+crash into an asteroid does, for every ship, and leaves the turret whole. Asteroids pass over it. It is drawn in red: a
+diamond, and one dot for the barrel in the quarter of the circle where the ship is. A relaunch or a new game clears them.
+
 ## Each ship's rocket
 
 Rockets belong to the ship (`intent/weapons/rocket-types.md`): `Fleet.rocketSpeed`, `rocketRange` and
