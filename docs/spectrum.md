@@ -90,7 +90,8 @@ for about 138 T-states over a call. Rules for code in a bank: it never draws, ne
 the high block are hidden while it runs), and never calls another bank; it may call bank 2's routines. A test checks that no file in a bank names a drawing or screen
 routine or an address from `0xC000`. **In a bank now:** `enemyrocket.asm` and `turret.asm` in bank 0 (840 bytes), through four stubs
 (`enemyrocket_update_all` and three of the turret's); the build leaves a stubbed name out of `main-symbols.asm`, so the bank defines it under its own name.
-The routine and whole-game Fuse tests include the module directly in bank 2; only `tape.fuse.js` sees the banked build, and it
+The routine Fuse tests include the module directly in bank 2. The recorded games (`replay` and `budget`) load the real bank 0
+("Turrets", below), so they and `tape.fuse.js` run banked code; the tape test
 runs the rockets there for 40 updates and compares the records with JavaScript.
 
 To put data that nothing in play reads in the high block, set it between `IN_HIGH_RAM` and `IN_FAST_RAM`; the Fuse test programs
@@ -994,8 +995,10 @@ in bank 2 calls it). The pool is `turrets`, 16 bytes in `main.asm`.
   26-byte bitmap (`TURRET_SPRITE`, drawn by `render_sprite`); with lines the draw was 8,000. The red cells are the next cost.
 - **The grid:** a turret is placed with `x = 6 + 8n` (up to 246) and `y` 6 to 153 (`turret_place`, `placeTurret`), so its 13
   pixels start a screen byte and never wrap. The bitmap needs no shifted copies.
-- The `budget` and `replay` test programs no longer fit with the banked modules in them, so they use
-  `tests/spectrum/bank-stubs.asm`: their games never have a turret or an enemy rocket.
+- **In the Fuse tests**, the `budget` and `replay` programs have no room for the module in bank 2, so they ask the harness for
+  `banks: true`: it assembles the program, builds `z80/banks/` against its names and writes a tape like the game's. The
+  stubs are the game's (`platform/bank-entries.asm`). Their records go to `0x5B00` (`recordCase(…, { banks: true })`):
+  where the other tests keep them, `0xF500`, is in bank 7, which a bank's code cannot see.
 - Tests: `turret.fuse.js` (firing and jitter, blast hits, crash, placing, the rocket striking), a drawing case in
   `render.fuse.js`, and a whole-game update with turrets in `states.fuse.js`.
 

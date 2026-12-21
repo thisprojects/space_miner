@@ -322,8 +322,8 @@ test('the records are where game-records.asm says', () => {
   const { at } = layout(records);
   const file = readFileSync(new URL('./game-records.asm', import.meta.url), 'utf8');
   for (const name of NAMES) {
-    const match = file.match(new RegExp(`^${name}\\s+EQU 0x([0-9A-F]+)`, 'm'));
-    assert.equal(Number.parseInt(match[1], 16), at[name], name);
+    const match = file.match(new RegExp(`^${name}\\s+EQU RECORDS_AT \\+ 0x([0-9A-F]+)`, 'm'));
+    assert.equal(at.state + Number.parseInt(match[1], 16), at[name], name);
   }
 });
 

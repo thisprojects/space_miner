@@ -32,7 +32,7 @@ most of the time (about 19 minutes for the whole suite, after the speed work in 
 6. **Check it can fail.** Break the routine on purpose once (a mutation) and see the test fail; say so in the feature's
    "As built" note, as the shop's picture test did.
 6a. **Give each case its own labels.** Cases share a program, so every label a case defines is `LOCAL` (a case that defines `t_x` twice failed to assemble once cases were packed closer).
-7. **Keep programs inside memory.** A test program is bank 2; where it does not fit, use `slowBlock` or the stand-ins
+7. **Keep programs inside memory.** A test program is bank 2; where it does not fit, use `slowBlock`, `banks: true` (the game's bank 0) or the stand-ins
    (`tests/spectrum/password-stubs.asm`), never a bigger limit. The assembler refuses a slow block past `0x8000`.
 8. **Read the report after a full run** (`npm run timing:spectrum`). A new test that is among the 15 slowest, or that was retried
    after a Fuse crash, needs a look before the feature is called done.

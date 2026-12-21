@@ -19,7 +19,7 @@ const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/input.asm', 'game/pool.asm',
   'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
   'game/ore.asm', 'game/ship.asm', 'game/shiptype.asm', 'game/zone.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
-  'game/debris.asm', 'game/damage.asm', '../tests/spectrum/bank-stubs.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/stats.asm',
+  'game/debris.asm', 'game/damage.asm', 'banks.asm', 'platform/bank.asm', 'platform/bank-entries.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/stats.asm',
   'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/shop.asm', 'game/tally.asm', 'game/map.asm', 'game/game.asm', 'game/password.asm',
   '../tests/spectrum/game-records.asm', 'game/ship-tables.asm', // all four ships: a recording can fly any
 ];
@@ -29,7 +29,7 @@ const SUMS = 0xdc00; // the harness's results area, so that it reads them where 
 // The same keys through the Z80 game, from the same records: returns the checksums, and the
 // records at the end.
 async function playZ80(start, keys) {
-  const { size } = layout(start);
+  const { size } = layout(start, { banks: true });
   const base = recordCase({
     records: start,
     code: (a) => `
@@ -98,9 +98,9 @@ r_again:
         ld a, h
         or l
         jr nz, r_again`,
-  });
+  }, { banks: true });
   const sumsCase = { ...base, result: [SUMS, keys.length * 2] };
-  const [bytes] = await runZ80([sumsCase], { includes, timeout: 900000 });
+  const [bytes] = await runZ80([sumsCase], { includes, timeout: 900000, banks: true });
   return Array.from({ length: keys.length }, (_, i) => bytes[i * 2] | (bytes[i * 2 + 1] << 8));
 }
 
@@ -114,7 +114,7 @@ async function replay(scenario, length) {
     // Play on to just that update, and show the records that differ.
     const upTo = keys.slice(0, first + 1);
     const again = playJs(scenario, upTo);
-    const { size } = layout(again.start);
+    const { size } = layout(again.start, { banks: true });
     assert.fail(`${scenario.name}: the games part at update ${first} of ${keys.length} (state ${[...js.seen.states]}), ${size} bytes of records`);
   }
   return js;

@@ -9,8 +9,8 @@ in play (**T**), as no zone places one yet. `CLAUDE.md` holds the rules and deci
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game, ?cheat=1 opens it all)
 python3 tools/serve.py        # the same, but the browser keeps no copies of the modules
-node --test                   # 485 tests passed
-npm run test:spectrum         # 225 tests in Fuse (all passed in the last full run, 2026-12-21) (writes build/fuse-*.jsonl)
+node --test                   # 486 tests passed
+npm run test:spectrum         # 226 tests in Fuse (all passed in the last full run, 2026-12-21) (writes build/fuse-*.jsonl)
 npm run timing:spectrum       # where the Fuse time went, after a run
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
@@ -128,8 +128,8 @@ the effects.
 
 ## Next
 
-1. **Turrets in every zone** (`intent/enemies/contested-zones.md`, four parts): a test harness step first (the recorded-game
-   programs have no room for bank 0's code), then the zones' turrets, armour and the level goal.
+1. **Turrets in every zone** (`intent/enemies/contested-zones.md`, four parts): the test harness step is done;
+   next the zones' turrets (from level 5), then armour and the level goal.
 2. **Play it through** on the Spectrum: title, a level, the mothership, a ship bought, a zone completed. Much of it is in slow
    memory, and no test runs the game loop from the real tape for long.
 3. **Balance and pacing** (`tools/pacing.js`): pay, prices and the zones' lengths are guesses.

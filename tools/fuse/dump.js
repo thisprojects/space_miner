@@ -4,6 +4,10 @@
 export const SCRATCH = 0xf400; // 256 bytes that test cases may use
 export const RECORDS = 0xf500; // where records under test are loaded
 export const RECORDS_SIZE = 0x0a00;
+// With `banks`, bank 7 is paged out while a bank's code runs, so the records it reads go below 0xC000: in the
+// memory BASIC has finished with, contended as bank 7 is.
+export const LOW_RECORDS = 0x5b00;
+export const LOW_RECORDS_SIZE = 0x0500;
 const DATA_PER_PROGRAM = 3000; // room for cases' own data beside the code under test
 const CASE_CODE = 64; // about what one case's instructions take
 // Results, scratch and records sit in bank 7 above its screen, paged in at 0xC000, leaving
@@ -46,7 +50,15 @@ export function batches(cases) {
 // One program that runs every case, then shows all the results as pixels. With `slowBlock`, code
 // marked IN_SLOW_RAM goes at 0x6000 as in the game, for a program too big for bank 2 or whose
 // timing should include that memory's contention. Otherwise everything stays together.
-export function loaderSource(cases, includes, { slowBlock = false } = {}) {
+// With `banks`, the program calls code in bank 0 through the game's stubs, which restore screen_port:
+// it is set here, and defined here if screen.asm is not among the includes.
+export function loaderSource(cases, includes, { slowBlock = false, banks = false } = {}) {
+  if (banks && cases.some((testCase) => testCase.hidden)) {
+    throw new Error('these records are in bank 7, which a bank\'s code cannot see: make the case with recordCase(…, { banks: true })');
+  }
+  const recordsAt = banks ? LOW_RECORDS : RECORDS;
+  const port = banks ? `        ld (screen_port), a\n` : '';
+  const ownPort = banks && !includes.includes('platform/screen.asm') ? `screen_port:    DEFB ${SHOW_BANK_5}\n` : '';
   const runs = cases.map(({ code, result: [address, length] }) => `
         call h_clear
         PROC
@@ -69,6 +81,7 @@ IN_HIGH_RAM     MACRO
 IN_FAST_RAM     MACRO
         ENDM`;
   return `H_SCRATCH       EQU ${SCRATCH}
+RECORDS_AT      EQU ${recordsAt}        ; where the game's records are (game-records.asm)
 ${sections}
 
         ORG 0x8000
@@ -78,7 +91,7 @@ h_start:
         ld bc, 0x7FFD
         ld a, ${SHOW_BANK_5}
         out (c), a
-${runs}
+${port}${runs}
 
         ld bc, 0x7FFD                   ; show screen 5 again
         ld a, ${SHOW_BANK_5}
@@ -124,7 +137,7 @@ h_clear:
 
 h_next:
         DEFW ${RESULTS}
-
+${ownPort}
 ${includes.map((file) => `        INCLUDE "${file}"`).join('\n')}
 h_end:
         IF h_end > ${PROGRAM_LIMIT}

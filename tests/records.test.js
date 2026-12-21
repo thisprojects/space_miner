@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { layout, recordCase, split, expected, segments } from '../tools/fuse/records.js';
-import { batches, RECORDS, RECORDS_SIZE } from '../tools/fuse/dump.js';
+import {
+  batches, loaderSource, RECORDS, RECORDS_SIZE, LOW_RECORDS, LOW_RECORDS_SIZE,
+} from '../tools/fuse/dump.js';
 
 const records = { ship: Uint8Array.of(1, 2, 3), out: new Uint8Array(2) };
 
@@ -45,4 +47,16 @@ test('JavaScript works on a copy', () => {
 test('cases with much data are spread over several programs', () => {
   const testCase = { result: [RECORDS, 1000], data: 1000 };
   assert.deepEqual(batches([testCase, testCase, testCase]).map((group) => group.length), [2, 1]);
+});
+
+test('with banks, records go below the paged area, and a program with banks refuses records above it', () => {
+  const records = { ship: Uint8Array.of(1, 2, 3) };
+  const code = () => '        nop';
+  const low = recordCase({ records, code }, { banks: true });
+  assert.deepEqual(layout(records, { banks: true }).at, { ship: LOW_RECORDS });
+  assert.ok(LOW_RECORDS + LOW_RECORDS_SIZE <= 0x6000, 'below the slow block');
+  assert.deepEqual(low.result, [LOW_RECORDS, 3]);
+  assert.match(loaderSource([low], [], { banks: true }), new RegExp(`RECORDS_AT\\s+EQU ${LOW_RECORDS}\\b`));
+  assert.throws(() => loaderSource([recordCase({ records, code })], [], { banks: true }), /bank 7/);
+  assert.throws(() => layout({ big: new Uint8Array(LOW_RECORDS_SIZE + 1) }, { banks: true }), RangeError);
 });

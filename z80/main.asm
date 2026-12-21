@@ -168,10 +168,7 @@ sound:          DEFS SND_SIZE           ; the effects now playing, and the AY re
         INCLUDE "game/debris.asm"
         INCLUDE "game/damage.asm"
         INCLUDE "platform/bank.asm"     ; the stubs for what runs in a bank (banks/)
-        BANK_ENTRY enemyrocket_update_all, 0, ENEMYROCKET_UPDATE_ALL_AT
-        BANK_ENTRY turret_collide_all, 0, TURRET_COLLIDE_ALL_AT
-        BANK_ENTRY turret_blast_all, 0, TURRET_BLAST_ALL_AT
-        BANK_ENTRY turret_update_all, 0, TURRET_UPDATE_ALL_AT
+        INCLUDE "platform/bank-entries.asm"
         INCLUDE "game/explosion.asm"
         INCLUDE "game/effects.asm"
         INCLUDE "game/events.asm"

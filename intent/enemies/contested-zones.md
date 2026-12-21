@@ -1,11 +1,11 @@
 # Turrets in every zone (was: contested zones)
 
-Status: draft (not built); decisions taken 2026-12-21
+Status: part 1 (the harness) done 2026-12-21; parts 2 to 4 not built. Decisions taken 2026-12-21
 Depends on: turrets (parts 1 to 3), zones/choose-zone, progression/zone-parameters
 Estimated size: about 700 lines in all, so four parts (below)
 
 ## Intent
-Turrets are in every zone. They are weak in ALPHA, BETA and GAMMA, and much tougher in ZETA, EPSILON and DELTA,
+Turrets are in every zone, from its level 5. They are weak in ALPHA, BETA and GAMMA, and much tougher in ZETA, EPSILON and DELTA,
 where the Fighter is needed. The Fighter goes on sale when GAMMA is completed, just before them.
 
 ## Decisions
@@ -13,7 +13,8 @@ where the Fighter is needed. The Fighter goes on sale when GAMMA is completed, j
 |---|---|
 | Needing the Fighter | Turrets in ZETA, EPSILON and DELTA are **armoured**: only a blast of size 2 or more damages them |
 | Level goal | In those three zones a level is finished only when its ore is delivered **and** its turrets are destroyed |
-| Zone completion | In those three zones BUILD is locked until one level has been finished there |
+| First level | Turrets appear from level 5 in every zone (after level 4). Levels get harder as they always have |
+| Zone completion | In those three zones BUILD is locked until a level with turrets (5 or later) has been finished there, and then stays unlocked |
 | Arrival | About 10 seconds after a level starts. A destroyed turret stays gone until the next level |
 | Places | Picked at random from a few set places in each zone, never near where the ship launches |
 | Reward | None: turrets earn no credits |
@@ -28,7 +29,9 @@ where the Fighter is needed. The Fighter goes on sale when GAMMA is completed, j
 | EPSILON | 2 | 3 | 112 | 62 (2.5 s) | yes |
 | DELTA | 2 | 3 | 120 | 50 (2 s) | yes |
 
-A zone's figures do not change with its level number, so that each step of the ramp is tuned in one place.
+Levels 1 to 4 of a zone have no turrets. From level 5 a zone's turret figures do not change with the level number
+(the rest of the game still gets harder), so that each step of the ramp is tuned in one place. A zone takes about 9
+levels (`tools/pacing.js`), so turrets are met in the normal course.
 
 ## Scope
 - In: the figures above in the zone table, places for each zone, arrival, armour and its look, the level goal, the
@@ -36,7 +39,7 @@ A zone's figures do not change with its level number, so that each step of the r
 - Out: new kinds of turret, turrets that move, and changes to ship or rocket figures.
 
 ## Behaviour
-**Arrival.** The turrets still to be destroyed arrive 250 updates after the level starts, and again after each
+**Arrival.** At level 5 and later, the turrets still to be destroyed arrive 250 updates after the level starts, and again after each
 launch from the mothership (so a relaunched ship has the same 10 seconds). Each picks a free place with the game's
 random numbers. Places are on the turret grid (`x = 6 + 8n`, `y` 6 to 153), 4 to a zone, at least 64 pixels from
 where the ship launches. A damaged turret that is placed again is whole.
@@ -49,11 +52,12 @@ blast is size 2 from the start. The others reach 2 only with every munitions lev
 game, so in practice **only the Fighter** can destroy one. Armoured turrets have their own bitmap, with a thicker
 outline, so that the player can see the difference; a hit that does nothing makes the armour sound.
 
-**Level goal.** `levelComplete` is false in ZETA, EPSILON and DELTA while a turret is left. In the other zones a
+**Level goal.** From level 5, `levelComplete` is false in ZETA, EPSILON and DELTA while a turret is left. In the other zones a
 turret is only a hazard.
 
-**BUILD lock.** In those three zones BUILD does nothing until a level has been finished there: the zone's level number
-is above 1, or the level now being played is complete (the number goes up only at LAUNCH). The screen says why.
+**BUILD lock.** In those three zones BUILD does nothing until a level of 5 or more has been finished there. It is
+remembered as a bit a zone, set when such a level is delivered, so that travelling before LAUNCH (which loses the level,
+as now) does not lock it again. A password that holds a building in the zone sets the bit. The screen says why.
 
 **Telling the player.** Each zone's screen says whether its turrets must be destroyed and whether they are armoured.
 The mothership screen shows the turrets left, so that a level with all its ore in but not finished is explained.
@@ -71,8 +75,8 @@ The mothership screen shows the turrets left, so that a level with all its ore i
 - **Recorded games** now meet turrets in every zone, so the `budget` and `replay` programs need the real bank 0.
 
 ## Parts
-1. **Harness:** the `budget` and `replay` programs build and load bank 0, in place of
-   `tests/spectrum/bank-stubs.asm`. No change to the game.
+1. **Harness** (done): the `budget` and `replay` programs build and load bank 0, through the game's own stubs
+   (`z80/platform/bank-entries.asm`), with their records below the paged area.
 2. **Turrets in every zone:** the zone figures, places and arrival, the count left. Browser and Spectrum.
 3. **Armour:** the blast size check, the second bitmap and the sound.
 4. **Level goal:** `levelComplete`, the BUILD lock, the words on the zone and mothership screens, the smaller waves.
@@ -80,7 +84,8 @@ The mothership screen shows the turrets left, so that a level with all its ore i
 ## Acceptance criteria
 - [ ] Each zone has the turrets of the table, arriving after 10 seconds, the same in both versions.
 - [ ] An armoured turret is destroyed by the Fighter and unharmed by a new Scout, Hauler or Tank.
-- [ ] A level in ZETA, EPSILON or DELTA does not finish with a turret left, and BUILD is locked there until one has.
+- [ ] No turrets before level 5. From then, a level in ZETA, EPSILON or DELTA does not finish with a turret left.
+- [ ] BUILD is locked in those zones until such a level has been finished.
 - [ ] A password, a partial return and a launch neither unlock a zone wrongly nor bring back a destroyed turret.
 - [ ] The busiest sky of a late zone is timed and its cost reported.
 
@@ -93,6 +98,4 @@ routines; a recorded game in a late zone, replayed in both versions and timed.
 
 ## Open questions
 - The ramp's figures, and the places in each zone: tune by play.
-- ALPHA is where a new player starts: is one 1-hit turret after 10 seconds gentle enough?
-- Finishing a level and then travelling before LAUNCH loses that level, as now. With the lock, a player who builds
-  nothing before travelling would have to finish another. Accept, or keep the unlock?
+- ALPHA's one 1-hit turret comes at level 5: check that it is gentle enough.

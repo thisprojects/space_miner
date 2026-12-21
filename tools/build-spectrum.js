@@ -88,7 +88,7 @@ export function tape(slow, fast, high, entry, banks = {}) {
 
 // The entries a bank must have: lines `NAME_AT EQU 0xC000 ; bank 0` in the entries file, each the
 // address of a `jp name` at the start of that bank, where `name` is NAME in lower case.
-function entriesOf(path) {
+export function entriesOf(path = ENTRIES_FILE) {
   if (!existsSync(path)) return [];
   const found = [];
   for (const line of readFileSync(path, 'utf8').split('\n')) {
@@ -100,7 +100,7 @@ function entriesOf(path) {
 
 // Assembles the bank's file at 0xC000, with the main program's symbols, and checks its size and
 // its entries. Returns its bytes.
-function buildBank(bank, file, out, entries) {
+export function buildBank(bank, file, out, entries) {
   const name = `bank${bank}`;
   const run = spawnSync('pasmo', ['--bin', '-I', source, '-I', out, file, `${name}.bin`, `${name}.sym`],
     { cwd: out, encoding: 'utf8' });
@@ -130,6 +130,16 @@ function buildBank(bank, file, out, entries) {
 // and `banks`: the bytes in each bank that has a file bankN.asm in `banks` (a folder, z80/banks/ unless
 // given), whose entries are in the file `entries` (z80/banks.asm). Each bank file is assembled with
 // main-symbols.asm, which this writes: the names the main program defines, and nothing else of it.
+// Writes main-symbols.asm in `out`, from the symbol file of the program that calls the banks: every
+// real name it defines (pasmo also lists numbered local labels), except those with a `_AT` entry,
+// which are stubs there for routines a bank defines.
+export function writeBankSymbols(out, symbols, entries) {
+  const stubs = new Set(entries.map((entry) => entry.routine));
+  const given = symbols.split('\n').filter((line) => /^[A-Za-z_]\w*\s+EQU\s+[0-9A-F]+H\s*$/.test(line)
+    && !stubs.has(line.split(/\s/)[0]));
+  writeFileSync(join(out, 'main-symbols.asm'), `${given.join('\n')}\n`);
+}
+
 export function build(outDir, { banks = BANK_FOLDER, entries = ENTRIES_FILE } = {}) {
   const out = resolve(outDir);
   mkdirSync(out, { recursive: true });
@@ -138,13 +148,8 @@ export function build(outDir, { banks = BANK_FOLDER, entries = ENTRIES_FILE } = 
     { cwd: out, stdio: ['ignore', 'ignore', 'pipe'] },
   );
   const symbols = readFileSync(join(out, 'space_miner.sym'), 'utf8');
-  // What a bank may use of the main program: every real name (pasmo also lists numbered local labels).
-  // A name with a `_AT` entry is a stub in bank 2 for a routine a bank defines, so the banks do not get it.
   const wanted = entriesOf(entries);
-  const stubs = new Set(wanted.map((entry) => entry.routine));
-  const given = symbols.split('\n').filter((line) => /^[A-Za-z_]\w*\s+EQU\s+[0-9A-F]+H\s*$/.test(line)
-    && !stubs.has(line.split(/\s/)[0]));
-  writeFileSync(join(out, 'main-symbols.asm'), `${given.join('\n')}\n`);
+  writeBankSymbols(out, symbols, wanted);
   const symbol = (name) => {
     const found = symbols.match(new RegExp(`^${name}\\s+EQU\\s+([0-9A-F]+)H`, 'm'));
     if (!found) throw new Error(`no symbol ${name}`);

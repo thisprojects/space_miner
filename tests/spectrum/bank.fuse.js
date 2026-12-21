@@ -9,6 +9,12 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fuseMissing, runZ80 } from '../../tools/fuse/harness.js';
+import { compareRecords } from '../../tools/fuse/records.js';
+import { createTurrets, placeTurret, updateTurrets } from '../../js/game/turret.js';
+import { createEnemyRockets } from '../../js/game/enemyrocket.js';
+import { Ship } from '../../js/game/ship.js';
+import { Random } from '../../js/game/random.js';
+import * as s from '../../js/game/structs.js';
 
 const skip = fuseMissing;
 // bank.asm only defines a macro, which has to come before its uses: the harness puts includes after the code.
@@ -220,4 +226,46 @@ b_inner:
   const extra = per(stub[0]) - per(direct[0]);
   t.diagnostic(`${stub[0]} frames for ${CALLS} calls through the stub, ${direct[0]} straight: about ${extra.toFixed(0)} T-states more than a call`);
   assert.ok(extra > 0 && extra < 200, `${extra.toFixed(0)} T-states`);
+});
+
+// What budget.fuse.js and replay.fuse.js rely on: with `banks`, a test program calls the game's own bank 0
+// through the game's stubs, and gets what JavaScript gets.
+test('with `banks`, a test program runs a turret in the game\'s bank 0 as JavaScript does', { skip }, async () => {
+  const turrets = createTurrets();
+  placeTurret(turrets, 38, 80).set8(s.TURRET_TIMER, 1);
+  const ship = new Ship();
+  ship.relaunch();
+  ship.set16(s.SHIP_X, 90 << 8);
+  ship.set16(s.SHIP_Y, 80 << 8);
+  const rockets = createEnemyRockets();
+  const random = new Random();
+  random.seed(7);
+  await compareRecords([{
+    name: 'it fires',
+    records: {
+      turrets: turrets.bytes, ship: ship.bytes, enemy_rockets: rockets.bytes, random: random.bytes,
+    },
+    code: (a) => `
+        ld hl, ${a.turrets}
+        ld ix, ${a.ship}
+        ld de, ${a.enemy_rockets}
+        ld bc, ${a.random}
+        call turret_update_all`,
+    js: (records) => {
+      updateTurrets(turrets, ship, rockets, random);
+      records.turrets.set(turrets.bytes);
+      records.enemy_rockets.set(rockets.bytes);
+      records.random.set(random.bytes);
+    },
+  }], {
+    banks: true,
+    includes: [ // as the recorded games' (replay.fuse.js): the bank's code needs much of the game
+      'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/input.asm', 'game/pool.asm',
+      'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
+      'game/ore.asm', 'game/ship.asm', 'game/shiptype.asm', 'game/zone.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
+      'game/debris.asm', 'game/damage.asm', 'banks.asm', 'platform/bank.asm', 'platform/bank-entries.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/stats.asm',
+      'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/shop.asm', 'game/tally.asm', 'game/map.asm', 'game/game.asm', 'game/password.asm',
+      '../tests/spectrum/game-records.asm', 'game/ship-tables.asm', // all four ships: a recording can fly any
+    ],
+  });
 });

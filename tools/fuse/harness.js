@@ -7,6 +7,9 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import {
+  BANK_NUMBERS, buildBank, entriesOf, tape as tapeOf, writeBankSymbols, CODE_START, SLOW_START,
+} from '../build-spectrum.js';
 import { batches, loaderSource, readResults, SCRATCH } from './dump.js';
 import { logTiming, timed } from './timing.js';
 
@@ -165,26 +168,46 @@ export async function runTape(tape, read, { timeout = 30000 } = {}) {
   return timed('runTape', {}, () => inFolder((folder, windowFinder) => launch(tape, read, windowFinder, folder, timeout)));
 }
 
-async function runBatch(cases, includes, windowFinder, folder, timeout, slowBlock) {
-  writeFileSync(join(folder, 'test.asm'), loaderSource(cases, includes, { slowBlock }));
-  await timed('pasmo', { cases: cases.length }, async () => execFileSync('pasmo', ['--tapbas', '-I', z80Folder, 'test.asm', 'test'], {
-    cwd: folder,
-    stdio: 'pipe',
-  }));
+// The test program with the game's banks: assembled first, then each bank file against its names, and a tape
+// that loads them as the game's does. A block the program does not have is one byte.
+function assembleWithBanks(folder, slowBlock) {
+  execFileSync('pasmo', ['--bin', '-I', z80Folder, 'test.asm', 'test.bin', 'test.sym'], { cwd: folder, stdio: 'pipe' });
+  const symbols = readFileSync(join(folder, 'test.sym'), 'utf8');
+  const entries = entriesOf();
+  writeBankSymbols(folder, symbols, entries);
+  const banks = {};
+  for (const bank of BANK_NUMBERS) {
+    const file = join(z80Folder, 'banks', `bank${bank}.asm`);
+    if (existsSync(file)) banks[bank] = buildBank(bank, file, folder, entries);
+  }
+  const image = readFileSync(join(folder, 'test.bin'));
+  const split = slowBlock ? CODE_START - SLOW_START : 0;
+  const none = Buffer.from([0]);
+  writeFileSync(join(folder, 'test'), tapeOf(slowBlock ? image.subarray(0, split) : none, image.subarray(split), none, CODE_START, banks));
+}
+
+async function runBatch(cases, includes, windowFinder, folder, timeout, slowBlock, banks) {
+  writeFileSync(join(folder, 'test.asm'), loaderSource(cases, includes, { slowBlock, banks }));
+  await timed('pasmo', { cases: cases.length }, async () => {
+    if (banks) assembleWithBanks(folder, slowBlock);
+    else execFileSync('pasmo', ['--tapbas', '-I', z80Folder, 'test.asm', 'test'], { cwd: folder, stdio: 'pipe' });
+  });
   return launch(join(folder, 'test'), (ink) => readResults(ink, cases), windowFinder, folder,
     timeout);
 }
 
 // Each case is { code, result: [address, length] }: Z80 instructions to run, and the memory
 // to read afterwards. The screen bitmap is cleared before each case. `includes` are files
-// under z80/. `slowBlock` is as for loaderSource. Resolves to one Uint8Array per case.
-export async function runZ80(cases, { includes = [], timeout = 30000, slowBlock = false } = {}) {
+// under z80/. `slowBlock` and `banks` are as for loaderSource; with `banks` the code in z80/banks/ is loaded too. Resolves to one Uint8Array per case.
+export async function runZ80(cases, {
+  includes = [], timeout = 30000, slowBlock = false, banks = false,
+} = {}) {
   keepAwake();
   const groups = batches(cases);
   return timed('runZ80', { cases: cases.length, batches: groups.length, slowBlock }, () => inFolder(async (folder, windowFinder) => {
     const results = [];
     for (const batch of groups) {
-      results.push(...await runBatch(batch, includes, windowFinder, folder, timeout, slowBlock));
+      results.push(...await runBatch(batch, includes, windowFinder, folder, timeout, slowBlock, banks));
     }
     return results;
   }));
