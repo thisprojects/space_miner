@@ -83,7 +83,7 @@ The mothership screen shows the turrets left, so that a level with all its ore i
 3. **Armour** (done): the blast size check, the second bitmap and the sound. Armoured turrets are those of zones numbered 3 to
    5 (DELTA, EPSILON, ZETA), marked by a bit in the turret's flags (`TURRET_ARMOURED`), so the zone table did not grow. The
    sound is the tough asteroid's plink. It cost 35 bytes of bank 2 (139 free) and 43 of bank 0 (1,047).
-4. **Level goal:** `levelComplete`, the BUILD lock, the words on the zone and mothership screens, the smaller waves.
+4. **Level goal** (after `spectrum/bank-menu-logic.md`, for the space): `levelComplete`, the BUILD lock, the words on the zone and mothership screens, the smaller waves.
 
 ## Acceptance criteria
 - [ ] Each zone has the turrets of the table, arriving after 10 seconds, the same in both versions.

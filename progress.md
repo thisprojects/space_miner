@@ -133,6 +133,9 @@ the effects.
 
 ## Next
 
+First, free slow memory by moving the buildings and mothership logic into bank 0 (`intent/spectrum/bank-menu-logic.md`,
+not built). Then:
+
 1. **Turrets in every zone** (`intent/enemies/contested-zones.md`): parts 1 to 3 done; next the level goal and BUILD lock (part 4). Part 4's words must fit the 139 bytes left in the slow block.
 2. **Play it through** on the Spectrum: title, a level, the mothership, a ship bought, a zone completed. Much of it is in slow
    memory, and no test runs the game loop from the real tape for long.
