@@ -158,6 +158,7 @@ export const TURRET_BARREL = 5; // the quarter of the circle the ship is in, 0-3
 export const TURRET_SIGHT = 6; // it fires at a ship this near, across and down
 export const TURRET_PERIOD = 7; // updates between shots, at least
 export const TURRET_SIZE = 8;
+export const TURRET_ARMOURED = 2; // in TURRET_FLAGS: only a big enough blast hurts it
 
 // The ring shown where a rocket went off
 export const EXPLOSION_FLAGS = REC_FLAGS;

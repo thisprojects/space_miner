@@ -2,7 +2,7 @@
 
 This is a guide for someone new to the machine. It explains what memory the Spectrum 128K has,
 why some of it is slower than the rest, how our game is laid out in it, and how much fast
-memory is left. Figures are from the build of `build/space_miner.tap`: 14,930 bytes in bank 2
+memory is left. Figures are from the build of `build/space_miner.tap`: 14,965 bytes in bank 2
 8,053 in the slow block and 4,750 in the high block (bank 7 above screen B).
 
 ## 1. The basics
@@ -82,8 +82,8 @@ other bank (see section 7).
        │ Erase lists          │  about 1,300 bytes (what to wipe on each screen)
        │ Font                 │  472 bytes
        │ Lookup tables        │  about 2,800 bytes (sine, shapes, hit tables, sound effects ...)
-0xBA52 ├──────────────────────┤  <- end of the block: 14,930 bytes
-       │ FREE for code        │  174 bytes
+0xBA75 ├──────────────────────┤  <- end of the block: 14,965 bytes
+       │ FREE for code        │  139 bytes
 0xBB00 ├──────────────────────┤
        │ Empty buffers        │  481 bytes, either side of the interrupt jump at 0xBBBB
 0xBD00 │ Interrupt table      │  257 bytes
@@ -127,7 +127,7 @@ updates and to swap screens. The processor finds the code to run through a 257-b
 at `0xBD00`, which holds the same byte everywhere, so wherever the hardware happens to point, it
 lands on a three-byte jump at `0xBBBB`. The build stops if code would grow into `0xBB00`.
 
-**Banks.** Bank 0 holds code that runs only now and then: the enemy rockets and the turrets (1,004 of its 16,384 bytes). It
+**Banks.** Bank 0 holds code that runs only now and then: the enemy rockets and the turrets (1,047 of its 16,384 bytes). It
 is not contended, and appears at `0xC000`, over the second screen, only while a small stub in bank 2 calls into it
 (`docs/spectrum.md`, "The tape"). Code there never draws.
 
@@ -163,11 +163,11 @@ All fast memory (not contended) that the game can use is **bank 2**, 16,384 byte
 | Use | Bytes | Left over |
 |---|---|---|
 | Bank 2, total | 16,384 | |
-| The fast block: records, code, erase lists, font, tables | 14,930 | |
-| **Free for code and tables, `0xBA52-0xBAFF`** | | **174** |
+| The fast block: records, code, erase lists, font, tables | 14,965 | |
+| **Free for code and tables, `0xBA75-0xBAFF`** | | **139** |
 | `0xBB00-0xBFFF`: interrupt jump and table, empty buffers, stack | 1,280 | the stack needs its part |
 
-**The answer is 174 bytes** of free fast RAM for code and tables, **1.2% of the space we
+**The answer is 139 bytes** of free fast RAM for code and tables, **0.9% of the space we
 gave ourselves** (15,104 bytes, `0x8000-0xBAFF`). There are also **139 bytes** free in the
 slow block and **4,722** in the high block (below), for anything that does not run in play.
 
@@ -182,7 +182,7 @@ the buildings and zone map 75. The port averaged about 500 bytes a feature.
 |---|---|---|---|
 | `0x7F75-0x7FFF` (the rest of the slow block) | about 139 | yes | Menus, screens, music, anything with time to spare |
 | `0xDB00-0xFFFF` (bank 7) | 4,722 | yes | The high block: loaded by the tape, never paged out. Ship tables are in it; room for data read rarely. The tests use `0xDC00` and above, so in them its contents go to the slow block (`HIGH_IN_SLOW`) |
-| Bank 0 | 15,380 | no | Code that does not draw, called through a stub (22 bytes of bank 2 a routine) |
+| Bank 0 | 15,337 | no | Code that does not draw, called through a stub (22 bytes of bank 2 a routine) |
 | Banks 4, 6 | 16,384 each | no | The same, not used yet |
 | Banks 1, 3 | 16,384 each | yes | Not used |
 
@@ -197,7 +197,7 @@ In order of cost:
    a cost in speed.
 3. **Move more code into a bank** (`intent/spectrum/bank-code.md`; done for the enemy rockets and turrets). Code can go there
    if it runs rarely, never draws and never touches `0xC000` and above, and if everything it reads is in bank 2. Each routine
-   bank 2 calls costs a 22-byte stub and about 138 T-states a call. Bank 0 has 15,380 bytes free, and banks 4 and 6 are empty.
+   bank 2 calls costs a 22-byte stub and about 138 T-states a call. Bank 0 has 15,337 bytes free, and banks 4 and 6 are empty.
 4. **Single-screen drawing.** Dropping double buffering would give back 6,912 bytes of bank 7,
    but the player would see the screen being drawn and flicker. Not recommended.
 

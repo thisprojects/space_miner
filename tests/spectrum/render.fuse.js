@@ -49,8 +49,9 @@ function enemyRocket(x, y, angle, exploded = false) {
   return { kind: 'enemy_rocket', bytes: record.bytes };
 }
 
-function turret(x, y, barrel) {
+function turret(x, y, barrel, armoured = false) {
   const record = placeTurret(createTurrets(), x, y);
+  if (armoured) record.set8(s.TURRET_FLAGS, record.u8(s.TURRET_FLAGS) | s.TURRET_ARMOURED);
   record.set8(s.TURRET_BARREL, barrel);
   return { kind: 'turret', bytes: Uint8Array.from(record.bytes.subarray(0, s.TURRET_SIZE)) };
 }
@@ -111,6 +112,10 @@ test('a turret matches JavaScript with its barrel in each quarter, also across t
   const four = [0, 1, 2, 3].map((barrel) => turret(barrel * 60 + 30, 80, barrel));
   const edges = [[0, 0], [255, 159], [128, 0], [2, 157]].map(([x, y], i) => turret(x, y, i));
   await compare([four, ...edges.map((one) => [one])]);
+});
+
+test('an armoured turret matches JavaScript, beside a plain one', { skip }, async () => {
+  await compare([[turret(38, 40, 0, true), turret(102, 40, 1), turret(166, 120, 2, true)], [turret(246, 153, 3, true)]]);
 });
 
 test('the ship matches JavaScript at every angle', { skip }, async () => {

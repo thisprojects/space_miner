@@ -1,11 +1,11 @@
 // A turret: fixed in place, it fires a homing rocket (enemyrocket.js) at a ship in range, and is
 // destroyed by the player's rockets. Asteroids pass over it without harm.
 import {
-  Struct, TURRET_X, TURRET_Y, TURRET_HITS, TURRET_TIMER, TURRET_BARREL, TURRET_SIGHT, TURRET_PERIOD,
+  Struct, FLAG_ACTIVE, TOUGH_PLINK, TURRET_FLAGS, TURRET_ARMOURED, TURRET_X, TURRET_Y, TURRET_HITS, TURRET_TIMER, TURRET_BARREL, TURRET_SIGHT, TURRET_PERIOD,
   TURRET_SIZE, SHIP_SAFE, ZONE_TURRET_HITS, ZONE_TURRET_RANGE, ZONE_TURRET_EVERY,
 } from './structs.js';
 import {
-  MAX_TURRETS, TURRET_HIT_POINTS, TURRET_RANGE, TURRET_INTERVAL, TURRET_JITTER, TURRET_RADIUS,
+  MAX_TURRETS, TURRET_ARMOURED_ZONE, TURRET_PIERCE, TURRET_HIT_POINTS, TURRET_RANGE, TURRET_INTERVAL, TURRET_JITTER, TURRET_RADIUS,
   TURRET_CRASH_RADIUS, COLLISION_DAMAGE, SAFE_UPDATES, PLAYFIELD_HEIGHT,
 } from './constants.js';
 import { ZONE_TURRET_PLACES } from './tables.js';
@@ -22,6 +22,10 @@ export class Turret extends Struct {
 
   get y() {
     return this.u8(TURRET_Y);
+  }
+
+  get armoured() {
+    return (this.u8(TURRET_FLAGS) & TURRET_ARMOURED) !== 0;
   }
 
   get hits() {
@@ -81,6 +85,7 @@ export function arriveTurrets(turrets, number, count, zone, random) {
     turret.set8(TURRET_TIMER, every);
     turret.set8(TURRET_SIGHT, zone.u8(ZONE_TURRET_RANGE));
     turret.set8(TURRET_PERIOD, every);
+    if (number >= TURRET_ARMOURED_ZONE) turret.set8(TURRET_FLAGS, FLAG_ACTIVE | TURRET_ARMOURED);
     pick = (pick + step) & 3;
   }
 }
@@ -105,9 +110,10 @@ export function updateTurrets(turrets, ship, enemyRockets, random) {
 }
 
 // One hit for each of the player's rockets that has just gone off on a turret or with it in the
-// blast. A turret with none left is gone, in a ring. Call it after startExplosions. Returns how many
-// were destroyed.
-export function blastTurrets(turrets, rockets, explosions, size = 1) {
+// blast. A turret with none left is gone, in a ring. An armoured one takes nothing from a blast smaller
+// than TURRET_PIERCE, which only sounds (`tough`, as a tough asteroid's plink). Call it after
+// startExplosions. Returns how many were destroyed.
+export function blastTurrets(turrets, rockets, explosions, size = 1, tough = null) {
   let gone = 0;
   for (let i = 0; i < rockets.count; i++) {
     const rocket = rockets.records[i];
@@ -116,6 +122,10 @@ export function blastTurrets(turrets, rockets, explosions, size = 1) {
       const turret = turrets.records[j];
       if (!turret.active) continue;
       if (!turret.strikes(rocket.x, rocket.y) && !inBlast(rocket.x, rocket.y, turret.x, turret.y, size)) continue;
+      if (turret.armoured && size < TURRET_PIERCE) {
+        if (tough !== null) tough.set8(TOUGH_PLINK, 1);
+        continue;
+      }
       turret.set8(TURRET_HITS, turret.hits - 1);
       if (turret.hits !== 0) continue;
       explodeAt(explosions, turret.x, turret.y);

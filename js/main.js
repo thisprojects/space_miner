@@ -1,6 +1,6 @@
 // Entry point: sets up the screen and runs the 25 Hz loop.
 import {
-  SCREEN_WIDTH, SCREEN_HEIGHT, LINE_PIXEL_LIMIT, PAGE_ZONE, PAGE_WIN,
+  SCREEN_WIDTH, SCREEN_HEIGHT, LINE_PIXEL_LIMIT, PAGE_ZONE, PAGE_WIN, TURRET_ARMOURED_ZONE,
 } from './game/constants.js';
 import { Random } from './game/random.js';
 import { seedFromQuery } from './platform/seed.js';
@@ -17,7 +17,7 @@ import {
 import { spawnAsteroid } from './game/asteroid.js';
 import { placeTurret } from './game/turret.js';
 import {
-  STATE_CURSOR, HEARD_FLASH, BUILD_CURSOR, BUILD_NOTICE, BUILD_PAGE,
+  STATE_CURSOR, HEARD_FLASH, BUILD_CURSOR, BUILD_NOTICE, BUILD_PAGE, TURRET_FLAGS, TURRET_ARMOURED,
 } from './game/structs.js';
 import {
   drawShip, drawAsteroid, drawTarget, drawRocket, drawEnemyRocket, drawTurret, drawExplosion, drawOre, drawTitle,
@@ -87,7 +87,11 @@ let turretPlace = 0;
 function addTurret() {
   if (game.state.current !== STATE_PLAYING) return;
   const [x, y] = TURRET_PLACES[turretPlace];
-  if (placeTurret(game.turrets, x, y)) turretPlace ^= 1;
+  const turret = placeTurret(game.turrets, x, y);
+  if (!turret) return;
+  turretPlace ^= 1;
+  // Armoured in the zones whose own turrets are.
+  if (game.buildings.zone >= TURRET_ARMOURED_ZONE) turret.set8(TURRET_FLAGS, turret.u8(TURRET_FLAGS) | TURRET_ARMOURED);
 }
 
 // The state each buffer last drew, so that a new screen starts from a clear playfield.

@@ -272,7 +272,9 @@ the game's random numbers. A destroyed one stays gone until the next level (`STA
 | EPSILON | 2 | 3 | 112 | 2.5 s |
 | DELTA | 2 | 3 | 120 | 2 s |
 
-Armour in the last three zones, and needing them destroyed to finish a level, are not built yet.
+**Armour.** The turrets of ZETA, EPSILON and DELTA are armoured, drawn with sides two pixels thick. A blast smaller than
+size 2 does nothing to them but a plink: the Fighter's rocket is size 2, and the others reach it only with every munitions
+level built, so in practice only the Fighter can destroy one. Needing them destroyed to finish a level is not built yet.
 
 ## Pacing
 

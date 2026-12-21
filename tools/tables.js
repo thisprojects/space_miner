@@ -340,6 +340,23 @@ export const TABLES = [
     }).flat(),
   },
   {
+    name: 'TURRET_ARMOUR_SHAPE',
+    comment: 'the second diamond of an armoured turret, inside the first, as x, y pairs',
+    values: [0, -5, 5, 0, 0, 5, -5, 0, 0, -5],
+    jsOnly: true, // the Z80 uses TURRET_ARMOUR_SPRITE
+  },
+  {
+    name: 'TURRET_ARMOUR_SPRITE',
+    comment: "an armoured turret's base, its sides two pixels thick, as TURRET_SPRITE",
+    unsigned: true,
+    values: Array.from({ length: 13 }, (_, row) => {
+      const out = 6 - Math.abs(row - 6);
+      const sides = out === 0 ? [0] : [out, out - 1];
+      const bits = sides.reduce((word, side) => word | (0x8000 >> (6 - side)) | (0x8000 >> (6 + side)), 0);
+      return [bits >> 8, bits & 0xff];
+    }).flat(),
+  },
+  {
     name: 'ZONE_TURRET_PLACES',
     comment: "where each zone's turrets may arrive: 4 places a zone, as x, y, on the turret grid and clear of where the ship launches",
     unsigned: true,

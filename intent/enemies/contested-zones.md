@@ -1,6 +1,6 @@
 # Turrets in every zone (was: contested zones)
 
-Status: parts 1 (the harness) and 2 (turrets in every zone) done 2026-12-21; parts 3 and 4 not built. Decisions taken 2026-12-21
+Status: parts 1 (the harness), 2 (turrets in every zone) and 3 (armour) done 2026-12-21; part 4 not built. Decisions taken 2026-12-21
 Depends on: turrets (parts 1 to 3), zones/choose-zone, progression/zone-parameters
 Estimated size: about 700 lines in all, so four parts (below)
 
@@ -80,7 +80,9 @@ The mothership screen shows the turrets left, so that a level with all its ore i
 2. **Turrets in every zone** (done): the zone figures, places and arrival, the count left. Browser and Spectrum. A turret's
    range and time between shots are in its record. It cost 68 bytes of bank 2 (174 free), 89 of slow memory (139 free) and
    bank 0 is 1,004. It also fixed TRAVEL, which did not enter the zone picked.
-3. **Armour:** the blast size check, the second bitmap and the sound.
+3. **Armour** (done): the blast size check, the second bitmap and the sound. Armoured turrets are those of zones numbered 3 to
+   5 (DELTA, EPSILON, ZETA), marked by a bit in the turret's flags (`TURRET_ARMOURED`), so the zone table did not grow. The
+   sound is the tough asteroid's plink. It cost 35 bytes of bank 2 (139 free) and 43 of bank 0 (1,047).
 4. **Level goal:** `levelComplete`, the BUILD lock, the words on the zone and mothership screens, the smaller waves.
 
 ## Acceptance criteria

@@ -49,7 +49,7 @@ is at nothing and the ship is within range across and down (the shorter way roun
 timer to its time between shots plus 0 to 31 updates at random. With the ship out of range, or two enemy rockets in flight,
 it waits and fires as soon as it can. The first shot is a full interval after it arrives. A player's rocket goes off on a
 turret within 6 pixels, and each rocket that strikes it or has it
-in its blast takes one hit; at none it is gone, in a ring. It pays no credits. Flying into one (within 12 pixels) costs what a
+in its blast takes one hit (an armoured one only from a blast of size 2 or more: `TURRET_PIERCE`); at none it is gone, in a ring. It pays no credits. Flying into one (within 12 pixels) costs what a
 crash into an asteroid does, for every ship, and leaves the turret whole. Asteroids pass over it. It is drawn in red: a
 diamond, and one dot for the barrel in the quarter of the circle where the ship is. A relaunch or a new game clears them;
 those not destroyed arrive again (`docs/game-flow.md`, "Zone turrets").

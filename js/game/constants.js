@@ -78,6 +78,8 @@ export const ENEMY_ROCKET_RADIUS = 6; // how near the middle of the ship it must
 // Turrets (intent/enemies/turrets.md): first guesses, to tune by play.
 export const TURRET_LEVEL = 0x05; // turrets come from this level of a zone, as decimal digits
 export const TURRET_ARRIVAL = 250; // updates after the level starts, or a launch (10 seconds)
+export const TURRET_ARMOURED_ZONE = 3; // zones of this number up (DELTA, EPSILON, ZETA) have armoured turrets
+export const TURRET_PIERCE = 2; // the blast size that armour takes: the Fighter's
 export const TURRET_HIT_POINTS = 2; // rockets to destroy one
 export const TURRET_RANGE = 80; // it fires at a ship this near, across and down
 export const TURRET_INTERVAL = 75; // updates between shots, at least (3 seconds)

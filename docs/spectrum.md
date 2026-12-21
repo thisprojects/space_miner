@@ -49,7 +49,7 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
 | `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 8,053 of 8,192 bytes used |
-| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,930 of 15,104 bytes used |
+| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,965 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
@@ -88,7 +88,7 @@ Bank 0 holds the enemy rockets (`intent/spectrum/bank-code.md`).
 22-byte stub in bank 2 that pages the bank in, calls the entry in it and puts bank 7 back, keeping every register and the flags,
 for about 138 T-states over a call. Rules for code in a bank: it never draws, never reads or writes `0xC000` and above (screen B and
 the high block are hidden while it runs), and never calls another bank; it may call bank 2's routines. A test checks that no file in a bank names a drawing or screen
-routine or an address from `0xC000`. **In a bank now:** `enemyrocket.asm` and `turret.asm` in bank 0 (1,004 bytes), through five stubs
+routine or an address from `0xC000`. **In a bank now:** `enemyrocket.asm` and `turret.asm` in bank 0 (1,047 bytes), through five stubs
 (`enemyrocket_update_all` and four of the turret's); the build leaves a stubbed name out of `main-symbols.asm`, so the bank defines it under its own name.
 The routine Fuse tests include the module directly in bank 2. The recorded games (`replay` and `budget`) load the real bank 0
 ("Turrets", below), so they and `tape.fuse.js` run banked code; the tape test
@@ -995,6 +995,9 @@ in bank 2 calls it). The pool is `turrets`, 16 bytes in `main.asm`.
   cannot go through a stub. `game_play` sets `rocket_turret_pool`; `rocket_update` looks once per rocket whether there is one.
 - **Size:** 401 bytes of the fast block for the turrets (14,461 to 14,862), and 68 for the zones' turrets (to 14,930, **174
   free**) with 89 of the slow block; bank 0 grows from 460 to 1,004 bytes.
+- **Armour:** 35 bytes of the fast block (26 of them `TURRET_ARMOUR_SPRITE`; 14,965, **139 free**) and 43 of bank 0 (1,047).
+  `turret_arrive_all` marks the turrets of zones 3 to 5, `turret_blast_all` sets `TOUGH_PLINK` for a hit that does nothing,
+  and `render_turret` picks the bitmap.
 - **Time** (frame counter, contention included): drawing about **4,400 T-states a turret**, and two waiting turrets about
   1,900 to update, so about 5,400 to draw and update one. The intent aimed for 3,000: **still over**, by less. The base is a
   26-byte bitmap (`TURRET_SPRITE`, drawn by `render_sprite`); with lines the draw was 8,000. The red cells are the next cost.

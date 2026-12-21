@@ -16,10 +16,10 @@ import { Input } from '../js/game/input.js';
 import { Screen, RED, attribute } from '../js/platform/screen.js';
 import { drawTurret } from '../js/platform/render.js';
 import * as s from '../js/game/structs.js';
-import { TURRET_SPRITE, ZONE_TABLE, ZONE_TURRET_PLACES } from '../js/game/tables.js';
+import { TURRET_SPRITE, TURRET_ARMOUR_SPRITE, ZONE_TABLE, ZONE_TURRET_PLACES } from '../js/game/tables.js';
 import {
   MAX_TURRETS, TURRET_HIT_POINTS, TURRET_RANGE, TURRET_INTERVAL, TURRET_JITTER, COLLISION_DAMAGE,
-  HULL_MAX, LINE_PIXEL_LIMIT, TURRET_ARRIVAL, ZONES,
+  HULL_MAX, LINE_PIXEL_LIMIT, TURRET_ARRIVAL, ZONES, TURRET_ARMOURED_ZONE, TURRET_PIERCE, SHIP_SCOUT, SHIP_HAULER, SHIP_TANK, SHIP_FIGHTER,
 } from '../js/game/constants.js';
 
 function setUp({ x = 100, y = 80 } = {}) {
@@ -246,7 +246,8 @@ test('every place a turret may arrive at is on the grid and at least 64 pixels f
 });
 
 test('a destroyed turret stays gone until the next level, through a launch', () => {
-  const game = begunAt(3, 0x05); // two turrets
+  const game = begunAt(3, 0x05); // two turrets, armoured
+  game.fleet.load(SHIP_FIGHTER);
   run(game, TURRET_ARRIVAL);
   const [first] = game.turrets.records.filter((one) => one.active);
   first.set8(s.TURRET_HITS, 1);
@@ -275,4 +276,55 @@ test('travelling to another zone starts a level there; picking the same zone kee
   travel(1);
   assert.deepEqual([game.stats.u8(s.STATS_LEVEL), game.zone.life, game.stats.u16(s.STATS_DELIVERED), game.stats.u8(s.STATS_TURRETS)],
     [0x07, 200, 0, 1], 'BETA, at its level 7');
+});
+
+// A rocket gone off on the turret, with a blast of the given size.
+function struck(turrets, turret, size, tough) {
+  const rockets = createRockets();
+  const rocket = rockets.allocate();
+  rocket.aim(turret.x, turret.y, turret.x + 40, turret.y);
+  rocket.explode();
+  return blastTurrets(turrets, rockets, createExplosions(), size, tough);
+}
+
+test('the turrets of the last three zones are armoured: only the Fighter\'s blast, or a full factory\'s, hurts them', () => {
+  for (let number = 0; number < ZONES; number++) {
+    const game = begunAt(number, 0x05);
+    run(game, TURRET_ARRIVAL);
+    for (const turret of game.turrets.records.filter((one) => one.active)) {
+      assert.equal(turret.armoured, number >= TURRET_ARMOURED_ZONE, `zone ${number}`);
+    }
+  }
+  const game = begunAt(3, 0x05);
+  run(game, TURRET_ARRIVAL);
+  const turret = game.turrets.records.find((one) => one.active);
+  const { hits } = turret;
+  for (const size of [0, 1]) {
+    assert.equal(struck(game.turrets, turret, size, game.tough), 0);
+    assert.equal(turret.hits, hits, `size ${size} does nothing`);
+    assert.equal(game.tough.u8(s.TOUGH_PLINK), 1, 'and only sounds');
+    game.tough.set8(s.TOUGH_PLINK, 0);
+  }
+  struck(game.turrets, turret, TURRET_PIERCE, game.tough);
+  assert.equal(turret.hits, hits - 1);
+  assert.equal(game.tough.u8(s.TOUGH_PLINK), 0);
+  // The ships: only the Fighter's own rocket has a blast that size.
+  const sizes = [SHIP_SCOUT, SHIP_HAULER, SHIP_TANK, SHIP_FIGHTER].map((ship) => {
+    game.fleet.load(ship);
+    return game.fleet.blastSize >= TURRET_PIERCE;
+  });
+  assert.deepEqual(sizes, [false, false, false, true]);
+});
+
+test('an armoured turret\'s bitmap is what the browser draws, and differs from a plain one', () => {
+  const screen = new Screen();
+  const turret = placeTurret(createTurrets(), 102, 80);
+  turret.set8(s.TURRET_FLAGS, turret.u8(s.TURRET_FLAGS) | s.TURRET_ARMOURED);
+  drawTurret(screen, turret);
+  for (let row = 0; row < 13; row++) {
+    const offset = ((80 - 6 + row) << 5) | ((102 - 6) >> 3);
+    const bytes = [screen.drawing.bitmap[offset], screen.drawing.bitmap[offset + 1]];
+    assert.deepEqual(bytes, [TURRET_ARMOUR_SPRITE[row * 2], TURRET_ARMOUR_SPRITE[row * 2 + 1]], `row ${row}`);
+  }
+  assert.notDeepEqual([...TURRET_ARMOUR_SPRITE], [...TURRET_SPRITE]);
 });

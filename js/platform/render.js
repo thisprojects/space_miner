@@ -6,7 +6,7 @@ import {
 import {
   SHIP_SHAPE, SHIP_SHAPE_VERTICES, ASTEROID_SHAPE, ASTEROID_VERTICES,
   TARGET_RING_DOTS, BLAST_RING_DOTS, BLAST_RINGS, ORE_SHAPE, ORE_DOTS,
-  DEBRIS, DEBRIS_DOTS, TURRET_SHAPE, TURRET_VERTICES, TURRET_BARREL_AT,
+  DEBRIS, DEBRIS_DOTS, TURRET_SHAPE, TURRET_ARMOUR_SHAPE, TURRET_VERTICES, TURRET_BARREL_AT,
 } from '../game/tables.js';
 import { drawLine, drawShape } from './line.js';
 import { drawText, drawNumber } from './text.js';
@@ -148,6 +148,8 @@ export function drawEnemyRocket(screen, rocket) {
 export function drawTurret(screen, turret) {
   const { x, y } = turret;
   drawShape(screen, x, y, TURRET_SHAPE, 0, TURRET_VERTICES);
+  if (turret.armoured) drawShape(screen, x, y, TURRET_ARMOUR_SHAPE, 0, TURRET_VERTICES);
+  if (turret.armoured) drawShape(screen, x, y, TURRET_ARMOUR_SHAPE, 0, TURRET_VERTICES);
   screen.addBox(x, y, TURRET_RADIUS);
   const at = turret.barrel << 1;
   screen.plotDot(x + TURRET_BARREL_AT[at], y + TURRET_BARREL_AT[at + 1]);

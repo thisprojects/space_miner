@@ -58,8 +58,17 @@ row_ok:
 ; the zone's four, with its hits, range and time between shots. Changes AF, BC, DE and HL.
 turret_arrive_all:
         PROC
-        LOCAL next, placed
+        LOCAL next, placed, plain
         ld (turret_pool), hl
+        ld h, FLAG_ACTIVE
+        cp TURRET_ARMOURED_ZONE
+        jr c, plain
+        ld h, FLAG_ACTIVE | TURRET_ARMOURED
+plain:
+        push af
+        ld a, h
+        ld (turret_flags), a
+        pop af
         add a, a
         add a, a
         add a, a
@@ -105,6 +114,10 @@ next:
         inc hl
         ld a, (ix + ZONE_TURRET_EVERY)
         ld (hl), a                      ; TURRET_PERIOD
+        ld de, TURRET_FLAGS - TURRET_PERIOD
+        add hl, de
+        ld a, (turret_flags)
+        ld (hl), a
 placed:
         ld a, (turret_step)
         ld hl, turret_pick
@@ -187,7 +200,7 @@ done:
 ; HL and IX.
 turret_blast_all:
         PROC
-        LOCAL next_rocket, next, hit, skip, rocket_done
+        LOCAL next_rocket, next, hit, skip, rocket_done, wounded
         ld (turret_size), a
         ld (turret_rings), bc
         ld (turret_pool), hl
@@ -229,6 +242,15 @@ next:
         call collision_in_blast
         jr nc, skip
 hit:
+        bit 1, (ix + TURRET_FLAGS)      ; TURRET_ARMOURED
+        jr z, wounded
+        ld a, (turret_size)
+        cp TURRET_PIERCE
+        jr nc, wounded
+        ld a, 1
+        ld (tough + TOUGH_PLINK), a     ; it only sounds, as a tough asteroid does
+        jr skip
+wounded:
         dec (ix + TURRET_HITS)
         jr nz, skip
         ld hl, (turret_rings)
@@ -307,5 +329,6 @@ turret_rings:       DEFW 0              ; the explosions' pool
 turret_point:       DEFW 0              ; x, y of the rocket gone off
 turret_size:        DEFB 0              ; the blast size
 turret_gone:        DEFB 0              ; turrets destroyed by this update's blasts
+turret_flags:       DEFB 0              ; an arrival: what a new turret's flags are
 turret_pick:        DEFB 0              ; an arrival: the place taken, 0 to 3
 turret_step:        DEFB 0              ; and how far round to the next

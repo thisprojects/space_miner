@@ -584,6 +584,20 @@ export const TURRET_SPRITE = new Uint8Array([
   2, 0,
 ]);
 
+// the second diamond of an armoured turret, inside the first, as x, y pairs
+export const TURRET_ARMOUR_SHAPE = new Int8Array([
+  0, -5, 5, 0, 0, 5, -5, 0,
+  0, -5,
+]);
+
+// an armoured turret's base, its sides two pixels thick, as TURRET_SPRITE
+export const TURRET_ARMOUR_SPRITE = new Uint8Array([
+  2, 0, 7, 0, 13, 128, 24, 192,
+  48, 96, 96, 48, 192, 24, 96, 48,
+  48, 96, 24, 192, 13, 128, 7, 0,
+  2, 0,
+]);
+
 // where each zone's turrets may arrive: 4 places a zone, as x, y, on the turret grid and clear of where the ship launches
 export const ZONE_TURRET_PLACES = new Uint8Array([
   38, 30, 214, 30, 38, 126, 214, 126,

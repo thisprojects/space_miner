@@ -220,6 +220,13 @@ TURRET_SPRITE:
         DEFB 32, 32, 16, 64, 8, 128, 5, 0
         DEFB 2, 0
 
+; an armoured turret's base, its sides two pixels thick, as TURRET_SPRITE
+TURRET_ARMOUR_SPRITE:
+        DEFB 2, 0, 7, 0, 13, 128, 24, 192
+        DEFB 48, 96, 96, 48, 192, 24, 96, 48
+        DEFB 48, 96, 24, 192, 13, 128, 7, 0
+        DEFB 2, 0
+
 ; where a turret's barrel dot is, as x, y, by the quarter of the circle the ship is in
 TURRET_BARREL_AT:
         DEFB 7, -7, 7, 7, -7, 7, -7, -7

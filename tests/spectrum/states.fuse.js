@@ -375,6 +375,28 @@ test('an update with turrets fires, is struck, takes hits and is crashed into as
   await compareRecords(cases, { includes });
 });
 
+// An armoured turret, struck by each blast size.
+test('an armoured turret takes a hit only from a big enough blast, and otherwise only sounds', { skip }, async () => {
+  const cases = [];
+  for (const size of [0, 1, 2, 3]) {
+    for (const armoured of [false, true]) {
+      const records = setUp(STATE_PLAYING, { empty: true });
+      const turrets = createTurrets();
+      const turret = placeTurret(turrets, 38, 80);
+      if (armoured) turret.set8(s.TURRET_FLAGS, turret.u8(s.TURRET_FLAGS) | s.TURRET_ARMOURED);
+      records.turrets.set(turrets.bytes);
+      const rockets = createRockets();
+      const rocket = rockets.allocate();
+      rocket.aim(40, 80, 20, 80);
+      rocket.explode();
+      records.rockets.set(rockets.bytes);
+      records.fleet[s.FLEET_BLAST] = size;
+      cases.push(oneUpdate(`blast ${size}, ${armoured ? 'armoured' : 'plain'}`, records, 1));
+    }
+  }
+  await compareRecords(cases, { includes });
+});
+
 // The level and its turrets: entering a zone (from the title's map, or by travelling), a launch, the
 // arrival and a turret destroyed, each as one update of the whole game.
 test('turrets are counted, arrive and are destroyed as in JavaScript, and travel enters the zone', { skip }, async () => {

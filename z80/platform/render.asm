@@ -376,6 +376,8 @@ dots:
 ; IX = a turret record, on the turret grid (turret.asm): its diamond from a bitmap, one box, the barrel's dot, and every cell it is in red.
 ; Changes AF, BC, DE, HL and IX is kept.
 render_turret:
+        PROC
+        LOCAL plain
         ld e, (ix + TURRET_X)
         ld d, (ix + TURRET_Y)
         ld (render_centre), de
@@ -386,6 +388,10 @@ render_turret:
         sub TURRET_RADIUS
         ld d, a
         ld hl, TURRET_SPRITE
+        bit 1, (ix + TURRET_FLAGS)      ; TURRET_ARMOURED
+        jr z, plain
+        ld hl, TURRET_ARMOUR_SPRITE
+plain:
         ld b, 2 * TURRET_RADIUS + 1
         call render_sprite
         ld de, (render_centre)
@@ -410,6 +416,7 @@ render_turret:
         call render_tint_cells          ; every cell within the radius, once
         pop ix
         ret
+        ENDP
 
 turret_place_at:    DEFS SHIP_Y + 2     ; a ship's record as far as its y
 

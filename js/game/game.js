@@ -335,7 +335,7 @@ export class Game {
       this.stats.set8(STATS_TURRET_WAIT, wait - 1);
       if (wait === 1) arriveTurrets(turrets, this.buildings.zone, this.stats.u8(STATS_TURRETS), this.zone, this.random);
     }
-    const left = this.stats.u8(STATS_TURRETS) - blastTurrets(turrets, rockets, explosions, this.fleet.blastSize);
+    const left = this.stats.u8(STATS_TURRETS) - blastTurrets(turrets, rockets, explosions, this.fleet.blastSize, this.tough);
     this.stats.set8(STATS_TURRETS, left > 0 ? left : 0);
     updateTurrets(turrets, ship, this.enemyRockets, this.random);
     if (alive && !ship.active) explodeAt(explosions, ship.x, ship.y);

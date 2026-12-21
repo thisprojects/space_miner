@@ -158,6 +158,7 @@ TURRET_BARREL       EQU 5       ; the quarter of the circle the ship is in, 0-3
 TURRET_SIGHT        EQU 6       ; it fires at a ship this near, across and down
 TURRET_PERIOD       EQU 7       ; updates between shots, at least
 TURRET_SIZE         EQU 8
+TURRET_ARMOURED     EQU 2       ; in TURRET_FLAGS: only a big enough blast hurts it
 
 ; The ring shown where a rocket went off
 EXPLOSION_FLAGS     EQU REC_FLAGS
