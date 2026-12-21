@@ -6,7 +6,7 @@ import {
 import {
   SHIP_SHAPE, SHIP_SHAPE_VERTICES, ASTEROID_SHAPE, ASTEROID_VERTICES,
   TARGET_RING_DOTS, BLAST_RING_DOTS, BLAST_RINGS, ORE_SHAPE, ORE_DOTS,
-  DEBRIS, DEBRIS_DOTS,
+  DEBRIS, DEBRIS_DOTS, TURRET_SHAPE, TURRET_VERTICES, TURRET_BARREL_AT,
 } from '../game/tables.js';
 import { drawLine, drawShape } from './line.js';
 import { drawText, drawNumber } from './text.js';
@@ -144,17 +144,13 @@ export function drawEnemyRocket(screen, rocket) {
   screen.tintCell(x, y, RED);
 }
 
-// A turret's base, a closed diamond, and one dot for the barrel in the ship's quarter of the circle,
-// all in red. (The Spectrum port moves these two tables into tools/tables.js.)
-const TURRET_SHAPE = new Int8Array([0, -6, 6, 0, 0, 6, -6, 0, 0, -6]);
-const BARREL = new Int8Array([7, -7, 7, 7, -7, 7, -7, -7]); // x, y by quarter
-
+// A turret's base, a diamond, and one dot for the barrel in the ship's quarter of the circle, all in red.
 export function drawTurret(screen, turret) {
   const { x, y } = turret;
-  drawShape(screen, x, y, TURRET_SHAPE, 0, TURRET_SHAPE.length >> 1);
+  drawShape(screen, x, y, TURRET_SHAPE, 0, TURRET_VERTICES);
   screen.addBox(x, y, TURRET_RADIUS);
   const at = turret.barrel << 1;
-  screen.plotDot(x + BARREL[at], y + BARREL[at + 1]);
+  screen.plotDot(x + TURRET_BARREL_AT[at], y + TURRET_BARREL_AT[at + 1]);
   for (let dy = -TURRET_RADIUS; dy <= TURRET_RADIUS; dy += TURRET_RADIUS) {
     for (let dx = -TURRET_RADIUS; dx <= TURRET_RADIUS; dx += TURRET_RADIUS) screen.tintCell(x + dx, y + dy, RED);
   }

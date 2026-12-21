@@ -86,6 +86,7 @@ play:
         ENDP
         call screen_erase
         call draw_stars                 ; again, as erasing may clear them
+        call draw_turrets
         call draw_asteroids
         call draw_ore
         ld ix, ship
@@ -210,6 +211,27 @@ no_rocket:
         add hl, de
         djnz next_rocket
         ret
+
+; Each turret in use: two records, looked at first.
+draw_turrets:
+        IF MAX_TURRETS != 2
+        .ERROR the check below looks at two records
+        ENDIF
+        ld a, (turrets)                 ; nearly always none
+        ld hl, turrets + TURRET_SIZE
+        or (hl)
+        ret z
+        ld a, (turrets)
+        and FLAG_ACTIVE
+        jr z, second_turret
+        ld ix, turrets
+        call render_turret
+second_turret:
+        ld a, (turrets + TURRET_SIZE)
+        and FLAG_ACTIVE
+        ret z
+        ld ix, turrets + TURRET_SIZE
+        jp render_turret
 
 ; Each enemy rocket in use.
 draw_enemy_rockets:

@@ -42,7 +42,7 @@ A hit is within `ASTEROID_HIT_RADIUS` (14) of an asteroid's centre. `HIT_TABLE`,
 
 ## Turrets
 
-`js/game/turret.js` (`intent/enemies/turrets.md`); a pool of 2, not yet placed by any zone (in the browser, **T** puts one in).
+`js/game/turret.js` and `z80/game/turret.asm` (`intent/enemies/turrets.md`); a pool of 2, not yet placed by any zone (in the browser, **T** puts one in).
 A turret does not move. It has 2 hit points and a timer. When the timer is at nothing and the ship is within 80 pixels
 across and down (the shorter way round), it fires a homing rocket and sets the timer to 75 updates plus 0 to 31 at random.
 With the ship out of range, or two enemy rockets in flight, it waits and fires as soon as it can. The first shot is a full

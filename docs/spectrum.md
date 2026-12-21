@@ -49,7 +49,7 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
 | `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 7,964 of 8,192 bytes used |
-| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,461 of 15,104 bytes used |
+| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,838 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
@@ -88,8 +88,8 @@ Bank 0 holds the enemy rockets (`intent/spectrum/bank-code.md`).
 22-byte stub in bank 2 that pages the bank in, calls the entry in it and puts bank 7 back, keeping every register and the flags,
 for about 138 T-states over a call. Rules for code in a bank: it never draws, never reads or writes `0xC000` and above (screen B and
 the high block are hidden while it runs), and never calls another bank; it may call bank 2's routines. A test checks that no file in a bank names a drawing or screen
-routine or an address from `0xC000`. **In a bank now:** `enemyrocket.asm` in bank 0 (460 bytes), through one stub,
-`enemyrocket_update_all`; the build leaves a stubbed name out of `main-symbols.asm`, so the bank defines it under its own name.
+routine or an address from `0xC000`. **In a bank now:** `enemyrocket.asm` and `turret.asm` in bank 0 (814 bytes), through four stubs
+(`enemyrocket_update_all` and three of the turret's); the build leaves a stubbed name out of `main-symbols.asm`, so the bank defines it under its own name.
 The routine and whole-game Fuse tests include the module directly in bank 2; only `tape.fuse.js` sees the banked build, and it
 runs the rockets there for 40 updates and compares the records with JavaScript.
 
@@ -978,6 +978,24 @@ checks, cleared with the other pools, and drawn after the player's rockets.
   among asteroids (one tough) and a ship, a weak hull, a lost ship, the lifetime, launches and the full pool, and
   the drawing against `drawEnemyRocket`, all against JavaScript. Mutating the Z80 (the damage, the asteroid
   break) makes the flight test fail.
+
+## Turrets
+
+`z80/game/turret.asm`, as `js/game/turret.js` (`docs/weapons.md`; `intent/enemies/turrets.md`), in bank 0: `turret_update_all`
+(HL = the pool, IX = ship, DE = enemy rockets, BC = random), `turret_blast_all` (HL = pool, DE = rockets, BC = explosions,
+A = blast size), `turret_collide_all` (HL = pool, IX = ship, DE = cargo; carry = crashed) and `turret_place` (no stub: nothing
+in bank 2 calls it). The pool is `turrets`, 16 bytes in `main.asm`.
+- **In bank 2:** the pool, three stubs, `game_any_turret` (with no turret, as nearly always, bank 0 is not called), the drawing
+  (`draw_turrets`, `render_turret`) and `rocket_strikes_turret`: the player's rocket looks for a turret at every pixel, so it
+  cannot go through a stub. `game_play` sets `rocket_turret_pool`; `rocket_update` looks once per rocket whether there is one.
+- **Size:** 377 bytes of the fast block (14,461 to 14,838, **266 free**); bank 0 grows from 460 to 814 bytes.
+- **Time** (frame counter, contention included): drawing about **8,000 T-states a turret** (the diamond's lines, the box, a dot
+  and the red cells), two waiting turrets about 1,900 to update. The intent aimed for 3,000 to draw and update one: **over**. A
+  sprite for the base, as the ore has, would bring the draw near 2,000 but needs a smaller turret (9x9).
+- The `budget` and `replay` test programs no longer fit with the banked modules in them, so they use
+  `tests/spectrum/bank-stubs.asm`: their games never have a turret or an enemy rocket.
+- Tests: `turret.fuse.js` (firing and jitter, blast hits, crash, placing, the rocket striking), a drawing case in
+  `render.fuse.js`, and a whole-game update with turrets in `states.fuse.js`.
 
 ## Timing the Fuse tests
 

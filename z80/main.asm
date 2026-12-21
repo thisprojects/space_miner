@@ -110,6 +110,7 @@ laser:          DEFS LASER_SIZE
 debris:         DEFS DEBRIS_SIZE
 rockets:        DEFS MAX_ROCKETS * ROCKET_SIZE
 enemy_rockets:  DEFS MAX_ENEMY_ROCKETS * ENEMY_ROCKET_SIZE
+turrets:        DEFS MAX_TURRETS * TURRET_SIZE
 explosions:     DEFS MAX_EXPLOSIONS * EXPLOSION_SIZE
 ore:            DEFS MAX_ORE * ORE_SIZE
 input:          DEFS INPUT_SIZE
@@ -168,6 +169,9 @@ sound:          DEFS SND_SIZE           ; the effects now playing, and the AY re
         INCLUDE "game/damage.asm"
         INCLUDE "platform/bank.asm"     ; the stubs for what runs in a bank (banks/)
         BANK_ENTRY enemyrocket_update_all, 0, ENEMYROCKET_UPDATE_ALL_AT
+        BANK_ENTRY turret_collide_all, 0, TURRET_COLLIDE_ALL_AT
+        BANK_ENTRY turret_blast_all, 0, TURRET_BLAST_ALL_AT
+        BANK_ENTRY turret_update_all, 0, TURRET_UPDATE_ALL_AT
         INCLUDE "game/explosion.asm"
         INCLUDE "game/effects.asm"
         INCLUDE "game/events.asm"

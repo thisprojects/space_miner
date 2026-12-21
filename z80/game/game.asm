@@ -58,6 +58,10 @@ zero:
         ld b, MAX_ENEMY_ROCKETS
         ld c, ENEMY_ROCKET_SIZE
         call pool_clear
+        ld hl, turrets
+        ld b, MAX_TURRETS
+        ld c, TURRET_SIZE
+        call pool_clear
         ld hl, explosions
         ld b, MAX_EXPLOSIONS
         ld c, EXPLOSION_SIZE
@@ -514,7 +518,7 @@ game_wreck:
 ; hurt. One update of flying and mining. Returns IX = the ship. Changes AF, BC, DE and HL.
 game_play:
         PROC
-        LOCAL no_crash, no_fire, shown, unlocked, no_enemies
+        LOCAL no_crash, no_fire, shown, unlocked, no_enemies, no_ram, no_turrets
         ld (game_locked), a
         ld a, (ship + SHIP_FLAGS)
         and FLAG_ACTIVE
@@ -554,6 +558,19 @@ unlocked:
         ld c, (ix + SHIP_Y + 1)
         call debris_start
 no_crash:
+        call game_any_turret
+        jr z, no_ram
+        ld hl, turrets
+        ld ix, ship
+        ld de, cargo
+        call turret_collide_all         ; flying into a turret hurts
+        jr nc, no_ram
+        ld hl, debris
+        ld ix, ship
+        ld b, (ix + SHIP_X + 1)
+        ld c, (ix + SHIP_Y + 1)
+        call debris_start
+no_ram:
         ld a, (game_locked)
         or a
         jr nz, no_fire
@@ -575,6 +592,8 @@ no_fire:
         ld ix, ship
         ld de, cargo
         call ore_collect                ; flying into ore picks it up
+        ld hl, turrets
+        ld (rocket_turret_pool), hl
         call fleet_speed                ; A = pixels a rocket moves in an update
         ld hl, rockets
         ld de, asteroids
@@ -613,6 +632,19 @@ no_enemies:
         ld hl, explosions
         ld de, rockets
         call explosion_start
+        call game_any_turret
+        jr z, no_turrets
+        call fleet_blast
+        ld hl, turrets
+        ld de, rockets
+        ld bc, explosions
+        call turret_blast_all           ; each rocket that went off on one, or near, takes a hit
+        ld hl, turrets
+        ld ix, ship
+        ld de, enemy_rockets
+        ld bc, random
+        call turret_update_all          ; and those left fire
+no_turrets:
         ld ix, ship
         ld a, (game_alive)
         or a
@@ -630,6 +662,14 @@ shown:
         ld ix, ship
         ret
         ENDP
+
+; Returns Z set if there is no turret, as is nearly always so: the calls into bank 0 are not made.
+; Changes AF, DE and HL.
+game_any_turret:
+        ld a, (turrets)
+        ld hl, turrets + TURRET_SIZE
+        or (hl)
+        ret
 
 game_alive:     DEFB 0
 game_locked:    DEFB 0

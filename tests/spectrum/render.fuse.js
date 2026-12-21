@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import { runZ80, fuseMissing } from '../../tools/fuse/harness.js';
 import { screenPosition } from '../../tools/fuse/dump.js';
 import { Screen } from '../../js/platform/screen.js';
-import { drawShip, drawAsteroid, drawEnemyRocket } from '../../js/platform/render.js';
+import { drawShip, drawAsteroid, drawEnemyRocket, drawTurret } from '../../js/platform/render.js';
 import { EnemyRocket } from '../../js/game/enemyrocket.js';
+import { Turret, createTurrets, placeTurret } from '../../js/game/turret.js';
 import { Ship } from '../../js/game/ship.js';
 import { Asteroid } from '../../js/game/asteroid.js';
 import * as s from '../../js/game/structs.js';
@@ -48,6 +49,12 @@ function enemyRocket(x, y, angle, exploded = false) {
   return { kind: 'enemy_rocket', bytes: record.bytes };
 }
 
+function turret(x, y, barrel) {
+  const record = placeTurret(createTurrets(), x, y);
+  record.set8(s.TURRET_BARREL, barrel);
+  return { kind: 'turret', bytes: Uint8Array.from(record.bytes.subarray(0, s.TURRET_SIZE)) };
+}
+
 const call = (objects) => objects.map((object, i) => `
         LOCAL over${i}, data${i}
         jp over${i}
@@ -59,6 +66,7 @@ over${i}:
 function draw(screen, objects) {
   for (const { kind, bytes } of objects) {
     if (kind === 'ship') drawShip(screen, new Ship(bytes, 0));
+    else if (kind === 'turret') drawTurret(screen, new Turret(bytes, 0));
     else if (kind === 'enemy_rocket') drawEnemyRocket(screen, new EnemyRocket(bytes, 0));
     else drawAsteroid(screen, new Asteroid(bytes, 0));
   }
@@ -97,6 +105,12 @@ test('an enemy rocket matches JavaScript at every angle, and as a flash, also ac
     [enemyRocket(x, y, i * 5), enemyRocket(x, y, i * 5 + 3, true)]));
   // Edges apart, so that no two overlap: one screen each.
   await compare([rockets, flashes, ...edges.map((one) => [one])]);
+});
+
+test('a turret matches JavaScript with its barrel in each quarter, also across the edges', { skip }, async () => {
+  const four = [0, 1, 2, 3].map((barrel) => turret(barrel * 60 + 30, 80, barrel));
+  const edges = [[0, 0], [255, 159], [128, 0], [2, 157]].map(([x, y], i) => turret(x, y, i));
+  await compare([four, ...edges.map((one) => [one])]);
 });
 
 test('the ship matches JavaScript at every angle', { skip }, async () => {
@@ -196,6 +210,7 @@ test('T-states to draw each object', { skip }, async (t) => {
     ['one quarter', asteroid(128, 80, 3, 0x01, 0xe4)],
     ['enemy rocket', enemyRocket(128, 80, 3)],
     ['enemy rocket flash', enemyRocket(128, 80, 3, true)],
+    ['turret', turret(128, 80, 1)],
   ];
   const results = await runZ80(timed.map(([, object]) => ({
     code: `        LOCAL again, over, data

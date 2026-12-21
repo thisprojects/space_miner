@@ -569,6 +569,18 @@ export const ORE_SHAPE = new Int8Array([
   -1, 2, 0, 2, 1, 2, 2, 2,
 ]);
 
+// a turret's base, a closed diamond, as x, y pairs
+export const TURRET_VERTICES = 5;
+export const TURRET_SHAPE = new Int8Array([
+  0, -6, 6, 0, 0, 6, -6, 0,
+  0, -6,
+]);
+
+// where a turret's barrel dot is, as x, y, by the quarter of the circle the ship is in
+export const TURRET_BARREL_AT = new Int8Array([
+  7, -7, 7, 7, -7, 7, -7, -7,
+]);
+
 // ore as rows of 2 bytes, left first, shifted: by type, then shift (0-7), then row
 export const ORE_SPRITE = new Uint8Array([
   32, 0, 80, 0, 136, 0, 80, 0,

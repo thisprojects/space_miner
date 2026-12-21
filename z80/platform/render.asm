@@ -373,6 +373,40 @@ dots:
         jp screen_tint_cell
         ENDP
 
+; IX = a turret record: its diamond, one box, the barrel's dot, and every cell it is in red.
+; Changes AF, BC, DE, HL and IX is kept.
+render_turret:
+        ld e, (ix + TURRET_X)
+        ld d, (ix + TURRET_Y)
+        ld (render_centre), de
+        ld hl, TURRET_SHAPE
+        ld b, TURRET_VERTICES
+        call line_shape
+        ld de, (render_centre)
+        ld a, TURRET_RADIUS
+        call screen_add_box
+        ld a, (ix + TURRET_BARREL)
+        add a, a
+        ld e, a
+        ld d, 0
+        ld hl, TURRET_BARREL_AT
+        add hl, de
+        ld b, 1
+        call render_dots
+        ld a, (ix + TURRET_X)           ; render_tint_cells takes x and y where a ship has them
+        ld (turret_place_at + SHIP_X + 1), a
+        ld a, (ix + TURRET_Y)
+        ld (turret_place_at + SHIP_Y + 1), a
+        push ix
+        ld ix, turret_place_at
+        ld a, RED
+        ld b, TURRET_RADIUS
+        call render_tint_cells          ; every cell within the radius, once
+        pop ix
+        ret
+
+turret_place_at:    DEFS SHIP_Y + 2     ; a ship's record as far as its y
+
 ; IX = an ore record: its type's bitmap, ready shifted (ORE_SPRITE), erased with one small
 ; box. The same pixels as the dots of ORE_SHAPE, which are drawn one by one only where it
 ; crosses an edge. Changes AF, BC, DE and HL.

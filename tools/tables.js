@@ -322,6 +322,17 @@ export const TABLES = [
     values: ORE_SHAPES.flat(2),
   },
   {
+    name: 'TURRET_SHAPE',
+    comment: "a turret's base, a closed diamond, as x, y pairs",
+    scalars: { TURRET_VERTICES: 5 },
+    values: [0, -6, 6, 0, 0, 6, -6, 0, 0, -6],
+  },
+  {
+    name: 'TURRET_BARREL_AT',
+    comment: "where a turret's barrel dot is, as x, y, by the quarter of the circle the ship is in",
+    values: [7, -7, 7, 7, -7, 7, -7, -7],
+  },
+  {
     name: 'ORE_SPRITE',
     comment: 'ore as rows of 2 bytes, left first, shifted: by type, then shift (0-7), then row',
     unsigned: true,

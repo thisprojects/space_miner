@@ -13,7 +13,8 @@ Three zones (ZETA, EPSILON and DELTA) have turrets, which the Fighter is built f
 - Out: the ship types themselves (`intent/ship/types.md`).
 
 ## Behaviour
-- A contested zone places 1 or 2 turrets at the start of each level, at fixed spots. A destroyed
+- A contested zone places 1 or 2 turrets at the start of each level, at fixed spots on the turret grid (`x = 6 + 8n`, `y` 6 to
+  153; `turrets.md`, part 3). A destroyed
   turret stays gone until the next level, when it is placed again.
 - Waves are smaller (2 asteroids instead of 3) to keep inside the update budget.
 - Destroying all turrets does not complete the level; ore still does.
@@ -36,7 +37,9 @@ A few bytes a zone in the zone table. The cost is the turrets' and rockets' time
 - [ ] The busiest contested sky stays within the update budget, or its cost is reported.
 
 ## Tests
-The recorded game, replayed in both versions and timed.
+The recorded game, replayed in both versions and timed. **First, a harness step:** the `budget` and `replay` test programs have no
+room for the code in bank 0 and use stand-ins (`tests/spectrum/bank-stubs.asm`), which a game with turrets cannot: they need the
+bank built and loaded at `0xC000`, with the real stubs.
 
 ## Documentation
 `docs/game-flow.md` and `CLAUDE.md` (the budget).

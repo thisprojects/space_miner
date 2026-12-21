@@ -18,6 +18,7 @@ import * as s from '../../js/game/structs.js';
 import { TITLE_NEW, TITLE_PASSWORD, TITLE_ENTRY } from '../../js/game/game.js';
 import { encodePassword } from '../../js/game/password.js';
 import { MENU_SHIPS, MENU_CODE } from '../../js/game/menu.js';
+import { placeTurret } from '../../js/game/turret.js';
 import {
   GAME_OVER_DELAY, WAVE_DELAY, RETURN_SECONDS, UPDATE_HZ, PAGE_ZONE, PAGE_CODE, PAGE_WIN,
 } from '../../js/game/constants.js';
@@ -27,7 +28,7 @@ const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'game/input.asm', 'game/pool.asm',
   'game/bcd.asm', 'game/random.asm', 'game/motion.asm', 'game/collision.asm', 'game/asteroid.asm',
   'game/ore.asm', 'game/ship.asm', 'game/shiptype.asm', 'game/zone.asm', 'game/laser.asm', 'game/rocket.asm', 'game/explosion.asm',
-  'game/debris.asm', 'game/damage.asm', 'game/enemyrocket.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/stats.asm',
+  'game/debris.asm', 'game/damage.asm', 'game/enemyrocket.asm', 'game/turret.asm', 'game/level.asm', 'game/tough.asm', 'game/waves.asm', 'game/stats.asm',
   'game/state.asm', 'game/mothership.asm', 'game/menu.asm', 'game/buildings.asm', 'game/shop.asm', 'game/tally.asm', 'game/map.asm', 'game/game.asm', 'game/password.asm', '../tests/spectrum/game-records.asm', '../tests/spectrum/scout-tables.asm',
 ];
 
@@ -324,4 +325,45 @@ test('the records are where game-records.asm says', () => {
     const match = file.match(new RegExp(`^${name}\\s+EQU 0x([0-9A-F]+)`, 'm'));
     assert.equal(Number.parseInt(match[1], 16), at[name], name);
   }
+});
+
+// Turrets (turrets.asm, in the game with the module in bank 2): the calls game_play makes, on one update
+// each. A turret due to fire, a rocket in flight into one, one gone off by one, and the ship on one.
+test('an update with turrets fires, is struck, takes hits and is crashed into as in JavaScript', { skip }, async () => {
+  const cases = [];
+  const scene = (name, arrange) => {
+    const generator = new Random();
+    generator.seed(99);
+    const game = new Game(generator);
+    game.state.set8(s.STATE_CURRENT, STATE_PLAYING);
+    game.asteroids.clear();
+    game.ship.set16(s.SHIP_X, 100 << 8);
+    game.ship.set16(s.SHIP_Y, 80 << 8);
+    arrange(game);
+    const all = { ...parts(game), random: generator, input: new Input(), visit: { bytes: new Uint8Array(4) } };
+    cases.push(oneUpdate(name, Object.fromEntries(NAMES.map((n) => [n, Uint8Array.from(all[n].bytes)])), 1));
+  };
+  for (const timer of [0, 1, 40]) {
+    scene(`timer ${timer}`, (game) => {
+      placeTurret(game.turrets, 40, 40).set8(s.TURRET_TIMER, timer);
+      placeTurret(game.turrets, 220, 120).set8(s.TURRET_TIMER, timer);
+    });
+  }
+  for (const x of [52, 60, 70]) {
+    scene(`a rocket from ${x}`, (game) => {
+      placeTurret(game.turrets, 40, 80);
+      game.rockets.allocate().aim(x, 80, 20, 80);
+    });
+  }
+  for (const [x, hits] of [[40, 2], [40, 1], [48, 1], [90, 1]]) {
+    scene(`gone off at ${x}, ${hits} hits left`, (game) => {
+      const turret = placeTurret(game.turrets, 40, 80);
+      turret.set8(s.TURRET_HITS, hits);
+      const rocket = game.rockets.allocate();
+      rocket.aim(x, 80, 20, 80);
+      rocket.explode();
+    });
+  }
+  for (const x of [100, 112, 113]) scene(`a turret ${x - 100} away`, (game) => placeTurret(game.turrets, x, 80));
+  await compareRecords(cases, { includes });
 });

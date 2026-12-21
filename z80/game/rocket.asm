@@ -243,13 +243,47 @@ none:
         ret
         ENDP
 
+; IX = a rocket. Returns carry set if its pixel is on a turret of the pool at rocket_turret_pool.
+; Changes AF, BC, DE and HL.
+rocket_strikes_turret:
+        PROC
+        LOCAL next, skip
+        IF MAX_TURRETS != 2
+        .ERROR rocket_update looks at two records
+        ENDIF
+        ld hl, (rocket_turret_pool)
+        ld b, MAX_TURRETS
+next:
+        bit 0, (hl)
+        jr z, skip
+        push hl
+        push bc
+        inc hl
+        ld d, (hl)                      ; TURRET_X
+        inc hl
+        ld e, (hl)
+        ld b, (ix + ROCKET_X)
+        ld c, (ix + ROCKET_Y)
+        ld h, TURRET_RADIUS
+        call collision_near
+        pop bc
+        pop hl
+        ret c
+skip:
+        ld de, TURRET_SIZE
+        add hl, de
+        djnz next
+        or a
+        ret
+        ENDP
+
 ; IX = a rocket. Up to (rocket_speed) pixels along the path, each checked so that nothing is
 ; jumped over. The rocket goes off at the end of its path, when it runs out of range, or at
 ; the first thing in the way. Only what is within the speed and 15 (an asteroid's reach) of
 ; where it starts can be struck in that time, so that is listed first. Changes AF, BC, DE and HL.
 rocket_update:
         PROC
-        LOCAL next, boom, gone, clear
+        LOCAL next, boom, gone, clear, no_turrets, sky
         ld b, (ix + ROCKET_X)
         ld c, (ix + ROCKET_Y)
         ld (rocket_point), bc
@@ -270,6 +304,16 @@ rocket_update:
         or d
         or e
         ld (rocket_near), a
+        ld hl, (rocket_turret_pool)     ; is there a turret to strike? (two records)
+        ld a, h
+        or l
+        jr z, no_turrets
+        ld a, (hl)
+        ld de, TURRET_SIZE
+        add hl, de
+        or (hl)
+no_turrets:
+        ld (rocket_turrets), a
         ld a, (rocket_speed)
         ld b, a
 next:
@@ -279,6 +323,12 @@ next:
         jr z, boom
         call rocket_step
         jr nc, boom
+        ld a, (rocket_turrets)
+        or a
+        jr z, sky
+        call rocket_strikes_turret
+        jr c, boom
+sky:
         ld a, (rocket_near)
         or a
         jr z, clear
@@ -493,5 +543,7 @@ rocket_range:       DEFB 0
 rocket_size:        DEFB 0              ; the blast size
 rocket_limits:      DEFS 4              ; the strike reach (speed + 15) and what the tests of it compare with
 rocket_near:        DEFB 0              ; not 0 if anything was listed
+rocket_turret_pool: DEFW 0              ; the turrets' pool, set by the game; 0 for none
+rocket_turrets:     DEFB 0              ; not 0 if one of them is in use
 rocket_ore_list:    DEFS MAX_ORE * 2 + 2        ; what is near the rocket: addresses, then 0
 rocket_ast_list:    DEFS MAX_ASTEROIDS * 2 + 2

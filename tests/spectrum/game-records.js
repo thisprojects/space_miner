@@ -2,13 +2,14 @@
 // their addresses: the names in order, and a JavaScript game's records by name.
 
 export const NAMES = ['state', 'ship', 'laser', 'stats', 'cargo', 'debris', 'asteroids', 'rockets',
-  'enemy_rockets', 'explosions', 'ore', 'random', 'input', 'visit', 'tally', 'buildings', 'fleet', 'tough', 'zone', 'password'];
+  'enemy_rockets', 'turrets', 'explosions', 'ore', 'random', 'input', 'visit', 'tally', 'buildings', 'fleet', 'tough', 'zone', 'password'];
 
 export function parts(game) {
   return {
     state: game.state, ship: game.ship, laser: game.laser, stats: game.stats, cargo: game.cargo,
     debris: game.debris, asteroids: game.asteroids, rockets: game.rockets,
     enemy_rockets: game.enemyRockets,
+    turrets: game.turrets,
     explosions: game.explosions, ore: game.ore, tally: game.tally, buildings: game.buildings,
     fleet: game.fleet,
     tough: game.tough,
