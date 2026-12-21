@@ -576,6 +576,14 @@ export const TURRET_SHAPE = new Int8Array([
   0, -6,
 ]);
 
+// a turret's base as 13 rows of 2 bytes, left first: a turret sits on a byte boundary, so one shift is enough
+export const TURRET_SPRITE = new Uint8Array([
+  2, 0, 5, 0, 8, 128, 16, 64,
+  32, 32, 64, 16, 128, 8, 64, 16,
+  32, 32, 16, 64, 8, 128, 5, 0,
+  2, 0,
+]);
+
 // where a turret's barrel dot is, as x, y, by the quarter of the circle the ship is in
 export const TURRET_BARREL_AT = new Int8Array([
   7, -7, 7, 7, -7, 7, -7, -7,

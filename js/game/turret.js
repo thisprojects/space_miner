@@ -5,7 +5,7 @@ import {
 } from './structs.js';
 import {
   MAX_TURRETS, TURRET_HIT_POINTS, TURRET_RANGE, TURRET_INTERVAL, TURRET_JITTER, TURRET_RADIUS,
-  TURRET_CRASH_RADIUS, COLLISION_DAMAGE, SAFE_UPDATES,
+  TURRET_CRASH_RADIUS, COLLISION_DAMAGE, SAFE_UPDATES, PLAYFIELD_HEIGHT,
 } from './constants.js';
 import { Pool } from './pool.js';
 import { near, inBlast } from './collision.js';
@@ -38,12 +38,25 @@ export class Turret extends Struct {
 
 export const createTurrets = () => new Pool(Turret, MAX_TURRETS, TURRET_SIZE);
 
-// A whole turret at x, y, which first fires after a full interval. Returns null if there are two.
+// A turret sits on a byte boundary (x = 6 + 8n, up to 246), where its bitmap needs no shifting on the
+// Spectrum, and never crosses the top or bottom. Places off the grid are moved onto it.
+export function turretColumn(x) {
+  const column = (x & 0xf8) | TURRET_RADIUS;
+  return column > 256 - 16 + TURRET_RADIUS ? column - 8 : column;
+}
+
+export function turretRow(y) {
+  if (y < TURRET_RADIUS) return TURRET_RADIUS;
+  const lowest = PLAYFIELD_HEIGHT - 1 - TURRET_RADIUS;
+  return y > lowest ? lowest : y;
+}
+
+// A whole turret at x, y (moved onto the grid), which first fires after a full interval. Returns null if there are two.
 export function placeTurret(turrets, x, y) {
   const turret = turrets.allocate();
   if (turret === null) return null;
-  turret.set8(TURRET_X, x);
-  turret.set8(TURRET_Y, y);
+  turret.set8(TURRET_X, turretColumn(x));
+  turret.set8(TURRET_Y, turretRow(y));
   turret.set8(TURRET_HITS, TURRET_HIT_POINTS);
   turret.set8(TURRET_TIMER, TURRET_INTERVAL);
   return turret;

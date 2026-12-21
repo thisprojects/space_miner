@@ -1,6 +1,6 @@
 # Turrets
 
-Status: parts 1 (browser) and 2 (Spectrum) done 2026-12-21; part 3 (the base as a sprite) decided, not built. No zone places them yet (`contested-zones.md`)
+Status: parts 1 (browser) and 2 (Spectrum) done 2026-12-21; part 3 (the base as a sprite) done 2026-12-21. No zone places them yet (`contested-zones.md`)
 Depends on: homing-rockets, weapons (blast), asteroids (damage)
 Estimated size: part 1 (browser) about 300 lines, part 2 (Spectrum) about 300
 
@@ -57,7 +57,7 @@ bank 2 (377 bytes; 266 free). The draw costs about 8,000 T-states a turret and t
 3,000 aimed for**; details and the cheaper sprite in `docs/spectrum.md`, "Turrets". No turret can appear in the Spectrum game
 until `contested-zones.md` places them.
 
-## Part 3: the base as a sprite (decided 2026-12-21, not built)
+## Part 3: the base as a sprite (done 2026-12-21)
 Drawing a turret costs about 8,000 T-states on the Spectrum, mostly the diamond's lines, against an aim of 3,000 to draw and
 update. The base becomes a ready-made bitmap, as the target's cross is.
 
@@ -77,6 +77,10 @@ assumed a 9x9 turret). If it is still well over, the red cells are the next cost
 **Tests:** the drawing test compares the bitmap with `drawTurret` at places across the grid, including its four limits; placing
 snaps the same way in both (Node and `turret.fuse.js`); the Node tests that place a turret off the grid move onto it.
 **Done when:** the pixels are as before, the draw is measured and recorded in `docs/spectrum.md`, and the full Fuse suite passes.
+
+**As built:** the draw went from about 8,000 to **4,400 T-states** (above the 3,000 to 4,000 expected; with the update about
+5,400, still over the 3,000 aim). Bank 2 grew by 24 bytes (242 free), bank 0 by 26. The snapping is `turretColumn` and
+`turretRow` in `turret.js` and the head of `turret_place`.
 
 ## For part 2 (the notes it was built from)
 - In bank 0: the update, the blast and the crash checks. In bank 2: the pool (16 bytes), the drawing, the "any turret" checks

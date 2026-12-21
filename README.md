@@ -18,7 +18,7 @@ code runs). `python3 tools/serve.py` serves the same way but tells the browser t
 it while developing.
 
 The title screen comes up first; Space opens the zone map, where W A S D choose and Space starts
-the game. W thrusts, and A and D turn the ship. P pauses, and full stop steps one update.
+the game. W thrusts, and A and D turn the ship. P pauses, and full stop steps one update. O adds asteroids and T places a turret, for testing.
 L switches on the targeting laser, and W A S D then move its mark. Space fires a rocket at it.
 Broken asteroids drop ore: fly into it to pick it up. M returns to the mothership to deliver ore,
 buy fuel and repair. After a return with ore, a screen counts it into credits: Space skips, and
@@ -44,8 +44,8 @@ node --test
 node tools/build-spectrum.js
 ```
 
-This needs pasmo, and writes a tape with two blocks: play's code at `0x8000`, and what only runs
-with time to spare at `0x6000` (`z80/memory.asm`). Z80 tests run in Fuse with `npm run test:spectrum`. See
+This needs pasmo, and writes `build/space_miner.tap` with four blocks: what only runs with time to spare at `0x6000`
+(`z80/memory.asm`), play's code at `0x8000`, the code that lives in bank 0, and data read rarely in bank 7 at `0xDB00`. Z80 tests run in Fuse with `npm run test:spectrum`. See
 `docs/spectrum.md`.
 
 ## Layout
@@ -56,7 +56,7 @@ with time to spare at `0x6000` (`z80/memory.asm`). Z80 tests run in Fuse with `n
 | `js/game/` | Portable logic: no DOM, no canvas |
 | `js/platform/` | Browser-specific code |
 | `tools/` | Development scripts, such as the table generator |
-| `z80/` | The Spectrum game: `main.asm`, `game/` and `platform/`, built by `tools/build-spectrum.js` |
+| `z80/` | The Spectrum game: `main.asm`, `game/`, `platform/` and `banks/`, built by `tools/build-spectrum.js` |
 | `music/` | The title tune, as exported by the zx-editor Music Editor |
 | `tests/` | Tests, named `*.test.js` |
 | `docs/` | How each part works |

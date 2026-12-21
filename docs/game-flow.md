@@ -172,7 +172,7 @@ bar is full or the credits run out. On docking, a tank below `FREE_FUEL` (a quar
 topped up to it for nothing. It is not added to what is there, so returning again and again
 does not fill the tank.
 
-New ships, and later rocket ammunition, will be sold here (`intent/game-flow/mothership-shop.md`).
+New ships are sold here (`intent/game-flow/mothership-shop.md`). Rockets are unlimited, so there is no ammunition.
 
 ## Buildings
 
@@ -253,7 +253,7 @@ mothership: credits, cargo, stock, fuel, hull and the level go along, and each z
 buildings. The logic is `game/map` and the drawing `platform/map`, in both trees; on the Spectrum
 they are in the slow block.
 
-Winning by completing all six is not built yet.
+Completing all six wins the game ("Victory", below).
 
 
 ## Pacing

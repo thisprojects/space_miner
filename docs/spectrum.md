@@ -49,7 +49,7 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
 | `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, mothership, building, the zone map, ore countdown, new games and levels. 7,964 of 8,192 bytes used |
-| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,838 of 15,104 bytes used |
+| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,862 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
@@ -63,7 +63,7 @@ room is left.
 
 ## The tape
 
-`tools/build-spectrum.js` assembles `z80/main.asm` once, cuts the image into the two blocks, and
+`tools/build-spectrum.js` assembles `z80/main.asm` once, cuts the image into the slow, fast and high blocks, assembles each bank, and
 writes the `.tap` itself: pasmo's own loader takes only one block. The tape is a BASIC line,
 `CLEAR 24575: LOAD ""CODE : LOAD ""CODE : POKE 23388,23: OUT 32765,23 : LOAD ""CODE : RANDOMIZE USR <start>`, then the slow, fast and
 high blocks. The `OUT` pages bank 7 in at `0xC000`, where the third block loads; the `POKE` sets the 128K ROM's copy of the port
@@ -88,7 +88,7 @@ Bank 0 holds the enemy rockets (`intent/spectrum/bank-code.md`).
 22-byte stub in bank 2 that pages the bank in, calls the entry in it and puts bank 7 back, keeping every register and the flags,
 for about 138 T-states over a call. Rules for code in a bank: it never draws, never reads or writes `0xC000` and above (screen B and
 the high block are hidden while it runs), and never calls another bank; it may call bank 2's routines. A test checks that no file in a bank names a drawing or screen
-routine or an address from `0xC000`. **In a bank now:** `enemyrocket.asm` and `turret.asm` in bank 0 (814 bytes), through four stubs
+routine or an address from `0xC000`. **In a bank now:** `enemyrocket.asm` and `turret.asm` in bank 0 (840 bytes), through four stubs
 (`enemyrocket_update_all` and three of the turret's); the build leaves a stubbed name out of `main-symbols.asm`, so the bank defines it under its own name.
 The routine and whole-game Fuse tests include the module directly in bank 2; only `tape.fuse.js` sees the banked build, and it
 runs the rockets there for 40 updates and compares the records with JavaScript.
@@ -952,7 +952,7 @@ The mothership's lines moved up one row (6 to 18) to make room for CODE above th
 2 records (`enemy_rockets`, 32 bytes, in `main.asm` after `rockets`), updated by `game_play` after the blast
 checks, cleared with the other pools, and drawn after the player's rockets.
 
-- `enemyrocket_aim` (B, C = from; D, E = to; A = the angle) is the routine turrets will use to point their
+- `enemyrocket_aim` (B, C = from; D, E = to; A = the angle) is also what turrets use to point their
   barrels. `enemyrocket_steps` makes the four thresholds from shifts and returns how many the shorter side
   passes. `enemyrocket_head` sets an angle and its velocity (3 times `SIN_TABLE`, a shift and an add);
   `enemyrocket_launch` puts one at x, y heading for a ship (carry set if both are in flight);
@@ -960,7 +960,7 @@ checks, cleared with the other pools, and drawn after the player's rockets.
   `collision_near`, `collision_quarter_at`, `damage_mask`, `asteroid_damage` and `damage_harm`.
 - `render_enemy_rocket` draws two dots and tints the head's cell red, or a plus of five dots for the flash.
 - **Size:** 633 bytes of the fast block when built (601 of code and the dot tables, 32 for the pool). Since
-  moved to bank 0 (`bank-code.md`), bank 2 keeps the pool, the drawing, the checks and a 22-byte stub: 14,461, **643 free**. The estimate was 350 for part 2; the code was 601
+  moved to bank 0 (`bank-code.md`), bank 2 keeps the pool, the drawing, the checks and a 22-byte stub: 14,461 then. The estimate was 350 for part 2; the code was 601
   because of the aiming (about 120), the hit tests (about 130) and the draw (about 70).
 - **Time** (`enemyrocket.fuse.js`, `render.fuse.js`, frame counter, contention included): two rockets in
   flight cost about 3,000 T-states an update with no asteroids, 5,200 with 3 and 7,400 with 8 (so 1,500 to 3,700 a
@@ -988,10 +988,12 @@ in bank 2 calls it). The pool is `turrets`, 16 bytes in `main.asm`.
 - **In bank 2:** the pool, three stubs, `game_any_turret` (with no turret, as nearly always, bank 0 is not called), the drawing
   (`draw_turrets`, `render_turret`) and `rocket_strikes_turret`: the player's rocket looks for a turret at every pixel, so it
   cannot go through a stub. `game_play` sets `rocket_turret_pool`; `rocket_update` looks once per rocket whether there is one.
-- **Size:** 377 bytes of the fast block (14,461 to 14,838, **266 free**); bank 0 grows from 460 to 814 bytes.
-- **Time** (frame counter, contention included): drawing about **8,000 T-states a turret** (the diamond's lines, the box, a dot
-  and the red cells), two waiting turrets about 1,900 to update. The intent aimed for 3,000 to draw and update one: **over**. A
-  sprite for the base, as the ore has, would bring the draw near 2,000 but needs a smaller turret (9x9).
+- **Size:** 401 bytes of the fast block (14,461 to 14,862, **242 free**); bank 0 grows from 460 to 840 bytes.
+- **Time** (frame counter, contention included): drawing about **4,400 T-states a turret**, and two waiting turrets about
+  1,900 to update, so about 5,400 to draw and update one. The intent aimed for 3,000: **still over**, by less. The base is a
+  26-byte bitmap (`TURRET_SPRITE`, drawn by `render_sprite`); with lines the draw was 8,000. The red cells are the next cost.
+- **The grid:** a turret is placed with `x = 6 + 8n` (up to 246) and `y` 6 to 153 (`turret_place`, `placeTurret`), so its 13
+  pixels start a screen byte and never wrap. The bitmap needs no shifted copies.
 - The `budget` and `replay` test programs no longer fit with the banked modules in them, so they use
   `tests/spectrum/bank-stubs.asm`: their games never have a turret or an enemy rocket.
 - Tests: `turret.fuse.js` (firing and jitter, blast hits, crash, placing, the rocket striking), a drawing case in

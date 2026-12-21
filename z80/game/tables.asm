@@ -213,11 +213,12 @@ ORE_SHAPE:
         DEFB 0, -2, -1, 0, 1, 0, -2, 2
         DEFB -1, 2, 0, 2, 1, 2, 2, 2
 
-; a turret's base, a closed diamond, as x, y pairs
-TURRET_VERTICES EQU 5
-TURRET_SHAPE:
-        DEFB 0, -6, 6, 0, 0, 6, -6, 0
-        DEFB 0, -6
+; a turret's base as 13 rows of 2 bytes, left first: a turret sits on a byte boundary, so one shift is enough
+TURRET_SPRITE:
+        DEFB 2, 0, 5, 0, 8, 128, 16, 64
+        DEFB 32, 32, 64, 16, 128, 8, 64, 16
+        DEFB 32, 32, 16, 64, 8, 128, 5, 0
+        DEFB 2, 0
 
 ; where a turret's barrel dot is, as x, y, by the quarter of the circle the ship is in
 TURRET_BARREL_AT:

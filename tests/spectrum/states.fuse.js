@@ -345,25 +345,30 @@ test('an update with turrets fires, is struck, takes hits and is crashed into as
   };
   for (const timer of [0, 1, 40]) {
     scene(`timer ${timer}`, (game) => {
-      placeTurret(game.turrets, 40, 40).set8(s.TURRET_TIMER, timer);
-      placeTurret(game.turrets, 220, 120).set8(s.TURRET_TIMER, timer);
+      placeTurret(game.turrets, 38, 40).set8(s.TURRET_TIMER, timer);
+      placeTurret(game.turrets, 214, 120).set8(s.TURRET_TIMER, timer);
     });
   }
   for (const x of [52, 60, 70]) {
     scene(`a rocket from ${x}`, (game) => {
-      placeTurret(game.turrets, 40, 80);
+      placeTurret(game.turrets, 38, 80);
       game.rockets.allocate().aim(x, 80, 20, 80);
     });
   }
   for (const [x, hits] of [[40, 2], [40, 1], [48, 1], [90, 1]]) {
     scene(`gone off at ${x}, ${hits} hits left`, (game) => {
-      const turret = placeTurret(game.turrets, 40, 80);
+      const turret = placeTurret(game.turrets, 38, 80);
       turret.set8(s.TURRET_HITS, hits);
       const rocket = game.rockets.allocate();
       rocket.aim(x, 80, 20, 80);
       rocket.explode();
     });
   }
-  for (const x of [100, 112, 113]) scene(`a turret ${x - 100} away`, (game) => placeTurret(game.turrets, x, 80));
+  for (const away of [0, 12, 13]) {
+    scene(`a turret ${away} away`, (game) => {
+      game.ship.set16(s.SHIP_X, (102 - away) << 8);
+      placeTurret(game.turrets, 102, 80);
+    });
+  }
   await compareRecords(cases, { includes });
 });

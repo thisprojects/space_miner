@@ -127,9 +127,9 @@ js/
   game/              portable logic: no DOM, no canvas
     constants.js  structs.js  pool.js  tables.js  random.js  input.js
     ship.js  shiptype.js  shop.js  motion.js  asteroid.js  rocket.js  explosion.js  laser.js  ore.js  collision.js  damage.js  debris.js  stats.js  level.js  waves.js  mothership.js  buildings.js  map.js  menu.js  bcd.js  state.js  game.js
-    effects.js  events.js  music.js  tune.js  tally.js  tough.js
+    effects.js  events.js  music.js  tune.js  tally.js  tough.js  zone.js  readout.js  password.js  enemyrocket.js  turret.js
   platform/          machine-specific: the only code that touches the browser
-    screen.js  line.js  text.js  font.js  icons.js  input.js  clock.js  seed.js  pixels.js  render.js  panel.js  sound.js  tally.js  build.js  map.js  shop.js  cheat.js
+    screen.js  line.js  text.js  font.js  icons.js  input.js  clock.js  seed.js  pixels.js  render.js  panel.js  sound.js  tally.js  build.js  map.js  shop.js  cheat.js  password.js  zonescreen.js  victory.js  ay.js  ay-worklet.js
 z80/
   main.asm
   memory.asm         which code goes in the slow and high blocks (below)
@@ -225,4 +225,4 @@ python3 -m http.server 8000
 
 - Hazards beyond asteroid collision.
 - Kempston joystick mapping (keyboard comes first).
-- Code in banks 0, 4 and 6 (uncontended, 16K each), called through stubs in bank 2, because bank 2 is nearly full (266 bytes free): how the `.tap` loads them (built: `bank-loader.md`) and how a call pages one in (built: `bank-paging.md`, 22-byte stubs from `BANK_ENTRY`, about 138 T-states) and what is in one (`bank-code.md`: the enemy rockets and turrets, in bank 0). Rule: code in a bank never draws and never touches `0xC000` and above.
+- Code in banks 0, 4 and 6 (uncontended, 16K each), called through stubs in bank 2, because bank 2 is nearly full (242 bytes free): how the `.tap` loads them (built: `bank-loader.md`) and how a call pages one in (built: `bank-paging.md`, 22-byte stubs from `BANK_ENTRY`, about 138 T-states) and what is in one (`bank-code.md`: the enemy rockets and turrets, in bank 0). Rule: code in a bank never draws and never touches `0xC000` and above.

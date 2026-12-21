@@ -2,7 +2,7 @@
 
 This is a guide for someone new to the machine. It explains what memory the Spectrum 128K has,
 why some of it is slower than the rest, how our game is laid out in it, and how much fast
-memory is left. Figures are from the build of `build/space_miner.tap`: 14,838 bytes in bank 2
+memory is left. Figures are from the build of `build/space_miner.tap`: 14,862 bytes in bank 2
 7,964 in the slow block and 4,750 in the high block (bank 7 above screen B).
 
 ## 1. The basics
@@ -77,13 +77,13 @@ other bank (see section 7).
        │ title and its music  │
        │ FREE                 │  228 bytes
 0x8000 ├──────────────────────┤  <- everything below here is bank 2, not contended
-       │ Game records         │  about 380 bytes   (ship, asteroids, rockets, enemy rockets, ore ...)
-       │ Code                 │  about 8,350 bytes (all that runs in play)
-       │ Erase lists          │  about 900 bytes   (what to wipe on each screen)
+       │ Game records         │  about 650 bytes   (ship, the pools, stats, buildings, zones ...)
+       │ Code                 │  about 9,600 bytes (all that runs in play)
+       │ Erase lists          │  about 1,300 bytes (what to wipe on each screen)
        │ Font                 │  472 bytes
-       │ Lookup tables        │  1,949 bytes       (sine, shapes, hit tables, sound effects ...)
-0xB9F6 ├──────────────────────┤  <- end of the block: 14,838 bytes
-       │ FREE for code        │  266 bytes
+       │ Lookup tables        │  about 2,800 bytes (sine, shapes, hit tables, sound effects ...)
+0xBA0E ├──────────────────────┤  <- end of the block: 14,862 bytes
+       │ FREE for code        │  242 bytes
 0xBB00 ├──────────────────────┤
        │ Empty buffers        │  481 bytes, either side of the interrupt jump at 0xBBBB
 0xBD00 │ Interrupt table      │  257 bytes
@@ -97,7 +97,7 @@ other bank (see section 7).
 ```
 
 **Records.** All game objects live in fixed-size arrays ("pools") of small records: one ship,
-8 asteroids, 2 rockets, 4 explosions, 8 pieces of ore, 2 enemy rockets, plus counters. They add up to about 350
+8 asteroids, 2 rockets, 4 explosions, 8 pieces of ore, 2 enemy rockets, 2 turrets, and the game's state. They add up to about 650
 bytes and sit at the very start of bank 2, where one 16-bit register walks through them.
 No memory is ever allocated while the game runs, so there is nothing to run out of or fragment.
 
@@ -119,13 +119,17 @@ space either side of the interrupt jump.
 
 **Tables.** Rather than calculate, we look things up. The sine table, the rotated ship and
 asteroid outlines for all 32 angles, the blast rings and the hit tests are all precalculated by
-`tools/tables.js` and are 1,949 bytes in all. A table read costs a few T-states; the sum it
+`tools/tables.js` and are about 2,800 bytes in all. A table read costs a few T-states; the sum it
 replaces would cost hundreds.
 
 **Interrupt area.** The 128K machine ticks 50 times a second. We use this tick to time
 updates and to swap screens. The processor finds the code to run through a 257-byte table
 at `0xBD00`, which holds the same byte everywhere, so wherever the hardware happens to point, it
 lands on a three-byte jump at `0xBBBB`. The build stops if code would grow into `0xBB00`.
+
+**Banks.** Bank 0 holds code that runs only now and then: the enemy rockets and the turrets (840 of its 16,384 bytes). It
+is not contended, and appears at `0xC000`, over the second screen, only while a small stub in bank 2 calls into it
+(`docs/spectrum.md`, "The tape"). Code there never draws.
 
 **Stack.** `push`, `pop`, `call` and `ret` use a stack that grows **downwards** from
 `0xC000`. It is in the gap between the interrupt table and the paging window. It has not been
@@ -159,11 +163,11 @@ All fast memory (not contended) that the game can use is **bank 2**, 16,384 byte
 | Use | Bytes | Left over |
 |---|---|---|
 | Bank 2, total | 16,384 | |
-| The fast block: records, code, erase lists, font, tables | 14,838 | |
-| **Free for code and tables, `0xB9F6-0xBAFF`** | | **266** |
+| The fast block: records, code, erase lists, font, tables | 14,862 | |
+| **Free for code and tables, `0xBA0E-0xBAFF`** | | **242** |
 | `0xBB00-0xBFFF`: interrupt jump and table, empty buffers, stack | 1,280 | the stack needs its part |
 
-**The answer is 266 bytes** of free fast RAM for code and tables, **1.8% of the space we
+**The answer is 242 bytes** of free fast RAM for code and tables, **1.6% of the space we
 gave ourselves** (15,104 bytes, `0x8000-0xBAFF`). There are also **228 bytes** free in the
 slow block and **4,722** in the high block (below), for anything that does not run in play.
 
@@ -178,7 +182,9 @@ the buildings and zone map 75. The port averaged about 500 bytes a feature.
 |---|---|---|---|
 | `0x7F1C-0x7FFF` (the rest of the slow block) | about 228 | yes | Menus, screens, music, anything with time to spare |
 | `0xDB00-0xFFFF` (bank 7) | 4,722 | yes | The high block: loaded by the tape, never paged out. Ship tables are in it; room for data read rarely. The tests use `0xDC00` and above, so in them its contents go to the slow block (`HIGH_IN_SLOW`) |
-| Banks 0, 1, 3, 4, 6 | 80K | 0, 4, 6 no; 1, 3 yes | Not used at all yet. Reachable only by paging into `0xC000` |
+| Bank 0 | 15,544 | no | Code that does not draw, called through a stub (22 bytes of bank 2 a routine) |
+| Banks 4, 6 | 16,384 each | no | The same, not used yet |
+| Banks 1, 3 | 16,384 each | yes | Not used |
 
 ## 7. What happens when we run out
 
@@ -189,12 +195,9 @@ In order of cost:
 2. **Shrink tables.** The 32-angle shape tables are the biggest block (about 1,100 bytes); the
    asteroid outlines could be rotated at run time from fewer entries if bank 2 gets tight, at
    a cost in speed.
-3. **Page the extra banks** (step 2 of `intent/spectrum/banked-data.md`; the high block above was step 1). Banks 0, 4 and 6 are uncontended, but they appear only at
-   `0xC000`, where bank 7 (the second screen) normally sits. To use one, we would page it
-   in for the moment we read it, and put bank 7 back before drawing. Each switch is a port
-   write plus a little care: an interrupt that arrives while the wrong bank is in must not
-   touch the screen. The tape loader and the build for these banks are done (`intent/spectrum/bank-loader.md`;
-   `docs/spectrum.md`, "The tape"); calling into one is done too (`bank-paging.md`), and the enemy rockets and turrets now run in bank 0 (814 of 16,384 bytes; `bank-code.md`).
+3. **Move more code into a bank** (`intent/spectrum/bank-code.md`; done for the enemy rockets and turrets). Code can go there
+   if it runs rarely, never draws and never touches `0xC000` and above, and if everything it reads is in bank 2. Each routine
+   bank 2 calls costs a 22-byte stub and about 138 T-states a call. Bank 0 has 15,544 bytes free, and banks 4 and 6 are empty.
 4. **Single-screen drawing.** Dropping double buffering would give back 6,912 bytes of bank 7,
    but the player would see the screen being drawn and flicker. Not recommended.
 

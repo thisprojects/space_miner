@@ -373,15 +373,21 @@ dots:
         jp screen_tint_cell
         ENDP
 
-; IX = a turret record: its diamond, one box, the barrel's dot, and every cell it is in red.
+; IX = a turret record, on the turret grid (turret.asm): its diamond from a bitmap, one box, the barrel's dot, and every cell it is in red.
 ; Changes AF, BC, DE, HL and IX is kept.
 render_turret:
         ld e, (ix + TURRET_X)
         ld d, (ix + TURRET_Y)
         ld (render_centre), de
-        ld hl, TURRET_SHAPE
-        ld b, TURRET_VERTICES
-        call line_shape
+        ld a, e
+        sub TURRET_RADIUS
+        ld e, a                         ; a byte boundary
+        ld a, d
+        sub TURRET_RADIUS
+        ld d, a
+        ld hl, TURRET_SPRITE
+        ld b, 2 * TURRET_RADIUS + 1
+        call render_sprite
         ld de, (render_centre)
         ld a, TURRET_RADIUS
         call screen_add_box

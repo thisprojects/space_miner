@@ -151,7 +151,7 @@ test('a rocket gone off on or by a turret takes a hit, as in JavaScript, and the
 test('flying into a turret hurts the ship as in JavaScript, unless it is safe or lost', { skip }, async () => {
   const cases = [];
   for (const [dx, dy, safe, dead] of [[0, 0], [12, 0], [13, 0], [-12, 12], [0, -13], [5, 5, 3], [5, 5, 0, true]]) {
-    const ship = shipAt((2 + dx + 256) % 256, (80 + dy) % 160, safe ?? 0);
+    const ship = shipAt((6 + dx + 256) % 256, (80 + dy) % 160, safe ?? 0);
     if (dead) ship.set8(s.SHIP_FLAGS, 0);
     const cargo = new Cargo();
     cargo.add(1);
@@ -159,7 +159,7 @@ test('flying into a turret hurts the ship as in JavaScript, unless it is safe or
     cases.push({
       name: `${dx}, ${dy}, safe ${safe ?? 0}${dead ? ', lost' : ''}`,
       records: {
-        ship: ship.bytes, cargo: cargo.bytes, turrets: turretsAt([[2, 80]], 0).bytes, out: new Uint8Array(1),
+        ship: ship.bytes, cargo: cargo.bytes, turrets: turretsAt([[6, 80]], 0).bytes, out: new Uint8Array(1),
       },
       code: (a) => `
         ld hl, ${a.turrets}
@@ -179,8 +179,21 @@ test('flying into a turret hurts the ship as in JavaScript, unless it is safe or
   await compareRecords(cases, { includes });
 });
 
-test('a turret is placed as in JavaScript, and a third finds no room', { skip }, async () => {
-  await compareRecords([{
+test('a turret is placed on the grid as in JavaScript, and a third finds no room', { skip }, async () => {
+  const off = [[0, 0], [255, 159], [247, 154], [96, 5], [103, 6], [246, 153], [254, 7]];
+  await compareRecords(off.map(([x, y]) => ({
+    name: `at ${x}, ${y}`,
+    records: { turrets: createTurrets().bytes },
+    code: (a) => `
+        ld hl, ${a.turrets}
+        ld bc, ${(x << 8) | y}
+        call turret_place`,
+    js: (records) => {
+      const pool = createTurrets();
+      placeTurret(pool, x, y);
+      records.turrets.set(pool.bytes);
+    },
+  })).concat([{
     name: 'three',
     records: { turrets: createTurrets().bytes },
     code: (a) => [[10, 20], [200, 150], [90, 90]].map(([x, y]) => `
@@ -194,7 +207,7 @@ test('a turret is placed as in JavaScript, and a third finds no room', { skip },
       placeTurret(pool, 90, 90);
       records.turrets.set(pool.bytes);
     },
-  }], { includes });
+  }]), { includes });
 });
 
 test('the player\'s rocket goes off on a turret in its way, as in JavaScript', { skip }, async () => {

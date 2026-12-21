@@ -81,7 +81,7 @@ function toggleExtras() {
 }
 
 // Temporary, until zones place them: T puts a turret in the next of two places, up to the two.
-const TURRET_PLACES = [[40, 32], [216, 128]];
+const TURRET_PLACES = [[38, 32], [214, 128]];
 let turretPlace = 0;
 
 function addTurret() {

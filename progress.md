@@ -1,8 +1,7 @@
 # Progress
 
-As of 2026-12-18: all 25 port features are built, with buildings and the zone map
-ported since. The browser game is playable, and has gone ahead of the Spectrum with zone opening,
-zone opening's screens and the rest of the progression (the ships, their shop, the plough, tough asteroids, rockets, the readout and zone parameters are all ported). `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
+As of 2026-12-21: the browser game and the Spectrum game have the same features, except that only the browser can put a turret
+in play (**T**), as no zone places one yet. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
 `intent/port/overview.md` the plan for the port. Each intent file has its own `Status:` line.
 
 ## Picking up
@@ -10,13 +9,13 @@ zone opening's screens and the rest of the progression (the ships, their shop, t
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game, ?cheat=1 opens it all)
 python3 tools/serve.py        # the same, but the browser keeps no copies of the modules
-node --test                   # 483 tests passed
-npm run test:spectrum         # 225 tests in Fuse (full run 2026-12-21: 205 passed; the 20 budget and replay ones did not fit, fixed, and passed on their own) (writes build/fuse-*.jsonl)
+node --test                   # 485 tests passed
+npm run test:spectrum         # 225 tests in Fuse (all passed in the last full run, 2026-12-21) (writes build/fuse-*.jsonl)
 npm run timing:spectrum       # where the Fuse time went, after a run
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
 node tools/icons.js           # regenerate the 16x16 building icons
-node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 13099 of 15104; slow: 4998 of 8192)
+node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 14862 of 15104; slow: 7964 of 8192; high: 4750; bank 0: 840)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -32,26 +31,18 @@ sound effects and title music. A return with ore
 shows a countdown of it into credits.
 A new game starts in a zone picked on the map. At the mothership, BUILD spends delivered ore on
 three buildings for cheaper fuel and repairs, and TRAVEL moves between the six zones.
-P pauses, full stop steps one update, O adds asteroids to go over budget.
+P pauses, full stop steps one update, O adds asteroids to go over budget, T places a turret.
 
-**Ahead of the Spectrum, in the browser only** (the ships, shop and readout were here until the Spectrum port of 2026-12-19):
-- **Zone opening.** The six zones open in order as each is completed (a notice screen says which).
-- **Ships.** Scout, Hauler, Tank and Fighter, each with its own turning, thrust, fuel burn, ore reach
-  and outline (`intent/ship/fleet.md`). The SHIPS line of the mothership menu is the shop: buy a ship
-  once its zone is complete, and fly any you own (`intent/game-flow/mothership-shop.md`).
-- **Rocket readout.** The ships page shows each ship's rocket with the factory's notches, and the
-  building page what the factory's next level adds (`intent/weapons/rocket-readout.md`).
-- **Zone parameters.** Each zone has its own asteroid speed, wave size and delay, ore drift and life, pay
-  and difficulty ceiling, and its own level counter (`intent/progression/zone-parameters.md`).
-- **Ship rockets.** Each ship's rocket has its own speed, range and blast size, and the munitions
-  factory adds a notch for every third level built (`intent/weapons/rocket-types.md`). The Scout's
-  range is 90 now, on the Spectrum too.
-- **The Tank's plough.** Its flat front breaks asteroid quarters at no cost and mines every other
-  one; rockets still hurt it (`intent/ship/plough.md`).
-- **Tough asteroids.** In GAMMA, 60 seconds into a level and then 3 minutes after each one is cleared,
-  the next wave is blue and only the plough breaks it (`intent/asteroids/tough.md`).
-- **`?cheat=1`** starts a game with the zones open, the ships on sale and plenty of credits and ore.
-- The ping and fanfare on the zone map, and a colour for each zone name.
+**The progression, in both versions:**
+- **Zone opening.** The six zones open in order as each is completed (a notice screen says which), and each has a screen with its
+  picture and objective. Completing the last is victory.
+- **Ships.** Scout, Hauler, Tank and Fighter, each with its own turning, thrust, fuel burn, ore reach, outline and rocket. The
+  SHIPS line of the mothership menu is the shop, and the factory adds to a rocket's figures.
+- **Zone parameters.** Each zone has its own asteroid speed, wave size and delay, ore drift and life, pay, difficulty ceiling and
+  level counter. In GAMMA the asteroids turn tough after a time, and only the Tank's plough breaks them.
+- **Passwords** restore the zones, ships and credits.
+- **Enemies.** Homing rockets and turrets are built (`intent/enemies/`); no zone has turrets yet.
+- **In the browser only:** `?cheat=1` and `?seed=N`, the T and O keys.
 
 **On the Spectrum:** a title screen; Space opens the zone map, and a game starts in the zone
 picked. The mothership also builds and travels, as in the browser. Fly the ship (A and D turn,
@@ -137,28 +128,12 @@ the effects.
 
 ## Next
 
-0. ~~Ship remodel~~ Done, in the browser and on the Spectrum (`intent/ship/remodel.md`). Paging banks 0, 4 and 6
-   (`bank-loader.md`, `bank-paging.md`) is written but not built: nothing planned needs it.
-1. Play the Spectrum build through: title, a level, the mothership (buy, launch), game over.
-   Much of this code is in slow memory.
-2. ~~The ore countdown screen~~ Done, in the browser and on the Spectrum. Buildings, discounts and the
-   zone map are done, in the browser and on the Spectrum.
-3. ~~The ships' rockets and the munitions factory, and zone parameters~~ Done in the browser. What is left
-   of the progression build order (`intent/progression/overview.md`):
-   enemies (passwords and victory are done, in the browser and on the Spectrum; homing rockets are done, in the
-   browser and on the Spectrum, with 208 bytes of bank 2 left). **Decided: code in banks first** (three intents,
-   written 2026-12-20: `intent/spectrum/bank-loader.md` loads and builds a bank, **done 2026-12-21**; `bank-paging.md` (part 2, **done
-   2026-12-21**: a stub per routine, 138 T-states) is the
-   contract, then `bank-code.md` moved the enemy rockets in, **done 2026-12-21**, 643 bytes then free), then turrets (**done 2026-12-21**, browser and Spectrum, 266 bytes of bank 2 left), then
-   contested zones.
-4. The Spectrum port of what the browser has gained, planned in five parts
-   (`intent/port/ship/types.md` is the plan): the fleet (`port/ship/fleet.md`, done), the plough and tough
-   asteroids (`port/ship/plough.md`, done), ship rockets with the Fighter timing
-   (`port/weapons/rocket-types.md`, done), zone parameters (`port/game-flow/zone-parameters.md`, done), then the
-   ships page and readout (`port/ship/shop.md`, done). All five parts are done; zone opening's screens
-   (`intent/port/game-flow/zone-opening.md`) are separate. Slow memory has 228 bytes left, the high block 4,722,
-   fast memory 266.
-5. ~~The C64~~ Dropped as a target (2026-12-21).
+1. **Contested zones** (`intent/enemies/contested-zones.md`): turrets in ZETA, EPSILON and DELTA. It needs a test harness step
+   first: the recorded-game programs have no room for bank 0's code.
+2. **Play it through** on the Spectrum: title, a level, the mothership, a ship bought, a zone completed. Much of it is in slow
+   memory, and no test runs the game loop from the real tape for long.
+3. **Balance and pacing** (`tools/pacing.js`): pay, prices and the zones' lengths are guesses.
+4. **Listen** to the sound on both versions; the tune is a placeholder.
 
 ## Things to know first
 
@@ -178,7 +153,7 @@ the effects.
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Space.** 14,838 of 15,104 bytes used in bank 2, so **266 are free** (the enemy rockets and turrets run in bank 0), and the slow block
+- **Space.** 14,862 of 15,104 bytes used in bank 2, so **242 are free** (the enemy rockets and turrets run in bank 0), and the slow block
   at `0x6000` has 228 more (after the shop, the zone notice and the zone screens) for what does not run in play, and the high block (bank 7 above screen B) 4,722 (the ships' tables, the zones' and the victory pictures and the password code, 4,750, are in it) (`docs/memory.md`).
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.

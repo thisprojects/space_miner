@@ -326,6 +326,18 @@ export const TABLES = [
     comment: "a turret's base, a closed diamond, as x, y pairs",
     scalars: { TURRET_VERTICES: 5 },
     values: [0, -6, 6, 0, 0, 6, -6, 0, 0, -6],
+    jsOnly: true, // the Z80 uses TURRET_SPRITE
+  },
+  {
+    name: 'TURRET_SPRITE',
+    comment: "a turret's base as 13 rows of 2 bytes, left first: a turret sits on a byte boundary, so one shift is enough",
+    unsigned: true,
+    // The diamond: the pixels 6 away counting across and down, its left point in the first bit.
+    values: Array.from({ length: 13 }, (_, row) => {
+      const out = 6 - Math.abs(row - 6); // how far the two sides are from the middle
+      const bits = (0x8000 >> (6 - out)) | (0x8000 >> (6 + out));
+      return [bits >> 8, bits & 0xff];
+    }).flat(),
   },
   {
     name: 'TURRET_BARREL_AT',

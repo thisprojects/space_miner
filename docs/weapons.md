@@ -43,7 +43,7 @@ A hit is within `ASTEROID_HIT_RADIUS` (14) of an asteroid's centre. `HIT_TABLE`,
 ## Turrets
 
 `js/game/turret.js` and `z80/game/turret.asm` (`intent/enemies/turrets.md`); a pool of 2, not yet placed by any zone (in the browser, **T** puts one in).
-A turret does not move. It has 2 hit points and a timer. When the timer is at nothing and the ship is within 80 pixels
+A turret does not move, and sits on a grid (`x = 6 + 8n`, `y` 6 to 153): a place off it is moved onto it. It has 2 hit points and a timer. When the timer is at nothing and the ship is within 80 pixels
 across and down (the shorter way round), it fires a homing rocket and sets the timer to 75 updates plus 0 to 31 at random.
 With the ship out of range, or two enemy rockets in flight, it waits and fires as soon as it can. The first shot is a full
 interval after it is placed. A player's rocket goes off on a turret within 6 pixels, and each rocket that strikes it or has it
@@ -106,8 +106,8 @@ The Z80 version is `render_explosion`; a ring costs about 10,800 T-states (`docs
 ## Enemy homing rockets
 
 A turret's rocket (`js/game/enemyrocket.js`, `intent/enemies/homing-rockets.md`). Built in the
-browser and on the Spectrum (`docs/spectrum.md`, "Enemy homing rockets"); no turret fires one yet, so only tests
-place them.
+browser and on the Spectrum (`docs/spectrum.md`, "Enemy homing rockets"). Turrets fire them (above); no zone has turrets
+yet.
 
 - A pool of `MAX_ENEMY_ROCKETS` (2), 16 bytes each: position and velocity as ore (8.8), an angle 0 to 31,
   updates of life left (`ENEMY_ROCKET_LIFE`, 100) and updates until it may turn.

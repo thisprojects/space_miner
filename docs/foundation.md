@@ -103,5 +103,7 @@ on the Spectrum. This rule is based on estimates, not measured timing. The limit
 |---|---|
 | P | Pause or resume |
 | Full stop | While paused, run one update |
+| O | While playing, add five asteroids to go over budget; again to remove them |
+| T | While playing, place a turret (two at most) |
 
 The line below the screen shows the update number, `PAUSED` and `OVER BUDGET`.

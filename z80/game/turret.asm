@@ -4,8 +4,29 @@
 ; launch, in the same bank).
 
 ; HL = the pool of turrets, B, C = x, y. A whole turret there, which first fires after a full
-; interval. Returns carry set if there are two. Changes AF, BC, DE and HL.
+; interval. It is moved onto the grid its bitmap is drawn on: x = 6 + 8n, up to 246, and y from 6 to
+; PLAYFIELD_HEIGHT - 7. Returns carry set if there are two. Changes AF, BC, DE and HL.
 turret_place:
+        PROC
+        LOCAL column_ok, top_ok, row_ok
+        ld a, b
+        and 0xF8
+        or TURRET_RADIUS
+        cp 256 - 16 + TURRET_RADIUS + 1
+        jr c, column_ok
+        sub 8
+column_ok:
+        ld b, a
+        ld a, c
+        cp TURRET_RADIUS
+        jr nc, top_ok
+        ld a, TURRET_RADIUS
+top_ok:
+        cp PLAYFIELD_HEIGHT - TURRET_RADIUS
+        jr c, row_ok
+        ld a, PLAYFIELD_HEIGHT - 1 - TURRET_RADIUS
+row_ok:
+        ld c, a
         push bc
         ld b, MAX_TURRETS
         ld c, TURRET_SIZE
@@ -22,6 +43,7 @@ turret_place:
         ld (hl), TURRET_INTERVAL        ; TURRET_TIMER
         or a
         ret
+        ENDP
 
 ; HL = the pool of turrets, IX = the ship, DE = the pool of enemy rockets, BC = the random
 ; generator. Turns each barrel to the ship, and fires when its time is up. With the ship out of
