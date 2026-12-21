@@ -24,8 +24,8 @@ to others, and carries the progress between games with passwords.
   shown whenever a zone is completed. A game over resets to the last password.
 - Delivered ore is also kept in a stock, which building spends. Discounts from every zone built
   stack, and the map shows all 6 zones.
-- Some zones are contested (`intent/enemies/`): only harder, with turrets, so the starting
-  ship struggles. Any zone can be chosen.
+- Every zone has turrets (`intent/enemies/contested-zones.md`), much tougher in the last three, where the Fighter is
+  needed. Zones open in order (`intent/progression/`).
 
 ## Target hardware
 No per-frame cost: these screens run for seconds at a time, so their code and data can sit in

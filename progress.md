@@ -128,8 +128,8 @@ the effects.
 
 ## Next
 
-1. **Contested zones** (`intent/enemies/contested-zones.md`): turrets in ZETA, EPSILON and DELTA. It needs a test harness step
-   first: the recorded-game programs have no room for bank 0's code.
+1. **Turrets in every zone** (`intent/enemies/contested-zones.md`, four parts): a test harness step first (the recorded-game
+   programs have no room for bank 0's code), then the zones' turrets, armour and the level goal.
 2. **Play it through** on the Spectrum: title, a level, the mothership, a ship bought, a zone completed. Much of it is in slow
    memory, and no test runs the game loop from the real tape for long.
 3. **Balance and pacing** (`tools/pacing.js`): pay, prices and the zones' lengths are guesses.

@@ -48,7 +48,7 @@ difficulty gives (up to 3), so the most is 5.
   forgets them all. Travelling to a zone starts a fresh level there, as it always did.
 - The pay multiplies what a piece pays, at delivery and in the ore count on the way to the mothership
   (`deliverCargo`, `updateTally`). The mission bonus is not multiplied.
-- Turret zones have smaller waves, as `contested-zones.md` says.
+- Waves are smaller while two turrets are alive, and the turret figures for every zone are in `contested-zones.md`.
 
 ## Target hardware
 6 rows of about 8 bytes in the slow block, and a few bytes copied into the level's figures when

@@ -1,12 +1,11 @@
 # Enemies: section overview
 
 ## Design
-- Contested zones have enemy turrets. They are only harder: any zone can be chosen, but the
-  starting ship struggles there.
+- Every zone has enemy turrets (decided 2026-12-21; `contested-zones.md`): weak in the first three, and armoured in ZETA,
+  EPSILON and DELTA, where the Fighter is needed to finish a level.
 - A turret is fixed in place and fires heat-seeking rockets at the ship.
-- Turrets can be destroyed by the player's rockets and blasts. The Fighter is the ship for them
-  (longest range, strongest rockets): the zones with turrets open after it goes on sale
-  (`progression/overview.md`).
+- Turrets are destroyed by the player's rockets and blasts. Armoured ones need a blast of size 2, which in practice means
+  the Fighter.
 - Turrets do not shoot at asteroids. A homing rocket that strikes an asteroid damages it.
 - Homing rockets must be cheap to draw and to update.
 
@@ -36,4 +35,4 @@ test. Signs of dx and dy and a comparison of sizes by shifts; the shorter way ro
 Each is two parts, as the zone screens and victory were: the browser, then the Spectrum.
 1. `homing-rockets.md`: enemy rockets, tested by placing them (a test hook), so no turret is needed yet.
 2. `turrets.md`: the turret, firing those rockets.
-3. `contested-zones.md`: which zones have turrets, and the recorded game that times them.
+3. `contested-zones.md`: turrets in every zone, armour and the level goal, in four parts.

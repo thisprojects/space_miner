@@ -36,7 +36,7 @@ order.
 | `sound/` | Effects, within the AY budget |
 | `zones/` | Six zones, buildings built with ore for discounts and unlocks, zone title screens, passwords |
 | `progression/` | The order of play: zones that open in turn, each ship's job, farming, checkpoints |
-| `enemies/` | Turrets and heat-seeking rockets in contested zones |
+| `enemies/` | Turrets in every zone, and their homing rockets |
 | `spectrum/` | Z80 port and timing measurements |
 
 The limit of 500 line pixels per update comes from timing the Z80 routines
