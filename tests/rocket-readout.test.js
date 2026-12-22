@@ -123,9 +123,9 @@ test('the building page: the factory says what its next level adds', () => {
     drawBuildValues(screen, buildings, 0, fleet, stats);
     return screen;
   };
-  assert.ok(text(draw(0), 6, 16, 'NEXT NONE'));
-  assert.ok(text(draw(2), 6, 16, 'NEXT +1 SPEED'));
-  assert.ok(text(draw(8), 6, 16, 'NEXT +10 RANGE'));
-  assert.ok(text(draw(17), 6, 16, 'NEXT +1 BLAST'));
+  assert.ok(text(draw(0), 6, 16, '         '), 'nothing when the level gives no notch');
+  assert.ok(text(draw(2), 6, 16, 'BONUS +1 SPEED'));
+  assert.ok(text(draw(8), 6, 16, 'BONUS +10 RANGE'));
+  assert.ok(text(draw(17), 6, 16, 'BONUS +1 BLAST'));
   assert.ok(text(draw(18), 6, 16, '         '), 'nothing on a finished factory');
 });

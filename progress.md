@@ -15,7 +15,7 @@ npm run timing:spectrum       # where the Fuse time went, after a run
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
 node tools/icons.js           # regenerate the 16x16 building icons
-node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 14994 of 15104; slow: 7854 of 8192; high: 4782; bank 0: 1825)
+node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 14994 of 15104; slow: 7840 of 8192; high: 4782; bank 0: 1825)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -158,7 +158,7 @@ the effects.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
 - **Space.** 14,994 of 15,104 bytes used in bank 2, so **110 are free** (the enemy rockets and turrets run in bank 0), and the slow block
-  at `0x6000` has 338 more (after the shop, the zone notice and the zone screens) for what does not run in play, and the high block (bank 7 above screen B) 4,690 (the ships' tables, the zones' and the victory pictures and the password code, 4,782, are in it) (`docs/memory.md`).
+  at `0x6000` has 352 more (after the shop, the zone notice and the zone screens) for what does not run in play, and the high block (bank 7 above screen B) 4,690 (the ships' tables, the zones' and the victory pictures and the password code, 4,782, are in it) (`docs/memory.md`).
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.
 - **Fuse tests need free memory and process slots.** A full run on 2026-12-20 passed 87 tests, then the Mac (8 GB, about 5.4 GB

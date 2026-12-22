@@ -505,8 +505,8 @@ stock:
         ret
         ENDP
 
-; Under the munitions factory's name: what its next level adds to the rocket of every ship, or NONE,
-; or nothing when the factory is finished here. Changes AF, BC, DE and HL.
+; Under the munitions factory's name: what its next level adds to the rocket of every ship (BONUS), or
+; nothing when that level gives none or the factory is finished here. Changes AF, BC, DE and HL.
 build_next:
         PROC
         LOCAL blank, figure, show
@@ -536,8 +536,7 @@ figure:
         ld a, e
         cp FIGURE_BLAST + 1
         jr nz, figure
-        ld hl, words_next_none
-        jp text_draw
+        ret
 show:
         push de
         push af
@@ -572,8 +571,7 @@ words_back:         DEFB "BACK", 0
 words_stock:        DEFB "IN STOCK", 0
 words_cost:         DEFB "COST", 0
 words_level:        DEFB "LEVEL", 0
-words_next:         DEFB "NEXT +", 0
-words_next_none:    DEFB "NEXT NONE", 0
+words_next:         DEFB "BONUS +", 0
 build_notches:      DEFW notch_speed, notch_range, notch_blast
 notch_speed:        DEFB " SPEED", 0
 notch_range:        DEFB " RANGE", 0

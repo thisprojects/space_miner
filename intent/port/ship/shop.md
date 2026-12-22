@@ -24,7 +24,7 @@ see each ship's rocket with the notches, and see what the munitions factory's ne
 - The readout: base figures from `SHIP_TYPE_TABLE`, the notch from `MUNITIONS_STEPS` for the factory's
   total, capped, as `js/game/readout.js`. Numbers up to 127 are printed by subtracting 100 and 10, with no
   division. The added part reads `4+2`.
-- The factory's `NEXT` line: `NEXT +n SPEED/RANGE/BLAST`, `NEXT NONE`, blank on a finished zone.
+- The factory's `NEXT` line: `BONUS +n SPEED/RANGE/BLAST`, blank when the level gives none and on a finished zone.
 - All of it is slow block code and data; the page redraws when the arrow moves or something is bought.
 
 ## Target hardware

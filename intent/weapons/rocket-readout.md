@@ -22,8 +22,8 @@ They should be able to, before they spend ore on it and before they choose a shi
   `SPD 4+2`. The blast is shown as its radius in pixels, the others as numbers. An unowned ship
   shows its figures too (they are what it would fire), so the player can compare before buying.
 - **The building screen** (`zones/buildings.md`): on the munitions factory's row, beside its
-  level, the notch the next level gives: `NEXT +1 SPD`, `NEXT +10 RNG`, `NEXT +1 BLAST`, or
-  `NEXT NONE` when the level gives no notch (only every third level does), or nothing at the
+  level, the notch the next level gives: `BONUS +1 SPD`, `BONUS +10 RNG`, `BONUS +1 BLAST`, or
+  nothing when the level gives no notch (only every third level does), or at the
   top. Costs are unchanged.
 - **Where the figures come from:** the same tables the game uses (`SHIP_TYPE_TABLE`, `MUNITIONS_STEPS`),
   read through one function, so what is shown is what is fired. No figure is computed twice.
@@ -56,7 +56,7 @@ The two screens, in `docs/game-flow.md`.
 ## As built
 `js/game/readout.js` (`rocketBase`, `rocketTotal`, `rocketAdded`, `nextNotch`), drawn by `js/platform/shop.js` and
 `build.js`. The notches are read from the buildings, not the fleet, which takes them only at launch. The
-building screen's line is on the row under the factory's name: `NEXT +1 SPEED`, `+10 RANGE`, `+1 BLAST` or
-`NEXT NONE`; a factory finished in that zone says nothing. The numbers are written as plain text in the
+building screen's line is on the row under the factory's name: `BONUS +1 SPEED`, `+10 RANGE` or `+1 BLAST`, or
+nothing; a factory finished in that zone says nothing. The numbers are written as plain text in the
 browser; the Z80 will turn binary to decimal (a small routine, no division: subtract 100 and 10).
 The colour of the added part is not done: it reads as `4+2` in white. `tests/rocket-readout.test.js`.

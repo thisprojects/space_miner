@@ -88,7 +88,7 @@ The mothership screen shows the turrets left, so that a level with all its ore i
    be destroyed, so that `level_complete` needs to know nothing about zones; and `BUILD_BEATEN`, a bit a zone. The
    mothership screen says TURRETS LEFT and, under BUILD, LOCKED and WIN A TURRET LEVEL; each zone's screen has a line on
    its turrets. A wave is at most `TURRET_WAVE_MOST` (2) while a zone with two turrets has any left. It cost 29 bytes of
-   bank 2 (110 free), 301 of slow memory (338 free) and 32 of the high block.
+   bank 2 (110 free), 301 of slow memory (352 free) and 32 of the high block.
    **To know:** a password keeps no level numbers, so a zone finished at level 5 with nothing built is locked again after
    it. The `?cheat=1` start opens BUILD in all of them.
 

@@ -318,7 +318,7 @@ DEBRIS:
 ; the sound effects, 8 bytes each: priority, length, period (2), slope, volume, fade, noise
 EFFECT_TABLE:
         DEFB 1, 3, 132, 3, 0, 6, 0, 24
-        DEFB 4, 5, 63, 0, 0, 11, 0, 64
+        DEFB 4, 5, 252, 0, 0, 11, 0, 64
         DEFB 3, 6, 44, 1, 236, 12, 2, 0
         DEFB 4, 8, 120, 0, 10, 13, 2, 6
         DEFB 4, 4, 160, 0, 0, 11, 2, 0
@@ -327,7 +327,7 @@ EFFECT_TABLE:
         DEFB 6, 24, 144, 1, 244, 12, 3, 0
         DEFB 8, 3, 250, 0, 0, 12, 1, 0
         DEFB 10, 12, 126, 0, 0, 13, 0, 128
-        DEFB 4, 8, 126, 0, 0, 11, 0, 128
+        DEFB 4, 8, 248, 1, 0, 11, 0, 128
         DEFB 5, 2, 100, 0, 219, 12, 0, 0
         DEFB 4, 12, 44, 1, 0, 14, 1, 32
         DEFB 6, 24, 240, 0, 249, 13, 3, 32

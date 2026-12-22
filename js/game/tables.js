@@ -703,7 +703,7 @@ export const DEBRIS = new Int8Array([
 // the sound effects, 8 bytes each: priority, length, period (2), slope, volume, fade, noise
 export const EFFECT_TABLE = new Uint8Array([
   1, 3, 132, 3, 0, 6, 0, 24,
-  4, 5, 63, 0, 0, 11, 0, 64,
+  4, 5, 252, 0, 0, 11, 0, 64,
   3, 6, 44, 1, 236, 12, 2, 0,
   4, 8, 120, 0, 10, 13, 2, 6,
   4, 4, 160, 0, 0, 11, 2, 0,
@@ -712,7 +712,7 @@ export const EFFECT_TABLE = new Uint8Array([
   6, 24, 144, 1, 244, 12, 3, 0,
   8, 3, 250, 0, 0, 12, 1, 0,
   10, 12, 126, 0, 0, 13, 0, 128,
-  4, 8, 126, 0, 0, 11, 0, 128,
+  4, 8, 248, 1, 0, 11, 0, 128,
   5, 2, 100, 0, 219, 12, 0, 0,
   4, 12, 44, 1, 0, 14, 1, 32,
   6, 24, 240, 0, 249, 13, 3, 32,

@@ -16,10 +16,10 @@ import { FX_OCTAVE, FX_GAPS, FX_ECHO } from '../js/game/structs.js';
 // one: warnings beat everything, and the engine, which is asked for all the time, loses to all.
 const EFFECTS = [];
 EFFECTS[EFFECT_ENGINE] = { priority: 1, length: 3, period: 900, volume: 6, noise: 24 };
-// The laser: three quick high beeps going on. Going off, two tones: the same high pitch, then
-// an octave lower.
-EFFECTS[EFFECT_LASER_ON] = { priority: 4, length: 5, period: 63, volume: 11, flags: FX_GAPS };
-EFFECTS[EFFECT_LASER_OFF] = { priority: 4, length: 8, period: 126, volume: 11, flags: FX_OCTAVE };
+// The laser: three quick beeps going on (440 Hz). Going off, two tones: 220 Hz, then the beeps' pitch.
+// Two octaves below where they were, so that they do not clash with the alarm (880 and 1,760 Hz).
+EFFECTS[EFFECT_LASER_ON] = { priority: 4, length: 5, period: 252, volume: 11, flags: FX_GAPS };
+EFFECTS[EFFECT_LASER_OFF] = { priority: 4, length: 8, period: 504, volume: 11, flags: FX_OCTAVE };
 // A coin, for each lot of the ore countdown: a short rising note. It ends before the next lot.
 EFFECTS[EFFECT_COIN] = { priority: 5, length: 2, period: 100, slope: -37, volume: 12 };
 // The zone map's ping: a low, soft note (370 Hz) plucked 3 times, each pluck quieter than the

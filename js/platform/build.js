@@ -121,7 +121,7 @@ export function drawBuildValues(screen, buildings, cursor, fleet, stats) {
 }
 
 // Under the munitions factory's name: what the next level adds to the rocket of every ship. Every
-// third level, counting all zones, gives a notch; the others say NONE; a finished factory says nothing.
+// third level, counting all zones, gives a notch, and the line says BONUS; the others, and a finished factory, say nothing.
 function drawNextNotch(screen, buildings, level) {
   const row = ROWS[BUILD_FACTORY] + 1;
   let text = '';
@@ -129,10 +129,9 @@ function drawNextNotch(screen, buildings, level) {
     const speed = nextNotch(buildings, FIGURE_SPEED);
     const range = nextNotch(buildings, FIGURE_RANGE);
     const blast = nextNotch(buildings, FIGURE_BLAST);
-    if (speed !== 0) text = `NEXT +${speed} SPEED`;
-    else if (range !== 0) text = `NEXT +${range} RANGE`;
-    else if (blast !== 0) text = `NEXT +${blast} BLAST`;
-    else text = 'NEXT NONE';
+    if (speed !== 0) text = `BONUS +${speed} SPEED`;
+    else if (range !== 0) text = `BONUS +${range} RANGE`;
+    else if (blast !== 0) text = `BONUS +${blast} BLAST`;
   }
   drawText(screen, 6, row, text.padEnd(20));
 }

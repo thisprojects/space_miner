@@ -117,8 +117,8 @@ which `tools/tables.js` writes for both versions (112 bytes), numbered `EFFECT_*
 | `LEVEL_COMPLETE` | the mothership screen opens with the level done | 6 |
 | `EXPLOSION` | a blast starts (and the ship's wreck) | 5 |
 | `LAUNCH` | a rocket leaves the ship | 4 |
-| `LASER_ON` | the targeting laser goes on: three quick high beeps | 4 |
-| `LASER_OFF` | the laser goes off, by L or by thrusting: two tones, the beeps' pitch then an octave lower | 4 |
+| `LASER_ON` | the targeting laser goes on: three quick beeps (period 252, 440 Hz) | 4 |
+| `LASER_OFF` | the laser goes off, by L or by thrusting: two tones, 220 Hz (period 504) then the beeps' pitch | 4 |
 | `BUY` | the credits change on the mothership screen | 4 |
 | `PICKUP` | ore is picked up | 3 |
 | `TOUGH` | the asteroids turn tough (the time ran out): a rising run of 16 updates, with `FX_ECHO` | 5 |
