@@ -7,7 +7,7 @@ import {
   EXPLOSION_UPDATES, DEBRIS_UPDATES, SHIP_TYPES, EFFECT_COUNT, EFFECT_ENGINE, EFFECT_LASER_ON, EFFECT_PICKUP,
   EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION, EFFECT_HIT, EFFECT_LEVEL_COMPLETE,
   EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF, EFFECT_COIN, EFFECT_PING, EFFECT_FANFARE,
-  EFFECT_PLOUGH, EFFECT_TOUGH, EFFECT_PLINK, EFFECT_VICTORY,
+  EFFECT_PLOUGH, EFFECT_TOUGH, EFFECT_PLINK, EFFECT_VICTORY, EFFECT_TURRET_FIRE,
 } from '../js/game/constants.js';
 import { FX_OCTAVE, FX_GAPS, FX_ECHO } from '../js/game/structs.js';
 
@@ -46,6 +46,11 @@ EFFECTS[EFFECT_PLINK] = { priority: 3, length: 3, period: 80, volume: 12, fade: 
 EFFECTS[EFFECT_PICKUP] = { priority: 3, length: 6, period: 300, slope: -20, volume: 12, fade: 2 };
 EFFECTS[EFFECT_LAUNCH] = {
   priority: 4, length: 8, period: 120, slope: 10, volume: 13, fade: 2, noise: 6,
+};
+// A turret fires: a low, rough falling whoosh (about 430 Hz), lower and noisier than the player's launch and far
+// from the alarm (880 and 1,760 Hz).
+EFFECTS[EFFECT_TURRET_FIRE] = {
+  priority: 4, length: 8, period: 260, slope: 18, volume: 12, fade: 2, noise: 14,
 };
 EFFECTS[EFFECT_BUY] = { priority: 4, length: 4, period: 160, volume: 11, fade: 2 };
 EFFECTS[EFFECT_EXPLOSION] = { priority: 5, length: 20, volume: 15, fade: 1, noise: 12 };

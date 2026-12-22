@@ -49,8 +49,8 @@ Choosing a zone shows a picture of it and says what the player has to do there.
   limit of colour cells for each screen would not take a 24 by 10 box; the name is tinted.
 - **Words.** The name (in its colour); OBJECTIVE and the same three lines in every zone; NEW HERE and two lines about what
   that zone really does today (its table row: speed, ore, pay, tough asteroids), not what turrets will do. A complete zone
-  reads COMPLETE, and says to farm it. Since 2026-12-21 a line under NEW HERE says when the turrets come (level 5)
-  and, in ZETA, EPSILON and DELTA, that armoured ones must be destroyed (`contested-zones.md`). Texts are in the platform file, at most 28 characters a line.
+  reads COMPLETE, and says to farm it. Since 2026-12-21 a line under NEW HERE says when the turrets come (level 3)
+  and, in ZETA, EPSILON and DELTA, that armoured ones must be destroyed from level 1 (`contested-zones.md`). Texts are in the platform file, at most 28 characters a line.
 - **Split.** Part 1: the screen and the flow in JavaScript, and the flow on the Spectrum (`game_map`), so that the recorded
   games still match; on the Spectrum the map stays on screen while the page is 2 until part 2. Part 2: the Spectrum's drawing
   (the pictures in the high block, the words in the slow block) and its tests.

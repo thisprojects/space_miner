@@ -1,6 +1,6 @@
 // The whole game: its records, and what one update does in each state.
 import {
-  TURRET_LEVEL, TURRET_ARRIVAL, TURRET_ARMOURED_ZONE,
+  TURRET_LEVEL, TURRET_LEVEL_LATE, TURRET_ARRIVAL, TURRET_ARMOURED_ZONE,
   GAME_OVER_DELAY, RETURN_SECONDS, UPDATE_HZ, BUILD_FACTORY, PAGE_ZONE, PAGE_CODE, PAGE_WIN,
 } from './constants.js';
 import {
@@ -196,12 +196,13 @@ export class Game {
     this.state.change(STATE_PLAYING);
   }
 
-  // Sets how many turrets are still to come, and when. A new level of TURRET_LEVEL or higher has the
+  // Sets how many turrets are still to come, and when. A new level of TURRET_LEVEL (TURRET_LEVEL_LATE in the late zones) or higher has the
   // zone's; a launch partway through one has those not yet destroyed.
   armTurrets(newLevel) {
     const { stats } = this;
     if (newLevel) {
-      const turrets = stats.u8(STATS_LEVEL) >= TURRET_LEVEL ? this.zone.turrets : 0;
+      const turrets = stats.u8(STATS_LEVEL) >= (this.buildings.zone >= TURRET_ARMOURED_ZONE ? TURRET_LEVEL_LATE : TURRET_LEVEL)
+        ? this.zone.turrets : 0;
       stats.set8(STATS_TURRETS, turrets);
       stats.set8(STATS_GOAL, turrets !== 0 && this.buildings.zone >= TURRET_ARMOURED_ZONE ? 1 : 0);
     }

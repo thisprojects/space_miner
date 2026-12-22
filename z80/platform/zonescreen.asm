@@ -137,8 +137,8 @@ words_objective:    DEFB "OBJECTIVE", 0, "BUILD ALL THREE BUILDINGS", 0, "AT LEV
 words_zone_done:    DEFB "COMPLETE", 0, "ALL BUILT AT LEVEL 3.", 0, "FARM IT FOR ORE AND CREDITS.", 0, 0
 words_new_here:     DEFB "NEW HERE", 0
 words_space_go:     DEFB "SPACE GO", 0
-words_turrets_soft: DEFB "TURRETS FROM LEVEL 5.", 0
-words_turrets_hard: DEFB "KILL ARMOURED TURRETS AT 5+", 0
+words_turrets_soft: DEFB "TURRETS FROM LEVEL 3.", 0
+words_turrets_hard: DEFB "KILL ARMOURED TURRETS: LV 1+", 0
 zone_new_here:                          ; by zone number: ALPHA BETA GAMMA DELTA EPSILON ZETA
         DEFW new_alpha, new_beta, new_gamma, new_delta, new_epsilon, new_zeta
 new_alpha:          DEFB "SLOW ROCKS: LEARN THE", 0, "ROCKETS.", 0

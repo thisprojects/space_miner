@@ -46,6 +46,7 @@ function records() {
     stats: new Uint8Array(s.STATS_SIZE),
     cargo: new Uint8Array(s.CARGO_SIZE),
     rockets: new Uint8Array(2 * s.ROCKET_SIZE),
+    enemy_rockets: new Uint8Array(2 * s.ENEMY_ROCKET_SIZE),
     explosions: new Uint8Array(4 * s.EXPLOSION_SIZE),
     heard: new Uint8Array(HEARD_SIZE),
     sound: new Uint8Array(SND_SIZE),
@@ -77,6 +78,8 @@ function records() {
   for (let i = 0; i < r.cargo.length; i++) r.cargo[i] = random(4);
   r.rockets[0] = random(2);
   r.rockets[s.ROCKET_SIZE] = random(2);
+  r.enemy_rockets[0] = random(2);
+  r.enemy_rockets[s.ENEMY_ROCKET_SIZE] = random(2);
   for (let i = 0; i < 4; i++) r.explosions[i * s.EXPLOSION_SIZE] = random(2);
   const effects = new Effects(r.sound, 0);
   effects.reset();
@@ -94,6 +97,7 @@ function gameOf(r) {
     tally: new Struct(r.tally, 0),
     buildings: new Struct(r.buildings, 0),
     rockets: pool(r.rockets, 2, s.ROCKET_SIZE),
+    enemyRockets: pool(r.enemy_rockets, 2, s.ENEMY_ROCKET_SIZE),
     explosions: pool(r.explosions, 4, s.EXPLOSION_SIZE),
     fleet: new Fleet(r.fleet, 0),
     tough: new Tough(r.tough, 0),
@@ -116,6 +120,7 @@ function change() {
     ['stats', s.STATS_CREDITS, random(256)],
     ['cargo', random(8), random(3)],
     ['rockets', pick([0, s.ROCKET_SIZE]), random(2)],
+    ['enemy_rockets', pick([0, s.ENEMY_ROCKET_SIZE]), random(2)],
     ['explosions', random(4) * s.EXPLOSION_SIZE, random(2)],
     ['fleet', s.FLEET_PLOUGHED, pick([0, 1, 2, 3])],
     ['tough', s.TOUGH_ALERT, random(2)],

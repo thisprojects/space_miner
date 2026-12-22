@@ -103,7 +103,8 @@ HEARD_CARGO         EQU 10      ; 8 bytes
 HEARD_WARN_TIMER    EQU 18      ; updates until the next warning
 HEARD_FLASH         EQU 19      ; which bars the panel shows red now (FLASH_*)
 HEARD_CURSOR        EQU 20      ; the zone the map's frame was on
-HEARD_SIZE          EQU 21
+HEARD_ENEMY_ROCKETS EQU 21      ; how many of a turret's rockets were in flight
+HEARD_SIZE          EQU 22
 
 ; The music player: where it is, three channels, then the AY registers 0-10.
 MUS_ON              EQU 0       ; 0: the next tick starts the tune from the beginning
@@ -263,7 +264,7 @@ ZONE_DELAY          EQU 3       ; updates the screen stays clear before the next
 ZONE_DRIFT          EQU 4       ; ore drifts at sine value >> this
 ZONE_LIFE           EQU 5       ; updates before loose ore disappears
 ZONE_PAY            EQU 6       ; times CREDITS_PER_ORE
-ZONE_TURRETS        EQU 7       ; turrets from TURRET_LEVEL on
+ZONE_TURRETS        EQU 7       ; turrets from TURRET_LEVEL (TURRET_LEVEL_LATE) on
 ZONE_TURRET_HITS    EQU 8       ; rockets to destroy one
 ZONE_TURRET_RANGE   EQU 9       ; how near a ship they fire at
 ZONE_TURRET_EVERY   EQU 10      ; updates between shots

@@ -16,7 +16,7 @@ import {
 } from '../js/game/structs.js';
 import {
   EFFECT_ENGINE, EFFECT_LASER_ON, EFFECT_LASER_OFF, EFFECT_PICKUP, EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION,
-  EFFECT_HIT, EFFECT_LEVEL_COMPLETE, EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_PING, MAP_DELAY,
+  EFFECT_HIT, EFFECT_LEVEL_COMPLETE, EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_PING, EFFECT_TURRET_FIRE, MAP_DELAY,
   WARNING_PERIOD, WARNING_FLASH, FLASH_FUEL, FLASH_HULL, EFFECT_COUNT, FUEL_LOW_BAR, HULL_LOW_BAR, HULL_MAX,
 } from '../js/game/constants.js';
 
@@ -173,6 +173,33 @@ test('the countdown ticks each second, and not on the update it starts', () => {
   game.stats.set8(STATS_COUNTDOWN, 5);
   listen();
   assert.deepEqual(playing(effects), []);
+});
+
+test('a turret firing sounds when a rocket of its appears, and not while it flies or when it ends', () => {
+  const { game, effects, listen } = setup();
+  const heard = () => {
+    effects.reset();
+    listen();
+    return playing(effects);
+  };
+  listen();
+  game.enemyRockets.records[0].set8(REC_FLAGS, FLAG_ACTIVE);
+  assert.deepEqual(heard(), [EFFECT_TURRET_FIRE]);
+  assert.deepEqual(heard(), [], 'still flying');
+  game.enemyRockets.records[1].set8(REC_FLAGS, FLAG_ACTIVE);
+  assert.deepEqual(heard(), [EFFECT_TURRET_FIRE], 'a second shot');
+  game.enemyRockets.records[0].set8(REC_FLAGS, 0);
+  assert.deepEqual(heard(), [], 'one ended');
+  assert.deepEqual(after(STATE_MENU, (g) => g.enemyRockets.records[0].set8(REC_FLAGS, FLAG_ACTIVE)), [], 'only while flying');
+});
+
+test('the turret shot is lower and rougher than the launch and well away from the alarm', () => {
+  const row = (id) => EFFECT_TABLE.subarray(id * 8, id * 8 + 8);
+  const shot = row(EFFECT_TURRET_FIRE);
+  assert.ok(shot[2] + (shot[3] << 8) > row(EFFECT_LAUNCH)[2], 'a longer period than the launch');
+  assert.ok((shot[7] & 31) > (row(EFFECT_LAUNCH)[7] & 31), 'more noise');
+  assert.ok(shot[0] < row(EFFECT_WARNING)[0], 'the alarm wins');
+  assert.ok(shot[2] + (shot[3] << 8) >= 252, 'no higher than the laser beeps');
 });
 
 test('the laser sounds when it goes on and off, and not while its cursor moves', () => {

@@ -341,14 +341,21 @@ game_enter_zone:
         pop iy
         ld a, 1                         ; and on into game_arm_turrets, for a new level
 ; A = 1 for a new level, 0 for a launch partway through one. Sets how many turrets are still to come,
-; and when: a new level of TURRET_LEVEL or higher has the zone's. Changes AF and HL.
+; and when: a new level of TURRET_LEVEL (TURRET_LEVEL_LATE in the late zones) or higher has the zone's. Changes AF, B and HL.
 game_arm_turrets:
         PROC
-        LOCAL kept, store, none, goal
+        LOCAL kept, store, none, goal, first
         or a
         jr z, kept
+        ld a, (buildings + BUILD_ZONE)
+        cp TURRET_ARMOURED_ZONE
+        ld a, TURRET_LEVEL
+        jr c, first
+        ld a, TURRET_LEVEL_LATE
+first:
+        ld b, a                         ; the first level with turrets in this zone
         ld a, (stats + STATS_LEVEL)
-        cp TURRET_LEVEL
+        cp b
         ld a, 0
         jr c, store
         ld a, (zone + ZONE_TURRETS)

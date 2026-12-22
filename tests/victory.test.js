@@ -126,7 +126,7 @@ test('the victory sound replaces the fanfare, with the buy sound, and is longer'
   };
   assert.deepEqual(heard(3).sort(), [EFFECT_BUY, EFFECT_VICTORY].sort());
   assert.deepEqual(heard(2).sort(), [EFFECT_BUY, EFFECT_FANFARE].sort());
-  assert.equal(EFFECT_COUNT, 18);
+  assert.equal(EFFECT_COUNT, 19);
   assert.ok(EFFECT_TABLE[EFFECT_VICTORY * 8 + 1] > EFFECT_TABLE[EFFECT_FANFARE * 8 + 1] * 1.5, 'longer than the fanfare');
 });
 

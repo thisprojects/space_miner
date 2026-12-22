@@ -48,7 +48,7 @@ no_alert:
 ; One update, after the game's own. Changes AF, BC, DE, HL and IX.
 events_update:
         PROC
-        LOCAL moved, no_engine, no_fuel, levels, no_launch, no_boom
+        LOCAL moved, no_engine, no_fuel, levels, no_launch, no_shot, no_boom
         LOCAL no_hit, no_pickup, no_tick, laser_off, ask_laser, no_laser, not_steady
         LOCAL finish, not_playing, not_build, mothership, docked, not_menu
         ld a, (state + STATE_CURRENT)
@@ -66,6 +66,11 @@ moved:
         ld b, MAX_ROCKETS
         call events_count
         ld (ev_rockets), a
+        ld hl, enemy_rockets
+        ld de, ENEMY_ROCKET_SIZE
+        ld b, MAX_ENEMY_ROCKETS
+        call events_count
+        ld (ev_enemy), a
         ld hl, explosions
         ld de, EXPLOSION_SIZE
         ld b, MAX_EXPLOSIONS
@@ -112,6 +117,14 @@ no_engine:
         ld a, EFFECT_LAUNCH
         call events_ask
 no_launch:
+        ld a, (ev_enemy)
+        ld hl, heard + HEARD_ENEMY_ROCKETS
+        cp (hl)
+        jr z, no_shot
+        jr c, no_shot
+        ld a, EFFECT_TURRET_FIRE
+        call events_ask
+no_shot:
         ld a, (ev_explosions)
         ld hl, heard + HEARD_EXPLOSIONS
         cp (hl)
@@ -242,6 +255,8 @@ finish:
         ld (heard + HEARD_HULL), a
         ld a, (ev_rockets)
         ld (heard + HEARD_ROCKETS), a
+        ld a, (ev_enemy)
+        ld (heard + HEARD_ENEMY_ROCKETS), a
         ld a, (ev_explosions)
         ld (heard + HEARD_EXPLOSIONS), a
         ld a, (stats + STATS_COUNTDOWN)
@@ -351,4 +366,5 @@ next:
 ev_now:         DEFB 0                  ; scratch for events_update
 ev_steady:      DEFB 0
 ev_rockets:     DEFB 0
+ev_enemy:       DEFB 0
 ev_explosions:  DEFB 0

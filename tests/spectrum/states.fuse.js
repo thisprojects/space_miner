@@ -407,7 +407,7 @@ test('turrets are counted, arrive and are destroyed as in JavaScript, and travel
     cases.push(oneUpdate(name, records, 1));
   };
   const levelIn = (records, zone, level) => { records.zone[s.ZONE_LEVEL + zone] = level; };
-  for (const [zone, level] of [[0, 0x04], [0, 0x05], [3, 0x05], [5, 0x12]]) {
+  for (const [zone, level] of [[0, 0x02], [0, 0x03], [3, 0x01], [5, 0x12]]) {
     scene(`begin in zone ${zone} at ${level}`, STATE_MAP, { pressed: ACTION_FIRE, built: [[s.BUILD_PAGE, PAGE_ZONE], [s.BUILD_ZONE, zone]] },
       (records) => levelIn(records, zone, level));
     scene(`travel to zone ${zone} at ${level}`, STATE_MAP, { pressed: ACTION_FIRE, built: [[s.BUILD_TRAVEL, 1], [s.BUILD_CURSOR, zone], [s.BUILD_ZONE, 1]] },

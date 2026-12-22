@@ -15,7 +15,7 @@ npm run timing:spectrum       # where the Fuse time went, after a run
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
 node tools/icons.js           # regenerate the 16x16 building icons
-node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 14994 of 15104; slow: 7840 of 8192; high: 4782; bank 0: 1825)
+node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 15040 of 15104; slow: 7852 of 8192; high: 4782; bank 0: 1825)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -41,7 +41,7 @@ P pauses, full stop steps one update, O adds asteroids to go over budget, T plac
 - **Zone parameters.** Each zone has its own asteroid speed, wave size and delay, ore drift and life, pay, difficulty ceiling and
   level counter. In GAMMA the asteroids turn tough after a time, and only the Tank's plough breaks them.
 - **Passwords** restore the zones, ships and credits.
-- **Enemies.** Turrets with homing rockets in every zone from its level 5 (`intent/enemies/`).
+- **Enemies.** Turrets with homing rockets in every zone (from level 3, or level 1 in the last three) (`intent/enemies/`).
 - **In the browser only:** `?cheat=1` and `?seed=N`, the T and O keys.
 
 **On the Spectrum:** a title screen; Space opens the zone map, and a game starts in the zone
@@ -101,7 +101,7 @@ the effects.
 - Each hit on the ship loses one of each ore aboard. Delivered ore is safe.
 - The mothership menu has a SHIPS line, so the other lines moved up two rows (the Spectrum matches).
 - Ships' figures, the plough and the tough asteroids (above).
-- Turrets in every zone from level 5, armoured in the last three (the Fighter's).
+- Turrets in every zone (from level 3, or level 1 in the last three), armoured in the last three (the Fighter's).
 - TRAVEL now enters the zone picked, with its figures and a fresh level (it had kept the old zone's).
 
 ## Done
@@ -157,8 +157,8 @@ the effects.
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Space.** 14,994 of 15,104 bytes used in bank 2, so **110 are free** (the enemy rockets and turrets run in bank 0), and the slow block
-  at `0x6000` has 352 more (after the shop, the zone notice and the zone screens) for what does not run in play, and the high block (bank 7 above screen B) 4,690 (the ships' tables, the zones' and the victory pictures and the password code, 4,782, are in it) (`docs/memory.md`).
+- **Space.** 15,040 of 15,104 bytes used in bank 2, so **64 are free** (the enemy rockets and turrets run in bank 0), and the slow block
+  at `0x6000` has 340 more (after the shop, the zone notice and the zone screens) for what does not run in play, and the high block (bank 7 above screen B) 4,690 (the ships' tables, the zones' and the victory pictures and the password code, 4,782, are in it) (`docs/memory.md`).
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.
 - **Fuse tests need free memory and process slots.** A full run on 2026-12-20 passed 87 tests, then the Mac (8 GB, about 5.4 GB

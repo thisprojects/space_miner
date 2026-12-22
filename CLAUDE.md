@@ -42,7 +42,7 @@ implementing it, and propose a cheaper alternative.
 | Sound | Original title music; effects only in play; AY emulated in the browser |
 | Ships | Four types (Scout, Hauler, Tank, Fighter), each with one job: the Hauler mines, the Tank ploughs asteroids with a front that asteroids cannot hurt (rockets still do), the Fighter fights turrets. Each goes on sale when a zone is completed, is bought once, and is kept until game over or the last password; no ship modules |
 | Zones | Six, opening in order (ALPHA, BETA, GAMMA, ZETA, EPSILON, DELTA) as each is completed; each has a title screen with a picture and its objective, shown whenever it is entered |
-| Turrets | In every zone from its level 5, arriving 10 seconds into a level; more and tougher in the last three, and armoured there (only the Fighter's blast hurts them); destroyed ones stay gone until the next level. In the last three a level with turrets also needs them destroyed, BUILD is locked until one is finished there, and waves are at most 2 while any are left |
+| Turrets | In every zone, from level 3 (from level 1 in the last three), arriving 10 seconds into a level; more and tougher in the last three, and armoured there (only the Fighter's blast hurts them); destroyed ones stay gone until the next level. In the last three a level with turrets also needs them destroyed, BUILD is locked until one is finished there, and waves are at most 2 while any are left |
 | Ship types | One record and outline per type, in slow memory on the Spectrum, copied into fast memory when the ship changes |
 | Playfield | One screen, wraps at the edges, no scrolling |
 | Colour | White playfield, except a red targeting mark, yellow blast ring, red flash on collision, blue lines on tough asteroids and the built buildings and the zone names on the zone map and each ore's column on the build screen; colour in the status panel |
@@ -75,7 +75,7 @@ routines, with the same algorithms the assembly will use.
 
 Drawing, erasing and game logic are measured on the Spectrum port, over whole games
 (`docs/spectrum.md`, "Whole-game timing"). Sound effects (the events, the effects
-player and the register write) take about 3,800 T-states an update when nothing happens and 5,000 in a
+player and the register write) take about 4,000 T-states an update when nothing happens and 5,400 in a
 busy moment (`docs/sound.md`). The title music runs only on the title screen.
 
 - Spectrum 128: about 141,800 T-states per update (2 x 70,908), less memory contention.

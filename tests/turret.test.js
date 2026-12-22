@@ -25,7 +25,7 @@ import * as s from '../js/game/structs.js';
 import { TURRET_SPRITE, TURRET_ARMOUR_SPRITE, ZONE_TABLE, ZONE_TURRET_PLACES } from '../js/game/tables.js';
 import {
   MAX_TURRETS, TURRET_HIT_POINTS, TURRET_RANGE, TURRET_INTERVAL, TURRET_JITTER, COLLISION_DAMAGE,
-  HULL_MAX, LINE_PIXEL_LIMIT, TURRET_ARRIVAL, ZONES, TURRET_ARMOURED_ZONE, TURRET_PIERCE, SHIP_SCOUT, SHIP_HAULER, SHIP_TANK, SHIP_FIGHTER,
+  HULL_MAX, LINE_PIXEL_LIMIT, TURRET_ARRIVAL, TURRET_LEVEL, TURRET_LEVEL_LATE, ZONES, TURRET_ARMOURED_ZONE, TURRET_PIERCE, SHIP_SCOUT, SHIP_HAULER, SHIP_TANK, SHIP_FIGHTER,
 } from '../js/game/constants.js';
 
 function setUp({ x = 100, y = 80 } = {}) {
@@ -223,12 +223,15 @@ function run(game, updates) {
   }
 }
 
-test('turrets come from level 5, after 10 seconds, with the zone\'s figures at places of its own', () => {
+test('turrets come from level 3 (the very first level in the last three zones), after 10 seconds, with the zone\'s figures at places of its own', () => {
   for (let zone = 0; zone < ZONES; zone++) {
-    const early = begunAt(zone, 0x04);
-    run(early, TURRET_ARRIVAL + 1);
-    assert.equal(early.turrets.activeCount(), 0, `zone ${zone} at level 4`);
-    const game = begunAt(zone, 0x05);
+    const first = zone >= TURRET_ARMOURED_ZONE ? TURRET_LEVEL_LATE : TURRET_LEVEL;
+    if (first > 1) {
+      const early = begunAt(zone, first - 1);
+      run(early, TURRET_ARRIVAL + 1);
+      assert.equal(early.turrets.activeCount(), 0, `zone ${zone} one level before`);
+    }
+    const game = begunAt(zone, first);
     run(game, TURRET_ARRIVAL - 1);
     assert.equal(game.turrets.activeCount(), 0, 'not yet');
     run(game, 1);

@@ -103,7 +103,8 @@ export const HEARD_CARGO = 10; // 8 bytes
 export const HEARD_WARN_TIMER = 18; // updates until the next warning
 export const HEARD_FLASH = 19; // which bars the panel shows red now (FLASH_*)
 export const HEARD_CURSOR = 20; // the zone the map's frame was on
-export const HEARD_SIZE = 21;
+export const HEARD_ENEMY_ROCKETS = 21; // how many of a turret's rockets were in flight
+export const HEARD_SIZE = 22;
 
 // The music player: where it is, three channels, then the AY registers 0-10.
 export const MUS_ON = 0; // 0: the next tick starts the tune from the beginning
@@ -300,7 +301,7 @@ export const ZONE_DELAY = 3; // updates the screen stays clear before the next w
 export const ZONE_DRIFT = 4; // ore drifts at sine value >> this
 export const ZONE_LIFE = 5; // updates before loose ore disappears
 export const ZONE_PAY = 6; // times CREDITS_PER_ORE
-export const ZONE_TURRETS = 7; // turrets from TURRET_LEVEL on
+export const ZONE_TURRETS = 7; // turrets from TURRET_LEVEL (TURRET_LEVEL_LATE) on
 export const ZONE_TURRET_HITS = 8; // rockets to destroy one
 export const ZONE_TURRET_RANGE = 9; // how near a ship they fire at
 export const ZONE_TURRET_EVERY = 10; // updates between shots

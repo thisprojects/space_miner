@@ -1,6 +1,6 @@
 # Turrets
 
-Status: parts 1 (browser) and 2 (Spectrum) done 2026-12-21; part 3 (the base as a sprite) done 2026-12-21. Every zone places them from its level 5 (`contested-zones.md`, part 2), with its own hits, range and time between shots
+Status: parts 1 (browser) and 2 (Spectrum) done 2026-12-21; part 3 (the base as a sprite) done 2026-12-21. Every zone places them from its first turret level (3, or 1 in the last three) (`contested-zones.md`, part 2), with its own hits, range and time between shots
 Depends on: homing-rockets, weapons (blast), asteroids (damage)
 Estimated size: part 1 (browser) about 300 lines, part 2 (Spectrum) about 300
 

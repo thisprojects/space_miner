@@ -76,7 +76,8 @@ ENEMY_TURN_EVERY    EQU 3
 ENEMY_ROCKET_LIFE   EQU 100
 ENEMY_ROCKET_DAMAGE EQU 16
 ENEMY_ROCKET_RADIUS EQU 6
-TURRET_LEVEL        EQU 0x05
+TURRET_LEVEL        EQU 0x03
+TURRET_LEVEL_LATE   EQU 0x01        ; the first level with turrets in zones numbered TURRET_ARMOURED_ZONE and up
 TURRET_ARRIVAL      EQU 250
 TURRET_ARMOURED_ZONE EQU 3
 TURRET_WAVE_MOST    EQU 2       ; asteroids in a wave while a zone with every turret slot has any left
@@ -142,7 +143,8 @@ EFFECT_PLOUGH       EQU 14      ; the Tank's plough breaks a quarter
 EFFECT_TOUGH        EQU 15      ; the asteroids turn tough
 EFFECT_PLINK        EQU 16      ; a blast over a tough asteroid
 EFFECT_VICTORY      EQU 17      ; the last zone is completed
-EFFECT_COUNT        EQU 18
+EFFECT_TURRET_FIRE  EQU 18      ; a turret fires a rocket
+EFFECT_COUNT        EQU 19
 FUEL_LOW_BAR        EQU 16      ; below this many steps of the fuel bar, a warning sounds
 HULL_LOW_BAR        EQU 24      ; and below this many of the hull
 WARNING_PERIOD      EQU 250     ; updates between warnings while either is low: 10 seconds

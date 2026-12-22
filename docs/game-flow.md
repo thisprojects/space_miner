@@ -259,7 +259,7 @@ Completing all six wins the game ("Victory", below).
 
 ## Zone turrets
 
-From its level 5 a zone has turrets (`intent/enemies/contested-zones.md`). They arrive 10 seconds (250 updates) after the
+From level 3 in ALPHA, BETA and GAMMA, and from level 1 in ZETA, EPSILON and DELTA, a zone has turrets (`intent/enemies/contested-zones.md`). They arrive 10 seconds (250 updates) after the
 level starts, and again after each launch, at different places of the zone's four (`ZONE_TURRET_PLACES`), chosen with
 the game's random numbers. A destroyed one stays gone until the next level (`STATS_TURRETS` counts those left).
 

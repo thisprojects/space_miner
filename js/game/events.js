@@ -5,12 +5,12 @@
 import {
   TOUGH_ALERT, TOUGH_PLINK, Struct, HEARD_STATE, HEARD_HULL, HEARD_ROCKETS, HEARD_EXPLOSIONS, HEARD_COUNTDOWN,
   HEARD_LASER, HEARD_LOW, HEARD_CREDITS, HEARD_CARGO, HEARD_WARN_TIMER, HEARD_FLASH,
-  HEARD_CURSOR, HEARD_SIZE, STATS_FUEL, TALLY_LOT, BUILD_BUILT, BUILD_CURSOR,
+  HEARD_CURSOR, HEARD_ENEMY_ROCKETS, HEARD_SIZE, STATS_FUEL, TALLY_LOT, BUILD_BUILT, BUILD_CURSOR,
   STATS_CREDITS, STATS_COUNTDOWN, CARGO_SIZE,
 } from './structs.js';
 import {
   EFFECT_ENGINE, EFFECT_LASER_ON, EFFECT_PICKUP, EFFECT_LAUNCH, EFFECT_BUY, EFFECT_EXPLOSION,
-  EFFECT_HIT, EFFECT_LEVEL_COMPLETE, EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF, EFFECT_COIN, EFFECT_PING, EFFECT_FANFARE, EFFECT_VICTORY,
+  EFFECT_HIT, EFFECT_LEVEL_COMPLETE, EFFECT_COUNTDOWN, EFFECT_WARNING, EFFECT_LASER_OFF, EFFECT_COIN, EFFECT_PING, EFFECT_FANFARE, EFFECT_VICTORY, EFFECT_TURRET_FIRE,
   EFFECT_PLOUGH, EFFECT_TOUGH, EFFECT_PLINK,
   FUEL_LOW_BAR, HULL_LOW_BAR, WARNING_PERIOD, WARNING_FLASH, FLASH_FUEL, FLASH_HULL,
 } from './constants.js';
@@ -74,6 +74,7 @@ export function updateEvents(heard, effects, table, game) {
   const steady = now === before; // not the update that changed screen
   const hull = ship.hull;
   const rocketCount = countActive(rockets);
+  const enemyCount = countActive(game.enemyRockets);
   const explosionCount = countActive(explosions);
   const playing = now === STATE_PLAYING || now === STATE_RETURNING;
   const ask = (effect) => effects.request(table, effect);
@@ -89,6 +90,7 @@ export function updateEvents(heard, effects, table, game) {
     if (ship.active && ship.thrusting) ask(EFFECT_ENGINE);
     if (steady) {
       if (rocketCount > heard.u8(HEARD_ROCKETS)) ask(EFFECT_LAUNCH);
+      if (enemyCount > heard.u8(HEARD_ENEMY_ROCKETS)) ask(EFFECT_TURRET_FIRE);
       if (explosionCount > heard.u8(HEARD_EXPLOSIONS)) ask(EFFECT_EXPLOSION);
       if (hull < heard.u8(HEARD_HULL)) ask(EFFECT_HIT);
       if (game.fleet.ploughed) ask(EFFECT_PLOUGH);
@@ -126,6 +128,7 @@ export function updateEvents(heard, effects, table, game) {
   heard.set8(HEARD_STATE, now);
   heard.set8(HEARD_HULL, hull);
   heard.set8(HEARD_ROCKETS, rocketCount);
+  heard.set8(HEARD_ENEMY_ROCKETS, enemyCount);
   heard.set8(HEARD_EXPLOSIONS, explosionCount);
   heard.set8(HEARD_COUNTDOWN, stats.u8(STATS_COUNTDOWN));
   heard.set8(HEARD_LASER, laser.on ? 1 : 0);

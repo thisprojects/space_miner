@@ -107,7 +107,7 @@ records alone; the register values are checked, and the port numbers and order a
 game: after the game's own update they compare its records with how they were at the last update
 (kept in a `Heard` record) and ask the effects player for a sound. No game code knows about
 sound, and nothing here changes a game or its replay. The effects are rows of `EFFECT_TABLE`,
-which `tools/tables.js` writes for both versions (112 bytes), numbered `EFFECT_*` in the constants.
+which `tools/tables.js` writes for both versions (152 bytes), numbered `EFFECT_*` in the constants.
 
 | Effect | When | Priority |
 |---|---|---|
@@ -117,6 +117,7 @@ which `tools/tables.js` writes for both versions (112 bytes), numbered `EFFECT_*
 | `LEVEL_COMPLETE` | the mothership screen opens with the level done | 6 |
 | `EXPLOSION` | a blast starts (and the ship's wreck) | 5 |
 | `LAUNCH` | a rocket leaves the ship | 4 |
+| `TURRET_FIRE` | a turret's rocket appears: a low, rough falling whoosh (8 updates, period 260 falling 18 an update, noise 14); both turrets sound the same | 4 |
 | `LASER_ON` | the targeting laser goes on: three quick beeps (period 252, 440 Hz) | 4 |
 | `LASER_OFF` | the laser goes off, by L or by thrusting: two tones, 220 Hz (period 504) then the beeps' pitch | 4 |
 | `BUY` | the credits change on the mothership screen | 4 |
@@ -149,8 +150,8 @@ which `tools/tables.js` writes for both versions (112 bytes), numbered `EFFECT_*
 
 **Cost on the Spectrum** (Fuse, contention included): the effects, events and `sound_flush` take
 about **1,100 bytes** of bank 2 with their records, table and the flashing bars, and **about
-3,800 T-states** an update when nothing is happening and **about 5,000** in a busy one (3.5% of
-an update; about 9% of the 57,000 T-states left in typical play). A request for an effect that is
+4,000 T-states** an update when nothing is happening and **about 5,400** in a busy one (3.8% of
+an update; about 9% of the 57,000 T-states left in typical play). The turret's shot added about 200 (counting the enemy rockets). A request for an effect that is
 already playing is a short scan, so the engine costs little after its first update.
 
 ## The title music

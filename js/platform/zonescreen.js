@@ -29,7 +29,7 @@ export const NEW_HERE = [
 ];
 
 // The turrets of a zone, under what is new: the zones from TURRET_ARMOURED_ZONE need them destroyed.
-export const TURRET_LINES = ['TURRETS FROM LEVEL 5.', 'KILL ARMOURED TURRETS AT 5+'];
+export const TURRET_LINES = ['TURRETS FROM LEVEL 3.', 'KILL ARMOURED TURRETS: LV 1+'];
 
 // Draws the screen of `buildings.zone`. The panel is cleared by the caller.
 export function drawZoneScreen(screen, buildings) {
