@@ -18,8 +18,8 @@ The player hears what is happening.
 ## Decisions
 - Low fuel and low hull share one alarm (low, high, low, an octave apart), repeated every 10 seconds, with the low bar flashing
   red for about 2 seconds. A warning that never stopped was too annoying.
-- The laser sounds as it goes on (three quick high beeps) and off (that pitch, then an octave lower), not as its
-  mark moves.
+- The laser sounds as it goes on (three quick beeps at 440 Hz) and off (220 Hz, then 440 Hz), not as its
+  mark moves. They were two octaves higher (1,760 and 880 Hz) until 2026-12-22, which clashed with the alarm (880 and 1,760 Hz).
 
 ## Target hardware
 Tables only. The engine sound repeats while thrusting and has the lowest priority.

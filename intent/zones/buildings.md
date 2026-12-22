@@ -1,6 +1,7 @@
 # Buildings and discounts
 
-Status: done
+Status: done. Since 2026-12-21 BUILD is locked in ZETA, EPSILON and DELTA until a level with turrets has been finished there
+(`enemies/contested-zones.md`).
 Depends on: game-flow (mothership menu), ore (collection)
 Estimated size: 500 lines, in the browser. The Spectrum is a port intent of its own.
 

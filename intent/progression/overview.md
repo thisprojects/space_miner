@@ -1,6 +1,6 @@
 # Progression: section overview
 
-Status: draft (the plan; of the build order, zone opening, ships, rockets, zone parameters, zone screens, passwords and victory are done in the browser and on the Spectrum; turrets are in every zone, with the level goal not built; pacing tuning is not done)
+Status: draft (the plan; of the build order, zone opening, ships, rockets, zone parameters, zone screens, passwords and victory are done in the browser and on the Spectrum; turrets are in every zone, with the level goal and the BUILD lock; pacing tuning is not done)
 Depends on: zones, ship (types), game-flow (shop, levels), enemies
 Estimated size: planning only. The features below are each a few hundred lines.
 

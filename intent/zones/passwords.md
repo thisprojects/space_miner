@@ -1,6 +1,7 @@
 # Passwords
 
-Status: done, in the browser and on the Spectrum
+Status: done, in the browser and on the Spectrum. A password with a building in ZETA, EPSILON or DELTA also leaves BUILD open there
+(`BUILD_BEATEN`, not stored: worked out from the buildings; `enemies/contested-zones.md`).
 Depends on: buildings, choose-zone, progression
 Estimated size: 350 lines
 
