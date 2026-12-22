@@ -133,6 +133,7 @@ the effects.
 
 ## Next
 
+0. **Continue from the latest password** (`intent/zones/continue.md`, written 2026-12-22, not built): the PASSWORD screen starts filled, and game over offers CONTINUE.
 1. **Turrets in every zone** (`intent/enemies/contested-zones.md`): all four parts done. Play the last three zones to tune it.
 2. **Play it through** on the Spectrum: title, a level, the mothership, a ship bought, a zone completed. Much of it is in slow
    memory, and no test runs the game loop from the real tape for long.

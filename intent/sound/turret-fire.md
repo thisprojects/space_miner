@@ -6,7 +6,7 @@ Estimated size: 120 lines, both versions, with tests and docs
 
 ## Intent
 A turret that fires makes a sound, so that the player hears the shot (and turns to look) before the rocket arrives, as
-they do for their own rocket (`LAUNCH`). Today turrets fire in silence, and the first sign is a homing rocket on screen.
+they do for their own rocket (`LAUNCH`). Until 2026-12-22 turrets fired in silence, and the first sign was a homing rocket on screen.
 
 ## Scope
 - In: one new effect, `EFFECT_TURRET_FIRE`, asked for by the events module when a turret's rocket appears, in both trees;

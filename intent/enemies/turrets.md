@@ -48,7 +48,7 @@ every 75 to 106 updates (since replaced by each zone's own: `contested-zones.md`
 - The blast **or** the 6-pixel strike box counts, so a rocket that goes off on a corner of the box always hits.
 - Ramming hurts the ship, plough or not, and not the turret.
 - The barrel is the quarter of the circle from `aimAt(...) >> 3`, stored by the update, so the drawing needs no ship.
-- No sound of its own: the ring of a destroyed one is heard as any explosion.
+- Firing has its own sound (`EFFECT_TURRET_FIRE`, `sound/turret-fire.md`, 2026-12-22). Nothing else of it does: the ring of a destroyed one is heard as any explosion, and its arrival is silent.
 - Until zones place them, **T** in the browser puts one in.
 
 ## As built, part 2 (2026-12-21)
