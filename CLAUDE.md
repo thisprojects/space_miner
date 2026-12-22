@@ -88,6 +88,8 @@ busy moment (`docs/sound.md`). The title music runs only on the title screen.
   112,000 and goes over in 5% of its updates, nearly all with 5 or more pieces of ore. Sound
   fits in typical play (about 57,000 spare) and in that sky typically, but not in its worst
   updates (about 145,000 with ore, laser and 2 rockets).
+- The busiest sky of a late zone (2 asteroids, 2 armoured turrets and their rockets, the Fighter) takes about 134,000 with 8 ore
+  (43% of updates run late) and 120,000 with 3 (13%): the turrets alone fit, the ore tips it over (`docs/spectrum.md`).
 - Limit: **500 line pixels drawn per update**, from timing the Z80 routines in Fuse
   (`docs/spectrum.md`).
 - A wave is at most 3 asteroids.

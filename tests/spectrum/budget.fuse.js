@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fuseMissing, runZ80 } from '../../tools/fuse/harness.js';
 import { recordCase } from '../../tools/fuse/records.js';
-import { scenarios, busiest, busiestFast, everyPool, playJs, NEW_GAME_SEED, keyScript, KEY_LABELS } from './recordings.js';
+import { scenarios, busiest, busiestFast, busiestLate, busyLate, everyPool, playJs, NEW_GAME_SEED, keyScript, KEY_LABELS } from './recordings.js';
 import { INPUT_HELD, INPUT_PRESSED } from '../../js/game/input.js';
 
 const skip = fuseMissing || (process.env.REPLAY_JS_ONLY ? 'JavaScript only' : false);
@@ -132,7 +132,7 @@ const stats = (taken) => {
   };
 };
 
-for (const scenario of [...scenarios, busiest, busiestFast, everyPool]) {
+for (const scenario of [...scenarios, busiest, busiestFast, busiestLate, busyLate, everyPool]) {
   test(`budget: ${scenario.name}`, { skip }, async (t) => {
     const keys = scenario.keys.slice(0, MOST_UPDATES);
     const js = playJs(scenario, keys); // the same game, for what was going on

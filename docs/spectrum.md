@@ -802,6 +802,8 @@ was left. That is accurate to about 35 T-states. The first column below is T-sta
 | Ore picked up, delivered, spent | 807 | 86,600 | 100,400 | 272,000 | 8 | 10,300, 29,400 |
 | Delivery finishing the level, building, wreck | 1,198 | 86,000 | 111,400 | 382,300 | 38 | 10,000, 84,300 |
 | The busiest sky (3 whole asteroids, 8 ore) | 700 | 118,200 | 147,500 | 201,800 | 75 | 15,900, 42,600 |
+| A late zone (DELTA, level 5, Fighter): 2 asteroids, 2 armoured turrets and their rockets, 8 ore | 270 | 133,800 | 164,500 | 207,900 | 116 | 23,400, 53,800 |
+| The same with 3 pieces of ore | 270 | 120,000 | 149,700 | 197,000 | 36 | 20,600, 47,900 |
 | Every asteroid record in use (8 whole) | 700 | 227,600 | 263,700 | 374,900 | 586 | 19,000, 63,000 |
 
 **Findings**
@@ -814,6 +816,13 @@ was left. That is accurate to about 35 T-states. The first column below is T-sta
   383,000 (a tenth of a second), is that: it clears the panel, draws the table and colours 47
   cells. Leaving the ore countdown, which draws the panel again as well as the mothership
   screen, takes about 270,000. The test asserts this: nothing else goes over.
+- **The busiest sky of a late zone** (`busiestLate` and `busyLate` in `tests/spectrum/recordings.js`, 270 updates, until the
+  turrets' rockets wreck the ship): the two turrets and their rockets add about 15,000 to the plain busiest sky, so it
+  takes 133,800 typically and **43% of updates run late with 8 pieces of ore** (116 of 270, 2 of them opening a screen). With 3
+  pieces of ore it takes 120,000 typically and **13% run late** (36). Without ore (0-1 pieces) it averages 79,100 and none run
+  late, so the ore is what tips it over: the turrets alone fit. Sound (3,800-5,000) fits typically with 3 pieces and not with 8.
+  A late update is two frames over, so the game drops to 16 updates a second for that moment. The wave cap of 2
+  asteroids keeps the ore down in play. Not changed: tune by play before spending effort here.
 - **The busiest sky fits typically, not always.** With the rules at their limits (a wave of 3
   whole asteroids, every piece of ore, laser and rockets) it takes 111,900 typically and 5% of
   updates run late. Nearly all have 5-8 pieces of ore on screen, most with the laser and 2

@@ -10,7 +10,7 @@ puts a turret in play for testing. `CLAUDE.md` holds the rules and decisions, `i
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game, ?cheat=1 opens it all)
 python3 tools/serve.py        # the same, but the browser keeps no copies of the modules
 node --test                   # 498 tests passed
-npm run test:spectrum         # 231 tests in Fuse (all passed in the full run, 2026-12-21) (writes build/fuse-*.jsonl)
+npm run test:spectrum         # 233 tests in Fuse (all passed in the full run, 2026-12-21) (writes build/fuse-*.jsonl)
 npm run timing:spectrum       # where the Fuse time went, after a run
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font

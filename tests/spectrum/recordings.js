@@ -11,6 +11,8 @@ import {
   STATE_BUILD, STATE_MAP,
 } from '../../js/game/state.js';
 import { spawnAsteroid } from '../../js/game/asteroid.js';
+import { arriveTurrets } from '../../js/game/turret.js';
+import { launchEnemyRocket } from '../../js/game/enemyrocket.js';
 import * as s from '../../js/game/structs.js';
 
 export const NEW_GAME_SEED = 0x1d5b; // what the title is given when Space starts a game
@@ -461,6 +463,48 @@ export const busiestFast = {
   },
 };
 
+// 4c. The busiest sky of a late zone (intent/enemies/contested-zones.md): DELTA at level 5, with both of its armoured
+//     turrets in place and two rockets of theirs in flight, the wave cut to 2 asteroids that the turrets allow, every
+//     piece of ore, and the Fighter flying with the laser, rockets and rings. For the timing test.
+export const busiestLate = {
+  name: 'the busiest sky of a late zone, with two turrets and their rockets',
+  states: [STATE_PLAYING],
+  paid: 0,
+  fits: false,
+  setUp(game, generator) {
+    startGame(game, generator);
+    game.buildings.set8(s.BUILD_ZONE, 3);
+    game.zone.enter(3, game.stats);
+    game.stats.set8(s.STATS_LEVEL, 0x05);
+    game.armTurrets(true);
+    game.fleet.own(3);
+    game.fleet.fly(3);
+    game.armRockets();
+    game.asteroids.clear();
+    for (const [x, y] of [[40, 30], [210, 40]]) spawnAsteroid(game.asteroids, generator, x, y);
+    game.turrets.clear();
+    arriveTurrets(game.turrets, 3, game.stats.u8(s.STATS_TURRETS), game.zone, generator);
+    game.stats.set8(s.STATS_TURRET_WAIT, 0);
+    for (const turret of game.turrets.records.filter((one) => one.active)) {
+      launchEnemyRocket(game.enemyRockets, turret.x, turret.y, game.ship);
+    }
+    fillOre(game);
+    game.ship.set8(s.SHIP_HULL, 80);
+  },
+  keys: player(21, 270), // the ship is wrecked by the turrets' rockets a little after 280 updates
+};
+
+// 4d. The same late sky with 3 pieces of ore instead of 8, which is nearer to a busy moment of play.
+export const busyLate = {
+  ...busiestLate,
+  name: 'a busy sky of a late zone: two turrets and their rockets, 3 pieces of ore',
+  setUp(game, generator) {
+    busiestLate.setUp(game, generator);
+    game.ore.clear();
+    fillOre(game, 3);
+  },
+};
+
 // 5. Further than the rules allow, to see how far it is over: all 8 asteroid records in use, whole.
 export const everyPool = {
   name: 'every asteroid record in use',
@@ -478,8 +522,8 @@ export const everyPool = {
   keys: player(21, 700),
 };
 
-function fillOre(game) {
-  for (let i = 0; i < 8; i++) {
+function fillOre(game, count = 8) {
+  for (let i = 0; i < count; i++) {
     const piece = game.ore.records[i];
     piece.set8(s.ORE_FLAGS, 1);
     piece.set8(s.ORE_X + 1, 20 + i * 28);

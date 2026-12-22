@@ -1,6 +1,6 @@
 # Turrets in every zone (was: contested zones)
 
-Status: done 2026-12-21 (parts 1 the harness, 2 turrets in every zone, 3 armour, 4 level goal), except tuning by play and the timing report in the last criterion. Decisions taken 2026-12-21
+Status: done 2026-12-21 (parts 1 the harness, 2 turrets in every zone, 3 armour, 4 level goal), except tuning by play. Decisions taken 2026-12-21
 Depends on: turrets (parts 1 to 3), zones/choose-zone, progression/zone-parameters
 Estimated size: about 700 lines in all, so four parts (below)
 
@@ -98,8 +98,9 @@ The mothership screen shows the turrets left, so that a level with all its ore i
 - [x] No turrets before level 5. From then, a level in ZETA, EPSILON or DELTA does not finish with a turret left.
 - [x] BUILD is locked in those zones until such a level has been finished.
 - [x] A password, a partial return and a launch neither unlock a zone wrongly nor bring back a destroyed turret.
-- [ ] The busiest sky of a late zone is timed and its cost reported. (Not done: the recorded games in ZETA, EPSILON and DELTA
-  are in the `budget` test and pass its checks, but no busiest-sky case with two turrets and their rockets was written.)
+- [x] The busiest sky of a late zone is timed and its cost reported (2026-12-22, `docs/spectrum.md`): the turrets and their rockets add
+  about 15,000. With 8 pieces of ore 43% of updates run late, with 3 pieces 13%, and with none the sky fits.
+
 
 ## Tests
 Node tests for arrival, armour, the level goal and the lock; Fuse record comparisons for each in the Spectrum's
