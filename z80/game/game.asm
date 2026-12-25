@@ -102,15 +102,7 @@ game_update:
         jp z, game_map
         cp STATE_TITLE
         jr z, begin
-        ld a, (input + INPUT_PRESSED)   ; game over
-        and ACTION_FIRE
-        ret z
-        ld hl, state
-        ld a, STATE_TITLE
-        call state_change
-        xor a                           ; NEW GAME is chosen
-        ld (state + STATE_CURSOR), a
-        ret
+        jp game_over                    ; game over
 begin:
         jp game_title
 playing:
@@ -233,7 +225,7 @@ no_down:
         ld a, e
         cp TITLE_PASSWORD
         jr nz, new_game
-        call password_clear
+        call password_recall            ; filled with the latest password, if there is one
         ld a, TITLE_ENTRY
         ld (state + STATE_CURSOR), a
         ret
@@ -261,7 +253,10 @@ typing:
         call game_start
         call password_decode
         jr nc, refused
-        xor a                           ; the map, with its cursor on the zone
+        call password_hold              ; an accepted code is the latest
+; The map, with its cursor on the zone of the game just restored.
+game_resume:
+        xor a
         ld (buildings + BUILD_PAGE), a
         ld (buildings + BUILD_TRAVEL), a
         ld a, (buildings + BUILD_ZONE)
@@ -276,6 +271,54 @@ refused:
         ret
 giving_up:
         ld a, TITLE_PASSWORD
+        ld (state + STATE_CURSOR), a
+        ret
+        ENDP
+
+; BC = a seed. One update of the game over screen: with a password held, CONTINUE restores it and TITLE goes back to the
+; title; otherwise Space goes to the title. Changes AF, BC, DE, HL, IX and IY.
+game_over:
+        PROC
+        LOCAL no_up, no_down, plain, title, refused
+        ld a, (input + INPUT_PRESSED)
+        ld d, a
+        ld a, (held + HELD_FLAG)
+        or a
+        jr z, plain
+        ld a, (state + STATE_CURSOR)
+        bit 0, d                        ; ACTION_UP
+        jr z, no_up
+        ld a, OVER_CONTINUE
+no_up:
+        bit 1, d                        ; ACTION_DOWN
+        jr z, no_down
+        ld a, OVER_TITLE
+no_down:
+        ld (state + STATE_CURSOR), a
+        bit 4, d                        ; ACTION_FIRE
+        ret z
+        or a
+        jr nz, title                    ; OVER_TITLE
+        ld hl, random                   ; the seed, as the title's password path takes it
+        ld d, b
+        ld e, c
+        call random_seed
+        call game_start
+        call password_recall
+        call password_decode
+        jr nc, refused
+        jr game_resume
+refused:
+        call game_start                 ; nothing of a refused code is kept
+        jr title
+plain:
+        bit 4, d
+        ret z
+title:
+        ld hl, state
+        ld a, STATE_TITLE
+        call state_change
+        xor a                           ; NEW GAME is chosen
         ld (state + STATE_CURSOR), a
         ret
         ENDP
@@ -549,6 +592,8 @@ game_arm_rockets:
 game_launch:
         PROC
         LOCAL same
+        call password_encode            ; what the ship flies out with is the latest password
+        call password_hold
         ld hl, stats
         call level_complete
         jr nc, same
@@ -584,7 +629,10 @@ game_wreck:
         ret nc
         ld hl, state
         ld a, STATE_OVER
-        jp state_change
+        call state_change
+        xor a                           ; CONTINUE, if there is one, is chosen
+        ld (state + STATE_CURSOR), a
+        ret
 
 ; A = 1 while returning: the controls do nothing, but the ship drifts on and can still be
 ; hurt. One update of flying and mining. Returns IX = the ship. Changes AF, BC, DE and HL.

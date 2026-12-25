@@ -180,6 +180,7 @@ sound:          DEFS SND_SIZE           ; the effects now playing, and the AY re
         INCLUDE "game/bcd.asm"
         INCLUDE "game/tables.asm"
         IN_HIGH_RAM
+held:           DEFS HELD_SIZE          ; the latest password, kept while the machine is on (intent/zones/continue.md)
         INCLUDE "game/ship-tables.asm"
         INCLUDE "game/picture-tables.asm"
         IN_FAST_RAM

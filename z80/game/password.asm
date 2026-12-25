@@ -27,6 +27,29 @@ zero:
         ret
         ENDP
 
+; Keeps the 16 letters in `password` as the latest password, in `held`. Changes AF, BC, DE and HL.
+password_hold:
+        ld hl, password + PASS_TEXT
+        ld de, held + PASS_TEXT
+        ld bc, PASS_LETTERS
+        ldir
+        ld a, 1
+        ld (held + HELD_FLAG), a
+        ret
+
+; Zeroes `password` and, if a password is held, fills it with those letters: the title's typing screen starts with it.
+; Changes AF, BC, DE and HL.
+password_recall:
+        call password_clear
+        ld a, (held + HELD_FLAG)
+        or a
+        ret z
+        ld hl, held + PASS_TEXT
+        ld de, password + PASS_TEXT
+        ld bc, PASS_LETTERS
+        ldir
+        ret
+
 ; HL = credits (6 digits, 3 bytes). Returns A = the hundreds, at most CREDITS_MOST. Changes AF, BC, D and HL.
 password_hundreds:
         PROC

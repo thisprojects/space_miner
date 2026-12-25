@@ -22,7 +22,7 @@ export const screens = [
 
 // What a screen reads of the game. Only these go in the test program, so that it has room for the
 // screens' code and the ships' tables.
-const NEEDED = ['state', 'stats', 'buildings', 'fleet', 'visit', 'password', 'zone'];
+const NEEDED = ['state', 'stats', 'buildings', 'fleet', 'visit', 'password', 'zone', 'held'];
 
 // A case which copies those records to where game-records.asm has them, and then runs `code`.
 function screenCase(records, code) {

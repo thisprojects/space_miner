@@ -4,13 +4,15 @@ import {
   GAME_OVER_DELAY, RETURN_SECONDS, UPDATE_HZ, BUILD_FACTORY, PAGE_ZONE, PAGE_CODE, PAGE_WIN,
 } from './constants.js';
 import {
-  STATS_FUEL, STATS_HULL, STATS_COUNTDOWN, STATS_LEVEL, STATS_TURRETS, STATS_TURRET_WAIT, STATS_GOAL, STATE_TICKS, STATE_CURSOR, BUILD_ZONE, BUILD_CURSOR,
+  STATS_FUEL, STATS_HULL, STATS_COUNTDOWN, STATS_LEVEL, STATS_TURRETS, STATS_TURRET_WAIT, STATS_GOAL, HELD_SIZE, HELD_FLAG, Struct, STATE_TICKS, STATE_CURSOR, BUILD_ZONE, BUILD_CURSOR,
   BUILD_TRAVEL, BUILD_PAGE, PASS_BAD,
 } from './structs.js';
 import {
   ACTION_FIRE, ACTION_MOTHERSHIP, ACTION_UP, ACTION_DOWN,
 } from './input.js';
-import { Password, encodePassword, decodePassword, updateEntry } from './password.js';
+import {
+  Password, encodePassword, decodePassword, updateEntry, holdPassword, recallPassword,
+} from './password.js';
 import {
   State, STATE_TITLE, STATE_PLAYING, STATE_RETURNING, STATE_MENU, STATE_OVER, STATE_TALLY,
   STATE_BUILD, STATE_MAP,
@@ -48,6 +50,8 @@ import { Tally, startTally, tallyBonus, updateTally } from './tally.js';
 export const TITLE_NEW = 0; // STATE_CURSOR on the title
 export const TITLE_PASSWORD = 1;
 export const TITLE_ENTRY = 2; // typing a password
+export const OVER_CONTINUE = 0; // on the game over screen: restore the held password
+export const OVER_TITLE = 1;
 
 export class Game {
   // Everything is made here, once.
@@ -58,6 +62,7 @@ export class Game {
     this.paid = 0; // what the last delivery earned, as decimal digits
     this.tally = new Tally();
     this.password = new Password(); // the letters typed on the title, or shown on the code page
+    this.held = new Struct(new Uint8Array(HELD_SIZE), 0); // the latest password, kept while the machine is on (zones/continue.md)
     this.buildings = new Buildings();
     this.ship = new Ship();
     this.fleet = new Fleet(); // the ships owned, the one flown and its figures
@@ -151,10 +156,30 @@ export class Game {
       }
     } else if (current === STATE_TITLE) {
       this.title(input);
-    } else if (current === STATE_OVER && input.wasPressed(ACTION_FIRE)) {
-      this.state.change(STATE_TITLE);
-      this.state.set8(STATE_CURSOR, TITLE_NEW);
+    } else if (current === STATE_OVER) {
+      this.gameOver(input);
     }
+  }
+
+  // Game over: with a password held, CONTINUE restores it and TITLE goes back to the title; otherwise Space goes to the title.
+  gameOver(input) {
+    const held = this.held.u8(HELD_FLAG) !== 0;
+    if (held) {
+      if (input.wasPressed(ACTION_UP)) this.state.set8(STATE_CURSOR, OVER_CONTINUE);
+      if (input.wasPressed(ACTION_DOWN)) this.state.set8(STATE_CURSOR, OVER_TITLE);
+    }
+    if (!input.wasPressed(ACTION_FIRE)) return;
+    if (held && this.state.u8(STATE_CURSOR) === OVER_CONTINUE) {
+      recallPassword(this.held, this.password);
+      this.start();
+      if (decodePassword(this.password, this.buildings, this.fleet, this.stats)) {
+        this.openMap(false, this.buildings.zone);
+        return;
+      }
+      this.start(); // nothing of a refused code is kept
+    }
+    this.state.change(STATE_TITLE);
+    this.state.set8(STATE_CURSOR, TITLE_NEW);
   }
 
   // The title: NEW GAME or PASSWORD, and the entry of a password (the cursor is TITLE_ENTRY).
@@ -167,6 +192,7 @@ export class Game {
       } else if (result === 1) {
         this.start();
         if (decodePassword(this.password, this.buildings, this.fleet, this.stats)) {
+          holdPassword(this.password, this.held); // an accepted code is the latest
           this.openMap(false, this.buildings.zone);
         } else {
           this.start(); // nothing of the refused code is kept
@@ -179,7 +205,7 @@ export class Game {
     if (input.wasPressed(ACTION_DOWN)) this.state.set8(STATE_CURSOR, TITLE_PASSWORD);
     if (!input.wasPressed(ACTION_FIRE)) return;
     if (cursor === TITLE_PASSWORD) {
-      this.password.clear();
+      recallPassword(this.held, this.password); // starts with the latest password, if there is one
       this.state.set8(STATE_CURSOR, TITLE_ENTRY);
     } else {
       this.start();
@@ -265,7 +291,7 @@ export class Game {
   // The destroyed ship is shown for a while, then the game is over.
   wreck() {
     this.stats.set8(STATS_COUNTDOWN, 0);
-    if (this.state.wait(GAME_OVER_DELAY)) this.state.change(STATE_OVER);
+    if (this.state.wait(GAME_OVER_DELAY) && this.state.change(STATE_OVER)) this.state.set8(STATE_CURSOR, OVER_CONTINUE);
   }
 
   startReturn() {
@@ -301,6 +327,8 @@ export class Game {
 
   // Leaves the mothership, for the next level if this one is done.
   launch() {
+    encodePassword(this.password, this.buildings, this.fleet, this.stats.credits);
+    holdPassword(this.password, this.held); // what the ship flies out with is the latest password
     if (levelComplete(this.stats)) {
       nextLevel(this.stats, this.random, this.zone.ceiling);
       this.zone.save(this.buildings.zone, this.stats);

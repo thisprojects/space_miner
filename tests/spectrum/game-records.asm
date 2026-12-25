@@ -22,3 +22,4 @@ fleet       EQU RECORDS_AT + 0x1FD
 tough       EQU RECORDS_AT + 0x22E
 zone        EQU RECORDS_AT + 0x234
 password    EQU RECORDS_AT + 0x24B
+held        EQU RECORDS_AT + 0x25D

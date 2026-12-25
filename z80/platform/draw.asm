@@ -61,6 +61,7 @@ starry:
 over:
         cp STATE_OVER
         jr nz, docked
+        ld a, (held + HELD_FLAG)
         jp render_game_over
 docked:
         cp STATE_MENU
@@ -78,6 +79,8 @@ same:
         jp z, build_values
         cp STATE_TITLE
         jp z, password_title_values     ; the arrow, or the letters being typed
+        cp STATE_OVER
+        jp z, render_over_cursor
         cp STATE_MENU
         ret nz
         ld a, (state + STATE_CURSOR)    ; the arrow moves, so it is drawn every update

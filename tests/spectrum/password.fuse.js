@@ -15,10 +15,10 @@ import { Password, encodePassword, decodePassword, updateEntry } from '../../js/
 import {
   Input, INPUT_PRESSED, ACTION_UP, ACTION_DOWN, ACTION_LEFT, ACTION_RIGHT, ACTION_FIRE, ACTION_MOTHERSHIP,
 } from '../../js/game/input.js';
-import { STATE_TITLE, STATE_BUILD } from '../../js/game/state.js';
+import { STATE_TITLE, STATE_BUILD, STATE_OVER } from '../../js/game/state.js';
 import { PAGE_CODE } from '../../js/game/constants.js';
 import * as s from '../../js/game/structs.js';
-import { drawTitle } from '../../js/platform/render.js';
+import { drawTitle, drawGameOver, drawGameOverCursor } from '../../js/platform/render.js';
 import { drawCodePage, drawTitleWords, drawTitleChoices, drawEntryWords, drawEntryValues } from '../../js/platform/password.js';
 
 const skip = fuseMissing;
@@ -165,4 +165,15 @@ test('the title, the entry and the code page look as in JavaScript', { skip }, a
     for (let i = 0; i < 16; i++) game.password.set8(s.PASS_TEXT + i, (i * 5 + 3) & 31);
   }));
   await compareScreens(tries);
+});
+
+test('the game over screen looks as in JavaScript, with a password held or not', { skip }, async () => {
+  const over = (name, held, cursor) => ({
+    name,
+    ...onScreen(STATE_OVER, new Buildings(), cursor, (game) => { if (held) game.held.set8(s.HELD_FLAG, 1); }),
+    code: '        ld a, (held + HELD_FLAG)\n        call render_game_over\n        call render_over_cursor',
+    whole: false,
+    draw: (screen) => { drawGameOver(screen, held); if (held) drawGameOverCursor(screen, cursor); },
+  });
+  await compareScreens([over('over, nothing held', false, 0), over('over, CONTINUE', true, 0), over('over, TITLE', true, 1)]);
 });

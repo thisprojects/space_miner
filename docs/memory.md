@@ -91,7 +91,7 @@ other bank (see section 7).
 0xC000 ├──────────────────────┤
        │ Screen B  (bank 7)   │  6,912 bytes, contended
 0xDB00 ├──────────────────────┤
-       │ The high block       │  4,782 bytes: the ships' tables, the zones' pictures and the password code
+       │ The high block       │  4,836 bytes: the held password, the ships' tables, the zones' pictures and the password code
        │ FREE, contended      │  4,690 bytes (the tests use it for results)
 0xFFFF └──────────────────────┘
 ```

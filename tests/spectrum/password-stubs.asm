@@ -5,6 +5,8 @@ TITLE_NEW           EQU 0
 TITLE_PASSWORD      EQU 1
 TITLE_ENTRY         EQU 2
 password_clear:
+password_recall:
+password_hold:
 password_entry:
 password_encode:
 password_decode:

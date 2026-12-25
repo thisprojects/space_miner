@@ -131,6 +131,7 @@ export function playJs(scenario, keys) {
     input.set8(INPUT_PRESSED, held & ~previous & 0xff);
     previous = held;
     if (game.state.current === STATE_TITLE && input.wasPressed(ACTION_FIRE)) generator.seed(NEW_GAME_SEED);
+    if (game.state.current === STATE_OVER && game.held.u8(s.HELD_FLAG) && (input.wasPressed(ACTION_DOWN) ? 1 : input.wasPressed(ACTION_UP) ? 0 : game.state.u8(s.STATE_CURSOR)) === 0 && input.wasPressed(ACTION_FIRE)) generator.seed(NEW_GAME_SEED);
     game.update(input);
     sums.push(checksum(recordsOf(game, generator, input)));
     const now = game.asteroids.activeCount();

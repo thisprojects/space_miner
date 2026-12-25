@@ -1,7 +1,7 @@
 // Passwords: the game's progress as 16 letters, and back (intent/zones/passwords.md). Ten bytes: six of state,
 // two zero, two of checksum, each scrambled by a rotate and an XOR, written 5 bits to a letter.
 import {
-  Struct, PASS_TEXT, PASS_POS, PASS_SIZE, BUILD_LEVELS, BUILD_OPEN, BUILD_SALE, BUILD_ZONE, BUILD_BEATEN, FLEET_OWNED,
+  Struct, PASS_TEXT, PASS_POS, PASS_SIZE, BUILD_LEVELS, BUILD_OPEN, BUILD_SALE, BUILD_ZONE, BUILD_BEATEN, FLEET_OWNED, HELD_FLAG,
 } from './structs.js';
 import { ZONES, BUILDINGS, TURRET_ARMOURED_ZONE } from './constants.js';
 import { PASSWORD_KEY, ZONE_NEXT, ZONE_SHIP } from './tables.js';
@@ -21,6 +21,19 @@ export class Password extends Struct {
   clear() {
     for (let offset = 0; offset < PASS_SIZE; offset++) this.set8(offset, 0);
   }
+}
+
+// Keeps the 16 letters of `text` as the latest password, in `held`.
+export function holdPassword(text, held) {
+  for (let i = 0; i < PASS_LETTERS; i++) held.set8(PASS_TEXT + i, text.u8(PASS_TEXT + i));
+  held.set8(HELD_FLAG, 1);
+}
+
+// Clears `text` and, if a password is held, fills it with those letters: the title's typing screen starts with it.
+export function recallPassword(held, text) {
+  text.clear();
+  if (held.u8(HELD_FLAG) === 0) return;
+  for (let i = 0; i < PASS_LETTERS; i++) text.set8(PASS_TEXT + i, held.u8(PASS_TEXT + i));
 }
 
 // Credits (decimal digits, up to 6) in hundreds, at most CREDITS_MOST: no division, as the Z80 does it.

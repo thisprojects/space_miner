@@ -210,6 +210,8 @@ PASS_TEXT           EQU 0               ; 16 letters, each 0-31: an index into P
 PASS_POS            EQU 16              ; the letter under the cursor, 0-15
 PASS_BAD            EQU 17              ; 1 once a code was tried and refused
 PASS_SIZE           EQU 18
+HELD_FLAG           EQU 16      ; the latest password held while the machine is on: 16 letters (as PASS_TEXT), then 1 if there is one
+HELD_SIZE           EQU 17
 
 ; Pieces thrown off the ship by a collision
 DEBRIS_FLAGS        EQU REC_FLAGS

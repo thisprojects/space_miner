@@ -11,7 +11,7 @@ const DIAGRAM = [
   [s.STATE_MENU, [s.STATE_PLAYING, s.STATE_BUILD, s.STATE_MAP]],
   [s.STATE_MAP, [s.STATE_PLAYING, s.STATE_MENU]],
   [s.STATE_BUILD, [s.STATE_MENU]],
-  [s.STATE_OVER, [s.STATE_TITLE]],
+  [s.STATE_OVER, [s.STATE_TITLE, s.STATE_MAP]], // MAP: CONTINUE from the held password
 ];
 
 test('only the changes in the diagram can happen', () => {

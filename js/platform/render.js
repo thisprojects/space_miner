@@ -179,9 +179,21 @@ export function drawTitle(screen) {
   drawText(screen, 10, 6, 'SPACE MINER');
 }
 
-export function drawGameOver(screen) {
+// With a password held (`held`), two choices; without, the one line.
+export function drawGameOver(screen, held = false) {
   drawText(screen, 11, 8, 'GAME OVER');
-  drawText(screen, 10, 12, 'PRESS SPACE');
+  if (!held) {
+    drawText(screen, 10, 12, 'PRESS SPACE');
+    return;
+  }
+  drawText(screen, 10, 12, 'CONTINUE');
+  drawText(screen, 10, 14, 'TITLE');
+}
+
+// The arrow on the game over screen's two choices, drawn every update.
+export function drawGameOverCursor(screen, cursor) {
+  drawText(screen, 8, 12, cursor === 0 ? '>' : ' ');
+  drawText(screen, 8, 14, cursor === 1 ? '>' : ' ');
 }
 
 // The words that stay put. The arrow is drawn by drawMenuCursor.

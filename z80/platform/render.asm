@@ -649,13 +649,54 @@ render_title:
         ld bc, 12 * 256 + 10
         jp text_draw
 
+; A = 1 if a password is held: then two choices, CONTINUE and TITLE, otherwise the one line. Changes AF, BC, DE and HL.
 render_game_over:
+        PROC
+        LOCAL held
+        push af
         ld hl, over_name
         ld bc, 8 * 256 + 11
         call text_draw
+        pop af
+        or a
+        jr nz, held
         ld hl, title_press
         ld bc, 12 * 256 + 10
         jp text_draw
+held:
+        ld hl, over_continue
+        ld bc, 12 * 256 + 10
+        call text_draw
+        ld hl, over_title
+        ld bc, 14 * 256 + 10
+        jp text_draw
+        ENDP
+
+; The arrow on the game over screen's two choices, when a password is held, drawn every update. Changes AF, BC, DE and HL.
+render_over_cursor:
+        PROC
+        LOCAL first, second
+        ld a, (held + HELD_FLAG)
+        or a
+        ret z
+        ld a, (state + STATE_CURSOR)
+        ld e, a
+        or a
+        ld a, ' '
+        jr nz, first
+        ld a, '>'
+first:
+        ld bc, 12 * 256 + 8
+        call text_char
+        ld a, e
+        cp OVER_TITLE
+        ld a, ' '
+        jr nz, second
+        ld a, '>'
+second:
+        ld bc, 14 * 256 + 8
+        jp text_char
+        ENDP
 
 ; HL = the visit record (whether the bonus was paid, then what was paid as 6 digits), A = bit 0 set
 ; if the level is complete, bit 1 if BUILD is locked, bits 4-7 the turrets left to say (or 0), D and E = the credits a press of fuel and of repair costs. The words
@@ -816,4 +857,6 @@ title_new:      DEFB "NEW GAME", 0
 title_password: DEFB "PASSWORD", 0
 words_code:     DEFB "CODE", 0
 over_name:      DEFB "GAME OVER", 0
+over_continue:  DEFB "CONTINUE", 0
+over_title:     DEFB "TITLE", 0
         IN_FAST_RAM

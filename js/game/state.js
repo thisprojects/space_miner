@@ -17,7 +17,7 @@ const ALLOWED = new Uint8Array([
   (1 << STATE_RETURNING) | (1 << STATE_OVER),
   (1 << STATE_MENU) | (1 << STATE_TALLY) | (1 << STATE_OVER),
   (1 << STATE_PLAYING) | (1 << STATE_BUILD) | (1 << STATE_MAP),
-  1 << STATE_TITLE,
+  (1 << STATE_TITLE) | (1 << STATE_MAP), // game over: the title, or CONTINUE to the map
   1 << STATE_MENU,
   1 << STATE_MENU,
   (1 << STATE_PLAYING) | (1 << STATE_MENU),

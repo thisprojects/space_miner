@@ -1,6 +1,6 @@
 # Continue from the latest password
 
-Status: draft (not built)
+Status: built 2026-12-22 (browser and Spectrum)
 Depends on: zones/passwords (done), game-flow (states, game over)
 Estimated size: about 250 lines, both versions, with tests and docs
 
@@ -55,14 +55,14 @@ that dies before its first launch can still CONTINUE from the previous game's co
   memory (340 free) and 17 of the high block. If bank 2 cannot take it, say so before moving anything.
 
 ## Acceptance criteria
-- [ ] After a launch, the PASSWORD screen starts with the code that describes the game as it left the mothership (buildings,
+- [x] After a launch, the PASSWORD screen starts with the code that describes the game as it left the mothership (buildings,
   ships, credits and zone after buying).
-- [ ] Typing a code that is accepted holds it; a refused code does not change the held one.
-- [ ] After the ship is destroyed, CONTINUE restores the held code (zone, buildings, ships, credits) and opens the map; TITLE goes
+- [x] Typing a code that is accepted holds it; a refused code does not change the held one.
+- [x] After the ship is destroyed, CONTINUE restores the held code (zone, buildings, ships, credits) and opens the map; TITLE goes
   back to the title as before. Without a held code only TITLE shows.
-- [ ] Starting a new game keeps the held code until its first launch replaces it.
-- [ ] The Z80 matches JavaScript in a recorded game that launches, is destroyed and continues.
-- [ ] The game over screen and the PASSWORD screen are the same in both versions.
+- [x] Starting a new game keeps the held code until its first launch replaces it.
+- [x] The Z80 matches JavaScript in a recorded game that launches, is destroyed and continues.
+- [x] The game over screen and the PASSWORD screen are the same in both versions.
 
 ## Tests
 Node: the refresh at launch, the copy on accepting, none on a refusal, a new game keeping it, CONTINUE (state, records, zone), the
@@ -79,3 +79,13 @@ words, and a replay that dies and continues.
 - Should opening the CODE page on the mothership also update the held code with what it shows? During a visit the page shows the
   state after buying and building, while the held code is still the one from the last launch, so a death cannot happen until the next
   launch refreshes it; updating it on CODE would change nothing the player can reach. Assumed: no.
+
+## As built
+- JavaScript: `Game.held` (a 17-byte record, `HELD_FLAG`, `HELD_SIZE`), `holdPassword` and `recallPassword` in `password.js`,
+  `Game.gameOver`, `OVER_CONTINUE` and `OVER_TITLE`; `drawGameOver(screen, held)` and `drawGameOverCursor`.
+- Z80: `held` in the high block (`main.asm`), `password_hold`, `password_recall`, `game_over`, `game_resume`, `render_game_over` (A = held),
+  `render_over_cursor`. The OVER state may now go to MAP. Bank 2 went from 15,040 to 15,037 bytes (the old game over code left it),
+  the slow block from 7,852 to 8,012, the high block from 4,782 to 4,836 (the record and a few bytes).
+- The second choice reads TITLE, as proposed. Opening the CODE page does not update the held code.
+- Tests: `tests/continue.test.js`, three Fuse cases in `states.fuse.js` and a screen case in `password.fuse.js`; the replay
+  scenarios seed CONTINUE as the title does.

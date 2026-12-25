@@ -2,7 +2,7 @@
 // their addresses: the names in order, and a JavaScript game's records by name.
 
 export const NAMES = ['state', 'ship', 'laser', 'stats', 'cargo', 'debris', 'asteroids', 'rockets',
-  'enemy_rockets', 'turrets', 'explosions', 'ore', 'random', 'input', 'visit', 'tally', 'buildings', 'fleet', 'tough', 'zone', 'password'];
+  'enemy_rockets', 'turrets', 'explosions', 'ore', 'random', 'input', 'visit', 'tally', 'buildings', 'fleet', 'tough', 'zone', 'password', 'held'];
 
 export function parts(game) {
   return {
@@ -15,6 +15,7 @@ export function parts(game) {
     tough: game.tough,
     zone: game.zone,
     password: game.password,
+    held: game.held,
   };
 }
 

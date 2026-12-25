@@ -9,7 +9,7 @@ puts a turret in play for testing. `CLAUDE.md` holds the rules and decisions, `i
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game, ?cheat=1 opens it all)
 python3 tools/serve.py        # the same, but the browser keeps no copies of the modules
-node --test                   # 498 tests passed
+node --test                   # 508 tests passed
 npm run test:spectrum         # 233 tests in Fuse (all passed in the full run, 2026-12-21) (writes build/fuse-*.jsonl)
 npm run timing:spectrum       # where the Fuse time went, after a run
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
@@ -133,7 +133,7 @@ the effects.
 
 ## Next
 
-0. **Continue from the latest password** (`intent/zones/continue.md`, written 2026-12-22, not built): the PASSWORD screen starts filled, and game over offers CONTINUE.
+0. **Continue from the latest password** (`intent/zones/continue.md`): built 2026-12-22. Try it in Fuse: launch, get wrecked, CONTINUE.
 1. **Turrets in every zone** (`intent/enemies/contested-zones.md`): all four parts done. Play the last three zones to tune it.
 2. **Play it through** on the Spectrum: title, a level, the mothership, a ship bought, a zone completed. Much of it is in slow
    memory, and no test runs the game loop from the real tape for long.

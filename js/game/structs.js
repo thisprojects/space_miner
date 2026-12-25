@@ -211,6 +211,8 @@ export const PASS_TEXT = 0; // 16 letters, each 0-31: an index into PASSWORD_LET
 export const PASS_POS = 16; // the letter under the cursor, 0-15
 export const PASS_BAD = 17; // 1 once a code was tried and refused
 export const PASS_SIZE = 18;
+export const HELD_FLAG = 16; // the latest password held while the machine is on: 16 letters (as PASS_TEXT), then 1 if there is one
+export const HELD_SIZE = 17;
 
 // Pieces thrown off the ship by a collision
 export const DEBRIS_FLAGS = REC_FLAGS;

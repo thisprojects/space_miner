@@ -182,3 +182,6 @@ MAP_ACROSS          EQU 3                  ; zones in each row of the map
 PAGE_WIN            EQU 4                  ; BUILD_PAGE on the victory page, after the notice of the last zone completed
 PAGE_CODE           EQU 3                  ; BUILD_PAGE on the building screen's code page: the password
 PAGE_ZONE           EQU 2                  ; BUILD_PAGE while the map shows a zone's screen (0 and 1 are the building screen's pages)
+
+OVER_CONTINUE       EQU 0               ; STATE_CURSOR on the game over screen: restore the held password
+OVER_TITLE          EQU 1

@@ -27,7 +27,7 @@ implementing it, and propose a cheaper alternative.
 | Damage | Hull bar, reduced by collisions and rocket blasts |
 | Repair and fuel | Cost credits; a small amount of fuel is always free |
 | Targeting | Free cursor; the laser works only while the engine is off; a placed mark is kept and can be fired at while flying |
-| Game over | Losing the ship ends the game |
+| Game over | Losing the ship ends the game; a held password (latest launch, or a code accepted) offers CONTINUE on the game over screen, and the PASSWORD screen starts with it |
 | Rocket flight | Automatic straight line to the mark; strikes the first thing in the way, including ore; may cross screen edges |
 | Cargo | No limit |
 | Credits | A fixed, tunable number per ore piece; spent on new ships |

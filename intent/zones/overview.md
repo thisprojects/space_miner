@@ -21,7 +21,7 @@ to others, and carries the progress between games with passwords.
   level, so it can be farmed. Each zone has a title screen (`zone-screens.md`).
 - A zone is complete once all its buildings are built, and completing all 6 wins the game.
 - Progress is carried between games by passwords: buildings, open zones, ships owned. One is
-  shown whenever a zone is completed. A game over resets to the last password.
+  shown whenever a zone is completed. A game over resets to the last password: the game holds the latest one and offers CONTINUE (`continue.md`).
 - Delivered ore is also kept in a stock, which building spends. Discounts from every zone built
   stack, and the map shows all 6 zones.
 - Every zone has turrets (`intent/enemies/contested-zones.md`), much tougher in the last three, where the Fighter is

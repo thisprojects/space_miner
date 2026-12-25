@@ -26,7 +26,7 @@ shows the mothership screen: W and S move the arrow, Space on BUY FUEL or REPAIR
 tenth of a bar for a credit a step, and Space on LAUNCH starts the next level. (Space on the
 SHIPS line opens the ships page: W and S choose a ship, and Space buys it, or flies one already owned, as in the browser.) Four crashes destroy the
 ship; after a moment GAME OVER appears, and Space brings back the
-title and Space again starts a new game.
+title and Space again starts a new game. If the ship had launched from the mothership, the game over screen offers CONTINUE (the latest password, as the title's PASSWORD takes it) and TITLE.
 
 The game has sound on the Spectrum 128's AY chip: a tune on the title screen, and effects in
 play, including an alarm every 10 seconds while fuel or hull is low (`docs/sound.md`).
@@ -551,7 +551,7 @@ to 25 a second (about 201 frames for 100 updates).
 | `state_wait` | `HL` state, `A` length | counts one update; carry set once that many have passed (8 bits, so it wraps) |
 | `game_start` | | ship, stats and cargo as a new game, and an empty sky with a wave |
 | `game_clear_space` | | empties every pool and the laser, then sends a wave |
-| `game_update` | `BC` seed | one update of whichever screen it is: the title or game over wait for Space, playing calls `game_play`, and a destroyed ship runs `game_wreck` |
+| `game_update` | `BC` seed | one update of whichever screen it is: the title waits for Space, game over (`game_over`) offers CONTINUE and TITLE when a password is held (else waits for Space), playing calls `game_play`, and a destroyed ship runs `game_wreck` |
 | `game_play` | `A` = 1 if locked | one update of flying and mining, in the order of `Game.play`; locked, the keys do nothing but the ship drifts and can be hurt |
 | `game_start_return` | | M: the countdown from `RETURN_SECONDS`, and the state `RETURNING` |
 | `game_count_down` | | one update of it; every `UPDATE_HZ` updates is a second, and at zero `game_dock` |
@@ -949,7 +949,7 @@ was. Whole-game timing of the first level in BETA, GAMMA and DELTA (`budget.fuse
 
 `z80/game/password.asm` (the codec and the entry) and `z80/platform/password.asm` (the code page, the title's lines and the typing screen) are
 as `js/game/password.js` and `js/platform/password.js`; the format is in `docs/game-flow.md`. Both are in the **high block**: the slow block
-had no room, and they never run in play. The `password` record (18 bytes) follows `zone` in `main.asm`, and the tests' `game-records.asm`.
+had no room, and they never run in play. The `password` record (18 bytes) follows `zone` in `main.asm`, and the tests' `game-records.asm`. The `held` record (17 bytes: the latest password's 16 letters and a flag) is in the high block, and follows `password` in the tests' `game-records.asm`.
 
 | Routine | Does |
 |---|---|

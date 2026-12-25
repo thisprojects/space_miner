@@ -7,7 +7,7 @@ Estimated size: 350 lines
 
 ## Intent
 The player can write down a code and go back to that point in a later game. A game over
-still resets everything.
+still resets everything, but the latest code is held while the machine is on and CONTINUE restores it (`continue.md`).
 
 ## Scope
 - In: encoding the building state and chosen zone into a password, a new one shown after

@@ -27,10 +27,15 @@ the current state.
 | Menu | The mothership screen: buy fuel and repairs, launch, build, travel, ships |
 | Build | The building screen (below) |
 | Map | The zone map (below) |
-| Game over | "GAME OVER" and "PRESS SPACE". Space goes to the title |
+| Game over | "GAME OVER". With a password held, CONTINUE and TITLE (W and S move the arrow, Space picks): CONTINUE starts a game from the held code and opens the map on its zone, TITLE goes to the title. With none held, "PRESS SPACE" goes to the title |
 
 After the ship is destroyed the game plays on for `GAME_OVER_DELAY` (50 updates, 2 seconds)
-so the wreck is seen. A new game resets every record. The random numbers carry on, so it is
+so the wreck is seen. A new game resets every record, except the held password.
+
+**The held password** (`held`, 16 letters and a flag, 17 bytes; `intent/zones/continue.md`) is the latest code. It is set
+at each LAUNCH from the mothership (the code of what the ship flies out with) and when a typed or continued code is accepted.
+The title's PASSWORD screen starts with it, and game over offers CONTINUE with it. A new game keeps it until its first launch
+replaces it. Nothing is saved: with the machine off it is gone. Levels are not in a code, so a continued zone starts at level 1. The random numbers carry on, so it is
 not a repeat of the last one.
 
 The text screens do not move: each buffer is cleared and drawn once when the state changes.

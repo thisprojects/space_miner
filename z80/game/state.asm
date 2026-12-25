@@ -56,7 +56,7 @@ state_allowed:
         DEFB (1 << STATE_RETURNING) | (1 << STATE_OVER)
         DEFB (1 << STATE_MENU) | (1 << STATE_TALLY) | (1 << STATE_OVER)
         DEFB (1 << STATE_PLAYING) | (1 << STATE_BUILD) | (1 << STATE_MAP)
-        DEFB 1 << STATE_TITLE
+        DEFB (1 << STATE_TITLE) | (1 << STATE_MAP)
         DEFB 1 << STATE_MENU
         DEFB 1 << STATE_MENU
         DEFB (1 << STATE_PLAYING) | (1 << STATE_MENU)

@@ -91,6 +91,7 @@ function setUp(current, options = {}) {
   for (const [offset, value] of options.built ?? []) game.buildings.set8(offset, value);
   if (options.cursor !== undefined) game.state.set8(s.STATE_CURSOR, options.cursor);
   if (options.password) game.password.bytes.set(options.password);
+  if (options.held) game.held.bytes.set(options.held); // the latest password: 16 letters, then 1
   const input = new Input();
   input.set8(INPUT_HELD, options.held ?? 0);
   input.set8(INPUT_PRESSED, options.pressed ?? 0);
@@ -118,6 +119,10 @@ function oneUpdate(name, records, seedValue) {
       const title = game.state.current === STATE_TITLE;
       // a game is started (NEW GAME, or a password tried) with the seed from the frame count
       if (title && new Input(r.input, 0).wasPressed(ACTION_FIRE) && game.state.u8(s.STATE_CURSOR) !== TITLE_PASSWORD) generator.seed(seedValue);
+      // CONTINUE on the game over screen takes the seed the same way
+      const keys = new Input(r.input, 0);
+      const choice = keys.wasPressed(ACTION_DOWN) ? 1 : keys.wasPressed(ACTION_UP) ? 0 : game.state.u8(s.STATE_CURSOR); // after the arrow moves
+      if (game.state.current === STATE_OVER && game.held.u8(s.HELD_FLAG) && choice === 0 && keys.wasPressed(ACTION_FIRE)) generator.seed(seedValue);
       game.update(new Input(r.input, 0));
       r.visit.set([game.bonusPaid ? 1 : 0, game.paid & 255, (game.paid >> 8) & 255, game.paid >> 16]);
       for (const [part, value] of Object.entries(parts(game))) r[part].set(value.bytes);
@@ -176,6 +181,52 @@ test('CODE on the mothership menu opens the code page, and Space leaves it', { s
   for (const notice of [4, 1]) {
     cases.push(oneUpdate(`notice ${notice}`, setUp(STATE_BUILD, { pressed: ACTION_FIRE, cursor: 0, built: [[s.BUILD_NOTICE, notice]] }), 1));
   }
+  await compareRecords(cases, { includes, slowBlock: true });
+});
+
+// A password for the cases below: a game with the first zone built, as the latest password.
+function heldCode() {
+  const first = new Game(new Random());
+  for (let b = 0; b < 3; b++) first.buildings.set8(s.BUILD_LEVELS + b, 3);
+  first.buildings.set8(s.BUILD_OPEN, 3);
+  first.stats.credits = 0x000750;
+  encodePassword(first.password, first.buildings, first.fleet, first.stats.credits);
+  const held = new Uint8Array(s.HELD_SIZE);
+  held.set(first.password.bytes.subarray(0, 16));
+  held[s.HELD_FLAG] = 1;
+  return held;
+}
+
+test('game over with a password held: the arrow moves, CONTINUE restores it, TITLE goes back', { skip }, async () => {
+  const cases = [];
+  const held = heldCode();
+  for (const cursor of [0, 1]) {
+    for (const pressed of [0, ACTION_UP, ACTION_DOWN, ACTION_FIRE, ACTION_UP | ACTION_FIRE, ACTION_DOWN | ACTION_FIRE]) {
+      const records = setUp(STATE_OVER, { pressed, cursor, held, built: [[s.BUILD_LEVELS + 5, 2]] });
+      cases.push(oneUpdate(`over with a code, at ${cursor}, ${pressed}`, records, 0x7f55));
+    }
+  }
+  await compareRecords(cases, { includes, slowBlock: true });
+});
+
+test('the title\'s password screen starts with the latest password, or blank when none is held', { skip }, async () => {
+  const cases = [];
+  for (const [name, held] of [['held', heldCode()], ['none', undefined]]) {
+    cases.push(oneUpdate(`password pick, ${name}`, setUp(STATE_TITLE, { pressed: ACTION_FIRE, cursor: TITLE_PASSWORD, held, password: Uint8Array.from({ length: 18 }, (_, i) => i + 1) }), 0x0102));
+  }
+  await compareRecords(cases, { includes, slowBlock: true });
+});
+
+test('a launch holds the code of the game as it leaves, and an accepted code is held', { skip }, async () => {
+  const cases = [];
+  for (const built of [[], [[s.BUILD_LEVELS + 5, 2], [s.BUILD_OPEN, 3]]]) {
+    cases.push(oneUpdate(`launch, ${built.length} built`, setUp(STATE_MENU, { pressed: ACTION_FIRE, cursor: 2, built }), 1));
+  }
+  const first = new Game(new Random());
+  for (let b = 0; b < 3; b++) first.buildings.set8(s.BUILD_LEVELS + b, 3);
+  first.buildings.set8(s.BUILD_OPEN, 3);
+  encodePassword(first.password, first.buildings, first.fleet, 0x000750);
+  cases.push(oneUpdate('accepted code', setUp(STATE_TITLE, { pressed: ACTION_FIRE, cursor: TITLE_ENTRY, password: Uint8Array.from(first.password.bytes) }), 0x7f55));
   await compareRecords(cases, { includes, slowBlock: true });
 });
 
