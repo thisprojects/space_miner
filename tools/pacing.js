@@ -11,10 +11,10 @@ import {
 import {
   ORE_REQUIRED_MIN, ORE_REQUIRED_SPREAD, CREDITS_PER_ORE, MISSION_BONUS, BUILDINGS, BUILDING_LEVELS,
 } from '../js/game/constants.js';
+import { ZONE_CEILING, ZONE_PAY, ZONE_FIGURES } from '../js/game/structs.js';
 import { ZONE_NAMES } from '../js/platform/map.js';
 
 const ORE = 4; // types
-const ZONE_FIGURES = 7; // a row of ZONE_TABLE: ceiling first, pay last
 const NO_ZONE = 255;
 const MOST_LEVELS = 200; // the loop's bound
 
@@ -51,8 +51,8 @@ export function pacing(tables = REAL_TABLES, assumed = ASSUMED) {
   }
   const spread = ORE_REQUIRED_SPREAD / 2; // the average of 0 to the mask
   return spine(zoneNext).map((zone) => {
-    const ceiling = zoneTable[zone * ZONE_FIGURES];
-    const pay = zoneTable[zone * ZONE_FIGURES + ZONE_FIGURES - 1];
+    const ceiling = zoneTable[zone * ZONE_FIGURES + ZONE_CEILING];
+    const pay = zoneTable[zone * ZONE_FIGURES + ZONE_PAY];
     // Levels until every type's ore delivered covers its cost; the difficulty, and with it the ore a
     // level asks for, rises one step a level up to the zone's ceiling.
     const delivered = new Array(ORE).fill(0);

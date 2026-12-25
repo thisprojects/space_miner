@@ -5,11 +5,14 @@ import { pacing, problems, report, REAL_TABLES, ASSUMED } from '../tools/pacing.
 
 const digits = (n) => Number.parseInt(String(n), 16); // 12 as 0x12
 
+// Rows of ZONE_TABLE, one for each [ceiling, pay]; the turret figures after the pay are not the tool's.
+const zoneRows = (...zones) => Uint8Array.from(zones.flatMap(([ceiling, pay]) => [ceiling, 0, 2, 25, 2, 250, pay, 1, 2, 80, 75]));
+
 // Two zones: ALPHA then BETA; every level of every building costs 1 of each ore, so 9 of each finishes a zone.
 const small = (changes = {}) => ({
   buildCosts: new Uint8Array(36).fill(digits(1)),
   shipPrices: new Uint8Array(54),
-  zoneTable: Uint8Array.of(0, 0, 2, 25, 2, 250, 1, 0, 0, 2, 25, 2, 250, 2),
+  zoneTable: zoneRows([0, 1], [0, 2]),
   zoneNext: Uint8Array.of(1, 255, 0, 0, 0, 0),
   zoneShip: Uint8Array.of(2, 4, 0, 0, 0, 0),
   ...changes,
@@ -29,7 +32,7 @@ test('the difficulty ceiling lets the levels ask for more ore, so the zone is sh
   // Costs of 18 of each type. Ceiling 0 asks 3.5 a level: 6 levels. Ceiling 6 asks 3.5, 4.5, 5.5, 6.5: 4 levels.
   const rows = pacing(small({
     buildCosts: new Uint8Array(36).fill(digits(2)),
-    zoneTable: Uint8Array.of(6, 0, 2, 25, 2, 250, 1, 0, 0, 2, 25, 2, 250, 1),
+    zoneTable: zoneRows([6, 1], [0, 1]),
   }), ASSUMED);
   assert.deepEqual(rows.map((row) => row.levels), [4, 6]);
 });
@@ -57,6 +60,9 @@ test('the real tables give the six zones in the order they open, inside the limi
   const rows = pacing(REAL_TABLES);
   assert.deepEqual(rows.map((row) => row.name), ['ALPHA', 'BETA', 'GAMMA', 'ZETA', 'EPSILON', 'DELTA']);
   assert.deepEqual(problems(rows), []);
+  // The ceilings and pay of the zone table, so a row read at the wrong place is caught.
+  assert.deepEqual(rows.map((row) => row.ceiling), [6, 8, 12, 10, 14, 16]);
+  assert.deepEqual(rows.map((row) => row.pay), [1, 1, 2, 2, 3, 3]);
   assert.ok(report(rows).includes('to win:'));
   assert.deepEqual(rows.slice(0, 3).map((row) => row.ship), [1, 2, 3]);
 });

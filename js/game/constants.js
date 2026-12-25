@@ -183,3 +183,5 @@ export const MAP_ACROSS = 3; // zones in each row of the map
 export const PAGE_WIN = 4; // BUILD_PAGE on the victory page, after the notice of the last zone completed
 export const PAGE_CODE = 3; // BUILD_PAGE on the building screen's code page: the password
 export const PAGE_ZONE = 2; // BUILD_PAGE while the map shows a zone's screen (0 and 1 are the building screen's pages)
+export const OVER_CONTINUE = 0; // STATE_CURSOR on the game over screen: restore the held password
+export const OVER_TITLE = 1;

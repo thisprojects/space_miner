@@ -2,6 +2,7 @@
 import {
   TURRET_LEVEL, TURRET_LEVEL_LATE, TURRET_ARRIVAL, TURRET_ARMOURED_ZONE,
   GAME_OVER_DELAY, RETURN_SECONDS, UPDATE_HZ, BUILD_FACTORY, PAGE_ZONE, PAGE_CODE, PAGE_WIN,
+  OVER_CONTINUE, OVER_TITLE,
 } from './constants.js';
 import {
   STATS_FUEL, STATS_HULL, STATS_COUNTDOWN, STATS_LEVEL, STATS_TURRETS, STATS_TURRET_WAIT, STATS_GOAL, HELD_SIZE, HELD_FLAG, Struct, STATE_TICKS, STATE_CURSOR, BUILD_ZONE, BUILD_CURSOR,
@@ -50,8 +51,7 @@ import { Tally, startTally, tallyBonus, updateTally } from './tally.js';
 export const TITLE_NEW = 0; // STATE_CURSOR on the title
 export const TITLE_PASSWORD = 1;
 export const TITLE_ENTRY = 2; // typing a password
-export const OVER_CONTINUE = 0; // on the game over screen: restore the held password
-export const OVER_TITLE = 1;
+export { OVER_CONTINUE, OVER_TITLE }; // where the other modules import them from
 
 export class Game {
   // Everything is made here, once.

@@ -279,7 +279,7 @@ the game's random numbers. A destroyed one stays gone until the next level (`STA
 
 **Armour.** The turrets of ZETA, EPSILON and DELTA are armoured, drawn with sides two pixels thick. A blast smaller than
 size 2 does nothing to them but a plink: the Fighter's rocket is size 2, and the others reach it only with every munitions
-level built, so in practice only the Fighter can destroy one. Needing them destroyed to finish a level is not built yet.
+level built, so in practice only the Fighter can destroy one. A level there also needs them destroyed (below).
 
 **The goal in the last three.** In ZETA, EPSILON and DELTA a level with turrets is finished only when its ore is delivered
 **and** its turrets are destroyed (`STATS_GOAL`, `levelComplete`). The mothership screen says TURRETS LEFT and how many.

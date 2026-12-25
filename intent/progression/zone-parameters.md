@@ -21,12 +21,12 @@ EPSILON DELTA):
 
 | Zone | Ceiling | Speed: quarters added | Wave at the lowest difficulty | Wave delay (updates) | Ore drift shift | Ore life | Ore pay | Turrets | Tough after |
 |---|---|---|---|---|---|---|---|---|---|
-| ALPHA | 6 | 0 (slow) | 2 | 25 | 2 | 250 | x1 | 0 | never |
-| BETA | 8 | 1 (normal) | 2 | 25 | 1 (flung twice as fast) | 200 | x1 | 0 | never |
-| GAMMA | 12 | 2 (fast) | 3 | 10 (back sooner) | 2 | 250 | x2 | 0 | 60 s, then 3 min between (`TOUGH_AFTER`, `TOUGH_GAP`) |
-| ZETA | 10 | 1 | 2 | 25 | 2 | 250 | x2 | 1 (not built) | never |
-| EPSILON | 14 | 2 | 2 | 25 | 2 | 250 | x3 | 2 (not built) | never |
-| DELTA | 16 | 2 | 2 | 25 | 1 | 200 | x3 | 2 (not built) | never |
+| ALPHA | 6 | 0 (slow) | 2 | 25 | 2 | 250 | x1 | 1 | never |
+| BETA | 8 | 1 (normal) | 2 | 25 | 1 (flung twice as fast) | 200 | x1 | 1 | never |
+| GAMMA | 12 | 2 (fast) | 3 | 10 (back sooner) | 2 | 250 | x2 | 1 | 60 s, then 3 min between (`TOUGH_AFTER`, `TOUGH_GAP`) |
+| ZETA | 10 | 1 | 2 | 25 | 2 | 250 | x2 | 2 | never |
+| EPSILON | 14 | 2 | 2 | 25 | 2 | 250 | x3 | 2 | never |
+| DELTA | 16 | 2 | 2 | 25 | 1 | 200 | x3 | 2 | never |
 
 ALPHA's row is what the game always did, except its ceiling (it was 15 for all): a level's difficulty
 step is its number up to the ceiling, so levels go on past it. The speed adds to the quarters the
