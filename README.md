@@ -18,7 +18,7 @@ code runs). `python3 tools/serve.py` serves the same way but tells the browser t
 it while developing.
 
 The title screen comes up first; Space opens the zone map, where W A S D choose and Space starts
-the game. W thrusts, and A and D turn the ship. P pauses, and full stop steps one update. O adds asteroids and T places a turret, for testing.
+the game. W thrusts, and A and D turn the ship. The title also offers PASSWORD, to go back to a saved point. P pauses, and full stop steps one update. O adds asteroids and T places a turret, for testing.
 L switches on the targeting laser, and W A S D then move its mark. Space fires a rocket at it.
 Broken asteroids drop ore: fly into it to pick it up. M returns to the mothership to deliver ore,
 buy fuel and repair. After a return with ore, a screen counts it into credits: Space skips, and
@@ -35,7 +35,8 @@ changing it, run `node tools/music.js`.
 ## Test
 
 ```sh
-node --test
+node --test              # JavaScript
+npm run test:spectrum    # Z80, in Fuse: macOS, pasmo, Fuse and swiftc; about 5 minutes
 ```
 
 ## Spectrum

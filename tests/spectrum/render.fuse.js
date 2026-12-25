@@ -16,7 +16,7 @@ import { SHIP_OUTLINE_SIZE } from '../../js/game/constants.js';
 const skip = fuseMissing;
 const includes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'platform/screen.asm',
-  'platform/line.asm', 'platform/render.asm', 'platform/text.asm', 'platform/font.asm',
+  'platform/line.asm', 'platform/render.asm', 'platform/text.asm', 'platform/font.asm', '../tests/spectrum/held.asm',
 ];
 const FRAME_T_STATES = 70908;
 

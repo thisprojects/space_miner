@@ -70,17 +70,20 @@ Scout with square tail notches (11 points, too many), a Hauler as a flat-backed 
   trees; it stays as a fallback.)
 
 ## Acceptance criteria
-- [ ] Each ship draws as its table above at every angle step, with no point further than
+- [x] Each ship draws as its table above at every angle step, with no point further than
   `SHIP_RADIUS` from the centre.
 - [ ] Each ship is hit and ploughs as before in the collision tests, at the same distances to
   within a pixel; the Tank's plough still breaks quarters only at its two front corners.
 - [ ] No outline erases or flashes outside its box (the existing erase tests, at the new size).
 - [ ] The four ships look different from each other and from the old ones at real size
   (checked by eye on `ship-preview.html`, then in play).
-- [ ] The Z80 draws the same pixels as the browser for each ship (the Fuse drawing tests) and the
+- [x] The Z80 draws the same pixels as the browser for each ship (the Fuse drawing tests) and the
   replays still match.
-- [ ] The busiest sky stays within the budget figures in `docs/spectrum.md`, or the cost is
+- [x] The busiest sky stays within the budget figures in `docs/spectrum.md`, or the cost is
   recorded and accepted.
+
+Ticked 2026-12-25 against the tests (509 Node and 237 Fuse, all passing). Left open: no test compares hit distances with the old outlines or erases the
+new ones, and how the ships look is judged by eye.
 
 ## Tests
 `tests/` for the outline table (size, radius, the repeated Tank points), each ship's hit vertices and

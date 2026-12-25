@@ -1,6 +1,6 @@
 # Faster Fuse tests
 
-Status: part 1 done (the timing log); part 2 in progress (36 minutes down to 19; ideas 1, 3 and part of 2 done); part 3 (out of memory) found, not built
+Status: parts 1 (the timing log) and 2 (36 minutes down to 5 and a half) done; part 3 (out of memory) found, not built
 Depends on: spectrum/test-harness
 Estimated size: part 1 about 200 lines; part 2 about 250
 
@@ -51,6 +51,18 @@ results are the limit), `shop` 108 s, `harm` 77 s (76 launches for 480 cases), `
 Next candidates: results returned in less than the whole record (a case's result is the size of all its records, so a big output area
 limits a screen to about 5 cases); fewer or smaller grids in `collision`; and the whole-game files (idea 6).
 
+## Result: test files side by side (2026-12-25)
+**5 min 23 s of waiting, from 19 minutes**, for 237 tests, all passing (two full runs, on an 8-core Mac with 8 GB).
+`npm run test:spectrum` runs 4 test files at once (`--test-concurrency=4`; it was 1). This is safe because each harness call
+works in its own temporary folder and captures the window of the Fuse it started. A wrong routine still fails: a changed
+comparison in `collision.asm` failed 3 tests.
+- The tests' own times now add up to about 20 minutes, more than the wait: compare the report's "from the first test's start
+  to the last one's end".
+- Node holds back the results of files run side by side, to print them in order, so the harness notes when each test ends
+  (a `ran` event) and the report uses that.
+- The Fuse windows need the screen awake and unlocked, as before.
+- On a machine short of memory (part 3) four at once will run out sooner: `--test-concurrency=1` is the fallback.
+
 ## Part 2: ideas, in the order the baseline suggests
 (The ideas below were written before the numbers; the order of the list is now by saving: 2 and 3 first, then 1.)
 
@@ -77,8 +89,8 @@ limits a screen to about 5 cases); fewer or smaller grids in `collision`; and th
 - [x] A first full run, saved as the baseline below, to choose the order of part 2.
 
 ## Acceptance criteria (part 2)
-- [ ] The full run is under 15 minutes, with no test dropped or weakened.
-- [ ] A test still fails if its routine is wrong: check by a mutation in a routine (as for the shop's picture test).
+- [x] The full run is under 15 minutes, with no test dropped or weakened.
+- [x] A test still fails if its routine is wrong: check by a mutation in a routine (as for the shop's picture test).
 
 ## Tests
 `tests/fuse-timing.test.js` (Node, no Fuse; the rules every Fuse test follows are in `foundation/testing.md`): the report on a made-up log (join by file and time, retries counted, the slowest

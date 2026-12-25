@@ -81,13 +81,13 @@ busy moment (`docs/sound.md`). The title music runs only on the title screen.
 - Spectrum 128: about 141,800 T-states per update (2 x 70,908), less memory contention.
 - Measured, contention included: a whole update (logic, drawing and panel) takes about
   80,000-87,000 T-states in typical play and 100,000-111,000 at the busy end (95th percentile);
-  game logic alone takes about 10,000, and 45,000 at the worst. Only an update that draws a whole
-  screen again goes over: opening one (200,000-270,000), or a building going up (about 383,000, a
+  game logic alone takes about 10,000, 45,000 at the worst in play and 85,000 in a large delivery. Only an update that draws a whole
+  screen again goes over: opening one (200,000-290,000), or a building going up (about 410,000, a
   tenth of a second), in each case twice, once for each buffer.
 - The busiest sky the rules allow (3 whole asteroids, 8 ore, the laser, rockets) takes about
-  112,000 and goes over in 5% of its updates, nearly all with 5 or more pieces of ore. Sound
+  119,000 and goes over in 11% of its updates, nearly all with 5 or more pieces of ore. Sound
   fits in typical play (about 57,000 spare) and in that sky typically, but not in its worst
-  updates (about 145,000 with ore, laser and 2 rockets).
+  updates (about 154,000 with 5 or more pieces of ore, laser and rockets).
 - The busiest sky of a late zone (2 asteroids, 2 armoured turrets and their rockets, the Fighter) takes about 134,000 with 8 ore
   (43% of updates run late) and 120,000 with 3 (13%): the turrets alone fit, the ore tips it over (`docs/spectrum.md`).
 - Limit: **500 line pixels drawn per update**, from timing the Z80 routines in Fuse
@@ -228,4 +228,4 @@ python3 -m http.server 8000
 
 - Hazards beyond asteroids and turrets.
 - Kempston joystick mapping (keyboard comes first).
-- Code in banks 0, 4 and 6 (uncontended, 16K each), called through stubs in bank 2 or the slow block, because bank 2 is nearly full (139 bytes free): how the `.tap` loads them (built: `bank-loader.md`) and how a call pages one in (built: `bank-paging.md`, 22-byte stubs from `BANK_ENTRY`, about 138 T-states) and what is in one (`bank-code.md`: the enemy rockets and turrets; `bank-menu-logic.md`: the buildings and mothership logic; all in bank 0). Rule: code in a bank never draws and never touches `0xC000` and above.
+- Code in banks 0, 4 and 6 (uncontended, 16K each), called through stubs in bank 2 or the slow block, because bank 2 is nearly full (67 bytes free): how the `.tap` loads them (built: `bank-loader.md`) and how a call pages one in (built: `bank-paging.md`, 22-byte stubs from `BANK_ENTRY`, about 138 T-states) and what is in one (`bank-code.md`: the enemy rockets and turrets; `bank-menu-logic.md`: the buildings and mothership logic; all in bank 0). Rule: code in a bank never draws and never touches `0xC000` and above.

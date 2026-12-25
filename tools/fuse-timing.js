@@ -20,7 +20,12 @@ const seconds = (ms) => `${(ms / 1000).toFixed(1)}s`;
 
 // Joins the harness events to the test they happened in (same file, inside the test's start and end).
 export function report(events, tests) {
-  const rows = tests.filter((t) => t.kind === 'test').map((test) => {
+  // When each test really ran: its end as its own process noted it (`ran`), where there is one.
+  const run = tests.filter((t) => t.kind === 'test').map((test) => {
+    const ran = events.find((e) => e.kind === 'ran' && e.file === test.file && e.name === test.name);
+    return ran ? { ...test, start: ran.at - test.ms, at: ran.at } : test;
+  });
+  const rows = run.map((test) => {
     const inside = events.filter((e) => e.file === test.file && e.at >= test.start && e.at <= test.at + 50);
     const sum = (kind) => inside.filter((e) => e.kind === kind).reduce((total, e) => total + e.ms, 0);
     const fuse = inside.filter((e) => e.kind === 'fuse');
@@ -37,6 +42,8 @@ export function report(events, tests) {
   const total = rows.reduce((t, r) => t + r.ms, 0);
   const slept = rows.reduce((t, r) => t + r.asleep, 0);
   lines.push(`${rows.length} tests, ${seconds(total)} in all${slept ? ` (the machine was asleep for another ${seconds(slept)}, left out)` : ''}`);
+  // Test files run side by side, so the time waited is from the first test's start to the last one's end, not the sum.
+  if (run.length) lines.push(`  ${seconds(Math.max(...run.map((t) => t.at)) - Math.min(...run.map((t) => t.start)))} from the first test's start to the last one's end`);
   const phase = (key) => rows.reduce((t, r) => t + r[key], 0);
   lines.push(`  of which swiftc ${seconds(phase('swiftc'))}, pasmo ${seconds(phase('pasmo'))}, Fuse ${seconds(phase('fuse'))}, `
     + `${rows.reduce((t, r) => t + r.launches, 0)} Fuse launches, ${rows.reduce((t, r) => t + r.retries, 0)} of them retries`);

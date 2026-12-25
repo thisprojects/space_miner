@@ -130,7 +130,7 @@ test('buying: exact, short and surplus credits, and nothing charged beyond full'
 // The mothership screen against drawMothership and drawMenuCursor.
 const screenIncludes = [
   'game/constants.asm', 'game/structs.asm', 'game/tables.asm', 'platform/screen.asm',
-  'platform/line.asm', 'platform/render.asm', 'platform/text.asm', 'platform/font.asm',
+  'platform/line.asm', 'platform/render.asm', 'platform/text.asm', 'platform/font.asm', '../tests/spectrum/held.asm',
 ];
 
 function expectedScreen(paid, bonus, complete, cursor) {

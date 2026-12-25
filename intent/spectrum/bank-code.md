@@ -52,15 +52,17 @@ Nothing else qualifies yet (the player's rockets and asteroids run every update 
 - The mapping test of part 2 stays as the proof that bank 7 is back after every call.
 
 ## Acceptance criteria
-- [ ] The game plays as before: the full Fuse suite passes, and the Node tests.
-- [ ] `main.asm` does not include `enemyrocket.asm`; the tape has a block for bank 0 holding it; the build report shows it.
-- [ ] A game on the real tape with two enemy rockets placed by a patch, run for the length of their life, ends with the same
+- [x] The game plays as before: the full Fuse suite passes, and the Node tests.
+- [x] `main.asm` does not include `enemyrocket.asm`; the tape has a block for bank 0 holding it; the build report shows it.
+- [x] A game on the real tape with two enemy rockets placed by a patch, run for the length of their life, ends with the same
   rocket pool, ship and asteroid records as JavaScript.
-- [ ] After a banked update screen B and the high block are intact (the tape test reads a pattern from each) and the game's
+- [x] After a banked update screen B and the high block are intact (the tape test reads a pattern from each) and the game's
   next update draws normally.
-- [ ] Bank 2 has at least 600 bytes free after this (`docs/memory.md`), or the report says exactly why not.
-- [ ] No banked routine draws or touches `0xC000` and above: a test assembles the bank with the addresses of the screen and
+- [x] Bank 2 has at least 600 bytes free after this (`docs/memory.md`), or the report says exactly why not.
+- [x] No banked routine draws or touches `0xC000` and above: a test assembles the bank with the addresses of the screen and
   high-block routines poisoned (an `.ERROR` if a bank source mentions `draw_`, `render_`, `screen_` or `HIGH_START`).
+
+Ticked 2026-12-25 against the tests (509 Node and 237 Fuse, all passing). Bank 2 had 643 bytes free when this was built; later features have used most of it.
 
 ## Documentation
 `docs/spectrum.md` ("Enemy homing rockets" moves its routines to the bank; a section "Banked code" with the contract and the

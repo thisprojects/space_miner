@@ -59,8 +59,8 @@ a zone is entered. The play loop reads the same constants as now, so it costs no
 - [x] Each zone's level counter is kept when the player leaves and returns.
 - [x] Difficulty stops at the zone's ceiling and levels go on.
 - [ ] Every zone and level can be completed (as `level-requirements.md`): not checked by play yet.
-- [ ] No zone's sky goes over the update budget more than the busiest sky does now: needs the Z80
-  to have the table; the waves stay at most 3 asteroids, so the sky is the same size.
+- [ ] No zone's sky goes over the update budget more than the busiest sky does now: not so in the
+  last three zones, where turrets and their rockets add to it (43% of updates late with 8 ore, `docs/spectrum.md`).
 
 ## Tests
 The table against the figures used; counters per zone; the ceiling; a recorded game in GAMMA

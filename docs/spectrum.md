@@ -48,14 +48,14 @@ Fuse can also be started from the command line, where `--tape` loads and runs th
 |---|---|
 | `0x4000-0x5AFF` | Screen (bank 5, contended) |
 | `0x5B00-0x5FFF` | System variables and the BASIC loader, while loading |
-| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, the mothership and building screens, the zone map, ore countdown, new games and levels. 7,852 of 8,192 bytes used |
-| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 14,965 of 15,104 bytes used |
+| `0x6000-0x7FFF` | The slow block (contended): start-up, title and music, the mothership and building screens, the zone map, ore countdown, new games and levels. 8,012 of 8,192 bytes used |
+| `0x8000-0xBAFF` | The fast block: records, code, erase lists, font and tables (bank 2, not contended): 15,037 of 15,104 bytes used |
 | `0xBB00-0xBCFF` | Buffers that start empty, either side of the jump (`screen.asm`) |
 | `0xBBBB-0xBBBD` | Jump to the frame interrupt |
 | `0xBD00-0xBE00` | Interrupt vector table |
 | up to `0xBFFF` | Stack, growing down |
 | `0xC000-0xDAFF` | Paged area: the second screen (bank 7), no code |
-| `0xDB00-0xFFFF` | The high block (bank 7, contended, always paged in): the ships' tables, the zones' pictures and the password code, 4,750 of 9,472 bytes used. Data read rarely; no code runs in play from it |
+| `0xDB00-0xFFFF` | The high block (bank 7, contended, always paged in): the ships' tables, the zones' pictures and the password code, 4,836 of 9,472 bytes used. Data read rarely; no code runs in play from it |
 
 The build fails if the slow block would reach `0x8000`, the fast one `0xBB00`, or the high block `0x10000`. Code
 can also live in the other 128K banks (0, 4 and 6): see "The tape" below. `docs/memory.md` explains this layout for a beginner, and how much
@@ -65,8 +65,8 @@ room is left.
 
 `tools/build-spectrum.js` assembles `z80/main.asm` once, cuts the image into the slow, fast and high blocks, assembles each bank, and
 writes the `.tap` itself: pasmo's own loader takes only one block. The tape is a BASIC line,
-`CLEAR 24575: LOAD ""CODE : LOAD ""CODE : POKE 23388,23: OUT 32765,23 : LOAD ""CODE : RANDOMIZE USR <start>`, then the slow, fast and
-high blocks. The `OUT` pages bank 7 in at `0xC000`, where the third block loads; the `POKE` sets the 128K ROM's copy of the port
+`CLEAR 24575: LOAD ""CODE : LOAD ""CODE : POKE 23388,16: OUT 32765,16 : LOAD ""CODE : POKE 23388,23: OUT 32765,23 : LOAD ""CODE : RANDOMIZE USR <start>`,
+then the slow, fast, bank 0 and high blocks. The last `OUT` pages bank 7 in at `0xC000`, where the high block loads; the `POKE` sets the 128K ROM's copy of the port
 (`BANKM`), because the ROM writes that copy back to the port after its own routines run, and the paging would be undone
 (this was found in Fuse: the block loaded into bank 0). `tests/spectrum/tape.fuse.js` loads it in Fuse and reads the screen: the title, and, with a few
 instructions added to run after start-up, the end of the countdown, a launch and game over.
@@ -82,7 +82,7 @@ block, with `POKE 23388,16+b: OUT 32765,16+b: LOAD ""CODE` for each, so bank 7 i
 The routines the main program calls are listed in `z80/banks.asm` as `NAME_AT EQU 0xC000 ; bank 0`: the fixed address of a
 `jp name` at the start of the bank; the build checks that each is that jump and fails naming the entry if not.
 `tests/spectrum-build.test.js` builds with a folder of test banks; `tape.fuse.js` loads three real ones and pages each in.
-Bank 0 holds the enemy rockets (`intent/spectrum/bank-code.md`).
+Bank 0 holds the game's banked code, listed below.
 
 **Calling into a bank** (`z80/platform/bank.asm`, `intent/spectrum/bank-paging.md`, part 2): `BANK_ENTRY name, number, entry` makes a
 22-byte stub in bank 2 that pages the bank in, calls the entry in it and puts bank 7 back, keeping every register and the flags,
@@ -132,6 +132,8 @@ const [bytes] = await runZ80(
 - Put all the cases for a file in one `runZ80` call: each launch of Fuse takes seconds.
 - One case can return at most 6,140 bytes. Longer lists are split over several launches.
 
+Four test files run at once (`package.json`); see "Timing the Fuse tests".
+
 A test program may be as large as the game may be (up to `0xBB00`). Results, `H_SCRATCH`
 and records are held in bank 7, above its screen, so do not page it out in a test.
 
@@ -168,7 +170,7 @@ await compareRecords([{
 }], { includes: ['game/structs.asm', 'game/ship.asm'] });
 ```
 
-(`ship.asm` is an example: it is not written yet.)
+(A cut-down example: the real `ship.asm` needs more modules than these.)
 
 - The records are loaded one after another from `0xF500`, up to 2,560 bytes (with `banks: true`, from `0x5B00`, up to 1,280:
   see "Turrets").
@@ -379,7 +381,8 @@ of `collectOre` from the `fleet` record, the ship flown.
 
 ### The fleet
 
-`z80/game/shiptype.asm` behaves as `js/game/shiptype.js` (the class `Fleet`), and is all in the slow block (its tables are in the high block).
+`z80/game/shiptype.asm` behaves as `js/game/shiptype.js` (the class `Fleet`). These routines are in the slow block and
+the tables in the high block; the rocket figures (`fleet_speed` and the rest, below) are in fast memory.
 
 | Routine | Takes | Does |
 |---|---|---|
@@ -394,8 +397,9 @@ The four ships' figures and outlines (`SHIP_TYPE_TABLE`, `SHIP_OUTLINES`, 1,420 
 `tests/spectrum/scout-tables.asm` (the Scout's alone), and one that needs a `fleet` without the records
 uses `tests/spectrum/scout.asm`; both are generated. `FLEET_BONUS_*` and `FLEET_PLOUGHED` are in the record
 and `tests/spectrum/game-records.js` compares the whole record (49 bytes).
-| `stats_reset` | `HL` stats | the values of a new game |
-| `game_show_ship` | `IX` ship, `HL` stats | copies fuel and hull for the panel |
+
+`stats_reset` (`HL` stats) sets the values of a new game, and `game_show_ship` (`IX` ship, `HL` stats) copies fuel and
+hull for the panel.
 
 The loop in `z80/main.asm` reads the keys, updates, erases, draws and swaps. A test runs it
 for 100 updates, panel included, and finds they take 200 frames: 25 updates a second.
@@ -420,7 +424,7 @@ pool, a full one and one with a single gap.
 
 The same seed gives the same asteroids as JavaScript. A full pool uses no random numbers.
 
-`z80/main.asm` starts three asteroids from a fixed seed (1234). A test runs the whole loop
+`z80/main.asm` starts a game from a fixed seed (1234) behind the title. A test runs the whole loop
 with the ship, the panel and three whole asteroids for 100 updates and finds they take 200
 frames: still 25 updates a second.
 
@@ -492,8 +496,7 @@ frames for 100 updates: right at the limit, with perhaps one late update in a hu
 
 ## Ore
 
-`z80/game/ore.asm` behaves as the ore routines of `js/game/ore.js`. Collecting it comes with
-`ore/collection`.
+`z80/game/ore.asm` behaves as the ore routines of `js/game/ore.js`, collecting included.
 
 | Routine | Takes | Does |
 |---|---|---|
@@ -506,8 +509,7 @@ frames for 100 updates: right at the limit, with perhaps one late update in a hu
 | `cargo_clear` | `HL` cargo | empties the hold |
 
 The cargo record holds a 4-digit count for each of the 4 types, two bytes each, low digits
-first. The panel's ore row shows what is still needed, so it counts down as you collect. Until
-levels are ported `main.asm` asks for 10 of each, so you can see it happen.
+first. The panel's ore row shows what is still needed, so it counts down as you collect.
 
 `rocket_blast_all` now takes the ore pool in `BC` and the random state in `IX`: for each rocket
 that went off it destroys loose ore first (so no blast destroys what another has just
@@ -693,16 +695,15 @@ redrawn once, as when a screen opens.
 | `waves_spawn` | `HL` asteroids, `DE` random, `BC` stats, `IX` ship | a wave: each asteroid enters at a random point on the left or top edge, half way round that edge if within `WAVE_SAFE_DISTANCE` of the ship, then sped up |
 | `waves_update` | `HL` state, `DE` asteroids, `BC` stats, `IX` ship, `IY` random | counts updates with no asteroid; at `WAVE_DELAY` sends a wave |
 
-`main.asm` starts level 1 and its first wave from seed 1234, and calls `waves_update` after the
-blasts, as `Game.play` does. Delivering ore and moving up a level wait for the mothership
-(`game-flow/mothership`): until then the requirements never change.
+`game_start` starts level 1 and its first wave, and `game_play` calls `waves_update` after the blasts, as `Game.play`
+does. Delivering ore and moving up a level happen at the mothership.
 
 ## Whole-game replay
 
 `tests/spectrum/replay.fuse.js` plays whole games through both versions and compares them, not
 just the parts. The same recorded keys go to the JavaScript `Game` and to the Z80
 `game_update`, from the same records and the same seed, and **after every update a checksum of
-all 391 bytes of records** (`state`, `ship`, `laser`, `stats`, `cargo`, `debris`, the pools,
+all the records** (`state`, `ship`, `laser`, `stats`, `cargo`, `debris`, the pools,
 `random`, `input` and `visit`) must agree. Only the game runs: drawing is not part of it.
 
 - **Keys.** `player(seed, updates)` is a reproducible player: it flies, turns the laser on,
@@ -713,11 +714,12 @@ all 391 bytes of records** (`state`, `ship`, `laser`, `stats`, `cargo`, `debris`
 - **The Z80 side** is a test-only loop, written into the test, that reads one byte of keys
   from memory for each update, calls `game_update` with the seed for a new game in `BC`, adds
   up the records and stores the sum. The title is given the same seed in JavaScript.
-- **Three games:** one from the title (flying, shooting, the mothership with nothing aboard);
+- **The games:** 13 recordings, about 9,400 updates, listed in `scenarios` in `tests/spectrum/recordings.js`. The first
+  three go through every state: one from the title (flying, shooting, the mothership with nothing aboard);
   one that starts with ore all round the ship and an empty sky (ore picked up, a wave coming
   in, delivery, spending); one that starts rich (the first delivery finishes the level and the
-  bonus is paid, the next level is harder, the ship is wrecked, the title, a new game). Together
-  they pass through every state and run about 2,900 updates in about 15 seconds.
+  bonus is paid, the next level is harder, the ship is wrecked, the title, a new game). The rest
+  cover the other ships, the plough, tough asteroids, rockets, the zones' pay and buying ships.
 - **Each recording is checked for where it went** (rockets, rings, ore, states, waves, what
   was paid), so a change to the game that makes a recording stop reaching them fails the
   test instead of weakening it. If a scenario's keys no longer do that, search for seeds in
@@ -786,6 +788,8 @@ Small boxes are mostly setup, so many dots are expensive: 16 of them cost about 
 
 ## Whole-game timing
 
+Figures from the full run of 2026-12-25.
+
 `tests/spectrum/budget.fuse.js` times every update of the recorded games (see Whole-game
 replay), with the real code: `game_update`, `draw_screen` and `panel_update`, as the main loop
 calls them, on the 128K in Fuse with contention. Each game is also timed with the drawing and
@@ -798,24 +802,24 @@ was left. That is accurate to about 35 T-states. The first column below is T-sta
 
 | Game | Updates | Typical | 95% | Worst | Over 141,800 | Logic: typical, worst |
 |---|---|---|---|---|---|---|
-| From the title | 955 | 80,800 | 101,100 | 286,900 | 8 | 11,000, 33,400 |
-| Ore picked up, delivered, spent | 807 | 86,600 | 100,400 | 272,000 | 8 | 10,300, 29,400 |
-| Delivery finishing the level, building, wreck | 1,198 | 86,000 | 111,400 | 382,300 | 38 | 10,000, 84,300 |
-| The busiest sky (3 whole asteroids, 8 ore) | 700 | 118,200 | 147,500 | 201,800 | 75 | 15,900, 42,600 |
+| From the title | 957 | 81,300 | 102,100 | 382,700 | 10 | 11,200, 34,200 |
+| Ore picked up, delivered, spent | 807 | 87,100 | 101,000 | 275,500 | 8 | 10,700, 30,000 |
+| Delivery finishing the level, building, wreck | 1,175 | 81,400 | 107,100 | 410,100 | 36 | 9,700, 84,500 |
+| The busiest sky (3 whole asteroids, 8 ore) | 700 | 119,000 | 148,200 | 202,200 | 77 | 16,200, 43,400 |
 | A late zone (DELTA, level 5, Fighter; turrets now come from level 1, so earlier levels are lighter): 2 asteroids, 2 armoured turrets and their rockets, 8 ore | 270 | 133,800 | 164,500 | 207,900 | 116 | 23,400, 53,800 |
 | The same with 3 pieces of ore | 270 | 120,000 | 149,700 | 197,000 | 36 | 20,600, 47,900 |
-| Every asteroid record in use (8 whole) | 700 | 227,600 | 263,700 | 374,900 | 586 | 19,000, 63,000 |
+| Every asteroid record in use (8 whole) | 700 | 228,300 | 265,300 | 410,100 | 588 | 19,400, 63,700 |
 
 **Findings**
 
 - **Typical play fits with room to spare** (figures re-measured after the ship remodel, which added about 4,000 T-states to every update: a ship went from about 40 to 52-63 line pixels): about 80,000-87,000 of 141,800, so about 57,000
   T-states are free for sound. Drawing is most of it; game logic is 10,000.
-- **Every update over budget in the three recorded games draws a screen again.** A new screen is
+- **Every update over budget in the first three games draws a screen again.** A new screen is
   drawn from scratch into each of the two buffers, so the update that opens it and the next are
   slow once. A building going up does the same to the building screen. The dearest, about
-  383,000 (a tenth of a second), is that: it clears the panel, draws the table and colours 47
+  410,000 (a tenth of a second), is that: it clears the panel, draws the table and colours 47
   cells. Leaving the ore countdown, which draws the panel again as well as the mothership
-  screen, takes about 270,000. The test asserts this: nothing else goes over.
+  screen, takes about 275,000. The test asserts this: nothing else goes over.
 - **The busiest sky of a late zone** (`busiestLate` and `busyLate` in `tests/spectrum/recordings.js`, 270 updates, until the
   turrets' rockets wreck the ship): the two turrets and their rockets add about 15,000 to the plain busiest sky, so it
   takes 133,800 typically and **43% of updates run late with 8 pieces of ore** (116 of 270, 2 of them opening a screen). With 3
@@ -824,19 +828,19 @@ was left. That is accurate to about 35 T-states. The first column below is T-sta
   A late update is two frames over, so the game drops to 16 updates a second for that moment. The wave cap of 2
   asteroids keeps the ore down in play. Not changed: tune by play before spending effort here.
 - **The busiest sky fits typically, not always.** With the rules at their limits (a wave of 3
-  whole asteroids, every piece of ore, laser and rockets) it takes 111,900 typically and 5% of
-  updates run late. Nearly all have 5-8 pieces of ore on screen, most with the laser and 2
-  rockets, which average 145,200. Sound does not fit in those updates.
+  whole asteroids, every piece of ore, laser and rockets) it takes 119,000 typically and 11% of
+  updates run late (77 of 700). Nearly all have 5-8 pieces of ore on screen, most with the laser and
+  rockets, which average 153,500. Sound does not fit in those updates.
 
   | Ore on screen | Laser off, no rockets | Laser on, 2 rockets |
   |---|---|---|
-  | 2-4 | | 125,700 (4 of 44 over) |
-  | 5-8 | 121,400 (3 of 106 over) | 145,200 (22 of 38 over) |
+  | 2-4 | | 132,900 (2 of 19 over) |
+  | 5-8 | 126,500 (4 of 114 over) | 153,500 (31 of 33 over) |
 
-- **Game logic is cheap but not 30,000 at the worst:** 45,000 in the busiest sky (8 asteroids:
-  66,000, which the rules do not allow), and 76,000 in the update that delivers 70 pieces of ore
+- **Game logic is cheap but not 30,000 at the worst:** 43,000 in the busiest sky (8 asteroids:
+  64,000, which the rules do not allow), and 85,000 in the update that delivers 70 pieces of ore
   one at a time. The 30,000 held for typical play.
-- **Eight whole asteroids** at once, which a wave of 3 cannot make, take 221,000: more than 3
+- **Eight whole asteroids** at once, which a wave of 3 cannot make, take 228,000: more than 3
   frames an update.
 
 Ore and the target were made cheaper after these were first measured
@@ -914,8 +918,8 @@ and `TARGET_RING` are `jsOnly` now (the browser's `ship-rockets.test.js` still c
 (`rocket.fuse.js`, "T-states for the rockets in flight"): 3 asteroids and 8 ore take about 9,970 T-states at speed 4
 and **13,300 at speed 7**, 3,300 (2.3% of an update) more. The busiest sky (3 asteroids, 8 ore, laser, a hurt ship) over 700
 updates, with the Scout's rocket and with the Fighter at speed 7 and every munitions level (`budget.fuse.js`):
-typical 114,500 and 114,200 T-states, 95th percentile 143,900 and 142,900, 50 and 39 updates over the budget
-(7% and 6%, nearly all with 5 or more pieces of ore, as before). Speed 7 is **kept**: its cost is within the noise of
+typical 119,000 and 118,900 T-states, 95th percentile 148,200 and 147,400, 77 and 62 updates over the budget
+(11% and 9%, nearly all with 5 or more pieces of ore). Speed 7 is **kept**: its cost is within the noise of
 how busy the sky happens to be.
 
 ## Zone parameters
@@ -1013,7 +1017,7 @@ in bank 2 calls it). The pool is `turrets`, 16 bytes in `main.asm`.
 - **Level goal:** `level_complete` checks `STATS_GOAL` and `STATS_TURRETS`; `buildings_locked` and `buildings_beat` are in
   `game/buildings-data.asm` (slow block); `waves_spawn` caps the wave. 29 bytes of the fast block (14,994, **110 free**).
 - **Turret fire sound** (`intent/sound/turret-fire.md`): `events_update` counts the enemy rockets and asks for `EFFECT_TURRET_FIRE` when
-  they rise: 46 bytes of the fast block (15,040, **64 free**), a byte in `heard`, 8 in the effects table.
+  they rise: 46 bytes of the fast block (15,040, **64 free**), a byte in `heard`, 8 in the effects table. (The build of 2026-12-25 has 15,037 used, **67 free**.)
   `turret_arrive_all` marks the turrets of zones 3 to 5, `turret_blast_all` sets `TOUGH_PLINK` for a hit that does nothing,
   and `render_turret` picks the bitmap.
 - **Time** (frame counter, contention included): drawing about **4,400 T-states a turret**, and two waiting turrets about
@@ -1037,5 +1041,6 @@ again (`intent/spectrum/test-speed.md`, part 3: a check that stops the run with 
 `npm run test:spectrum` writes two logs in `build/` as it runs (`intent/spectrum/test-speed.md`): `fuse-timing.jsonl`, one line for each
 piece of harness work (`swiftc`, `pasmo`, each launch of Fuse with its try number and outcome, each `runZ80` or `runTape`), and
 `fuse-tests.jsonl`, one line for each test (start, end, result). After a run, `npm run timing:spectrum` prints the time by phase, the
-15 slowest tests, the tests where Fuse was launched again after a crash, the time by file and any test name that ran twice. It can be run
+15 slowest tests, the time waited (4 test files run at once, so it is far less than the tests' times added up; `--test-concurrency=1`
+in `package.json` if memory is short), the tests where Fuse was launched again after a crash, the time by file and any test name that ran twice. It can be run
 during a run, for the tests finished so far. `FUSE_TIMING=0` turns the harness log off.

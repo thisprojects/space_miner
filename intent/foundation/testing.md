@@ -45,7 +45,8 @@ the timing reporter. A new test that breaks a rule fails `node --test`, not just
 
 ## Where the log goes
 `build/fuse-timing.jsonl` (harness events, one JSON line each, with the test file) and `build/fuse-tests.jsonl` (each test's start,
-end and result). Both are emptied at the start of `npm run test:spectrum`. `npm run timing:spectrum` reports. See
+end and result). Test files run 4 at a time (`spectrum/test-speed.md`), so a test must not share a file or a folder with
+another. Both are emptied at the start of `npm run test:spectrum`. `npm run timing:spectrum` reports. See
 `spectrum/test-speed.md` for what the report shows and the plan for making the run faster.
 
 ## Acceptance criteria

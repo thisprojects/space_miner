@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "test:spectrum": "node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./tools/fuse/timing-reporter.js --test-reporter-destination=build/fuse-tests.jsonl tests/spectrum/*.fuse.js",
+    "test:spectrum": "node --test --test-concurrency=4 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./tools/fuse/timing-reporter.js --test-reporter-destination=build/fuse-tests.jsonl tests/spectrum/*.fuse.js",
     "pretest:spectrum": "node tools/fuse-timing.js --reset",
     "timing:spectrum": "node tools/fuse-timing.js"
   }

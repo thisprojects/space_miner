@@ -63,15 +63,17 @@ No play cost: nothing runs from a bank yet. The report prints, for each bank, th
 slow and high blocks' lines are as now. With no bank files, the tape and the report are exactly as today.
 
 ## Acceptance criteria
-- [ ] With no bank files, the tape and the build report are as they are now (three blocks).
-- [ ] With a test bank file the tape has a block for it, its header's address is `0xC000`, the loader line has the
+- [x] With no bank files, the tape and the build report are as they are now (three blocks).
+- [x] With a test bank file the tape has a block for it, its header's address is `0xC000`, the loader line has the
   matching `POKE` and `OUT`, and bank 7's are last.
-- [ ] A bank over 16,384 bytes fails the build, naming the bank.
-- [ ] An entry whose `NAME_AT` is not at its jump fails the build, naming it.
-- [ ] A bank that names a symbol main does not have fails the build with the assembler's message and the bank's name.
-- [ ] The real tape in Fuse loads a test bank, and a patch (code run once the game has started) pages bank 0 in, reads
+- [x] A bank over 16,384 bytes fails the build, naming the bank.
+- [x] An entry whose `NAME_AT` is not at its jump fails the build, naming it.
+- [x] A bank that names a symbol main does not have fails the build with the assembler's message and the bank's name.
+- [x] The real tape in Fuse loads a test bank, and a patch (code run once the game has started) pages bank 0 in, reads
   the bytes it expects at `0xC000`, pages bank 7 back, and the game goes on (a title is shown).
-- [ ] The build prints the size of each bank.
+- [x] The build prints the size of each bank.
+
+Ticked 2026-12-25 against the tests (509 Node and 237 Fuse, all passing).
 
 ## Tests
 - `tests/spectrum-build.test.js` with a temporary folder of banks (the build takes the folder as an argument, so a

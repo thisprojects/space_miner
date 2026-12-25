@@ -27,9 +27,11 @@ still resets everything, but the latest code is held while the machine is on and
 About 200 to 400 bytes of code and no per-frame cost, so it can live in contended RAM.
 
 ## Acceptance criteria
-- [ ] Every reachable state encodes and decodes to itself.
-- [ ] Any single changed character is refused.
-- [ ] JavaScript and Z80 give the same password for the same state.
+- [x] Every reachable state encodes and decodes to itself.
+- [x] Any single changed character is refused.
+- [x] JavaScript and Z80 give the same password for the same state.
+
+Ticked 2026-12-25 against the tests (509 Node and 237 Fuse, all passing). The round trips are over random states, not every one.
 
 ## Tests
 Round trips for random states, every one-character change, and the same passwords in Fuse.

@@ -49,11 +49,14 @@ first things to move out are the readout and the shop (already slow), then the b
 (read only when a rocket goes off, so it can live in the slow block and be copied).
 
 ## Acceptance criteria
-- [ ] Each part is done and ticked in its own file.
+- [x] Each part is done and ticked in its own file.
 - [ ] A full game in the Fighter, with the munitions factory built, in GAMMA, replays on the Z80
   with every record matching.
-- [ ] The whole-game timing is recorded for the new busiest sky.
+- [x] The whole-game timing is recorded for the new busiest sky.
 - [ ] `docs/spectrum.md`, `docs/memory.md` and `progress.md` are up to date.
+
+Ticked 2026-12-25. Left open: the Fighter recording with every munitions level plays in ALPHA, not GAMMA, and the
+figures in `docs/memory.md` are behind the build.
 
 ## Open questions
 - Whether the tough asteroids' timer and the zone table should be one part (they are linked: GAMMA's

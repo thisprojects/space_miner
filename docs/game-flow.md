@@ -11,7 +11,7 @@ TITLE --space--> PLAYING --M--> RETURNING --countdown--> TALLY --space--> MENU -
 With nothing aboard, the countdown goes straight to the menu. From the menu, BUILD opens the
 building screen, and BACK returns.
 
-Space on the title opens the zone map, and Space there starts the game. TRAVEL on the menu opens
+NEW GAME on the title opens the zone map, and Space there, then on the zone's screen, starts the game. TRAVEL on the menu opens
 the same map.
 
 `js/game/state.js` holds the state byte and a table of the changes allowed; `change` refuses
@@ -20,11 +20,11 @@ the current state.
 
 | State | Now |
 |---|---|
-| Title | The name and "PRESS SPACE". Space starts a new game, at the zone map |
+| Title | The name, NEW GAME and PASSWORD (W and S, Space). NEW GAME starts at the zone map; PASSWORD types a code ("Passwords", below) |
 | Playing | The game |
 | Returning | The game, with the controls locked and a countdown |
 | Tally | The ore countdown (below) |
-| Menu | The mothership screen: buy fuel and repairs, launch, build, travel, ships |
+| Menu | The mothership screen: buy fuel and repairs, launch, build, travel, ships, code |
 | Build | The building screen (below) |
 | Map | The zone map (below) |
 | Game over | "GAME OVER". With a password held, CONTINUE and TITLE (W and S move the arrow, Space picks): CONTINUE starts a game from the held code and opens the map on its zone, TITLE goes to the title. With none held, "PRESS SPACE" goes to the title |
@@ -46,7 +46,8 @@ Each level asks for an amount of each of the 4 ore types. The panel shows how ma
 each are still to be collected. `js/game/level.js` chooses the amounts, counts deliveries and says when
 the level is complete.
 
-Difficulty goes up one step with each level, and stops at `DIFFICULTY_MAX` (15), level 16.
+Difficulty goes up one step with each level, and stops at the zone's ceiling (6 to 16; `DIFFICULTY_MAX`, 15, is the
+game's own limit). The wave size and speed also start from the zone's figures ("Zone parameters", below).
 
 | What | Rule | Constants |
 |---|---|---|
@@ -54,7 +55,7 @@ Difficulty goes up one step with each level, and stops at `DIFFICULTY_MAX` (15),
 | Asteroids in a wave | 2, then 3 from level 3 | `WAVE_SIZE_MIN`, `WAVE_SIZE_MAX` |
 | Speed of new asteroids | A quarter faster every 4 levels, up to 3 quarters | `SPEED_STEPS_MAX` |
 
-So level 1 asks for 2-5 of each type, and level 16 on for 17-20. Ore is delivered by returning to the mothership (below).
+So level 1 asks for 2-5 of each type, and a level at difficulty 15 for 17-20. Ore is delivered by returning to the mothership (below).
 
 ## Waves
 
@@ -79,7 +80,7 @@ At zero the ore is delivered:
 
 | Payment | Constant |
 |---|---|
-| 10 credits for every piece, needed or not | `CREDITS_PER_ORE` |
+| 10 credits for every piece, needed or not, times the zone's pay (1 to 3) | `CREDITS_PER_ORE` |
 | 100 more for the whole level on the first trip | `MISSION_BONUS` |
 
 An empty return counts as a trip. Credits are 6 decimal digits and stop at 999999. The two
@@ -117,7 +118,7 @@ W and S move the arrow and Space picks the line. It starts on launch.
 | Build | The building screen (below) | |
 
 The price of a press is shown after each line, and falls as buildings go up (below). A TRAVEL
-line follows, to the zone map (below), and a SHIPS line last, to the ships for sale (below).
+line follows, to the zone map (below), then SHIPS, to the ships for sale, and CODE, to the password (both below).
 
 ### The rocket readout
 
@@ -181,8 +182,8 @@ New ships are sold here (`intent/game-flow/mothership-shop.md`). Rockets are unl
 
 ## Buildings
 
-The logic is `game/buildings` and the screen `platform/build`, in both trees; on the Spectrum they
-are in the slow block. BUILD is the line under LAUNCH.
+The logic is `game/buildings` and the screen `platform/build`, in both trees; on the Spectrum the
+logic is in bank 0 and the screen in the slow block. BUILD is the line under LAUNCH.
 
 A zone has 3 buildings of 3 levels. There are 6 zones, chosen on the map (below). A zone with all three at level 3 is complete.
 
@@ -206,8 +207,8 @@ refinery and repair the shipyard. The paid points come first.
 |---|---|---|---|---|---|---|
 | Credits for a press | 8 | 7 | 6 | 5 | 4 | 3 |
 
-The munitions factory and the shipyard's ships do nothing until rocket types and ship types
-exist. A new game has nothing built and an empty stock.
+The munitions factory also improves every ship's rocket (`docs/weapons.md`), and the shipyard
+lowers the prices of ships as well as repairs. A new game has nothing built and an empty stock.
 
 The building screen fills all 24 rows, so the status panel is hidden while it shows, as for the
 ore countdown, and comes back when it is left. A blank row separates each line of text. It is a

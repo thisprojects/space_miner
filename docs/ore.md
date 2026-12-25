@@ -3,7 +3,7 @@
 ## Pieces
 
 Each quarter a blast breaks off releases one piece, from the middle of where it was. A
-quarter lost to a collision will release none.
+quarter lost to a collision releases none, except every other one the Tank's plough breaks.
 
 | Type | Shape |
 |---|---|
@@ -13,7 +13,7 @@ quarter lost to a collision will release none.
 | 3 | Triangle |
 
 - A piece drifts slowly in a random direction, wraps at the edges, and disappears after
-  `ORE_LIFETIME` updates (250, or 10 seconds).
+  its life, which is the zone's (250 updates, or 10 seconds, in most; `docs/game-flow.md`, "Zone parameters").
 - There are at most 8. With the pool full, a broken quarter releases nothing.
 - A rocket that comes within `ORE_RADIUS` (2) of a piece goes off there.
 - A blast destroys the loose pieces within `BLAST_RADIUS`, before it releases new ones.
@@ -25,7 +25,7 @@ limit to how much the ship can carry.
 
 `Cargo` in `js/game/ore.js` has a count for each type: 4 packed decimal digits in 2 bytes,
 stopping at 9999, so the panel can show it without dividing. `clear()` empties it, for when
-the ship is destroyed. Delivery and credits come with the mothership.
+the ship is destroyed. Delivery and credits are the mothership's (`docs/game-flow.md`).
 
 ## Record
 

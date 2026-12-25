@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { afterEach } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -19,6 +20,10 @@ const z80Folder = fileURLToPath(new URL('../../z80/', import.meta.url));
 
 export const fuseMissing = existsSync(FUSE) ? false : 'Fuse is not installed';
 export { SCRATCH };
+
+// Notes when each test of a Fuse file ends, from inside its process. The reporter cannot: with files run side by side
+// Node holds their results back to print them in order, so it hears of them late.
+if (process.argv[1]?.endsWith('.fuse.js')) afterEach((t) => logTiming('ran', 0, { name: t.name }));
 
 // A Mac left alone sleeps, and turns its display off, in the middle of a test run: Fuse stops,
 // or its window cannot be read. `caffeinate` holds both off until this process ends. It cannot

@@ -1,6 +1,6 @@
 # Progression: section overview
 
-Status: draft (the plan; of the build order, zone opening, ships, rockets, zone parameters, zone screens, passwords and victory are done in the browser and on the Spectrum; turrets are in every zone, with the level goal and the BUILD lock; pacing tuning is not done)
+Status: in progress (the plan; only the pacing tuning is left. Of the build order, zone opening, ships, rockets, zone parameters, zone screens, passwords and victory are done in the browser and on the Spectrum; turrets are in every zone, with the level goal and the BUILD lock; pacing tuning is not done)
 Depends on: zones, ship (types), game-flow (shop, levels), enemies
 Estimated size: planning only. The features below are each a few hundred lines.
 
@@ -74,10 +74,10 @@ Each is a feature of its own, in the browser first, then its port.
    (`game-flow/mothership-shop.md`). Plough also done (`ship/plough.md`), with the tough asteroids that give it a job (`asteroids/tough.md`).
    Ship rockets and the munitions factory's notches are done too (`weapons/rocket-types.md`).
 3. `zone-parameters.md`: each zone plays differently, with its own level counter. Done in the browser.
-4. `pacing-tool.md`: sets the pay, the costs and the prices, which the steps above only guess. The tool is done; tuning with it is not (every zone is 9 levels, and ships are affordable at once).
+4. `pacing-tool.md`: sets the pay, the costs and the prices, which the steps above only guess. The tool is done; tuning with it is not (every zone is 9 levels, 22.5 minutes, and ships are affordable at once).
 5. `zones/zone-screens.md`: done, in the browser and on the Spectrum.
-6. `zones/passwords.md`, with ships and zones, and the title's PASSWORD line.
-7. Enemies (`enemies/`: homing rockets, turrets, turrets in every zone).
+6. `zones/passwords.md`, with ships and zones, and the title's PASSWORD line. Done, with CONTINUE (`zones/continue.md`).
+7. Enemies (`enemies/`: homing rockets, turrets, turrets in every zone). Done; tuning by play is left.
 8. `victory.md`: done, in the browser and on the Spectrum.
 Sound goes with each: a fanfare for a zone completed, a swap effect, a plough crunch.
 

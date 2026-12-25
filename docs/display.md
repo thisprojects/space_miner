@@ -66,7 +66,7 @@ The line below the screen shows, for the last update:
 More than 500 line pixels shows `OVER BUDGET` and slows the loop to one update in 60 ms.
 The limit comes from timing the Z80 routines (`docs/spectrum.md`). Bytes cleared has no limit yet.
 
-Until waves are built, O adds four more asteroids to go over the limit, or removes them.
+For testing, O adds up to five more asteroids to go over the limit, or removes them.
 
 ## Dots
 
@@ -103,7 +103,7 @@ The font runs from space to `Z` (59 characters, 472 bytes), so a glyph is at
 
 | Row | Shows |
 |---|---|
-| 1 | Credits (6 digits), "DOCK" and the seconds left while returning, level (2 digits) |
+| 1 | Credits (6 digits), "DOCK" and the seconds left while returning (or TOUGH, `docs/asteroids.md`), level (2 digits) |
 | 2 | Fuel bar, hull bar (10 cells, `BAR_STEPS` = 80 steps) |
 | 3 | For each ore type: its shape and how many are still to be collected (2 digits, white) |
 | 4 | Empty |

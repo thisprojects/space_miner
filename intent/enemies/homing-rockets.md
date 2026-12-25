@@ -38,10 +38,12 @@ A turret's rocket chases the ship, and can be dodged.
 - Aim for about 2,000 to 3,000 T-states a rocket in flight; measure it.
 
 ## Acceptance criteria
-- [ ] A rocket turns toward the ship and can be outrun or dodged.
-- [ ] It breaks an asteroid quarter it strikes, and damages the ship.
-- [ ] It ends at its lifetime. No more than 2 exist at once.
-- [ ] Records match between JavaScript and Z80 after every update.
+- [x] A rocket turns toward the ship and can be outrun or dodged.
+- [x] It breaks an asteroid quarter it strikes, and damages the ship.
+- [x] It ends at its lifetime. No more than 2 exist at once.
+- [x] Records match between JavaScript and Z80 after every update.
+
+Ticked 2026-12-25 against the tests (509 Node and 237 Fuse, all passing).
 
 ## Tests
 Steering for all angle differences, hits on ship and asteroid, lifetime; the Fuse replay

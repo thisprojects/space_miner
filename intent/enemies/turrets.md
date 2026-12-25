@@ -30,9 +30,11 @@ A fixed enemy that fires at the ship and can be destroyed.
 - Aim for about 3,000 T-states a turret to draw and update; measure it.
 
 ## Acceptance criteria
-- [ ] A turret fires only with the ship in range, never faster than its interval.
-- [ ] Two blasts, or its hit points, destroy it.
-- [ ] Records match between JavaScript and Z80.
+- [x] A turret fires only with the ship in range, never faster than its interval.
+- [x] Two blasts, or its hit points, destroy it.
+- [x] Records match between JavaScript and Z80.
+
+Ticked 2026-12-25 against the tests (509 Node and 237 Fuse, all passing).
 
 ## Tests
 Fire timing, range, damage and destruction; the Fuse replay and timing.

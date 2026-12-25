@@ -65,13 +65,15 @@ trigger is the high block under 1,500 bytes free.
   the game sets `0x7FFD` itself at start-up, as now.
 
 ## Acceptance criteria
-- [ ] The tape loads three blocks in Fuse on a Spectrum 128, and the game plays as before.
-- [ ] The ships' tables are in the high block, `fleet_load` copies from them, and the fleet tests
+- [x] The tape loads three blocks in Fuse on a Spectrum 128, and the game plays as before.
+- [x] The ships' tables are in the high block, `fleet_load` copies from them, and the fleet tests
   and replays pass unchanged.
-- [ ] The build reports all three sizes and stops if any is too big, and `slow-sections.test.js`
+- [x] The build reports all three sizes and stops if any is too big, and `slow-sections.test.js`
   checks that no section runs on into or out of another (as now).
-- [ ] No byte of screen B (`0xC000-0xDAFF`) is overwritten by the high block (a test on the map).
-- [ ] The free space of each block is in `docs/memory.md`.
+- [x] No byte of screen B (`0xC000-0xDAFF`) is overwritten by the high block (a test on the map).
+- [x] The free space of each block is in `docs/memory.md`.
+
+Ticked 2026-12-25 against the tests (509 Node and 237 Fuse, all passing).
 
 ## Tests
 `tests/slow-sections.test.js` extended for the third block and its limits; the tape test (blocks,
@@ -104,4 +106,4 @@ notes), `progress.md`.
 - Tests: `spectrum-build.test.js` (three blocks, addresses, the loader's POKE and OUT, symbols in each block),
   `slow-sections.test.js` (the high marks), and `tape.fuse.js` (the real tape loads the block, and the end of
   each ships table is as JavaScript has it). Fuse: all 183 pass.
-- Not done: step 2, paging banks 0, 4 and 6 (`bank-loader.md`, `bank-paging.md`).
+- Step 2, paging banks 0, 4 and 6, was built afterwards (`bank-loader.md`, `bank-paging.md`).

@@ -1,6 +1,6 @@
 # Game over
 
-Status: done (to change: see `progression/overview.md`, checkpoints)
+Status: done (checkpoints since added: `zones/passwords.md`, `zones/continue.md`)
 Depends on: ship (hull damage)
 Estimated size: 150 lines
 
@@ -29,5 +29,5 @@ The return countdown does not exist yet. Destruction during it is checked in
 `mothership-return.md`; the state table already allows it.
 
 ## Later change (progression)
-Once passwords exist (`zones/passwords.md`) the game over screen shows the last password, and the
-title offers NEW GAME and PASSWORD. A game over still loses the run since that password.
+Built: with a password held, the game over screen offers CONTINUE (`zones/continue.md`), and the title offers NEW GAME
+and PASSWORD. A game over still loses the run since that password.

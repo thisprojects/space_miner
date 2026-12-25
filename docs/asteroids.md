@@ -77,7 +77,8 @@ The two halves of a split keep the angle, spin and outline, and each is pushed t
 own side, adding up to a quarter of a pixel per update on each axis (`SPLIT_PUSH_SHIFT`).
 Each goes on rotating about the old centre. With the pool full the pair stays joined.
 
-The rocket blast calls this, and ship collisions will. No ore is released yet.
+Rocket blasts and ship collisions call this. A blast releases ore from each quarter broken (`docs/ore.md`); a
+collision does not.
 
 ## Tough asteroids
 

@@ -110,8 +110,9 @@ level, from the third, raises every ship's rocket one notch, in this order (the 
 - [x] The ring and the target ring match the size, and the ring ends with its blast.
 - [x] Every rocket in flight uses the current ship's figures: a swap happens only at the mothership, where none is in flight.
 - [x] The Scout at notch 0 plays as before except its range (90): the recorded games are checked.
-- [ ] The busiest sky with two top Fighter rockets is measured, and fits the budget. (Not done: it
-  needs the Z80 to fly the faster rocket, so it belongs to the port, `port/ship/types.md`.)
+- [ ] The busiest sky with two top Fighter rockets is measured, and fits the budget. (Measured in the port:
+  114,200 T-states typically, but 142,900 at the 95th percentile and 6% of updates late, so it fits typically and not
+  always; the Scout's rocket gives the same. `docs/spectrum.md`, "Ship rockets".)
 
 ## Tests
 Each ship's figures at notch 0; range limits (straight and diagonal); each notch and the caps;

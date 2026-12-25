@@ -21,8 +21,8 @@
 
 ## Rockets
 
-Space fires at the mark, with the laser on or off. Without a mark nothing happens. Up to 4
-can be in flight.
+Space fires at the mark, with the laser on or off. Without a mark nothing happens. Up to 2
+(`MAX_ROCKETS`) can be in flight.
 
 - The rocket flies from the ship in a straight line, the shorter way, across an edge if
   that is shorter. Moving the ship or the mark afterwards does not change it.

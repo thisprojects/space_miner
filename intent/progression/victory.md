@@ -45,12 +45,14 @@ The victory screens go in the **slow block**, on their own page of the building 
 - Sound: one more effect in the table (the effects' data is in the fast block: a few bytes; check the 860 free).
 
 ## Acceptance criteria
-- [ ] It appears once, on the update that completes the last zone, after the notice, and not on completing any other zone.
-- [ ] It does not appear after a password is entered, nor when a building is built in a zone already complete.
-- [ ] After it the game goes on as before: the building table, the mothership, farming.
-- [ ] The two figures are right (ships owned; the sum of the levels reached).
-- [ ] The victory sound plays once, and the fanfare does not play with it.
-- [ ] The Spectrum draws the same screen as the browser (picture, words, colours), and replays still match.
+- [x] It appears once, on the update that completes the last zone, after the notice, and not on completing any other zone.
+- [x] It does not appear after a password is entered, nor when a building is built in a zone already complete.
+- [x] After it the game goes on as before: the building table, the mothership, farming.
+- [x] The two figures are right (ships owned; the sum of the levels reached).
+- [x] The victory sound plays once, and the fanfare does not play with it.
+- [x] The Spectrum draws the same screen as the browser (picture, words, colours), and replays still match.
+
+Ticked 2026-12-25 against the tests (509 Node and 237 Fuse, all passing).
 
 ## Tests
 Node: reaching it (DELTA completed through the spine), once only, not on other zones, not after a password; the totals; the page

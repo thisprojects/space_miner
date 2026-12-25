@@ -1,6 +1,6 @@
 # Progress
 
-As of 2026-12-21: the browser game and the Spectrum game have the same features, except that only the browser has the **T** key, which
+As of 2026-12-25: the browser game and the Spectrum game have the same features, except that only the browser has the **T** key, which
 puts a turret in play for testing. `CLAUDE.md` holds the rules and decisions, `intent/intent.md` the build order, and
 `intent/port/overview.md` the plan for the port. Each intent file has its own `Status:` line.
 
@@ -9,13 +9,13 @@ puts a turret in play for testing. `CLAUDE.md` holds the rules and decisions, `i
 ```sh
 python3 -m http.server 8000   # the prototype, at http://localhost:8000 (?seed=N repeats a game, ?cheat=1 opens it all)
 python3 tools/serve.py        # the same, but the browser keeps no copies of the modules
-node --test                   # 508 tests passed
-npm run test:spectrum         # 233 tests in Fuse (all passed in the full run, 2026-12-21) (writes build/fuse-*.jsonl)
+node --test                   # 509 tests passed
+npm run test:spectrum         # 237 tests in Fuse, about 5 minutes (all passed, 2026-12-25) (writes build/fuse-*.jsonl)
 npm run timing:spectrum       # where the Fuse time went, after a run
 node tools/tables.js          # regenerate the tables, for JavaScript and Z80
 node tools/font.js            # regenerate the font
 node tools/icons.js           # regenerate the 16x16 building icons
-node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 15040 of 15104; slow: 7852 of 8192; high: 4782; bank 0: 1825)
+node tools/build-spectrum.js  # build/space_miner.tap (bank 2: 15037 of 15104; slow: 8012 of 8192; high: 4836; bank 0: 1825)
 /Applications/Fuse.app/Contents/MacOS/Fuse --machine 128 --no-sound \
   --joystick-keyboard-output=0 --tape build/space_miner.tap   # play it on the Spectrum
 ```
@@ -68,7 +68,7 @@ against JavaScript:
 - asteroids spawning, drifting, turning, breaking into quarters and splitting apart
 - whole-game timing: typical update 80,000-87,000 T-states of 141,800, game logic 10,000; only
   drawing a screen again goes over; the busiest sky fits typically (see below)
-- whole games: three recorded games, about 2,900 updates, give the same records in the two
+- whole games: 13 recorded games, about 9,400 updates, give the same records in the two
   versions after every update
 - mothership: M counts down 5 seconds, delivers and pays, tops up a low tank; the menu sells
   fuel and repairs and launches the next level
@@ -86,7 +86,7 @@ against JavaScript:
 ## Sound
 
 All four sound features are built, in both versions: the AY chip in the browser, the effects
-player, 11 sound effects (an alarm every 10 seconds, with the bar flashing red, while fuel or hull
+player, 19 sound effects (an alarm every 10 seconds, with the bar flashing red, while fuel or hull
 is low), and title music (`docs/sound.md`). The tune is a placeholder: export
 yours from the zx-editor Music Editor to `music/title.asm` and run `node tools/music.js`. X mutes
 in the browser; `sound-test.html` plays the chip. Still to do by ear: listen on both, and tune
@@ -111,10 +111,10 @@ the effects.
 | `foundation/` | all |
 | `display/` | all |
 | `spectrum/` | build, test harness, screen, lines, erasing, timing, slow memory, optimisation |
-| `sound/` | AY chip, effects player, effects, title music |
-| `ship/` | input, movement, fuel, damage |
-| `asteroids/` | shapes, movement, drawing, damage |
-| `weapons/` | targeting, rockets, blast, explosions |
+| `sound/` | AY chip, effects player, effects, title music, map ping, turret fire |
+| `ship/` | input, movement, fuel, damage, types, fleet, plough, remodel |
+| `asteroids/` | shapes, movement, drawing, damage, tough |
+| `weapons/` | targeting, rockets, blast, explosions, rocket types, rocket readout |
 | `ore/` | pieces (shapes still to be checked by eye), collection |
 | `game-flow/` | states, game over, level requirements, waves, mothership return, menu |
 | `port/foundation/` | all 3: record tests, pools and random numbers, maths |
@@ -125,20 +125,22 @@ the effects.
 | `port/ore/` | pieces, collection |
 | `port/game-flow/` | states, mothership, menu, levels and waves |
 | `port/proof/` | replay, budget |
-| `zones/` | buildings, choose-zone, big-icons |
+| `zones/` | buildings, choose-zone, big-icons, zone screens, passwords, continue |
 | `progression/` | zone opening, zone screens, zone parameters, ships, passwords, victory |
-| `enemies/` | homing rockets, turrets; turrets in every zone (parts 1 to 3 of 4) |
+| `enemies/` | homing rockets, turrets, turrets in every zone |
 | `spectrum/` (banks) | bank loader, bank paging, banked code, banked menu logic |
+| `spectrum/` (more) | banked data, cheaper drawing (two targets narrowly missed), test speed (parts 1 and 2) |
 | In the browser only | `foundation/cheat` |
 
 ## Next
 
-0. **Continue from the latest password** (`intent/zones/continue.md`): built 2026-12-22. Try it in Fuse: launch, get wrecked, CONTINUE.
-1. **Turrets in every zone** (`intent/enemies/contested-zones.md`): all four parts done. Play the last three zones to tune it.
-2. **Play it through** on the Spectrum: title, a level, the mothership, a ship bought, a zone completed. Much of it is in slow
-   memory, and no test runs the game loop from the real tape for long.
-3. **Balance and pacing** (`tools/pacing.js`): pay, prices and the zones' lengths are guesses.
-4. **Listen** to the sound on both versions; the tune is a placeholder.
+1. **Balance and pacing** (`tools/pacing.js`): every zone is 9 levels (22.5 minutes) and each ship is affordable as soon
+   as it is on sale. Pay, prices, building costs, turrets and enemy rockets are all first guesses.
+2. **Play it through** on the Spectrum: title, a level, the mothership, a ship bought, a zone completed, a wreck and
+   CONTINUE. Much of it is in slow memory, and no test runs the game loop from the real tape for long.
+3. **Listen** to the sound on both versions; the tune is a placeholder.
+4. **Not built:** the Fuse harness's out-of-memory check (`intent/spectrum/test-speed.md`, part 3), and the colour of
+   the added part in the rocket readout.
 
 ## Things to know first
 
@@ -158,16 +160,14 @@ the effects.
   lost to a hit need playing.
 - **Colour clash.** Colour is by 8x8 cell, so things near the target or a crashing ship take
   its colour. Accepted so far.
-- **Space.** 15,040 of 15,104 bytes used in bank 2, so **64 are free** (the enemy rockets and turrets run in bank 0), and the slow block
-  at `0x6000` has 340 more (after the shop, the zone notice and the zone screens) for what does not run in play, and the high block (bank 7 above screen B) 4,690 (the ships' tables, the zones' and the victory pictures and the password code, 4,782, are in it) (`docs/memory.md`).
+- **Space.** 15,037 of 15,104 bytes used in bank 2, so **67 are free**. The slow block at `0x6000` has 180 free, for what
+  does not run in play, and the high block (bank 7 above screen B) 4,636. Bank 0 has 14,559 free and banks 4 and 6 are
+  empty: new code that does not draw should go there (`docs/memory.md`).
 - **Port sizes run over.** Dots, the panel and others came out up to twice their estimates.
   Split a feature before starting if it looks past 400 lines.
-- **Fuse tests need free memory and process slots.** A full run on 2026-12-20 passed 87 tests, then the Mac (8 GB, about 5.4 GB
-  of it wired, 765 MB of swap in use, up two days, with Spotify open) ran out of processes: `spawnSync pasmo EAGAIN`, and then
-  every later test failed in milliseconds (117 failures, none from the code). Restart and quit other apps before a full run. The
-  last clean full run was 202 of 202 (before victory); since then `zonescreen`, `states`, `events`, `build`, `tape` and `budget`
-  were run alone and pass. The full run after the restart passed 211 of 211 (1,046 s). The harness should check free memory before each launch and
-  stop the run with a clear message instead of failing the rest (`intent/spectrum/test-speed.md`, part 2).
+- **Fuse tests need free memory and process slots.** On this 8 GB Mac a full run has run out of processes before
+  (`spawnSync pasmo EAGAIN`, then every later test fails in milliseconds): restart or quit other apps. Test files now run
+  4 at a time; `--test-concurrency=1` in `package.json` is the fallback. The full run of 2026-12-25 passed 237 of 237.
 - **Fuse tests need the Mac awake and unlocked.** "Did not finish" failures on 2026-12-16 came
   from the Mac sleeping mid-run; the harness now runs `caffeinate` and does not count sleep.
   Keep the lid open. The message says how many looks saw the Fuse window: none means a window or
@@ -176,7 +176,7 @@ the effects.
 - **Budget.** At most 500 line pixels per update and 3 asteroids to a wave. Measured over whole
   games (`docs/spectrum.md`, Whole-game timing): a typical update takes 80,000-87,000 of 141,800
   T-states, game logic about 10,000 (45,000 at the worst). The busiest sky the rules allow
-  takes 112,000 typically and 5% of its updates run late, nearly all with 5 or more pieces of
+  takes 119,000 typically and 11% of its updates run late, nearly all with 5 or more pieces of
   ore. Sound has about 57,000 T-states in typical play and none in those updates.
 - **To judge by play.** Asteroid speed and outlines, cursor speed, blast radius, rocket
   speed and range.

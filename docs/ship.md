@@ -19,7 +19,7 @@ Keys are turned into two bytes once per update. Game code reads only these.
 | D | `ACTION_RIGHT` | Turn right | Cursor right |
 | Space | `ACTION_FIRE` | Fire | Fire |
 | L | `ACTION_LASER` | Laser on | Laser off |
-| R | `ACTION_ROCKET_TYPE` | Next rocket type | Next rocket type |
+| R | `ACTION_ROCKET_TYPE` | Nothing: read, but no longer used | Nothing |
 | M | `ACTION_MOTHERSHIP` | Return to mothership | Return to mothership |
 
 What each action does is decided by the features that read it.
@@ -97,7 +97,7 @@ game owns the Scout alone. To add a ship: a row in the figures and shapes of `to
 `SHIP_TYPES` one higher, and a number for it in the constants.
 
 The fleet is on the Spectrum (`z80/game/shiptype.asm`, `docs/spectrum.md`): the four ships' figures and
-outlines are in `ship-tables.asm` in the slow block, and turning, thrust, fuel burn and ore reach read the
+outlines are in `ship-tables.asm` in the high block, and turning, thrust, fuel burn and ore reach read the
 ship flown. The plough is on it too (`damage.asm`, `docs/spectrum.md`); so are the rocket's figures
 (`docs/weapons.md`); so is the ships page, where they are bought and flown (`docs/spectrum.md`).
 

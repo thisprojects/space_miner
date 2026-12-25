@@ -37,6 +37,10 @@ How to read and tune it, in `docs/game-flow.md`.
 minutes, an error beyond twice that either way (under 10, over 60). A level is the average ore it asks for, delivered
 exactly. The ship rows use the full price.
 
+Fixed 2026-12-25: the tool still read 7 bytes for each zone's row after the rows grew to 11 (the turret figures), and
+printed nonsense that the limits did not catch. It now takes the row's size and fields from `structs.js`, and the test
+checks the real table's ceilings and pay.
+
 What the real tables show (no table was changed): every zone is 9 levels and 22.5 minutes, because the building costs are
 the same in every zone and each zone's difficulty starts at 0, so the ceiling never comes into it; zones differ only in the
 pay multiplier. Credits are plentiful: a zone pays 3,480 to 9,000 against ships of 500, 1,200 and 2,500, so each ship is

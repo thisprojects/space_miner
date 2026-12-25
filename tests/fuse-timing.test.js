@@ -20,6 +20,7 @@ const tests = [
 test('the report puts each phase with the test it happened in', () => {
   const text = report(events, tests);
   assert.match(text, /3 tests, 2\.3s in all/);
+  assert.match(text, /4\.1s from the first test's start to the last one's end/); // files run side by side
   assert.match(text, /a\.fuse\.js: slow one {2}\[swiftc 0\.9s, pasmo 0\.1s, Fuse 1\.2s in 2 launches, 3 cases\]/);
   assert.match(text, /b\.fuse\.js: quick one {2}\[swiftc 0\.0s, pasmo 0\.0s, Fuse 0\.5s in 1 launches, 0 cases\]/);
 });
@@ -29,6 +30,12 @@ test('the slowest test comes first, and a retried launch is named', () => {
   assert.ok(text.indexOf('slow one') < text.indexOf('quick one'));
   assert.match(text, /1 retries {2}a\.fuse\.js: slow one/);
   assert.match(text, /1 failed: quick one/);
+});
+
+test('a test reported late is placed where its own process says it ran', () => {
+  const late = { ...tests[0], start: 8900, at: 10600 }; // held back behind another file's tests
+  const text = report([...events, { at: 2600, file: 'a.fuse.js', kind: 'ran', ms: 0, name: 'slow one' }], [late]);
+  assert.match(text, /slow one {2}\[swiftc 0\.9s, pasmo 0\.1s, Fuse 1\.2s in 2 launches, 3 cases\]/);
 });
 
 test('with no retries it says so, and a repeated name is shown', () => {
